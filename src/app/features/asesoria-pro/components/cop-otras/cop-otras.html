@@ -2,7 +2,12 @@
 @if (conRetiro()) {
   <!-- Si la misión ya se gestionó o se descartó, desde aquí se vuelve a abrir el acompañamiento -->
   <div class="cop-otras">
-    <button class="jy" type="button" (click)="abrirRetiro.emit()"><span class="jy-t">Acompañamiento al retirar</span><svg ncIcono="chev" class="jy-chev"></svg></button>
+    <button class="jy" type="button" (click)="abrirRetiro.emit()">
+      <span class="jy-t">{{ textos.tituloJourney }}</span>
+      <!-- Cada journey lleva debajo de su nombre qué es, en palabras del asesor -->
+      <span class="jy-d">{{ textos.subtituloJourney }}</span>
+      <svg ncIcono="chev" class="jy-chev"></svg>
+    </button>
   </div>
 }
 <p class="cop-pronto"><svg ncIcono="radar"></svg>Muy pronto traeremos para ti más herramientas de acompañamiento.</p>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TEXTOS } from '../../constants/textos';
 import { Icono } from '../icono/icono';
 
 /**
@@ -15,4 +16,6 @@ import { Icono } from '../icono/icono';
 export class CopOtras {
   readonly conRetiro = input(false);
   readonly abrirRetiro = output<void>();
+
+  protected readonly textos = TEXTOS;
 }

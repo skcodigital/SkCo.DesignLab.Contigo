@@ -109,6 +109,8 @@ export const TEXTOS = {
   progreso: 'de 1 completada esta semana',
   conversacionDel: (fecha: string, min: number) => `Conversación del ${fecha}${min ? ` · ${min} min` : ''}`,
   tituloJourney: 'Acompañamiento al retirar',
+  /** Subtítulo del journey en «Otras misiones»: qué es, en palabras del asesor */
+  subtituloJourney: 'Cuando tu cliente quiere retirar de su ahorro voluntario: cuánto recibiría y qué opciones tiene.',
   introJourney: 'Acompaña a tu cliente a tomar la mejor decisión para su retiro Multifund',
   pasoActual: ' (actual)',
   pasoCompleta: ' (completa)',

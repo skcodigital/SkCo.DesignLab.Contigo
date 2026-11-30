@@ -16,6 +16,9 @@ button.jy:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2p
 .cop-otras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .cop-otras .jy{padding:14px 40px 14px 16px;border-radius:12px;box-shadow:none;border:1px solid #eee;gap:4px}
 .cop-otras .jy .jy-t{font-family:var(--sk-font-heading);font-weight:700;font-size:14px}
+// Qué es el journey, bajo su nombre (mismo estilo que el detalle de las filas del historial)
+.jy-d{font-size:13px;line-height:18px;color:var(--sk-color-text-2)}
+:host-context(.panel-cop) .jy-d{color:var(--sk-color-border-4)}
 @media (max-width:960px){.cop-otras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.cop-otras{grid-template-columns:1fr}}
 @media (max-width:600px){:host-context(.panel-cop) .cop-otras{grid-template-columns:1fr}}
