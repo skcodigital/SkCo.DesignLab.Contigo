@@ -26,7 +26,7 @@ visual que se lleva a producción. Cómo correrlo, el despliegue y la estructura
 | -------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `features/dashboard`: Planeación Pro «Tu semana»         | Widget del Home de Contigo: `SkCo.Dashboard.Contigo.Angular` (Azure DevOps) |
 | `features/asesoria-pro`: la pestaña en modo misión       | Pestaña Planeación Pro de la ficha: `SkCo.WealthPlanning.Contigo.Angular`   |
-| `features/asesoria-pro/journey`: «Acompañamiento en el retiro» | El acompañamiento: `SkCo.WealthPlanningJourney.Contigo.Angular`       |
+| `features/asesoria-pro/journey`: «Acompañamiento al retirar» | El acompañamiento: `SkCo.WealthPlanningJourney.Contigo.Angular`         |
 | `shared/components/descartar-mision-modal`               | La misma especificación en la pestaña y en el widget del Home              |
 | `features/monitor`: Monitor del cliente (`/ficha/monitor`) | `SkCo.Monitor.Contigo.Angular` (Azure DevOps). Brief: [docs/MONITOR.md](docs/MONITOR.md) |
 | `features/monitor`: Monitor exterior (`/monitor`)        | `SkCo.MonitorExterior.Contigo.Angular` (Azure DevOps)                       |
