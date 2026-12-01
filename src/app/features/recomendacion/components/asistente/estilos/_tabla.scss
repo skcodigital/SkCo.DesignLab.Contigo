@@ -1,0 +1,129 @@
+// La tabla compartida de producción (`app-full-table`) en lo que usa el asistente: encabezado, celdas de texto,
+// campos de porcentaje y de nombre específico, casillas y la celda de acción «Ver prospecto». Mismos valores.
+@use 'produccion' as prod;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+// `.full-table-container` + `.table-container.w-100`
+.tabla-contenedor {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 0;
+
+  th,
+  td {
+    padding: 8px 4px;
+    text-align: center;
+    border: none;
+    vertical-align: middle;
+  }
+
+  th > div,
+  td > div {
+    background: var(--sk-color-surface);
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--sk-color-surface-2);
+    min-height: 28px;
+  }
+
+  td {
+    font-size: 10px;
+  }
+
+  tbody tr:hover {
+    background-color: #f3fce3;
+  }
+}
+
+// `.contigo-full-table-head-content` con su `span.text-body-4.bold`
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+
+  span {
+    font-family: var(--sk-font-body);
+    font-size: 12px;
+    line-height: normal;
+    font-weight: 700;
+  }
+}
+
+// `.contigo-full-table-td-content` (alineación con `justify-content-*`)
+.celda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.inicio {
+    justify-content: flex-start;
+  }
+
+  &.fin {
+    justify-content: flex-end;
+  }
+
+  &.oculta {
+    display: none;
+  }
+}
+
+// `p.text-body-3.m-0`
+.celda__texto {
+  @include prod.texto-cuerpo-3;
+
+  .inicio > & {
+    text-align: start;
+  }
+
+  .fin > & {
+    text-align: end;
+  }
+}
+
+.campo-tabla {
+  @include prod.campo-tabla;
+}
+
+// El autocompletar de «Nombre específico» ocupa la celda
+nc-rp-autocompletar {
+  width: 100%;
+}
+
+.casilla-tabla {
+  accent-color: var(--sk-color-primary);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// `.action-on-cell`
+.accion {
+  cursor: pointer;
+  color: #00c83c;
+
+  &:hover {
+    text-decoration: underline;
+    color: var(--sk-color-primary-strong);
+  }
+}

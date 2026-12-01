@@ -1,0 +1,94 @@
+<nc-rp-modal [tamano]="tamano()" etiqueta="Recomendación profesional" (descartar)="cancelar()">
+  <div class="wizard-shell">
+    <div class="wizard-header">
+      <div class="encabezado">
+        <div>
+          <p class="titulo">Recomendación profesional</p>
+          <p class="subtitulo">Decreto 1239 de 2024 · CE 014 de 2025</p>
+        </div>
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="cancelar()">
+          <nc-rp-icono-asistente nombre="cerrar" />
+        </button>
+      </div>
+
+      <nc-rp-riel
+        [visibles]="estado.pasosVisibles()"
+        [actual]="estado.paso()"
+        [incompletos]="estado.incompletos()"
+        [clicables]="clicables()"
+        [intentoEnviar]="estado.intentoEnviar()"
+        (ir)="estado.irA($event)"
+      />
+    </div>
+
+    <div #area class="wizard-scroll-area">
+      <div class="wizard-body">
+        <fieldset class="solo-ver" [disabled]="estado.soloVer()">
+          <div class="wizard-step-body">
+            @switch (estado.paso()) {
+              @case (0) {
+                <nc-rp-paso-identificacion />
+              }
+              @case (1) {
+                <nc-rp-paso-encuesta />
+              }
+              @case (2) {
+                <nc-rp-paso-categorizacion />
+              }
+              @case (3) {
+                <nc-rp-paso-recomendacion />
+              }
+              @case (4) {
+                <nc-rp-paso-distribucion />
+              }
+            }
+          </div>
+        </fieldset>
+
+        @if (mostrarPendientes()) {
+          <div class="info-banner info-banner--danger">
+            <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-x" /></span>
+            <div class="info-banner__contenido">
+              <p class="info-banner__title">
+                Completa los campos obligatorios de este paso para continuar
+              </p>
+              <ul class="info-banner__text">
+                @for (error of estado.erroresDelPaso(); track $index) {
+                  <li>{{ error.mensaje }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="divisor"></div>
+
+    <nc-rp-pie
+      [total]="estado.pasosVisibles().length"
+      [posicion]="estado.posicion()"
+      [esPrimero]="estado.esPrimerPaso()"
+      [esUltimo]="estado.esUltimoPaso()"
+      [pasoCompleto]="estado.erroresDelPaso().length === 0"
+      [todoCompleto]="estado.errores().length === 0"
+      [soloVer]="estado.soloVer()"
+      (atras)="estado.retroceder()"
+      (continuar)="continuar()"
+      (guardar)="guardarBorrador()"
+      (finalizar)="finalizar()"
+    />
+  </div>
+</nc-rp-modal>
+
+@if (textosConfirmacion(); as t) {
+  <nc-rp-modal-aviso
+    icono="triangulo-alerta"
+    tipo="warning"
+    [titulo]="t.titulo"
+    [descripcion]="t.descripcion"
+    [acciones]="accionesConfirmacion()"
+    (accion)="responderConfirmacion($event)"
+    (cerrar)="responderConfirmacion('cerrar')"
+  />
+}

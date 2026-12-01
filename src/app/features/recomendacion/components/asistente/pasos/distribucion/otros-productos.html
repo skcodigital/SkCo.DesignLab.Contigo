@@ -1,0 +1,80 @@
+@if (!estado.bloqueada() && estado.alcance() !== 'fic') {
+  <section>
+    <p class="titulo">Otro</p>
+    <div class="filas">
+      @for (fila of estado.otros(); track $index; let i = $index) {
+        <div class="fila">
+          <input
+            type="text"
+            class="campo"
+            placeholder="Nombre del portafolio/producto"
+            [value]="fila.fundName"
+            (input)="cambiarOtro(i, { fundName: $any($event.target).value })"
+          />
+          @if (!estado.fastTrack()) {
+            <select
+              class="lista"
+              aria-label="Clasificación"
+              (change)="cambiarOtro(i, { classification: $any($event.target).value })"
+            >
+              <option value="" [selected]="!fila.classification">Clasificación…</option>
+              @for (c of clasificaciones; track c) {
+                <option [value]="c" [selected]="fila.classification === c">{{ c }}</option>
+              }
+            </select>
+          } @else {
+            <span class="insignia insignia--verde">Simple masivo</span>
+          }
+          @if (!estado.esPJ()) {
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              class="campo porcentaje"
+              placeholder="%"
+              [value]="fila.percentage"
+              (input)="cambiarOtro(i, { percentage: $any($event.target).value })"
+            />
+          } @else {
+            <span class="insignia insignia--azul">Se vincula</span>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
+
+@if (!estado.esPJ() && !estado.fastTrack() && !estado.bloqueada() && estado.alcance() !== 'fvp') {
+  <section>
+    <p class="titulo">Otro producto de Skandia Fiduciaria</p>
+    <p class="ayuda">
+      Para relacionar un producto administrado por Skandia Fiduciaria S.A. que no esté en el
+      listado. Se vincula por suscripción (sin porcentaje).
+    </p>
+    <div class="filas">
+      @for (fila of estado.otrosFic(); track $index; let i = $index) {
+        <div class="fila">
+          <input
+            type="text"
+            class="campo"
+            placeholder="Nombre del producto de Fiduciaria"
+            [value]="fila.fundName"
+            (input)="cambiarOtroFic(i, { fundName: $any($event.target).value })"
+          />
+          <select
+            class="lista"
+            aria-label="Clasificación"
+            (change)="cambiarOtroFic(i, { classification: $any($event.target).value })"
+          >
+            <option value="" [selected]="!fila.classification">Clasificación…</option>
+            @for (c of clasificaciones; track c) {
+              <option [value]="c" [selected]="fila.classification === c">{{ c }}</option>
+            }
+          </select>
+          <span class="insignia insignia--azul">Se vincula</span>
+        </div>
+      }
+    </div>
+  </section>
+}

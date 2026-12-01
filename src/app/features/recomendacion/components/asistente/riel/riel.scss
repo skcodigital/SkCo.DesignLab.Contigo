@@ -1,0 +1,123 @@
+// `.wizard-rail` del asistente de producción, con sus valores.
+
+.wizard-rail {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.wizard-rail__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 92px;
+  font-family: inherit;
+
+  &:focus-visible .wizard-rail__node {
+    outline: 2px solid var(--sk-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.wizard-rail__node {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border: 1.5px solid var(--rp-borde);
+  background-color: var(--sk-color-surface);
+  color: var(--sk-color-text-2);
+  transition: all 0.2s ease;
+}
+
+.wizard-rail__label {
+  font-family: var(--sk-font-body);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sk-color-text-2);
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.wizard-rail__connector {
+  flex: 1 0 16px;
+  min-width: 16px;
+  height: 1.5px;
+  background-color: var(--rp-borde);
+  margin-top: 16px;
+  transition: background-color 0.2s ease;
+
+  &.is-filled {
+    background-color: var(--sk-color-primary);
+  }
+}
+
+.wizard-rail__step.is-done .wizard-rail__node {
+  background-color: var(--sk-color-primary);
+  border-color: var(--sk-color-primary);
+  color: var(--sk-color-surface);
+  font-size: 15px;
+}
+
+.wizard-rail__step.is-done .wizard-rail__label {
+  color: var(--sk-color-primary);
+  font-weight: 600;
+}
+
+.wizard-rail__step.is-current .wizard-rail__node {
+  background-color: var(--sk-color-primary);
+  border-color: var(--sk-color-primary);
+  color: var(--sk-color-surface);
+  box-shadow: 0 0 0 4px var(--rp-verde-suave);
+}
+
+.wizard-rail__step.is-current .wizard-rail__label {
+  color: var(--rp-texto-fuerte);
+  font-weight: 700;
+}
+
+.wizard-rail__step.is-error .wizard-rail__node {
+  background-color: var(--rp-rojo-suave);
+  border-color: var(--rp-rojo);
+  color: var(--rp-rojo);
+  box-shadow: none;
+}
+
+.wizard-rail__step.is-error .wizard-rail__label {
+  color: var(--rp-rojo);
+  font-weight: 600;
+}
+
+.wizard-rail__step.is-locked {
+  cursor: not-allowed;
+
+  .wizard-rail__node {
+    background-color: var(--sk-color-surface-2);
+  }
+
+  .wizard-rail__label {
+    color: var(--sk-color-placeholder);
+  }
+}
+
+@media (max-width: 576px) {
+  .wizard-rail__step {
+    width: 44px;
+  }
+
+  .wizard-rail__label {
+    display: none;
+  }
+}

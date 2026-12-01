@@ -19,6 +19,7 @@ describe('pestañas de la ficha', () => {
   it('las pestañas sin contenido usan el panel vacío', () => {
     expect(panelDePestana('copiloto')).toBe('copiloto');
     expect(panelDePestana('productos')).toBe('productos');
+    expect(panelDePestana('recomendacion')).toBe('recomendacion');
     expect(panelDePestana('casos')).toBe('otros');
   });
 });

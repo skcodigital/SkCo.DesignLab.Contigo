@@ -1,0 +1,288 @@
+// Equivalencias de las clases globales que usa el asistente de producción: las de su `styles.scss` (copiadas con sus
+// valores), las de Bootstrap 5.3 que usa el marcado (form-control, form-select, badge…) y la tipografía del portal.
+// Los colores sin token que se repiten están en `:host` de `nc-rp-asistente` (`--rp-*`).
+// Uso: `@use '<ruta>/estilos/produccion' as prod;` y `@include prod.texto-cuerpo-2;`.
+
+// ── Tipografía (`title-h*`, `text-body-*`) ──
+@mixin titulo-h3 {
+  font-family: var(--sk-font-heading);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+@mixin titulo-h5 {
+  font-family: var(--sk-font-heading);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  vertical-align: middle;
+}
+
+@mixin titulo-h6 {
+  font-family: var(--sk-font-heading);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@mixin texto-cuerpo-2 {
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  vertical-align: middle;
+}
+
+@mixin texto-cuerpo-3 {
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+// ── Botones (`sk-btn-primary-filled` / `sk-btn-primary-outlined`) ──
+@mixin boton-base {
+  outline: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.5;
+  transition: all 0.3s ease;
+}
+
+@mixin boton-lleno {
+  @include boton-base;
+  background-color: var(--sk-color-primary);
+  border: 2px solid var(--sk-color-primary);
+  color: var(--sk-color-surface);
+
+  &:hover {
+    background-color: var(--sk-color-primary-strong);
+  }
+
+  &:active {
+    background-color: #009a2f;
+  }
+
+  &:disabled,
+  &:disabled:hover,
+  &:disabled:active {
+    background-color: var(--sk-color-border-3);
+    border-color: var(--sk-color-border-3);
+    color: var(--sk-color-text-2);
+    cursor: default;
+  }
+}
+
+@mixin boton-contorno {
+  @include boton-base;
+  border: 2px solid var(--sk-color-primary);
+  background-color: transparent;
+  color: var(--sk-color-primary);
+
+  &:hover {
+    background-color: #caf9cb;
+  }
+
+  &:active {
+    background-color: #5fed73;
+    border-color: var(--sk-color-primary-strong);
+  }
+
+  &:disabled,
+  &:disabled:hover,
+  &:disabled:active {
+    color: var(--sk-color-text-2);
+    background-color: transparent;
+    border-color: var(--sk-color-text-2);
+    cursor: default;
+  }
+}
+
+// `close-btn`
+@mixin boton-cerrar {
+  border: none;
+  background-color: transparent;
+  outline: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+  font-size: 16px;
+  display: inline-flex;
+}
+
+// ── Campos ──
+// Ícono de campo inválido y flecha de la lista de Bootstrap 5.3
+$icono-invalido: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+$flecha-lista: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+
+// `.form-control` de Bootstrap 5.3
+@mixin campo {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #212529;
+  background-color: var(--sk-color-surface);
+  background-clip: padding-box;
+  border: 1px solid var(--rp-borde);
+  border-radius: 0.375rem;
+  appearance: none;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+
+  &::placeholder {
+    color: rgba(33, 37, 41, 0.75);
+  }
+
+  &:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+
+  &:disabled {
+    background-color: #e9ecef;
+  }
+}
+
+// `.form-select` de Bootstrap 5.3
+@mixin lista {
+  @include campo;
+  padding-right: 2.25rem;
+  background-image: $flecha-lista;
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+}
+
+// `.sk-form-control .form-control` / `.form-select` (styles.scss de producción)
+@mixin campo-sk {
+  border-radius: 10px;
+  border: 1.5px solid var(--rp-borde);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  padding: 8px 12px;
+  color: var(--rp-texto-fuerte);
+
+  &:focus {
+    border-color: var(--sk-color-primary);
+    box-shadow: 0 0 0 3px var(--rp-verde-suave);
+  }
+
+  &[readonly],
+  &:disabled {
+    background-color: var(--sk-color-surface-2);
+    color: var(--sk-color-text-2);
+  }
+
+  &.invalido {
+    border-color: var(--rp-rojo);
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: $icono-invalido;
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+
+    &:focus {
+      border-color: var(--rp-rojo);
+      box-shadow: 0 0 0 3px var(--rp-rojo-suave);
+    }
+  }
+}
+
+// `.sk-form-control .form-select.is-invalid`: la flecha y el ícono juntos
+@mixin lista-sk-invalida {
+  &.invalido {
+    padding-right: 4.125rem;
+    background-image: $flecha-lista, $icono-invalido;
+    background-position:
+      right 0.75rem center,
+      center right 2.25rem;
+    background-size:
+      16px 12px,
+      calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+  }
+}
+
+// `.contigo-full-table-input` (campos dentro de la tabla compartida)
+@mixin campo-tabla {
+  width: 100%;
+  min-width: 60px;
+  border: 1.5px solid var(--rp-borde);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: var(--sk-font-body);
+  color: var(--rp-texto-fuerte);
+  text-align: inherit;
+  background-color: var(--sk-color-surface);
+
+  &:focus {
+    outline: none;
+    border-color: var(--sk-color-primary);
+    box-shadow: 0 0 0 2px var(--rp-verde-suave);
+  }
+
+  &:disabled {
+    background-color: var(--sk-color-surface-2);
+    color: var(--sk-color-text-2);
+  }
+}
+
+// `.sk-form-control .form-label`
+@mixin etiqueta-sk {
+  display: inline-block;
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-color-text-2);
+  margin-bottom: 4px;
+}
+
+// `.form-label` de Bootstrap 5.3
+@mixin etiqueta {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+// `.sk-form-control .invalid-feedback.d-block`
+@mixin error-campo {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  color: var(--rp-rojo);
+}
+
+// `.form-text`
+@mixin texto-ayuda {
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+}
+
+// `.badge` de Bootstrap 5.3 con `w-max-content`
+@mixin insignia {
+  display: inline-block;
+  width: max-content;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.375rem;
+}
+
+// `ul.ps-3`
+@mixin lista-vinetas {
+  padding-left: 1rem;
+}

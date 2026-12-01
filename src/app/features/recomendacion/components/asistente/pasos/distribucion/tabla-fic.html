@@ -1,0 +1,69 @@
+<div class="tabla-contenedor">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th scope="col" class="c-clase">
+          <div class="encabezado"><span>Clasificación</span></div>
+        </th>
+        <th scope="col" class="c-nombre">
+          <div class="encabezado"><span>Producto</span></div>
+        </th>
+        <th scope="col" class="c-renta">
+          <div class="encabezado"><span>Tipo de renta / plazo</span></div>
+        </th>
+        <th scope="col" class="c-especifico">
+          <div class="encabezado"><span>Nombre específico</span></div>
+        </th>
+        <th scope="col" class="c-vincular">
+          <div class="encabezado"><span>Vincular</span></div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of filas(); track fila.llave) {
+        <tr>
+          <td class="c-clase">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.clasificacion }}</p>
+            </div>
+          </td>
+          <td class="c-nombre">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.producto }}</p>
+            </div>
+          </td>
+          <td class="c-renta">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.tipoRenta || '-' }}</p>
+            </div>
+          </td>
+          <td class="c-especifico">
+            <div class="celda inicio" [class.oculta]="!fila.renovable">
+              @if (fila.renovable) {
+                <nc-rp-autocompletar
+                  variante="tabla"
+                  placeholder="Nombre específico del CAT"
+                  [valor]="fila.nombreEspecifico"
+                  [buscar]="buscador(fila.producto)"
+                  [deshabilitado]="!fila.vincular"
+                  (cambiar)="cambiarNombre(fila, $event)"
+                />
+              }
+            </div>
+          </td>
+          <td class="c-vincular">
+            <div class="celda">
+              <input
+                type="checkbox"
+                class="casilla-tabla"
+                [attr.aria-label]="'Vincular ' + fila.producto"
+                [checked]="fila.vincular"
+                (change)="marcar(fila, $any($event.target).checked)"
+              />
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

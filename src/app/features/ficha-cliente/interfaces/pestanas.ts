@@ -17,7 +17,7 @@ export interface PestanaFicha {
 }
 
 /** Panel que se pinta debajo de las pestañas: las que no tienen contenido muestran el panel vacío. */
-export type PanelFicha = 'copiloto' | 'productos' | 'otros';
+export type PanelFicha = 'copiloto' | 'productos' | 'recomendacion' | 'otros';
 
 export type PestanaProductoId =
   | 'comportamiento'

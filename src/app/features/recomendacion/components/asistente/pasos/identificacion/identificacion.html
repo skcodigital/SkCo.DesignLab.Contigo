@@ -1,0 +1,237 @@
+<div class="pila">
+  <section>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="usuario" /></span>
+      <p class="step-section-title__texto">Asesor</p>
+    </div>
+    <div class="fila">
+      <div class="col">
+        <label class="etiqueta" for="rp-advisor-name">Nombre del asesor *</label>
+        <input
+          id="rp-advisor-name"
+          type="text"
+          class="campo"
+          [class.invalido]="invalido('advisorName')"
+          [value]="id().advisorName"
+          [readOnly]="soloLectura('advisorName')"
+          (input)="cambiar('advisorName', $any($event.target).value)"
+        />
+        @if (invalido('advisorName')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-advisor-doc">Cédula del asesor *</label>
+        <input
+          #cedula
+          id="rp-advisor-doc"
+          type="text"
+          inputmode="numeric"
+          class="campo"
+          [class.invalido]="invalido('advisorDocNumber')"
+          [value]="id().advisorDocNumber"
+          [readOnly]="soloLectura('advisorDocNumber')"
+          (input)="cambiarDocumento('advisorDocNumber', cedula)"
+        />
+        @if (invalido('advisorDocNumber')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-advisor-quality">Calidad en la que actúa *</label>
+        <input
+          id="rp-advisor-quality"
+          type="text"
+          class="campo"
+          [value]="id().advisorQuality"
+          readonly
+        />
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-link-type">Tipo de vinculación con Skandia *</label>
+        <select
+          id="rp-link-type"
+          class="lista"
+          [class.invalido]="invalido('advisorLinkType')"
+          (change)="cambiar('advisorLinkType', $any($event.target).value)"
+        >
+          <option value="" [selected]="!id().advisorLinkType">Selecciona</option>
+          <option value="Agencia" [selected]="id().advisorLinkType === 'Agencia'">Agencia</option>
+          <option value="Canal interno" [selected]="id().advisorLinkType === 'Canal interno'">
+            Canal interno
+          </option>
+        </select>
+        @if (invalido('advisorLinkType')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-amv">Certificación profesional AMV / RNPMV *</label>
+        <select
+          id="rp-amv"
+          class="lista"
+          [class.invalido]="invalido('advisorAmvCertification')"
+          (change)="cambiar('advisorAmvCertification', $any($event.target).value)"
+        >
+          <option value="" [selected]="!id().advisorAmvCertification">Selecciona</option>
+          <option value="Vigente" [selected]="id().advisorAmvCertification === 'Vigente'">
+            Vigente
+          </option>
+          <option value="No Vigente" [selected]="id().advisorAmvCertification === 'No Vigente'">
+            No Vigente
+          </option>
+        </select>
+        @if (invalido('advisorAmvCertification')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        } @else if (id().advisorAmvCertification === 'No Vigente') {
+          <div class="ayuda-error">La certificación AMV debe estar vigente (Art. 2.40.1.1.1).</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-condition">Modalidad de la asesoría</label>
+        <input
+          id="rp-condition"
+          type="text"
+          class="campo"
+          [value]="id().advisoryCondition"
+          readonly
+        />
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="usuarios" /></span>
+      <p class="step-section-title__texto">Cliente</p>
+    </div>
+    <div class="fila">
+      <div class="col">
+        <label class="etiqueta" for="rp-doc-type">Tipo de identificación *</label>
+        <select
+          id="rp-doc-type"
+          class="lista"
+          [class.invalido]="invalido('clientDocType')"
+          [disabled]="soloLectura('clientDocType')"
+          (change)="cambiar('clientDocType', $any($event.target).value)"
+        >
+          <option value="" [selected]="!id().clientDocType">Selecciona</option>
+          @for (tipo of tipos; track tipo) {
+            <option [value]="tipo" [selected]="id().clientDocType === tipo">{{ tipo }}</option>
+          }
+        </select>
+        @if (invalido('clientDocType')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-doc-number">Número de identificación *</label>
+        <input
+          #documento
+          id="rp-doc-number"
+          type="text"
+          inputmode="numeric"
+          class="campo"
+          [class.invalido]="invalido('clientDocNumber')"
+          [value]="id().clientDocNumber"
+          [readOnly]="soloLectura('clientDocNumber')"
+          (input)="cambiarDocumento('clientDocNumber', documento)"
+        />
+        @if (invalido('clientDocNumber')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-first-name">{{
+          estado.esPJ() ? 'Razón social *' : 'Nombre o razón social *'
+        }}</label>
+        <input
+          id="rp-first-name"
+          type="text"
+          class="campo"
+          [class.invalido]="invalido('clientFirstName')"
+          [value]="id().clientFirstName"
+          [readOnly]="soloLectura('clientFirstName')"
+          (input)="cambiar('clientFirstName', $any($event.target).value)"
+        />
+        @if (invalido('clientFirstName')) {
+          <div class="error">{{ textos.obligatorio }}</div>
+        }
+      </div>
+      @if (!estado.esPJ()) {
+        <div class="col">
+          <label class="etiqueta" for="rp-last-name">Apellidos *</label>
+          <input
+            id="rp-last-name"
+            type="text"
+            class="campo"
+            [class.invalido]="invalido('clientLastName')"
+            [value]="id().clientLastName"
+            [readOnly]="soloLectura('clientLastName')"
+            (input)="cambiar('clientLastName', $any($event.target).value)"
+          />
+          @if (invalido('clientLastName')) {
+            <div class="error">{{ textos.obligatorio }}</div>
+          }
+        </div>
+      }
+      <div class="col">
+        <span class="etiqueta">Ciudad *</span>
+        <nc-rp-autocompletar
+          placeholder="Escribe para buscar un municipio…"
+          [valor]="id().city"
+          [buscar]="buscarCiudad"
+          [invalido]="invalido('city')"
+          (cambiar)="cambiar('city', $event)"
+          (desenfocar)="salirDeCiudad()"
+        />
+        @if (invalido('city')) {
+          <div class="error">Selecciona un municipio válido de la lista.</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-fill-date">Fecha de diligenciamiento *</label>
+        <input id="rp-fill-date" type="text" class="campo" [value]="fecha()" readonly />
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="sobre" /></span>
+      <p class="step-section-title__texto">Envío de la evidencia</p>
+    </div>
+    <div class="fila">
+      <div class="col">
+        <label class="etiqueta" for="rp-fp-email">Correo del Financial Planner (FP) *</label>
+        <input
+          id="rp-fp-email"
+          type="email"
+          class="campo"
+          [class.invalido]="invalido('fpEmail')"
+          [value]="id().fpEmail"
+          [readOnly]="soloLectura('fpEmail')"
+          (input)="cambiar('fpEmail', $any($event.target).value)"
+        />
+        @if (invalido('fpEmail')) {
+          <div class="error">{{ mensajeCorreo('fpEmail') }}</div>
+        }
+      </div>
+      <div class="col">
+        <label class="etiqueta" for="rp-client-email">Correo del cliente *</label>
+        <input
+          id="rp-client-email"
+          type="email"
+          class="campo"
+          [class.invalido]="invalido('clientEmail')"
+          [value]="id().clientEmail"
+          [readOnly]="soloLectura('clientEmail')"
+          (input)="cambiar('clientEmail', $any($event.target).value)"
+        />
+        @if (invalido('clientEmail')) {
+          <div class="error">{{ mensajeCorreo('clientEmail') }}</div>
+        }
+      </div>
+    </div>
+  </section>
+</div>

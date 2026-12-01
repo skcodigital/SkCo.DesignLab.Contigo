@@ -1,0 +1,39 @@
+<dialog
+  #dialogo
+  class="ventana"
+  [attr.aria-labelledby]="idTitulo"
+  (cancel)="$event.preventDefault()"
+  (close)="cerrar.emit()"
+>
+  <div class="dialogo">
+    <div class="contenido">
+      <div class="tarjeta">
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar.emit()">
+          <nc-rp-icono nombre="cerrar" />
+        </button>
+        <div
+          class="icono"
+          [class]="'tipo-' + tipo()"
+          [class.grande]="icono() === 'circulo-exclamacion'"
+        >
+          <nc-rp-icono [nombre]="icono()" />
+        </div>
+        <p class="titulo" [id]="idTitulo">{{ titulo() }}</p>
+        <p class="descripcion">{{ descripcion() }}</p>
+        @if (acciones().length > 0) {
+          <div class="acciones">
+            @for (a of acciones(); track a.id) {
+              <button
+                type="button"
+                [class]="a.tipo === 'primary' ? 'relleno' : 'contorno'"
+                (click)="accion.emit(a.id)"
+              >
+                <span class="etiqueta">{{ a.etiqueta }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</dialog>

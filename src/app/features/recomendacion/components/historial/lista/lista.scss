@@ -1,0 +1,186 @@
+@use '../../comunes/estilos/produccion' as prod;
+
+// `d-flex flex-column gap-3 w-100`
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+// `d-flex justify-content-between align-items-center history-header`
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  @media screen and (max-width: 559px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+// `p.title-h4.m-0`
+.titulo {
+  @include prod.titulo-h4;
+}
+
+// `d-flex align-items-center gap-2 history-filter`
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  @media screen and (max-width: 559px) {
+    width: 100%;
+
+    .periodo {
+      width: 100%;
+    }
+  }
+}
+
+// `select.period-select`
+.periodo {
+  @include prod.hereda-fuente;
+  box-shadow: 0px 0px 4px 0px #44444426;
+  padding: 8px 16px;
+  color: prod.$gris;
+  background-color: var(--sk-color-surface);
+  border-radius: 8px;
+  gap: 8px;
+  border: none;
+  outline: none;
+}
+
+// `d-flex flex-column gap-3 recomendations-container`
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  max-height: 70vh;
+  padding: 2px;
+}
+
+// `align-items-center d-flex gap-2 p-3 recommendation-item cursor-pointer`
+.tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  cursor: pointer;
+  background-color: var(--sk-color-surface);
+  transition: all 0.2s ease;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  box-shadow: prod.$sombra-caja;
+
+  &.seleccionada,
+  &:hover {
+    border-color: prod.$verde;
+    box-shadow: 0px 0px 4px 0px #44444426;
+    background-color: #ecfdf3;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+// `span.icon-file-lines.doc-icon`
+.tarjeta__doc {
+  color: prod.$gris;
+  font-size: 16px;
+}
+
+// `span.icon-Chevron-right-solid.chevron-icon`
+.tarjeta__chevron {
+  color: prod.$verde;
+}
+
+// `d-flex flex-column gap-1 w-100`
+.tarjeta__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+// `p.fw-semibold.m-0.text-body-2`
+.tarjeta__titulo {
+  @include prod.texto-cuerpo-2;
+  font-weight: 600;
+}
+
+// `p.m-0.text-dark-grey-sk.text-body-3`
+.tarjeta__folio {
+  @include prod.texto-cuerpo-3;
+  color: prod.$gris-oscuro;
+}
+
+// `d-flex gap-1`
+.tarjeta__etiquetas {
+  display: flex;
+  gap: 4px;
+}
+
+// `span.chip.w-max-content.text-body-3.chip-*`
+.etiqueta {
+  @include prod.texto-cuerpo-3;
+  width: max-content;
+  padding: 4px 8px;
+  border-radius: 32px;
+  color: prod.$gris;
+
+  &--success {
+    background-color: #caf9cb;
+  }
+
+  &--warning {
+    background-color: var(--sk-color-warning-light); // #fff3e0
+  }
+
+  &--info {
+    background-color: var(--sk-color-info-light); // #ebf4ff
+  }
+
+  &--teal {
+    background-color: #ccfdf2;
+  }
+
+  &--danger {
+    background-color: #fff5f4;
+  }
+
+  &--gray {
+    background-color: var(--sk-color-surface-3); // #f7f7f7
+  }
+}
+
+// `button.link-btn-green.mt-2`
+.regresar {
+  @include prod.hereda-fuente;
+  background: none;
+  border: none;
+  color: prod.$verde;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+// `sk-btn-primary-filled w-100 new-recommendation-btn` (ficha, debajo del historial)
+.nueva {
+  @include prod.boton-nueva;
+  width: 100%;
+}

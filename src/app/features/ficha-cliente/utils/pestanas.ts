@@ -9,7 +9,7 @@ export function normalizarPestana(valor: string | null | undefined): PestanaFich
 
 /** Las pestañas sin contenido propio comparten el panel vacío "en construcción". */
 export function panelDePestana(id: PestanaFichaId): PanelFicha {
-  return id === 'copiloto' || id === 'productos' ? id : 'otros';
+  return id === 'copiloto' || id === 'productos' || id === 'recomendacion' ? id : 'otros';
 }
 
 /** Convierte el query param `?tipo=` de la ficha del producto (por defecto, Multifund). */

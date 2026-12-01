@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { RUTAS } from '@core/constants/rutas';
 import { UiStore } from '@core/state/ui.store';
 import { injectMediaQuery } from '@core/utils/media-query';
+import { RpHistorial } from '@features/recomendacion/components/historial/historial';
 import { CopilotoPanel } from '@features/asesoria-pro/components/copiloto-panel/copiloto-panel';
 import { FichaTabs } from '@features/ficha-cliente/components/ficha-tabs/ficha-tabs';
 import { ProductosPanel } from '@features/ficha-cliente/components/productos-panel/productos-panel';
@@ -27,7 +28,7 @@ import { normalizarPestana } from '@features/ficha-cliente/utils/pestanas';
 /** Ficha del cliente: saldos, pestañas y el panel de la pestaña activa (`/ficha?tab=…`). */
 @Component({
   selector: 'nc-ficha-page',
-  imports: [SaldosResumen, FichaTabs, ProductosPanel, CopilotoPanel],
+  imports: [SaldosResumen, FichaTabs, ProductosPanel, CopilotoPanel, RpHistorial],
   templateUrl: './ficha-page.html',
   styleUrl: './ficha-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,61 @@
+<div class="encabezado">
+  <p class="titulo">Historial de recomendaciones</p>
+  @if (hayHistorial()) {
+    <div class="filtro">
+      <select
+        id="recommendationPeriod"
+        class="periodo"
+        aria-label="Filtrar por periodo"
+        (change)="alCambiarPeriodo($event)"
+      >
+        @for (o of opciones; track o.id) {
+          <option [value]="o.id" [selected]="o.id === periodo()">{{ o.etiqueta }}</option>
+        }
+      </select>
+    </div>
+  }
+</div>
+
+<div class="tarjetas">
+  @for (f of filas(); track f.id) {
+    <div
+      class="tarjeta"
+      role="button"
+      tabindex="0"
+      [class.seleccionada]="f.id === seleccionadaId()"
+      [attr.aria-pressed]="f.id === seleccionadaId()"
+      (click)="seleccionar.emit(f.id)"
+      (keydown.enter)="alTeclear($event, f.id)"
+      (keydown.space)="alTeclear($event, f.id)"
+    >
+      <nc-rp-icono class="tarjeta__doc" nombre="archivo" />
+      <div class="tarjeta__datos">
+        <p class="tarjeta__titulo">{{ f.titulo }}</p>
+        <p class="tarjeta__folio">Folio {{ f.folio }}</p>
+        <div class="tarjeta__etiquetas">
+          <span class="etiqueta" [class]="'etiqueta--' + f.estado.color">{{ f.estado.texto }}</span>
+          <span class="etiqueta" [class]="'etiqueta--' + f.decision.color">{{
+            f.decision.texto
+          }}</span>
+        </div>
+      </div>
+      <nc-rp-icono class="tarjeta__chevron" nombre="chevron-derecha" />
+    </div>
+  }
+</div>
+
+@if (vista() === 'asesor') {
+  @if (!items().length) {
+    <nc-rp-vacio [titulo]="tituloSinResultados()" texto="Por favor intenta de nuevo.">
+      <button type="button" class="regresar" (click)="limpiarBusqueda.emit()">
+        <nc-rp-icono nombre="chevron-izquierda" />
+        Regresar
+      </button>
+    </nc-rp-vacio>
+  }
+} @else {
+  <button type="button" class="nueva" (click)="nueva.emit()">
+    <nc-rp-icono nombre="mas" />
+    Nueva recomendación
+  </button>
+}

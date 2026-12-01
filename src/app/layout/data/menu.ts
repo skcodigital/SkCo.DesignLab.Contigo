@@ -6,6 +6,7 @@ export type SeccionMenu = 'f-afil' | 'f-com' | 'f-ope';
 /** Enlaces del submenú que ya tienen vista en el laboratorio; los demás no navegan. */
 export const RUTAS_MENU: Readonly<Partial<Record<string, string>>> = {
   Monitor: `/${RUTAS.monitor}`,
+  'Recomendación profesional 🏆': `/${RUTAS.recomendacion}`,
 };
 
 export interface SubmenuMenu {

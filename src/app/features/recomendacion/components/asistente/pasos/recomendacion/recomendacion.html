@@ -1,0 +1,144 @@
+<div class="pila">
+  @if (!estado.esPJ()) {
+    <section>
+      <div class="step-section-title">
+        <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="calendario" /></span>
+        <p class="step-section-title__texto">Plazo de la inversión</p>
+      </div>
+      <div class="chips">
+        @for (plazo of plazos; track plazo.id) {
+          <label class="sk-chip" [class.is-selected]="estado.plazo() === plazo.id">
+            <input
+              type="radio"
+              name="rp-plazo"
+              [checked]="estado.plazo() === plazo.id"
+              (change)="elegirPlazo(plazo.id)"
+            />
+            <span class="sk-chip__title">{{ plazo.etiqueta }}</span>
+          </label>
+        }
+      </div>
+    </section>
+
+    <section #seccionObjetivo>
+      <div class="step-section-title">
+        <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="medalla" /></span>
+        <p class="step-section-title__texto">Objetivo de la inversión</p>
+      </div>
+      <div class="opciones">
+        @for (objetivo of objetivos; track objetivo.id) {
+          <label class="choice-card" [class.is-selected]="estado.objetivo() === objetivo.id">
+            <input
+              type="radio"
+              name="rp-objetivo"
+              [checked]="estado.objetivo() === objetivo.id"
+              (change)="elegirObjetivo(objetivo.id)"
+            />
+            <div>
+              <p class="choice-card__title">{{ objetivo.etiqueta }}</p>
+              <p class="choice-card__desc">{{ objetivo.descripcion }}</p>
+            </div>
+          </label>
+        }
+      </div>
+    </section>
+
+    @if (estado.mezcla()) {
+      <div class="mezcla">
+        <div class="result-panel">
+          <div class="result-panel__item ancho">
+            <span class="result-panel__label">Mezcla sugerida</span>
+            <span class="result-panel__value">{{ estado.mezcla() }}</span>
+            <div class="tabla">
+              <nc-rp-tabla-mezcla [filas]="composicion()" />
+            </div>
+            <p class="nota">{{ notaInvested }}</p>
+          </div>
+        </div>
+        <div class="info-banner info-banner--plain">
+          <div class="info-banner__contenido">
+            <p class="info-banner__title">{{ legal.comoSeAsigna.title }}</p>
+            <p class="info-banner__text con-saltos">{{ legal.comoSeAsigna.body }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <section>
+      <div class="step-section-title">
+        <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="medalla" /></span>
+        <p class="step-section-title__texto">
+          Oferta recomendada · {{ estado.tipoEmpresa() }} / {{ estado.perfil() }}
+        </p>
+      </div>
+      @if (estado.oferta(); as oferta) {
+        <div class="result-panel oferta">
+          @if (oferta.principal.length) {
+            <p class="linea-oferta"><b>Producto principal:</b> {{ oferta.principal.join(', ') }}</p>
+          }
+          @if (oferta.complementaria.length) {
+            <p class="linea-oferta">
+              <b>Complementaria:</b> {{ oferta.complementaria.join(', ') }}
+            </p>
+          }
+          @if (oferta.siempreDisponible.length) {
+            <p class="linea-oferta">
+              <b>Siempre disponible:</b> {{ oferta.siempreDisponible.join(', ') }}
+            </p>
+          }
+          <p class="texto-oferta con-saltos">{{ textoOferta() }}</p>
+        </div>
+      } @else {
+        <div class="info-banner info-banner--warning">
+          <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+          <p class="info-banner__text">
+            Completa la encuesta de perfil para ver la oferta recomendada.
+          </p>
+        </div>
+      }
+    </section>
+  }
+
+  <section #seccionDecision>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="circulo-check" /></span>
+      <p class="step-section-title__texto">Decisión del cliente</p>
+    </div>
+    <div class="decisiones">
+      <label class="choice-card" [class.is-selected]="estado.decision() === 'accepted'">
+        <input
+          type="radio"
+          name="rp-decision"
+          [checked]="estado.decision() === 'accepted'"
+          (change)="decidir('accepted')"
+        />
+        <div>
+          <p class="choice-card__title">Sí, acepto la recomendación</p>
+          <p class="choice-card__desc">
+            La distribución se carga con los porcentajes de la mezcla y no se modifica.
+          </p>
+        </div>
+      </label>
+      <label class="choice-card" [class.is-selected]="estado.decision() === 'rejected'">
+        <input
+          type="radio"
+          name="rp-decision"
+          [checked]="estado.decision() === 'rejected'"
+          (change)="decidir('rejected')"
+        />
+        <div>
+          <p class="choice-card__title">Me aparto de la recomendación</p>
+          <p class="choice-card__desc">
+            El cliente elige libremente su propia distribución en el paso siguiente.
+          </p>
+        </div>
+      </label>
+    </div>
+    @if (estado.decision() === 'rejected') {
+      <div class="info-banner info-banner--warning aviso-decision">
+        <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+        <p class="info-banner__text con-saltos">{{ legal.disclaimer }}</p>
+      </div>
+    }
+  </section>
+</div>

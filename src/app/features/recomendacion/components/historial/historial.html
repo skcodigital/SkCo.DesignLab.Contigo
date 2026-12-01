@@ -1,0 +1,111 @@
+<div class="cuerpo">
+  @if (!esAsesor() && !historial().length) {
+    <!-- Ficha sin ninguna recomendación: solo este bloque, sin aviso, encabezado ni detalle -->
+    <nc-rp-vacio
+      titulo="Este cliente aún no tiene recomendaciones registradas."
+      texto="Cuando exista al menos 1 aparecerá en el historial."
+    >
+      <button type="button" class="nueva nueva--vacio" (click)="nueva()">
+        <nc-rp-icono nombre="mas" />
+        Nueva recomendación
+      </button>
+    </nc-rp-vacio>
+  } @else {
+    <div class="aviso">
+      <span class="aviso__icono"><nc-rp-icono nombre="circulo-exclamacion" /></span>
+      @if (esAsesor()) {
+        <div>
+          <p class="aviso__titulo">
+            En esta sección podrás realizar el proceso para CLIENTES NUEVOS.
+          </p>
+          <p class="aviso__texto">
+            Para tus clientes actuales por favor dirígete a: Ficha Cliente &gt; Recomendación
+            profesional
+          </p>
+        </div>
+      } @else {
+        <div>
+          <p class="aviso__titulo">
+            Encontrarás las recomendaciones que has creado junto con tu cliente, no las que ya están
+            radicadas en afiliaciones.
+          </p>
+          <p class="aviso__texto">Estamos trabajando para traerte pronto esta información.</p>
+        </div>
+      }
+    </div>
+
+    @if (esAsesor() && !historial().length) {
+      <nc-rp-portada (nueva)="nueva()" />
+    } @else {
+      @if (esAsesor()) {
+        <div class="busqueda">
+          <div class="buscador">
+            <nc-rp-icono class="buscador__icono" nombre="buscar" />
+            <input
+              type="text"
+              class="buscador__campo"
+              placeholder="Busca por nombre o documento"
+              aria-label="Busca por nombre o documento"
+              [value]="termino()"
+              (input)="alBuscar($event)"
+            />
+          </div>
+          <button type="button" class="nueva" (click)="nueva()">
+            <nc-rp-icono nombre="mas" />
+            Nueva recomendación
+          </button>
+        </div>
+      }
+
+      <div class="columnas">
+        <nc-rp-lista
+          [vista]="vista()"
+          [items]="visibles()"
+          [hayHistorial]="historial().length > 0"
+          [periodo]="periodo()"
+          [termino]="termino()"
+          [seleccionadaId]="seleccionadaId()"
+          (cambiarPeriodo)="periodo.set($event)"
+          (seleccionar)="seleccionadaId.set($event)"
+          (limpiarBusqueda)="termino.set('')"
+          (nueva)="nueva()"
+        />
+        @if (seleccionada(); as r) {
+          <nc-rp-detalle
+            [recomendacion]="r"
+            [vista]="vista()"
+            [descargando]="descargando()"
+            [enviando]="enviando()"
+            (ver)="ver()"
+            (editar)="editar(r.id)"
+            (eliminar)="pedirEliminar(r)"
+            (descargar)="descargar()"
+            (enviar)="enviar()"
+          />
+        } @else {
+          <nc-mon-sin-datos
+            class="sin-seleccion"
+            titulo="Seleccione recomendación"
+            descripcion="Selecciona una recomendación del historial para ver el detalle."
+          />
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (apertura(); as a) {
+  <nc-rp-asistente [apertura]="a" [vista]="vista()" (cerrar)="alCerrarAsistente()" />
+}
+
+@if (porEliminar(); as r) {
+  <nc-rp-modal-aviso
+    [titulo]="textos.eliminar.titulo"
+    [descripcion]="textos.eliminar.descripcion(r.folio)"
+    icono="triangulo-alerta"
+    tipo="warning"
+    [acciones]="accionesEliminar"
+    (accion)="alResponderEliminar($event)"
+    (cerrar)="porEliminar.set(null)"
+  />
+}

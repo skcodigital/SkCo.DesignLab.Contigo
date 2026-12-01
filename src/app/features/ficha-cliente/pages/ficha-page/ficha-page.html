@@ -19,6 +19,12 @@
       <nc-productos-panel [categorias]="categorias" [oculto]="store.saldosOcultos()" (abrirProducto)="abrirProducto($event)" />
     </section>
   }
+  @case ('recomendacion') {
+    <!-- Recomendación profesional del cliente (feature recomendacion, la misma de /recomendacion en modo cliente) -->
+    <section class="panel panel-rp" id="p-recomendacion" data-panel-id="recomendacion">
+      <nc-rp-historial vista="cliente" />
+    </section>
+  }
   @default {
     <section class="panel panel-vacio" id="p-otros" data-panel-id="otros">
       <p>Contenido de esta pestaña en construcción.</p>
