@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, startWith } from 'rxjs';
 import { MQ_MOBILE } from '@core/constants/breakpoints';
 import { RUTAS } from '@core/constants/rutas';
 import { injectMediaQuery } from '@core/utils/media-query';
@@ -31,6 +33,16 @@ export class Sidebar {
   protected readonly asesor = ASESOR;
   protected readonly rutaInicio = `/${RUTAS.inicio}`;
   protected readonly rutaMonitor = `/${RUTAS.monitor}`;
+  /** Vistas del menú Comercial (p. ej. Simuladores): se marca Comercial en lugar de Inicio. */
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly enComercial = computed(() => this.url().startsWith(`/${RUTAS.simuladores}`));
 
   constructor() {
     // Al pasar a escritorio se cierra el menú móvil (y viceversa con el drawer).

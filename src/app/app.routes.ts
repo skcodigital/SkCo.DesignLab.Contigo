@@ -34,6 +34,18 @@ export const routes: Routes = [
           import('@features/radiografia/pages/radiografia-page/radiografia-page').then((m) => m.RadiografiaPage),
       },
       {
+        path: RUTAS.simuladores,
+        title: 'Simuladores · Portal Contigo',
+        loadComponent: () =>
+          import('@features/simuladores/pages/simuladores-page/simuladores-page').then((m) => m.SimuladoresPage),
+      },
+      {
+        path: RUTAS.simuladorConsolidacion,
+        title: 'Consolidación de deuda · Simuladores · Portal Contigo',
+        loadComponent: () =>
+          import('@features/simuladores/pages/consolidacion-page/consolidacion-page').then((m) => m.ConsolidacionPage),
+      },
+      {
         path: RUTAS.monitor,
         title: 'Monitor Contigo · Portal Contigo',
         loadComponent: () =>

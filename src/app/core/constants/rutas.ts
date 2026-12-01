@@ -12,6 +12,9 @@ export const RUTAS = {
    * la del cliente es la pestaña «Recomendación Prof.» de la ficha.
    */
   recomendacion: 'recomendacion',
+  /** Simuladores: desde el menú Comercial → Simuladores. */
+  simuladores: 'simuladores',
+  simuladorConsolidacion: 'simuladores/consolidacion-deuda',
 } as const;
 
 /** Vista que se reabre al volver a la app en la misma sesión (sessionStorage `nc-vista`). */

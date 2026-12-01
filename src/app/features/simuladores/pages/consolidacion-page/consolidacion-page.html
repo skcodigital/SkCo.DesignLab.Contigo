@@ -1,0 +1,141 @@
+<section class="cd" aria-labelledby="cd-t">
+  <nav class="cd-migas" aria-label="Ruta">
+    <a [routerLink]="rutaSimuladores" class="cd-atras">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 18l-6-6 6-6" /></svg>
+      Simuladores
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="cd-migas-actual" aria-current="page">Consolidación de deuda</span>
+  </nav>
+
+  <header class="cd-cab">
+    <h1 id="cd-t" tabindex="-1">Simulador de Consolidación de deuda</h1>
+    <p>Compara las deudas actuales de tu cliente contra un crédito único en Skandia y muestra la diferencia en intereses y en cuota. Cambia cualquier valor y el resultado se actualiza al instante.</p>
+  </header>
+
+  <!-- Deudas actuales -->
+  <section class="cd-card" aria-labelledby="cd-deudas-t">
+    <div class="cd-card-cab">
+      <h2 id="cd-deudas-t">Deudas actuales del cliente</h2>
+      <p>Registra cada deuda vigente. Usa la tasa E.A. y el plazo en meses tal como figuran en el extracto o pagaré de tu cliente. Los resultados se recalculan solos.</p>
+    </div>
+
+    <table class="cd-tabla">
+      <thead>
+        <tr>
+          <th scope="col">Nombre de la deuda</th>
+          <th scope="col">Monto</th>
+          <th scope="col">Tasa E.A.</th>
+          <th scope="col">Plazo (meses)</th>
+          <th scope="col" class="num">% del total</th>
+          <th scope="col" class="num">Cuota mensual</th>
+          <th scope="col" class="num">Intereses totales</th>
+          <th scope="col"><span class="sr">Eliminar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of filas(); track d.id; let i = $index) {
+          <tr>
+            <td data-l="Nombre de la deuda">
+              <input [id]="'cd-nombre-' + d.id" class="cd-in" type="text" [value]="d.nombre" placeholder="Ej.: Banco" [attr.aria-label]="'Nombre de la deuda ' + (i + 1)" (input)="cambiar(d.id, 'nombre', $event)" />
+            </td>
+            <td data-l="Monto">
+              <input class="cd-in" type="text" inputmode="numeric" [value]="d.monto ? pesos(d.monto) : ''" placeholder="$ 0" [attr.aria-label]="'Monto de ' + (d.nombre || 'la deuda ' + (i + 1))" (input)="cambiar(d.id, 'monto', $event)" />
+            </td>
+            <td data-l="Tasa E.A.">
+              <span class="cd-in cd-in-suf">
+                <input type="text" inputmode="decimal" [value]="tasaTexto(d.tasa)" placeholder="0" [attr.aria-label]="'Tasa E.A. de ' + (d.nombre || 'la deuda ' + (i + 1)) + ', en porcentaje'" (input)="cambiar(d.id, 'tasa', $event)" />
+                <span aria-hidden="true">%</span>
+              </span>
+            </td>
+            <td data-l="Plazo (meses)">
+              <input class="cd-in" type="text" inputmode="numeric" [value]="d.plazo || ''" placeholder="0" [attr.aria-label]="'Plazo en meses de ' + (d.nombre || 'la deuda ' + (i + 1))" (input)="cambiar(d.id, 'plazo', $event)" />
+            </td>
+            <td data-l="% del total" class="num cd-parte">{{ d.parte }}</td>
+            <td data-l="Cuota mensual" class="num cd-fuerte">{{ d.cuota }}</td>
+            <td data-l="Intereses totales" class="num cd-fuerte">{{ d.intereses }}</td>
+            <td class="cd-acc">
+              <button type="button" class="cd-borrar" [disabled]="filas().length === 1" [attr.aria-label]="'Eliminar ' + (d.nombre || 'la deuda ' + (i + 1))" (click)="eliminar(d.id)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <button type="button" class="cd-agregar" (click)="agregar()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Agregar deuda
+    </button>
+
+    <dl class="cd-resumen">
+      <div><dt>Monto total</dt><dd>{{ pesos(resumen().montoTotal) }}</dd></div>
+      <div><dt>Tasa E.A. ponderada</dt><dd>{{ porcentaje(resumen().tasaPonderada, 2) }}</dd></div>
+      <div><dt>Plazo promedio</dt><dd>{{ entero(resumen().plazoPromedio) }} m</dd></div>
+      <div><dt>Cuota total</dt><dd>{{ pesos(resumen().cuotaTotal) }}</dd></div>
+      <div><dt>Intereses totales</dt><dd>{{ pesos(resumen().interesesTotales) }}</dd></div>
+    </dl>
+
+    <details class="cd-ayuda">
+      <summary>
+        ¿Qué tasa uso: E.A. o mensual?
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <p>Usa la tasa efectiva anual (E.A.) que aparece en el extracto o pagaré. Si tu cliente solo tiene la tasa mensual vencida (M.V.), conviértela así: E.A. = (1 + tasa mensual)<sup>12</sup> − 1. Por ejemplo, 2% mensual equivale a 26,82% E.A.</p>
+    </details>
+  </section>
+
+  <!-- Escenario Skandia -->
+  <section class="cd-card" aria-labelledby="cd-esc-t">
+    <div class="cd-card-cab">
+      <h2 id="cd-esc-t">Escenario consolidado en Skandia</h2>
+      <p>Simula un crédito único (Crédito Impulso) por el monto total de las deudas actuales. Cambia cualquier valor y el resultado de abajo se actualiza al instante.</p>
+    </div>
+    <div class="cd-campo">
+      <p class="cd-campo-tit">
+        <label for="cd-tasa-sk">Tasa E.A. Skandia:</label>&ngsp;
+        <span id="cd-tasa-sk-ayuda">
+          <a href="https://www.skandia.co/fiduciaria/skandia-fondos-de-inversion-colectiva/perfil-agresivo/fcp-skandia-alternativo-credito-impulso/credito-impulso" target="_blank" rel="noopener">Consulta la tasa aquí<span class="sr"> (abre en otra pestaña)</span></a>
+        </span>
+      </p>
+      <span class="cd-in cd-in-suf cd-in-sk">
+        <input id="cd-tasa-sk" type="text" inputmode="decimal" [value]="tasaTexto(tasaSkandia())" placeholder="0" aria-describedby="cd-tasa-sk-ayuda" (input)="cambiarTasaSkandia($event)" />
+        <span aria-hidden="true">%</span>
+      </span>
+    </div>
+    <div class="cd-info" role="note">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 11v6M12 7.5v.01" /></svg>
+      <p>El crédito único toma el monto total de las deudas y el plazo promedio de estas —no un plazo fijo— porque la mayoría de los clientes hace varios ciclos de renovación. Como Crédito Impulso tiene periodicidad anual, si tu cliente renueva por un plazo igual, paga los intereses causados al final de cada año.</p>
+    </div>
+  </section>
+
+  <!-- Términos y condiciones (la modal remite a este texto al final de la página) -->
+  <section class="cd-terminos" aria-labelledby="cd-ter-t">
+    <h2 id="cd-ter-t">Términos y condiciones</h2>
+    <p class="cd-ter-sub">Ejemplo comparativo — condiciones de deuda actuales versus préstamo con Skandia</p>
+    <ol>
+      @for (c of condiciones; track $index) {
+        <li>{{ c }}</li>
+      }
+    </ol>
+  </section>
+</section>
+
+@if (avisoAbierto()) {
+  <div class="cd-velo" (keydown)="retenerFoco($event)">
+    <div class="cd-modal" role="dialog" aria-modal="true" aria-labelledby="cd-mod-t" aria-describedby="cd-mod-d">
+      <h2 id="cd-mod-t">Antes de simular, ten en cuenta</h2>
+      <div id="cd-mod-d" class="cd-mod-txt">
+        <p class="cd-mod-sub">Ejemplo comparativo — condiciones de deuda actuales versus préstamo con Skandia</p>
+        <ol>
+          @for (c of condiciones; track $index) {
+            <li>{{ c }}</li>
+          }
+        </ol>
+        <p>Puedes consultar el texto completo de los términos y condiciones en cualquier momento al final de la página. Al continuar, confirmas que los entiendes y los aceptas.</p>
+      </div>
+      <button #entendido type="button" class="cd-entendido" (click)="cerrarAviso()">Entendido</button>
+    </div>
+  </div>
+}

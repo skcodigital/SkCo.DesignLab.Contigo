@@ -7,6 +7,7 @@ export type SeccionMenu = 'f-afil' | 'f-com' | 'f-ope';
 export const RUTAS_MENU: Readonly<Partial<Record<string, string>>> = {
   Monitor: `/${RUTAS.monitor}`,
   'Recomendación profesional 🏆': `/${RUTAS.recomendacion}`,
+  'Simuladores 📊': `/${RUTAS.simuladores}`,
 };
 
 export interface SubmenuMenu {
@@ -24,16 +25,15 @@ export const SUBMENUS: Readonly<Record<SeccionMenu, SubmenuMenu>> = {
   'f-com': {
     id: 'f-com',
     titulo: 'Comercial',
+    // Como en staging de Contigo
     enlaces: [
-      'Comisiones Skandia Vida',
       'Herramientas',
       'One seguros',
-      'Comisiones',
-      'Simuladores',
       'Contenidos',
       'Carrera de los mejores',
       'Portafolios admisibles Sk Créditos',
       'Comisiones 💫',
+      'Simuladores 📊',
     ],
   },
   'f-ope': { id: 'f-ope', titulo: 'Operativo', enlaces: ['Herramientas', 'Monitor', 'Tutoriales'] },

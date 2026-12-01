@@ -16,7 +16,7 @@
   </div>
   <ul>
     <li>
-      <a class="item on" aria-current="page" [routerLink]="rutaInicio">
+      <a class="item" [class.on]="!enComercial()" [attr.aria-current]="enComercial() ? null : 'page'" [routerLink]="rutaInicio">
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" /></svg>Inicio
       </a>
     </li>
@@ -43,7 +43,7 @@
       </a>
     </li>
     <li [class.m-open]="movil() && nav.subMovil() === 'f-com'">
-      <button type="button" class="item" aria-haspopup="true" [class.open]="abierto('f-com')" [attr.aria-expanded]="abierto('f-com')" (click)="submenu('f-com')">
+      <button type="button" class="item" aria-haspopup="true" [class.on]="enComercial()" [class.open]="abierto('f-com')" [attr.aria-expanded]="abierto('f-com')" (click)="submenu('f-com')">
         <svg class="ico ico-fill ico-26" viewBox="0 0 32 32" aria-hidden="true"><path d="M24.25 9.8125C25.7539 9.8125 27 11.0586 27 12.5625V23.5625C27 25.1094 25.7539 26.3125 24.25 26.3125H7.75C6.20312 26.3125 5 25.1094 5 23.5625V12.5625C5 11.0586 6.20312 9.8125 7.75 9.8125H10.5V8.4375C10.5 6.93359 11.7031 5.6875 13.25 5.6875H18.75C20.2539 5.6875 21.5 6.93359 21.5 8.4375V9.8125H24.25ZM13.25 7.75C12.8633 7.75 12.5625 8.09375 12.5625 8.4375V9.8125H19.4375V8.4375C19.4375 8.09375 19.0938 7.75 18.75 7.75H13.25ZM7.75 11.875C7.36328 11.875 7.0625 12.2188 7.0625 12.5625V16.6875H24.9375V12.5625C24.9375 12.2188 24.5938 11.875 24.25 11.875H7.75ZM24.25 24.25C24.5938 24.25 24.9375 23.9492 24.9375 23.5625V18.75H18.75V19.4375C18.75 20.2109 18.1055 20.8125 17.375 20.8125H14.625C13.8516 20.8125 13.25 20.2109 13.25 19.4375V18.75H7.0625V23.5625C7.0625 23.9492 7.36328 24.25 7.75 24.25H24.25Z" /></svg>Comercial
       </button>
       @if (movil()) {
