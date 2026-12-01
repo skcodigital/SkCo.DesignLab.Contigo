@@ -1,0 +1,28 @@
+@use '../../estilos/tabla';
+
+// `widthColumns: ['8%', '14%', '30%', '20%', '28%']`
+.c-pct {
+  width: 8%;
+}
+
+.c-clase {
+  width: 14%;
+}
+
+.c-nombre {
+  width: 30%;
+}
+
+.c-renta {
+  width: 20%;
+}
+
+.c-especifico {
+  width: 28%;
+}
+
+// `customColumnStyle` con la distribución bloqueada: % en verde y negrilla
+.fija {
+  color: var(--sk-color-primary);
+  font-weight: 700;
+}

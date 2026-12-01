@@ -1,0 +1,64 @@
+// «Otro» y «Otro producto de Skandia Fiduciaria»: filas `d-flex gap-2 align-items-center` con `form-control`,
+// `form-select` (180px) y el % (100px) de Bootstrap 5.3, e insignias `badge` de los colores de producción.
+@use '../../estilos/produccion' as prod;
+
+// Cada sección es un hijo más de la columna del paso
+:host {
+  display: contents;
+}
+
+// `p.title-h5.bold.mb-2`
+.titulo {
+  @include prod.titulo-h5;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+// `p.text-body-3.text-grey-sk.mb-2`
+.ayuda {
+  @include prod.texto-cuerpo-3;
+  color: var(--sk-color-placeholder);
+  margin-bottom: 0.5rem;
+}
+
+// `d-flex flex-column gap-2`
+.filas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fila {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.campo {
+  @include prod.campo;
+}
+
+.lista {
+  @include prod.lista;
+  max-width: 180px;
+}
+
+.porcentaje {
+  max-width: 100px;
+}
+
+.insignia {
+  @include prod.insignia;
+
+  // `bg-success-sk text-success-sk`
+  &--verde {
+    background-color: var(--rp-verde-suave);
+    color: var(--sk-color-primary);
+  }
+
+  // `bg-info-sk text-info-sk`
+  &--azul {
+    background-color: var(--sk-color-info-light);
+    color: var(--sk-color-info);
+  }
+}

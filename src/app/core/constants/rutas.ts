@@ -7,6 +7,11 @@ export const RUTAS = {
   radiografia: 'radiografia',
   /** Monitor Contigo: `/monitor` (desde el menú Operativo) y `/ficha/monitor` (el del cliente, desde Productos). */
   monitor: 'monitor',
+  /**
+   * Recomendación profesional: `/recomendacion` (la del asesor, desde Afiliaciones → «Recomendación profesional 🏆»);
+   * la del cliente es la pestaña «Recomendación Prof.» de la ficha.
+   */
+  recomendacion: 'recomendacion',
 } as const;
 
 /** Vista que se reabre al volver a la app en la misma sesión (sessionStorage `nc-vista`). */
@@ -14,4 +19,5 @@ export type VistaGuardada =
   | typeof RUTAS.inicio
   | typeof RUTAS.ficha
   | typeof RUTAS.radiografia
-  | typeof RUTAS.monitor;
+  | typeof RUTAS.monitor
+  | typeof RUTAS.recomendacion;

@@ -30,6 +30,7 @@ visual que se lleva a producción. Cómo correrlo, el despliegue y la estructura
 | `shared/components/descartar-mision-modal`               | La misma especificación en la pestaña y en el widget del Home              |
 | `features/monitor`: Monitor del cliente (`/ficha/monitor`) | `SkCo.Monitor.Contigo.Angular` (Azure DevOps). Brief: [docs/MONITOR.md](docs/MONITOR.md) |
 | `features/monitor`: Monitor exterior (`/monitor`)        | `SkCo.MonitorExterior.Contigo.Angular` (Azure DevOps)                       |
+| `features/recomendacion`: Recomendación profesional (pestaña de la ficha y `/recomendacion`) | `SkCo.ProfessionalRecommendation.Contigo.Angular` (Azure DevOps). Brief: [docs/RECOMENDACION.md](docs/RECOMENDACION.md) |
 | `features/ficha-cliente`, `features/login`, `features/radiografia` | Fuera de Planeación Pro: los equipos dueños de esos módulos en Contigo |
 
 1. Diseño cierra el ajuste en `laboratory`, se revisa en Pages y pasa a `main` por PR.

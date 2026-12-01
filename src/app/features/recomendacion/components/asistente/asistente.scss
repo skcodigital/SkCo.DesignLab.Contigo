@@ -1,0 +1,96 @@
+// El marco del asistente de producción: encabezado con el riel, área con scroll para el paso y pie.
+@use './estilos/produccion' as prod;
+@use './estilos/avisos';
+
+// Cuerpo del portal y colores sin token que se repiten en el asistente (los heredan los pasos)
+:host {
+  display: block;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--sk-color-text);
+
+  --rp-borde: #dee2e6;
+  --rp-texto-fuerte: #3f3f3f;
+  --rp-verde-suave: #ecfdf3;
+  --rp-verde-borde: #cbefd5;
+  --rp-verde-fondo: #f6fbf7;
+  --rp-rojo: #e03430;
+  --rp-rojo-suave: #fff5f4;
+}
+
+// `w-100 d-flex flex-column wizard-shell`
+.wizard-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(88vh, 900px);
+}
+
+// `wizard-header d-flex flex-column gap-3`
+.wizard-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 16px 24px;
+  flex-shrink: 0;
+}
+
+// `d-flex justify-content-between align-items-start`
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+// `p.title-h3.bold.mb-0`
+.titulo {
+  @include prod.titulo-h3;
+  font-weight: 700;
+}
+
+// `p.text-body-3.text-grey-sk.mb-0`
+.subtitulo {
+  @include prod.texto-cuerpo-3;
+  color: var(--sk-color-placeholder);
+}
+
+.cerrar {
+  @include prod.boton-cerrar;
+  padding: 1px 6px;
+}
+
+.wizard-scroll-area {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// `wizard-body d-flex flex-column gap-3`
+.wizard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 24px;
+}
+
+// El fieldset del modo «Ver» no se ve como fieldset
+.solo-ver {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.wizard-step-body {
+  min-height: 40vh;
+}
+
+// `horizontal-divider` (sin color en producción: un espacio de 2px)
+.divisor {
+  width: 100%;
+  border-radius: 15px;
+  height: 2px;
+  flex-shrink: 0;
+}

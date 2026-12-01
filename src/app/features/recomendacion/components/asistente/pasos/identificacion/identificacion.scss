@@ -1,0 +1,60 @@
+// Paso 1: `d-flex flex-column gap-4 sk-form-control` con filas `row g-3` de columnas `col-md-4`.
+@use '../../estilos/produccion' as prod;
+@use '../../estilos/tarjetas';
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// `.row.g-3`
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: -1rem;
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+}
+
+// `.col-md-4`
+.col {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .col {
+    flex: 0 0 auto;
+    width: 33.33333333%;
+  }
+}
+
+.etiqueta {
+  @include prod.etiqueta-sk;
+}
+
+.campo {
+  @include prod.campo;
+  @include prod.campo-sk;
+}
+
+.lista {
+  @include prod.lista;
+  @include prod.campo-sk;
+  @include prod.lista-sk-invalida;
+}
+
+.error {
+  @include prod.error-campo;
+}
+
+// `form-text text-error-sk`
+.ayuda-error {
+  @include prod.texto-ayuda;
+  color: var(--rp-rojo);
+}

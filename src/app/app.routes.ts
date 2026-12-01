@@ -41,6 +41,14 @@ export const routes: Routes = [
             (m) => m.MonitorExteriorPage,
           ),
       },
+      {
+        path: RUTAS.recomendacion,
+        title: 'Recomendación profesional · Portal Contigo',
+        loadComponent: () =>
+          import('@features/recomendacion/pages/recomendacion-page/recomendacion-page').then(
+            (m) => m.RecomendacionPage,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

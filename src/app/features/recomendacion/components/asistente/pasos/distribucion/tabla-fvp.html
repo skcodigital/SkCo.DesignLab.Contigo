@@ -1,0 +1,76 @@
+<div class="tabla-contenedor">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th scope="col" class="c-pct">
+          <div class="encabezado"><span>%</span></div>
+        </th>
+        <th scope="col" class="c-clase">
+          <div class="encabezado"><span>Clasificación</span></div>
+        </th>
+        <th scope="col" class="c-nombre">
+          <div class="encabezado"><span>Portafolio</span></div>
+        </th>
+        <th scope="col" class="c-renta">
+          <div class="encabezado"><span>Tipo de renta / plazo</span></div>
+        </th>
+        <th scope="col" class="c-especifico">
+          <div class="encabezado"><span>Nombre específico</span></div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of filas(); track fila.llave) {
+        <tr>
+          <td class="c-pct">
+            <div class="celda" [class.fija]="estado.bloqueada()">
+              @if (estado.bloqueada()) {
+                <p class="celda__texto">{{ porcentajeFijo(fila.porcentaje) }}</p>
+              } @else {
+                <input
+                  type="number"
+                  class="campo-tabla"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  [attr.aria-label]="'Porcentaje de ' + fila.portafolio"
+                  [value]="fila.porcentaje"
+                  (input)="cambiarPorcentaje(fila, $any($event.target).value)"
+                />
+              }
+            </div>
+          </td>
+          <td class="c-clase">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.clasificacion || '-' }}</p>
+            </div>
+          </td>
+          <td class="c-nombre">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.portafolio }}</p>
+            </div>
+          </td>
+          <td class="c-renta">
+            <div class="celda inicio">
+              <p class="celda__texto">{{ fila.tipoRenta || '-' }}</p>
+            </div>
+          </td>
+          <td class="c-especifico">
+            <div class="celda inicio" [class.oculta]="!fila.renovable">
+              @if (fila.renovable) {
+                <nc-rp-autocompletar
+                  variante="tabla"
+                  placeholder="Nombre específico del CAT"
+                  [valor]="fila.nombreEspecifico"
+                  [buscar]="buscador(fila.portafolio)"
+                  [deshabilitado]="!conPorcentaje(fila)"
+                  (cambiar)="cambiarNombre(fila, $event)"
+                />
+              }
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

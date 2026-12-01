@@ -1,0 +1,38 @@
+import { TestBed } from '@angular/core/testing';
+import { decisionDe, nombreClienteDe, RecomendacionStore } from './recomendacion.store';
+
+describe('RecomendacionStore', () => {
+  let store: RecomendacionStore;
+  beforeEach(() => (store = TestBed.inject(RecomendacionStore)));
+
+  it('la ficha ve las del cliente y el menú las de futuros clientes', () => {
+    expect(store.historial('cliente').every((r) => r.clienteSkandia)).toBe(true);
+    expect(store.historial('cliente').length).toBeGreaterThan(0);
+    expect(store.historial('asesor').every((r) => !r.clienteSkandia)).toBe(true);
+  });
+
+  it('crea un borrador, guarda sus pasos y lo finaliza', () => {
+    const r = store.crear('asesor', 'PN', {});
+    expect(store.detalle(r.id)?.estado).toBe('Borrador');
+    store.guardar(r.id, { survey: { surveyAnswers: {}, riskProfile: 'Moderado' } });
+    expect(store.detalle(r.id)?.respuestas.survey?.riskProfile).toBe('Moderado');
+    store.finalizar(r.id);
+    expect(store.detalle(r.id)?.estado).toBe('Finalizada');
+    // Una finalizada ya no se edita ni se elimina
+    store.guardar(r.id, { survey: null });
+    expect(store.detalle(r.id)?.respuestas.survey).not.toBeNull();
+    expect(store.eliminar(r.id)).toBe(false);
+  });
+
+  it('solo un borrador se elimina', () => {
+    const borrador = store.historial('cliente').find((r) => r.estado === 'Borrador')!;
+    expect(store.eliminar(borrador.id)).toBe(true);
+    expect(store.detalle(borrador.id)).toBeNull();
+  });
+
+  it('decisión y nombre del cliente', () => {
+    const r = store.historial('cliente').find((x) => x.estado === 'Finalizada')!;
+    expect(decisionDe(r)).toBe('Aceptada');
+    expect(nombreClienteDe(r)).toBe('Óscar Camilo Hernández Ramírez');
+  });
+});

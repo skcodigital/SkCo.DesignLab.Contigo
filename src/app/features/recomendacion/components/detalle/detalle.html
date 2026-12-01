@@ -1,0 +1,100 @@
+@let d = datos();
+@if (vista() === 'asesor' && d.nombreCliente) {
+  <p class="titulo">{{ d.nombreCliente }}</p>
+}
+<div class="cabecera">
+  <p class="titulo">Detalles</p>
+  <div class="acciones">
+    <button
+      type="button"
+      class="boton-icono"
+      title="Ver"
+      ncMonTooltip="Ver toda la recomendación"
+      (click)="ver.emit()"
+    >
+      <nc-rp-icono nombre="ojo" />
+    </button>
+    @if (d.esBorrador) {
+      <button
+        type="button"
+        class="boton-icono"
+        title="Editar"
+        ncMonTooltip="Editar borrador"
+        (click)="editar.emit()"
+      >
+        <nc-rp-icono nombre="editar" />
+      </button>
+      <button
+        type="button"
+        class="boton-icono"
+        title="Eliminar"
+        ncMonTooltip="Eliminar borrador"
+        (click)="eliminar.emit()"
+      >
+        <nc-rp-icono nombre="papelera" />
+      </button>
+    }
+    <span class="folio">Folio {{ d.folio }}</span>
+  </div>
+</div>
+
+<div class="campos">
+  <div>
+    <p class="campo__etiqueta">Fecha de creación</p>
+    <p class="campo__valor">{{ d.fechaCreacion }}</p>
+  </div>
+  <div>
+    <p class="campo__etiqueta">Resultado</p>
+    <p class="campo__valor">{{ d.resultado }}</p>
+  </div>
+  <div>
+    <p class="campo__etiqueta">Perfil de inversionista</p>
+    <p class="campo__valor">{{ d.perfil }}</p>
+  </div>
+  <div>
+    <p class="campo__etiqueta">Categoría del inversionista</p>
+    <p class="campo__valor">{{ d.categoria }}</p>
+  </div>
+  <div>
+    <p class="campo__etiqueta">Mezcla sugerida</p>
+    <p class="campo__valor">{{ d.mezcla }}</p>
+  </div>
+</div>
+
+<p class="titulo titulo--seccion">Distribución de la inversión</p>
+<nc-rp-distribucion [distribucion]="recomendacion().respuestas.distribution" />
+
+<div class="caja-pdf">
+  <p class="caja-pdf__titulo">Recomendación profesional</p>
+  <div class="caja-pdf__botones">
+    <button
+      type="button"
+      class="boton-icono"
+      title="Descargar"
+      ncMonTooltip="Descargar"
+      [disabled]="descargando() || d.esBorrador"
+      (click)="descargar.emit()"
+    >
+      <nc-rp-icono nombre="descargar" />
+    </button>
+    <button
+      type="button"
+      class="boton-icono"
+      title="Próximamente"
+      ncMonTooltip="¡Disponible pronto!"
+      disabled
+    >
+      <nc-rp-icono nombre="whatsapp" />
+    </button>
+    <button
+      type="button"
+      class="boton-icono"
+      title="Enviar por correo"
+      ncMonTooltip="Enviar por correo"
+      [disabled]="enviando() || d.esBorrador"
+      (click)="enviar.emit()"
+    >
+      <nc-rp-icono nombre="sobre" />
+    </button>
+  </div>
+</div>

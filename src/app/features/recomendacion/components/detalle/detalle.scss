@@ -1,0 +1,113 @@
+@use '../comunes/estilos/produccion' as prod;
+
+// `.d-flex.flex-column.w-100.gap-3.details-box`
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--sk-color-surface-2); // #fafafa
+  border-radius: 16px;
+}
+
+// `p.title-h4`
+.titulo {
+  @include prod.titulo-h4;
+
+  // `p.title-h4.m-0.mt-3`
+  &--seccion {
+    margin-top: 16px;
+  }
+}
+
+// `align-items-start d-flex flex-column-reverse flex-sm-row gap-4 justify-content-between`
+.cabecera {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+@media (min-width: 576px) {
+  .cabecera {
+    flex-direction: row;
+  }
+}
+
+// `d-flex align-items-center gap-2`
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// `.icon-btn`
+.boton-icono {
+  @include prod.boton-icono;
+  @include prod.hereda-fuente;
+
+  // El glifo de la fuente de íconos ocupa el alto de la línea dentro del botón
+  nc-rp-icono {
+    height: 1.5em;
+  }
+}
+
+// `chip w-max-content folio-chip`
+.folio {
+  width: max-content;
+  background-color: var(--sk-color-info-light); // #ebf4ff
+  color: prod.$gris;
+  font-weight: 500;
+  border-radius: 32px;
+  padding: 8px;
+  font-size: 12px;
+}
+
+// `.detail-fields-grid`
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+
+  @media screen and (max-width: 559px) {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+// `p.detail-label.m-0`
+.campo__etiqueta {
+  color: prod.$gris-oscuro;
+  font-size: 12px;
+}
+
+// `p.text-body-2.detail-value.bold.m-0`
+.campo__valor {
+  @include prod.texto-cuerpo-2;
+  color: prod.$gris;
+  font-weight: 700;
+}
+
+// `d-flex justify-content-between align-items-center distribution-box mt-3`
+.caja-pdf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--sk-color-surface);
+  border-radius: 16px;
+  box-shadow: prod.$sombra-caja;
+}
+
+// `p.title-h6.bold.m-0`
+.caja-pdf__titulo {
+  @include prod.titulo-h6;
+  font-weight: 700;
+}
+
+// `div.d-flex`
+.caja-pdf__botones {
+  display: flex;
+}

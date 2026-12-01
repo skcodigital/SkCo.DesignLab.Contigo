@@ -34,6 +34,20 @@
   }
 }
 
+// Recomendación profesional: el módulo maneja su propio layout (una sola columna)
+.panel-rp {
+  display: block;
+}
+// Móvil: como los demás paneles, solo como pantalla aparte
+@media (max-width: 600px) {
+  .panel-rp {
+    display: none;
+  }
+  :host-context(.m-detalle) .panel-rp {
+    display: block;
+  }
+}
+
 // Pestañas sin contenido todavía
 .panel-vacio {
   display: flex;
