@@ -1,6 +1,7 @@
 @use '../styles/controles';
 @use '../styles/datos';
 @use '../styles/etapa';
+@use '../styles/esqueleto';
 
 $v: ':host-context(#jm-velo)';
 
@@ -177,3 +178,6 @@ $v: ':host-context(#jm-velo)';
   .jw-ct-saldos{flex-direction:column;align-items:stretch;gap:8px}
   .jw-ct-saldos .jw-ct-tags{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;padding-top:0}
 }
+
+// Línea de la fuente pegada a las cifras (Simulación de Skandia · fecha efectiva…)
+.jw-ct nc-linea-fuente{margin-top:-6px}

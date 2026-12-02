@@ -183,6 +183,26 @@ export const TEXTOS_DETALLE = {
   estimadoIbc: 'estimado con el IBC',
 } as const;
 
+/** Simulación de Skandia del retiro: línea de la fuente, plazos, aportes que cumplen pronto y registro de las cifras. */
+export const TEXTOS_SIMULACION = {
+  simulando: 'Simulando con Skandia…',
+  deSkandia: (fecha: string) => `Simulación de Skandia · fecha efectiva ${fecha}`,
+  noRespondio: 'Estimado: la simulación de Skandia no respondió',
+  cumplido: 'Cumplido',
+  meses: (n: number) => (n === 1 ? '1 mes' : `${n} meses`),
+  dias: (n: number) => (n === 1 ? '1 día' : `${n} días`),
+  saleDelContrato: (capital: string, rendimientos: string) =>
+    `Sale del contrato: capital ${capital} y rendimientos ${rendimientos}`,
+  pronto: 'Aportes que cumplen pronto',
+  prontoBeneficio: (fecha: string, plazo: string, contingente: string) =>
+    `Al aporte del ${fecha} le faltan ${plazo} para el beneficio tributario. Retención contingente de este aporte en el retiro: ${contingente}.`,
+  prontoPermanencia: (fecha: string, plazo: string) =>
+    `Al aporte del ${fecha} le faltan ${plazo} para la permanencia de capital más seguro.`,
+  cifrasDelRetiro: 'Cifras del retiro',
+  cifrasSkandia: (fecha: string) => `Simulación de Skandia, fecha efectiva ${fecha}`,
+  cifrasEstimado: 'Estimado',
+} as const;
+
 /** Etiquetas que arman las etapas Opciones y Acuerdo. */
 export const TEXTOS_OPCIONES_ACUERDO = {
   rentaria: (meses: number) => (meses === 1 ? 'Rentaría en 1 mes' : `Rentaría en ${meses} meses`),

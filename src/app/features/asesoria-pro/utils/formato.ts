@@ -55,6 +55,11 @@ export function fechaCorta(d: Date): string {
   return d.getDate() + ' ' + MESES_CORTOS[d.getMonth()];
 }
 
+/** `2 dic 2026`: el formato corto de la app, con el año y sin depender del navegador. */
+export function fechaConAnio(d: Date): string {
+  return fechaCorta(d) + ' ' + d.getFullYear();
+}
+
 /** Millones abreviados para líneas secundarias: 118175577 → «$118,2 M». */
 export function millones(n: number): string {
   return '$' + (n / 1e6).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M';

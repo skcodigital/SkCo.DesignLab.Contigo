@@ -9,8 +9,10 @@
     <span class="jw-o3-top"><input type="radio" name="jw-pref" [value]="tipo()" [checked]="st().pref === tipo()" [disabled]="ro()" (change)="elegir()" /><h4>{{ titulo() }}</h4></span>
     <div class="jw-o3-cuerpo">
       <!-- Narrativa como una cuenta (igual que la ficha de Situación): Recibe + Descuentos de hoy = Valor total del retiro -->
-      <dl>
-        <div class="jw-o3-recibe"><dt>Recibe</dt><dd>{{ pesos(k().R) }}</dd></div>
+      <!-- Mientras llega la simulación de Skandia, las cifras van en esqueleto -->
+      @let esq = cargando();
+      <dl [attr.aria-busy]="esq">
+        <div class="jw-o3-recibe"><dt>Recibe</dt><dd>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(k().R) }} }</dd></div>
         <!-- Desglose plegable: «+ Descuentos de hoy» abre y cierra el detalle (no cambia la opción elegida) -->
         <div class="jw-o3-desc">
           <dt>
@@ -18,15 +20,20 @@
               + Descuentos de hoy<svg ncIcono="chev"></svg>
             </button>
           </dt>
-          <dd>{{ pesos(k().D - k().R) }}</dd>
+          <dd>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(k().D - k().R) }} }</dd>
         </div>
-        @if (verDesc()) {
+        @if (verDesc() && !esq) {
           <div class="jw-o3-det" [id]="'jw-desc-' + tipo()"><dt>Retención contingente</dt><dd>{{ pesos(k().rcA) }}</dd></div>
           <div class="jw-o3-det"><dt>Retención sobre rendimientos</dt><dd>{{ pesos(k().rrA) }}</dd></div>
+          @if (k().com > 0.5) {
+            <div class="jw-o3-det"><dt>Comisión por retiro</dt><dd>{{ pesos(k().com) }}</dd></div>
+          }
           <div class="jw-o3-det"><dt>4×1000</dt><dd>{{ pesos(k().g) }}</dd></div>
         }
-        <div class="tot"><dt>= Valor total del retiro</dt><dd>{{ pesos(k().D) }}</dd></div>
+        <div class="tot"><dt>= Valor total del retiro</dt><dd>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(k().D) }} }</dd></div>
       </dl>
+      <!-- Fuente de las cifras, debajo de ellas -->
+      <nc-linea-fuente class="jw-o3-fuente" [fuente]="fuente()" />
       <button type="button" class="jw-link jw-ro-ok jw-o3-detalle" (click)="verCalculo($event)"><svg ncIcono="panel"></svg>Ver cálculo</button>
       <!-- Lo que no se descuenta del retiro (renta exenta, posible impuesto, permanencia): va aparte, sin título -->
       <dl>
@@ -49,6 +56,8 @@
           <div><dt>Cobro por permanencia<small>capital más seguro · estimado · lo deja de recibir, no se descuenta</small></dt><dd>{{ pesos(k().perm) }}</dd></div>
         }
       </dl>
+      <!-- Precauciones: aportes del retiro que cumplen el beneficio tributario o la permanencia en 6 meses o menos -->
+      <nc-aportes-pronto [lista]="pronto()" />
       @if (faltan() > 0.5) {
         <p class="jw-o3-nota">No alcanza: faltan <b>{{ pesos(faltan()) }}</b></p>
       }

@@ -25,7 +25,9 @@ import {
 } from '../interfaces/calculo';
 import { Contrato } from '../interfaces/contrato';
 import { EstadoConversacion, Motivo, SimCredito } from '../interfaces/conversacion';
+import { EstadoSimulacion, SimulacionOficial } from '../interfaces/simulacion';
 import { deIso, iso, masDias, pesos } from './formato';
+import { claveSimulacion, conOficial } from './simulacion';
 
 type St = EstadoConversacion;
 
@@ -46,7 +48,7 @@ export function calc(c: Contrato, R: number, e: boolean): Calculo {
     }
     const g = Math.round(R * 0.004);
     D = R + g;
-    return { R, D, g, rcA: 0, rrA: 0, cubre, ex: D, sr: 0, cc: 0 };
+    return { R, D, g, rcA: 0, rrA: 0, com: 0, cubre, ex: D, sr: 0, cc: 0 };
   }
   const base = c.ex + c.sr;
   let cubre = true;
@@ -76,13 +78,39 @@ export function calc(c: Contrato, R: number, e: boolean): Calculo {
   const ex = Math.min(D, c.ex);
   const sr = Math.min(D - ex, c.sr);
   const cc = Math.max(0, D - ex - sr);
-  return { R, D, g, rcA, rrA, cubre, ex, sr, cc };
+  return { R, D, g, rcA, rrA, com: 0, cubre, ex, sr, cc };
+}
+
+/**
+ * Estado de la simulación de Skandia del retiro de `c` por lo que necesita el cliente; null si no aplica (condición
+ * especial, otro producto o sin monto) o si no se pidió.
+ */
+export function estadoOficialDe(st: St, c: Contrato): EstadoSimulacion | null {
+  if (esp(st) || !c.simulacion || !(st.monto > 0)) return null;
+  return st.oficiales?.[claveSimulacion(c.id, st.monto)] ?? null;
+}
+
+function oficialDe(st: St, c: Contrato): SimulacionOficial | null {
+  const e = estadoOficialDe(st, c);
+  return e?.estado === 'ok' ? e.datos : null;
+}
+
+/** Simulaciones que faltan pedir: una por contrato que cubre lo que necesita (sin condición especial). */
+export function pedidosSimulacion(st: St): { clave: string; contrato: Contrato; valor: number }[] {
+  const R = st.monto || 0;
+  if (esp(st) || !(R > 0)) return [];
+  return CONTRATOS.filter((c) => c.simulacion && !st.oficiales?.[claveSimulacion(c.id, R)] && calc(c, R, false).cubre).map(
+    (c) => ({ clave: claveSimulacion(c.id, R), contrato: c, valor: R }),
+  );
 }
 
 /** Retiro por el monto que necesita (o el total disponible) con el posible impuesto. */
 export function retiro(st: St, c: Contrato, total = false): Retiro {
   const e = esp(st);
-  const k = calc(c, total ? Infinity : st.monto || 0, e);
+  const est = calc(c, total ? Infinity : st.monto || 0, e);
+  // Por lo que necesita, con la simulación de Skandia sus cifras reemplazan las del estimado (el retiro total sigue estimado)
+  const o = !total && est.cubre ? oficialDe(st, c) : null;
+  const k = o ? conOficial(est, o) : est;
   const exacto = !total && !e && k.cubre && st.monto === MONTO_REFERENCIA;
   const imp = e ? 0 : exacto && c.impExacto ? c.impExacto : Math.round(c.imp * Math.max(0, k.D - k.ex));
   const noEx = e ? 0 : Math.max(0, k.D - k.ex);
@@ -98,18 +126,28 @@ export function retiro(st: St, c: Contrato, total = false): Retiro {
   };
 }
 
-/** Fichas de contrato: primero las que cubren (menor descuento), luego las que no (mayor disponible). */
+/**
+ * Fichas de contrato: primero las que cubren (menor descuento), luego las que no (mayor disponible). Las cifras son las
+ * de la simulación de Skandia si ya llegó; el orden se calcula con ellas cuando todas las simulaciones terminaron.
+ */
 export function ordenFichas(st: St): Ficha[] {
   const R = st.monto || 0;
   const e = esp(st);
   const f = CONTRATOS.map((c) => {
-    const k = calc(c, R, e);
-    return { c, k, desc: k.D - k.R + (c.perm ? Math.round((c.perm * k.R) / MONTO_REFERENCIA) : 0) };
+    const est = calc(c, R, e);
+    const o = est.cubre ? oficialDe(st, c) : null;
+    const k = o ? conOficial(est, o) : est;
+    const perm = c.perm ? Math.round((c.perm * k.R) / MONTO_REFERENCIA) : 0;
+    return { c, k, desc: k.D - k.R + perm, descEst: est.D - est.R + perm, estado: estadoOficialDe(st, c) };
   });
+  // Mientras alguna simulación carga, el orden es el del estimado (las fichas no se mueven hasta que terminan)
+  const cargando = f.some((x) => x.estado?.estado === 'cargando');
+  const desc = (x: (typeof f)[number]): number => (cargando ? x.descEst : x.desc);
   return f
     .filter((x) => x.k.cubre)
-    .sort((a, b) => a.desc - b.desc)
-    .concat(f.filter((x) => !x.k.cubre).sort((a, b) => b.c.disp - a.c.disp));
+    .sort((a, b) => desc(a) - desc(b))
+    .concat(f.filter((x) => !x.k.cubre).sort((a, b) => b.c.disp - a.c.disp))
+    .map(({ c, k, desc: d, estado }) => ({ c, k, desc: d, estado }));
 }
 
 export const ctId = (st: St): string => st.ctConf || st.ctMarc || ordenFichas(st)[0].c.id;

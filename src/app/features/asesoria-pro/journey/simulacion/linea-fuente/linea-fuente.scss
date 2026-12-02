@@ -1,0 +1,12 @@
+// Línea de la fuente de las cifras (simulación de Skandia, cargando o estimado)
+$v: ':host-context(#jm-velo)';
+
+:host{display:block}
+// Sin línea no ocupa lugar (tampoco el espacio entre bloques de la ficha o la caja)
+:host(.vacia){display:none}
+.jw-fuente{display:flex;align-items:flex-start;gap:6px;margin:0;font-size:12px;line-height:16px;color:var(--sk-color-text-3)}
+.jw-fuente.ok{color:var(--sk-color-text-2)}
+.jw-fuente svg{flex:none;margin-top:1px;color:var(--sk-color-primary-dark)}
+#{$v} .jw-fuente{color:var(--tx3)}
+#{$v} .jw-fuente.ok{color:var(--tx2)}
+#{$v} .jw-fuente svg{color:var(--sk-color-primary)}

@@ -1,10 +1,12 @@
 import { AGENDA_NOM, DEC_NOM, PROXIMOS_PASOS, TEXTOS } from '../constants/textos';
 import { Cajas, Credito } from '../interfaces/calculo';
 import { Decision, EstadoConversacion } from '../interfaces/conversacion';
+import { RegistroCifras } from '../interfaces/simulacion';
 import { nombreContrato } from '../data/contratos.mock';
 import { agendada, cuandoAgenda } from './agenda';
-import { elegibles } from './calculos';
+import { cajas, elegibles } from './calculos';
 import { fLarga, pesos } from './formato';
+import { registroCifras } from './simulacion';
 
 type St = EstadoConversacion;
 
@@ -17,6 +19,16 @@ export function saleDe(d: Decision, v: Cajas): number | null {
   if (d === 'total') return v.kt.D;
   if (d === 'credito' || d === 'noretira') return 0;
   return null;
+}
+
+/**
+ * Cifras del retiro decidido para el registro del cierre (null si la decisión no es un retiro). Solo el retiro por lo
+ * que necesita puede traer las de la simulación de Skandia; el total y la combinación quedan estimados.
+ */
+export function cifrasDecision(st: St): RegistroCifras | null {
+  if (!esRetiro(st.dec)) return null;
+  const v = cajas(st);
+  return registroCifras(st.dec === 'retiro' ? v.k : st.dec === 'combo' ? (v.cb?.kt ?? v.kt) : v.kt);
 }
 
 /** Decisiones que se ofrecen en Acuerdo, en el orden del prototipo. */

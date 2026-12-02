@@ -81,8 +81,8 @@
             </ul>
           }
         </div>
-        <dl class="jw-ct-res">
-          <div><dt>Recibe</dt><dd>{{ f.recibe }}</dd></div>
+        <dl class="jw-ct-res" [attr.aria-busy]="f.cargando">
+          <div><dt>Recibe</dt><dd>@if (f.cargando) { <span class="jw-esq"></span> } @else { {{ f.recibe }} }</dd></div>
           <div>
             <dt>
               Descuentos
@@ -91,10 +91,12 @@
                 <span class="jw-tip-txt" role="tooltip" [id]="'jw-tip-' + f.c.id">{{ textoDescuentos }}</span>
               </span>
             </dt>
-            <dd>{{ f.descuentos }}</dd>
+            <dd>@if (f.cargando) { <span class="jw-esq"></span> } @else { {{ f.descuentos }} }</dd>
           </div>
-          <div class="jw-ct-tot"><dt>Valor total del retiro</dt><dd>{{ f.total }}</dd></div>
+          <div class="jw-ct-tot"><dt>Valor total del retiro</dt><dd>@if (f.cargando) { <span class="jw-esq"></span> } @else { {{ f.total }} }</dd></div>
         </dl>
+        <!-- Fuente de las cifras: «Simulando con Skandia…», la simulación con su fecha efectiva o el estimado si no respondió -->
+        <nc-linea-fuente [fuente]="f.fuente" />
         <button type="button" class="jw-link jw-ro-ok" [attr.aria-label]="'Ver detalle de ' + (f.c.nom || 'contrato ' + f.c.num)" (click)="verDetalle($event, f.c.id)">Ver detalle</button>
         <!-- CTA secundario: elige la ficha (igual que el radio); elegida → «Seleccionada» -->
         <button type="button" class="jw-btn jw-btn--sec jw-sel-cta" [class.on]="f.marcado" [attr.aria-pressed]="f.marcado" [disabled]="ro()" (click)="$event.preventDefault(); marcar(f.c.id)">
