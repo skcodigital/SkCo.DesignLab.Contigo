@@ -7,7 +7,6 @@ export const TEXTOS = {
     completada: 'Esta misión ya está completada. Su acuerdo quedó registrado en la ficha del cliente.',
     descartada: (nombre: string) => `Descartaste la misión de ${nombre}. Registramos el motivo.`,
     todasLasMisiones: 'La sección general de Planeación Pro está en diseño.',
-    agregarModulo: 'Agregar módulos llega con Personalizar.',
   },
   planeacion: {
     quienPropio: 'Tus misiones esta semana',

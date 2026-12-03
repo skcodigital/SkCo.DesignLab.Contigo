@@ -1,0 +1,89 @@
+<span class="ln-aros" aria-hidden="true"></span>
+
+<div class="ln-h">
+  <div class="ln-tit">
+    <span class="ln-edicion">Edición semanal · {{ edicion.rango }}</span>
+    <h2 id="ln-t">Lo nuevo <span>en Contigo</span></h2>
+  </div>
+  <div class="ln-anillo" role="img" [attr.aria-label]="vistasAria()">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="#fff"
+        stroke="var(--sk-color-primary-soft)"
+        stroke-width="6"
+      />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        stroke="var(--sk-color-primary)"
+        stroke-width="6"
+        stroke-linecap="round"
+        transform="rotate(-90 32 32)"
+        [attr.stroke-dasharray]="circunferencia"
+        [attr.stroke-dashoffset]="restante()"
+      />
+    </svg>
+    <span class="ln-anillo-tx" aria-hidden="true"
+      ><b>{{ vistas() }}/{{ total }}</b
+      >vistas</span
+    >
+  </div>
+</div>
+
+@if (destacada(); as d) {
+  <article class="ln-dest" aria-labelledby="ln-dest-t">
+    <p class="ln-dest-meta">
+      <span class="ln-num">{{ numero(indiceDestacada()) }}</span>
+      <span nc-tipo-novedad [tipo]="d.tipo"></span>
+      <span class="ln-donde">{{ textoDonde(d) }}</span>
+    </p>
+    <h3 id="ln-dest-t">{{ d.titulo }}</h3>
+    <p class="ln-dest-tx">{{ d.resumen }}</p>
+    <div class="ln-dest-acc">
+      <a class="ln-guia" [routerLink]="rutaNovedades" [queryParams]="{ id: d.id }">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"
+          />
+        </svg>
+        {{ verGuia(d) }}
+      </a>
+      <button type="button" class="ln-probar" (click)="probar(d)">
+        Probar ahora <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </article>
+}
+
+<ul class="ln-otras" aria-label="Más novedades de esta semana">
+  @for (o of otras(); track o.n.id) {
+    @let visto = store.vistas().has(o.n.id);
+    <li>
+      <button
+        type="button"
+        class="ln-mini"
+        [class.visto]="visto"
+        [attr.aria-label]="
+          o.n.titulo + '. ' + (visto ? estado.vista : estado.sinVer) + '. Ver en el módulo'
+        "
+        (click)="destacada.set(o.n)"
+      >
+        <span class="ln-mini-h">
+          <span class="ln-num">{{ numero(o.i) }}</span>
+          <span nc-tipo-novedad [tipo]="o.n.tipo"></span>
+        </span>
+        <span class="ln-mini-t">{{ o.n.titulo }}</span>
+        <span class="ln-mini-e">{{ visto ? estado.vista : estado.sinVer }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+<a class="ln-centro" [routerLink]="rutaNovedades"
+  >Ir al centro de novedades <span aria-hidden="true">→</span></a
+>

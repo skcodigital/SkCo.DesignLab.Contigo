@@ -17,6 +17,8 @@ export const RUTAS = {
   /** Simuladores: desde el menú Comercial → Simuladores. */
   simuladores: 'simuladores',
   simuladorConsolidacion: 'simuladores/consolidacion-deuda',
+  /** Centro de novedades «Lo nuevo en Contigo»: desde el módulo de Inicio (`?id=` abre la guía de esa novedad). */
+  novedades: 'novedades',
 } as const;
 
 /** Vista que se reabre al volver a la app en la misma sesión (sessionStorage `nc-vista`). */

@@ -24,7 +24,11 @@
             <tr>
               <td data-l="Producto"><strong>{{ p.nombre }}</strong></td>
               <td data-l="Número de contrato" class="nw">{{ p.contrato }}</td>
-              <td data-l="Programa"><span class="pm-tag">{{ p.programa }}</span></td>
+              <td data-l="Programa"><span class="pm-tag">{{ p.programa }}</span>
+                @if (p.portafolio) {
+                  <small class="pm-port">Portafolio {{ p.portafolio }}</small>
+                }
+              </td>
               <td data-l="Saldo" class="num nw pm-saldo">{{ pesos(p.saldo) }}</td>
               <td data-l="Fecha de inicio" class="nw">{{ fecha(p.inicio) }}</td>
             </tr>
@@ -32,7 +36,7 @@
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" colspan="3">Saldo total</th>
+            <th scope="row" colspan="3">Saldo total (AUM)</th>
             <td class="num nw pm-saldo">{{ pesos(cliente().saldo) }}</td>
             <td></td>
           </tr>

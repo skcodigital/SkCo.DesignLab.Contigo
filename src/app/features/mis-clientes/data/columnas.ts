@@ -17,6 +17,8 @@ export type IdColumna =
   | 'reforma'
   | 'saldo'
   | 'productos'
+  | 'mfund'
+  | 'portafolios'
   | 'retiros';
 
 export interface DefColumna {
@@ -43,8 +45,10 @@ export const COLUMNAS: readonly DefColumna[] = [
   { id: 'invested', titulo: 'Invest-ed', alinear: 'cen' },
   { id: 'semanas', titulo: 'Semanas cotizadas', alinear: 'num', bloque: true },
   { id: 'reforma', titulo: 'Grupo reforma' },
-  { id: 'saldo', titulo: 'Saldo total', alinear: 'num', bloque: true },
+  { id: 'saldo', titulo: 'Saldo total (AUM)', alinear: 'num', bloque: true },
   { id: 'productos', titulo: 'Productos', alinear: 'cen' },
+  { id: 'mfund', titulo: 'Tiene MFund', alinear: 'cen' },
+  { id: 'portafolios', titulo: 'Portafolios' },
   { id: 'retiros', titulo: 'Retiro en curso', alinear: 'cen' },
 ];
 

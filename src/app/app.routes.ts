@@ -52,6 +52,12 @@ export const routes: Routes = [
           import('@features/simuladores/pages/consolidacion-page/consolidacion-page').then((m) => m.ConsolidacionPage),
       },
       {
+        path: RUTAS.novedades,
+        title: 'Centro de novedades · Portal Contigo',
+        loadComponent: () =>
+          import('@features/novedades/pages/novedades-page/novedades-page').then((m) => m.NovedadesPage),
+      },
+      {
         path: RUTAS.monitor,
         title: 'Monitor Contigo · Portal Contigo',
         loadComponent: () =>

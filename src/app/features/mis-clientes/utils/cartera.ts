@@ -1,4 +1,19 @@
-import { ClienteCartera, IdOportunidad, Rango, Segmento } from '../data/mis-clientes.mock';
+import { ClienteCartera, IdOportunidad, Portafolio, Rango, Segmento } from '../data/mis-clientes.mock';
+
+/** Nombre del producto MFund en la lista de contratos del cliente. */
+const MFUND = 'Multifund';
+const ORDEN_PORTAFOLIOS: readonly Portafolio[] = ['Strategist', 'Especial'];
+
+/** El cliente tiene al menos un contrato MFund (Multifund). */
+export function tieneMfund(c: ClienteCartera): boolean {
+  return c.productos.some((p) => p.nombre === MFUND);
+}
+
+/** Portafolios de sus contratos, sin repetir y en orden fijo (Strategist, Especial). Vacío si no tiene. */
+export function portafolios(c: ClienteCartera): Portafolio[] {
+  const usados = new Set(c.productos.map((p) => p.portafolio));
+  return ORDEN_PORTAFOLIOS.filter((p) => usados.has(p));
+}
 
 export interface FiltroCartera {
   readonly texto: string;

@@ -25,7 +25,17 @@ import {
   SEGMENTOS,
   TOTAL_CLIENTES,
 } from '@features/mis-clientes/data/mis-clientes.mock';
-import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, filtrarClientes, pesos } from '@features/mis-clientes/utils/cartera';
+import {
+  avisoCumple,
+  celular,
+  diasParaCumple,
+  edad,
+  fechaCorta,
+  filtrarClientes,
+  pesos,
+  portafolios,
+  tieneMfund,
+} from '@features/mis-clientes/utils/cartera';
 import { alternarColumna, mostrarTodas, moverColumna, sanearColumnas } from '@features/mis-clientes/utils/columnas';
 
 /** Acciones que aún no existen en el laboratorio. */
@@ -120,6 +130,8 @@ export class TablaClientes {
         nacio: fechaCorta(c.nacimiento),
         edad: edad(c.nacimiento, this.hoy),
         cumple: avisoCumple(diasParaCumple(c.nacimiento, this.hoy)),
+        mfund: tieneMfund(c),
+        portafolios: portafolios(c),
       }),
     ),
   );

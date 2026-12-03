@@ -1,0 +1,71 @@
+<section class="nv" aria-labelledby="nv-t">
+  <nav class="nv-migas" aria-label="Ruta">
+    <a [routerLink]="rutaInicio">Inicio</a>
+    <span aria-hidden="true">›</span>
+    <span aria-current="page">Centro de novedades</span>
+  </nav>
+
+  <header class="nv-cab">
+    <div class="nv-tit">
+      <span class="nv-edicion">Edición semanal · {{ edicion.rango }}</span>
+      <h1 id="nv-t">Lo nuevo <span>en Contigo</span></h1>
+      <p>Lo que llega a Contigo cada semana y cómo sacarle provecho.</p>
+    </div>
+    <div class="nv-filtros" role="group" aria-label="Filtrar por tipo">
+      @for (f of filtros; track f) {
+        <button type="button" [attr.aria-pressed]="filtro() === f" (click)="filtro.set(f)">
+          {{ f }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="nv-cols">
+    <div class="nv-lista">
+      @for (g of grupos(); track g.edicion.semana) {
+        <section class="nv-grupo" [attr.aria-labelledby]="'nv-g-' + g.edicion.semana">
+          <h2 class="nv-grupo-h" [id]="'nv-g-' + g.edicion.semana">
+            {{ g.edicion.titulo }}<span>{{ g.edicion.rango }}</span>
+          </h2>
+          <ul>
+            @for (n of g.novedades; track n.id) {
+              @let visto = store.vistas().has(n.id);
+              <li>
+                <button
+                  type="button"
+                  class="nv-item"
+                  [class.visto]="visto"
+                  [attr.aria-current]="seleccion()?.id === n.id ? 'true' : null"
+                  (click)="elegir(n)"
+                >
+                  <span class="nv-item-h">
+                    <span class="nv-punto" aria-hidden="true"></span>
+                    <span nc-tipo-novedad [tipo]="n.tipo"></span>
+                    <span class="nv-estado">{{ visto ? estado.vista : estado.sinVer }}</span>
+                  </span>
+                  <span class="nv-item-t">{{ n.titulo }}</span>
+                  <span class="nv-item-d">{{ textoDonde(n) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="nv-vacio">{{ vacio() }}</p>
+      }
+    </div>
+
+    @if (seleccion(); as n) {
+      <article
+        #guia
+        nc-guia-novedad
+        class="nv-guia"
+        [novedad]="n"
+        [vista]="store.vistas().has(n.id)"
+        (probar)="probar($event)"
+        (marcarVista)="marcarVista($event)"
+        (util)="util($event)"
+      ></article>
+    }
+  </div>
+</section>

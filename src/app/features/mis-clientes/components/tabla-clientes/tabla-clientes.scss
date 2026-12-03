@@ -357,6 +357,34 @@
     color: #8a5300;
   }
 }
+// Portafolios de los contratos MFund
+.mc-ports {
+  display: inline-flex;
+  gap: 6px;
+}
+.mc-port {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--sk-color-border-2);
+  border-radius: 6px;
+  background: var(--sk-color-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-color-text);
+  &[data-p='Strategist'] {
+    border-color: #b9e2f5;
+    background: var(--sk-color-info-soft);
+    color: #00648f;
+  }
+  &[data-p='Especial'] {
+    border-color: #e6cfe0;
+    background: #faf1f7;
+    color: #8a3d72;
+  }
+}
+.mc-nada {
+  color: var(--sk-color-text-3);
+}
 .mc-cli {
   display: flex;
   align-items: center;

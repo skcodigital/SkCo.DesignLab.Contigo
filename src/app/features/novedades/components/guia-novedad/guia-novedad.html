@@ -1,0 +1,94 @@
+<header class="gn-cab">
+  <span class="gn-aros" aria-hidden="true"></span>
+  <p class="gn-meta">
+    <span nc-tipo-novedad [tipo]="novedad().tipo"></span>
+    <span class="gn-donde"
+      >Dónde está: <b>{{ donde() }}</b></span
+    >
+  </p>
+  <h2 id="gn-t" tabindex="-1">{{ novedad().titulo }}</h2>
+  <p class="gn-desc">{{ novedad().descripcion }}</p>
+</header>
+
+<div class="gn-cuerpo">
+  <div class="gn-guia-h">
+    <h3>
+      Guía de uso · <span aria-live="polite">{{ textoPaso() }}</span>
+    </h3>
+    <span class="gn-puntos" aria-hidden="true">
+      @for (p of novedad().pasos; track $index) {
+        <span [class.on]="$index === paso()" [class.hecho]="$index < paso()"></span>
+      }
+    </span>
+  </div>
+
+  <div class="gn-paso">
+    <div class="gn-paso-tx">
+      <span class="gn-num" aria-hidden="true">{{ paso() + 1 }}</span>
+      <p>{{ novedad().pasos[paso()] }}</p>
+    </div>
+    <div class="gn-captura" role="img" [attr.aria-label]="'Captura del paso ' + (paso() + 1)">
+      <svg
+        width="40"
+        height="40"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="3" />
+        <path d="M3 9h18" />
+        <circle cx="6" cy="6.5" r=".6" fill="currentColor" />
+        <circle cx="8.2" cy="6.5" r=".6" fill="currentColor" />
+        <path d="m10 13 4 2.5-4 2.5z" />
+      </svg>
+      <span>Captura o GIF del paso {{ paso() + 1 }}</span>
+    </div>
+  </div>
+
+  <div class="gn-nav">
+    <button type="button" class="gn-btn gn-sec" [disabled]="paso() === 0" (click)="anterior()">
+      Anterior
+    </button>
+    <button type="button" class="gn-btn gn-osc" (click)="siguiente()">
+      {{ ultimo() ? 'Terminar guía' : 'Siguiente paso' }}
+    </button>
+  </div>
+
+  <div class="gn-acc">
+    <button type="button" class="gn-btn gn-pri" (click)="probar.emit(novedad())">
+      Probar ahora en Contigo
+    </button>
+    @if (vista()) {
+      <span class="gn-vista">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m5 12 5 5 9-10" />
+        </svg>
+        Ya la viste
+      </span>
+    } @else {
+      <button type="button" class="gn-btn gn-out" (click)="marcarVista.emit(novedad())">
+        Marcar como vista
+      </button>
+    }
+  </div>
+
+  <div class="gn-util" role="group" aria-label="¿Te sirvió esta guía?">
+    <span>¿Te sirvió esta guía?</span>
+    <button type="button" (click)="util.emit(true)">Sí</button>
+    <button type="button" (click)="util.emit(false)">No</button>
+  </div>
+</div>

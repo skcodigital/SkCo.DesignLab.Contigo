@@ -1,0 +1,310 @@
+// ===== Guía de una novedad (Centro de novedades) =====
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--sk-color-border-3);
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-card);
+}
+
+.gn-cab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 28px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--sk-color-border-3);
+  background: var(--sk-color-brand-light);
+
+  h2 {
+    position: relative;
+    margin: 0;
+    padding-right: 96px;
+    font-family: var(--sk-font-heading);
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+    outline: none;
+  }
+}
+
+// Aros decorativos de la esquina
+.gn-aros {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border: 1.5px solid rgba(0, 199, 61, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border: 1.5px solid rgba(0, 199, 61, 0.18);
+    border-radius: 50%;
+  }
+  &::before {
+    inset: 26px;
+  }
+  &::after {
+    inset: 52px;
+  }
+}
+
+.gn-meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.gn-donde {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sk-color-text-2);
+  b {
+    font-weight: 600;
+    color: var(--sk-color-text);
+  }
+}
+
+.gn-desc {
+  position: relative;
+  margin: 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--sk-color-text);
+}
+
+.gn-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 28px 28px;
+}
+
+.gn-guia-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+  }
+}
+
+.gn-puntos {
+  display: inline-flex;
+  gap: 6px;
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--sk-color-border-2);
+    transition:
+      width 0.2s,
+      background 0.2s;
+  }
+  .hecho {
+    background: var(--sk-color-primary-soft);
+  }
+  .on {
+    width: 28px;
+    background: var(--sk-color-primary);
+  }
+}
+
+.gn-paso {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.gn-paso-tx {
+  display: flex;
+  gap: 14px;
+  p {
+    margin: 6px 0 0;
+    font-size: 16px;
+    line-height: 25px;
+    color: var(--sk-color-text);
+  }
+}
+
+.gn-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sk-color-primary);
+  color: var(--sk-color-mission-bg);
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gn-captura {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 16 / 10;
+  border: 1.5px dashed var(--sk-color-border-4);
+  border-radius: 12px;
+  background: var(--sk-color-surface-6);
+  color: var(--sk-color-text-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+.gn-nav,
+.gn-acc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gn-nav {
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--sk-color-line);
+}
+
+.gn-btn {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  font-family: var(--sk-font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.gn-sec {
+  border-color: var(--sk-color-border);
+  background: var(--sk-color-surface);
+  color: var(--sk-color-text-2);
+  &:not(:disabled):hover {
+    border-color: var(--sk-color-text-3);
+  }
+}
+
+.gn-osc {
+  background: var(--sk-color-graphite-2);
+  color: var(--sk-color-surface);
+  &:hover {
+    background: var(--sk-color-black);
+  }
+}
+
+.gn-pri {
+  background: var(--sk-color-primary);
+  color: var(--sk-color-mission-bg);
+  &:hover {
+    background: var(--sk-color-primary-hover);
+  }
+}
+
+.gn-out {
+  border-color: var(--sk-color-primary);
+  background: var(--sk-color-surface);
+  color: var(--sk-color-primary-dark);
+  &:hover {
+    background: var(--sk-color-brand-light);
+  }
+}
+
+.gn-vista {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sk-color-primary-dark);
+}
+
+.gn-util {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--sk-color-text-2);
+
+  button {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 4px 14px;
+    border: 1px solid var(--sk-color-border);
+    border-radius: 9999px;
+    background: var(--sk-color-surface);
+    font-family: var(--sk-font-body);
+    font-size: 14px;
+    color: var(--sk-color-text);
+    cursor: pointer;
+    &:hover {
+      border-color: var(--sk-color-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--sk-color-info);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .gn-cab,
+  .gn-cuerpo {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .gn-cab h2 {
+    padding-right: 0;
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .gn-paso {
+    grid-template-columns: 1fr;
+  }
+  .gn-acc .gn-btn {
+    flex: 1 1 100%;
+  }
+  .gn-util {
+    justify-content: flex-start;
+  }
+}

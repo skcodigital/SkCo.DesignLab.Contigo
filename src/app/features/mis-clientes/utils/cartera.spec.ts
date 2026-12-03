@@ -1,6 +1,6 @@
 import { CLIENTES, CLIENTES_SEGMENTO, EDADES, OPORTUNIDADES, PRODUCTOS_POR_CLIENTE, SALDO_ACTUAL, TOTAL_CLIENTES } from '../data/mis-clientes.mock';
 import { BASE_CARTERA } from './proyeccion';
-import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, filtrarClientes, milMillones, pesos, serieSaldo, variacion } from './cartera';
+import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, filtrarClientes, milMillones, pesos, portafolios, serieSaldo, tieneMfund, variacion } from './cartera';
 
 describe('Mis clientes · cartera', () => {
   const todos = { texto: '', oportunidad: null, segmento: 'Todos' as const };
@@ -66,5 +66,17 @@ describe('Mis clientes · cartera', () => {
     const unProducto = OPORTUNIDADES.find((o) => o.id === 'cross')?.clientes;
     expect(unProducto).toBe(PRODUCTOS_POR_CLIENTE[0]);
     expect(BASE_CARTERA.clientesUnProducto).toBe(PRODUCTOS_POR_CLIENTE[0]);
+  });
+
+  it('sabe si el cliente tiene MFund y los portafolios de sus contratos', () => {
+    const por = (cc: string) => CLIENTES.find((c) => c.cc === cc)!;
+    expect(tieneMfund(por('52413185'))).toBe(true);
+    expect(portafolios(por('52413185'))).toEqual(['Strategist']);
+    expect(portafolios(por('19374064'))).toEqual(['Strategist', 'Especial']);
+    expect(tieneMfund(por('1001278502'))).toBe(false);
+    expect(portafolios(por('1001278502'))).toEqual([]);
+    for (const c of CLIENTES) {
+      for (const p of c.productos) expect(Boolean(p.portafolio)).toBe(p.nombre === 'Multifund');
+    }
   });
 });

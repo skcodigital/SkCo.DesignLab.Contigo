@@ -141,6 +141,20 @@
                     @case ('productos') {
                       <button type="button" class="mc-prod" [attr.aria-label]="'Ver los ' + c.productos.length + ' productos de ' + c.nombre" (click)="verProductos(c, $event)">{{ c.productos.length }}</button>
                     }
+                    @case ('mfund') {
+                      <span class="mc-sn" [class.si]="c.mfund">{{ c.mfund ? 'Sí' : 'No' }}</span>
+                    }
+                    @case ('portafolios') {
+                      @if (c.portafolios.length) {
+                        <span class="mc-ports">
+                          @for (p of c.portafolios; track p) {
+                            <span class="mc-port" [attr.data-p]="p">{{ p }}</span>
+                          }
+                        </span>
+                      } @else {
+                        <span class="mc-nada" aria-label="Sin portafolios">—</span>
+                      }
+                    }
                     @case ('retiros') {
                       <span class="mc-sn" [class.si]="c.retirosEnCurso > 0">{{ c.retirosEnCurso === 0 ? 'No' : c.retirosEnCurso + (c.retirosEnCurso === 1 ? ' retiro' : ' retiros') }}</span>
                     }
