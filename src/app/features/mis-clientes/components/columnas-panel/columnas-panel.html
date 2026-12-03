@@ -1,0 +1,32 @@
+<div class="cp-cab">
+  <h2 id="cp-t">Personaliza tus columnas</h2>
+  <p>Marca las que quieres ver y ordénalas con las flechas. {{ visibles() }} de {{ total }} visibles.</p>
+</div>
+
+<p class="cp-fija">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+  Nombre y cédula siempre se ve
+</p>
+
+<ul class="cp-lista">
+  @for (c of columnas(); track c.id; let primero = $first; let ultimo = $last) {
+    <li [class.oculta]="!c.visible">
+      <input type="checkbox" [id]="'cp-' + c.id" [checked]="c.visible" (change)="alternar.emit(c.id)" />
+      <label [for]="'cp-' + c.id">{{ titulo(c.id) }}</label>
+      <span class="cp-mover">
+        <button type="button" [attr.data-mover]="c.id + '-1'" [disabled]="primero" [attr.aria-label]="'Subir ' + titulo(c.id)" (click)="moverYEnfocar(c.id, -1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+        </button>
+        <button type="button" [attr.data-mover]="c.id + '1'" [disabled]="ultimo" [attr.aria-label]="'Bajar ' + titulo(c.id)" (click)="moverYEnfocar(c.id, 1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </span>
+    </li>
+  }
+</ul>
+
+<div class="cp-pie">
+  <button type="button" class="cp-link" (click)="todas.emit()">Mostrar todas</button>
+  <button type="button" class="cp-link" (click)="restablecer.emit()">Restablecer</button>
+  <button type="button" class="cp-listo" (click)="cerrar.emit()">Listo</button>
+</div>

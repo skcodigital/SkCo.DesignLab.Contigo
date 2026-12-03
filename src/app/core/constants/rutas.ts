@@ -12,6 +12,8 @@ export const RUTAS = {
    * la del cliente es la pestaña «Recomendación Prof.» de la ficha.
    */
   recomendacion: 'recomendacion',
+  /** Mis clientes: la cartera del asesor, desde el botón «Mis clientes» del menú lateral. */
+  misClientes: 'mis-clientes',
   /** Simuladores: desde el menú Comercial → Simuladores. */
   simuladores: 'simuladores',
   simuladorConsolidacion: 'simuladores/consolidacion-deuda',

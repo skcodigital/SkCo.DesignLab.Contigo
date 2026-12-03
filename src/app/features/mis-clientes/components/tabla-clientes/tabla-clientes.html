@@ -1,0 +1,169 @@
+<section class="mc-ops" aria-label="Oportunidades para ti">
+  @for (o of oportunidades; track o.id) {
+    <button type="button" [class]="'mc-op mc-t-' + o.tono" [attr.aria-pressed]="oportunidad() === o.id" (click)="elegirOportunidad(o.id)">
+      <span class="mc-op-tipo">{{ o.tipo }}<span class="mc-op-punto" aria-hidden="true"></span></span>
+      <span class="mc-op-tit">{{ o.titulo }}</span>
+      <span class="mc-op-n">{{ o.clientes.toLocaleString('es-CO') }} <small>clientes</small></span>
+    </button>
+  }
+</section>
+
+<section class="mc-cartera" aria-label="Cartera">
+  <div class="mc-filtros">
+    <label class="mc-buscar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35" /></svg>
+      <span class="sr">Buscar cliente</span>
+      <input type="search" [value]="texto()" placeholder="Busca por nombre, cédula, correo o celular" (input)="texto.set($any($event.target).value)" />
+    </label>
+    <div class="mc-segs" role="group" aria-label="Segmento">
+      @for (g of segmentos; track g) {
+        <button type="button" class="mc-chip" [attr.aria-pressed]="segmento() === g" (click)="segmento.set(g)">{{ g }}</button>
+      }
+    </div>
+    <button type="button" class="mc-btn" (click)="pendiente('Etiquetas')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+      Etiquetas
+    </button>
+    <div #anclaColumnas class="mc-col-ancla" (focusout)="salirPanel($event)">
+      <button #btnColumnas type="button" class="mc-btn" aria-haspopup="dialog" [attr.aria-expanded]="panelColumnas()" (click)="panelColumnas.set(!panelColumnas())">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 4v16" /></svg>
+        Columnas
+        @if (ocultas()) {
+          <span class="mc-btn-n">{{ ocultas() }} {{ ocultas() === 1 ? 'oculta' : 'ocultas' }}</span>
+        }
+      </button>
+      @if (panelColumnas()) {
+        <nc-columnas-panel
+          [columnas]="columnas()"
+          (alternar)="alternarColumna($event)"
+          (mover)="moverColumna($event.id, $event.paso)"
+          (todas)="mostrarTodas()"
+          (restablecer)="restablecerColumnas()"
+          (cerrar)="cerrarPanel()" />
+      }
+    </div>
+  </div>
+
+  <div class="mc-barra">
+    <span class="mc-resumen" aria-live="polite">{{ resumen() }}</span>
+    @if (seleccion().size) {
+      <div class="mc-sel" role="group" aria-label="Acciones con los clientes seleccionados">
+        <strong>{{ seleccion().size }} {{ seleccion().size === 1 ? 'seleccionado' : 'seleccionados' }}</strong>
+        <button type="button" class="mc-sel-pri" (click)="pendiente('Enviar correo')">Enviar correo</button>
+        <button type="button" (click)="pendiente('WhatsApp')">WhatsApp</button>
+        <button type="button" (click)="pendiente('Etiquetar')">Etiquetar</button>
+        <button type="button" class="mc-sel-x" aria-label="Quitar selección" (click)="limpiarSeleccion()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (filas().length) {
+    <div class="mc-tabla-caja">
+      <table class="mc-tabla">
+        <thead>
+          <tr>
+            <th scope="col" class="mc-col-sel">
+              <input type="checkbox" aria-label="Seleccionar todos los clientes de esta página" [checked]="todosMarcados()" (change)="alternarTodos()" />
+            </th>
+            <th scope="col" class="mc-fijo">Nombre y cédula</th>
+            @for (col of vistas(); track col.id) {
+              <th scope="col" [class]="col.clase">{{ col.titulo }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of filas(); track c.cc) {
+            <tr [class.on]="seleccion().has(c.cc)">
+              <td class="mc-col-sel"><input type="checkbox" [attr.aria-label]="'Seleccionar a ' + c.nombre" [checked]="seleccion().has(c.cc)" (change)="alternar(c)" /></td>
+              <td class="mc-fijo">
+                <span class="mc-cli">
+                  <span class="mc-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg></span>
+                  <span class="mc-cli-t">
+                    <a class="mc-nombre" [routerLink]="rutaFicha" [attr.aria-label]="'Ver la ficha de ' + c.nombre">{{ c.nombre }}</a>
+                    <button type="button" class="mc-cc" [attr.aria-label]="'CC ' + cedula(c.cc) + '. Copiar cédula de ' + c.nombre" title="Copiar cédula" (click)="copiar(c.cc, 'Cédula de ' + c.nombre + ' copiada.')">CC {{ cedula(c.cc) }}</button>
+                  </span>
+                </span>
+              </td>
+              @for (col of vistas(); track col.id) {
+                <td [class]="col.clase">
+                  @switch (col.id) {
+                    @case ('segmento') {
+                      <span class="mc-seg" [attr.data-seg]="c.segmento">{{ c.segmento }}</span>
+                    }
+                    @case ('celular') {
+                      <button type="button" class="mc-copia" [attr.aria-label]="celular(c.celular) + '. Copiar celular de ' + c.nombre" title="Copiar celular" (click)="copiar(c.celular, 'Celular de ' + c.nombre + ' copiado.')">{{ celular(c.celular) }}</button>
+                    }
+                    @case ('correo') {
+                      <button type="button" class="mc-copia" [attr.aria-label]="c.correo + '. Copiar correo de ' + c.nombre" title="Copiar correo" (click)="copiar(c.correo, 'Correo de ' + c.nombre + ' copiado.')">{{ c.correo }}</button>
+                    }
+                    @case ('nacimiento') {
+                      {{ c.nacio }}
+                      <small class="mc-sub">{{ c.edad }} años</small>
+                      @if (c.cumple) {
+                        <span class="mc-cumple">{{ c.cumple }}</span>
+                      }
+                    }
+                    @case ('genero') {
+                      {{ c.genero }}
+                    }
+                    @case ('profesion') {
+                      {{ c.profesion }}
+                    }
+                    @case ('ciudad') {
+                      {{ c.ciudad }}
+                    }
+                    @case ('pais') {
+                      {{ c.pais }}
+                    }
+                    @case ('riesgo') {
+                      <span class="mc-riesgo" [attr.data-r]="c.perfilRiesgo">{{ c.perfilRiesgo }}</span>
+                    }
+                    @case ('pep') {
+                      <span class="mc-sn" [class.alerta]="c.pep">{{ c.pep ? 'Sí' : 'No' }}</span>
+                    }
+                    @case ('beneficio') {
+                      <span class="mc-sn" [class.si]="c.beneficioTributario">{{ c.beneficioTributario ? 'Sí' : 'No' }}</span>
+                    }
+                    @case ('invested') {
+                      <span class="mc-sn" [class.si]="c.investEd">{{ c.investEd ? 'Sí' : 'No' }}</span>
+                    }
+                    @case ('semanas') {
+                      {{ miles(c.semanasCotizadas) }}
+                    }
+                    @case ('reforma') {
+                      <span class="mc-reforma" [class.trans]="c.grupoReforma === 'Transición'">{{ c.grupoReforma }}</span>
+                    }
+                    @case ('saldo') {
+                      <span class="mc-saldo">{{ pesos(c.saldo) }}</span>
+                    }
+                    @case ('productos') {
+                      <button type="button" class="mc-prod" [attr.aria-label]="'Ver los ' + c.productos.length + ' productos de ' + c.nombre" (click)="verProductos(c, $event)">{{ c.productos.length }}</button>
+                    }
+                    @case ('retiros') {
+                      <span class="mc-sn" [class.si]="c.retirosEnCurso > 0">{{ c.retirosEnCurso === 0 ? 'No' : c.retirosEnCurso + (c.retirosEnCurso === 1 ? ' retiro' : ' retiros') }}</span>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="mc-vacio">No encontramos clientes con esos filtros. Prueba con otro nombre o quita la oportunidad seleccionada.</p>
+  }
+
+  <div class="mc-pie">
+    <span>Datos de ejemplo · Mostrando 1–10 de {{ total }}</span>
+    <nav class="mc-pag" aria-label="Páginas">
+      <span class="on" aria-current="page">1</span><span>2</span><span>3</span><span aria-hidden="true">…</span><span>4.332</span>
+    </nav>
+  </div>
+</section>
+
+@if (detalle(); as d) {
+  <nc-productos-modal [cliente]="d" (cerrar)="cerrarProductos()" />
+}

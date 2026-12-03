@@ -42,7 +42,11 @@ export class Sidebar {
     ),
     { initialValue: this.router.url },
   );
+  protected readonly rutaMisClientes = `/${RUTAS.misClientes}`;
   protected readonly enComercial = computed(() => this.url().startsWith(`/${RUTAS.simuladores}`));
+  protected readonly enMisClientes = computed(() => this.url().startsWith(this.rutaMisClientes));
+  /** Inicio se marca salvo cuando la vista pertenece a otro ítem del menú. */
+  protected readonly enInicio = computed(() => !this.enComercial() && !this.enMisClientes());
 
   constructor() {
     // Al pasar a escritorio se cierra el menú móvil (y viceversa con el drawer).

@@ -1,0 +1,70 @@
+import { CLIENTES, CLIENTES_SEGMENTO, EDADES, OPORTUNIDADES, PRODUCTOS_POR_CLIENTE, SALDO_ACTUAL, TOTAL_CLIENTES } from '../data/mis-clientes.mock';
+import { BASE_CARTERA } from './proyeccion';
+import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, filtrarClientes, milMillones, pesos, serieSaldo, variacion } from './cartera';
+
+describe('Mis clientes · cartera', () => {
+  const todos = { texto: '', oportunidad: null, segmento: 'Todos' as const };
+
+  it('sin filtros muestra toda la página', () => {
+    expect(filtrarClientes(CLIENTES, todos).length).toBe(CLIENTES.length);
+  });
+
+  it('filtra por oportunidad y segmento a la vez', () => {
+    const r = filtrarClientes(CLIENTES, { ...todos, oportunidad: 'ret', segmento: 'Finanzas Personales' });
+    expect(r.map((c) => c.nombre)).toEqual(['Natalia Cárdenas Ruiz', 'Mauricio Pinzón Vélez']);
+  });
+
+  it('busca por nombre sin tildes ni mayúsculas, y por cédula', () => {
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: 'MEJIA' })[0]?.nombre).toBe('Carolina Mejía Torres');
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: '4064' })[0]?.nombre).toBe('Jorge Iván Duque');
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: '19.374.064' })[0]?.nombre).toBe('Jorge Iván Duque');
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: 'hanna.garcia@' })[0]?.nombre).toBe('Hanna García Lozano');
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: '315 782' })[0]?.nombre).toBe('Andrés Felipe Rojas');
+    expect(celular('3001234518')).toBe('300 123 4518');
+    expect(filtrarClientes(CLIENTES, { ...todos, texto: 'zzz' })).toEqual([]);
+  });
+
+  it('formatea pesos y miles de millones', () => {
+    expect(pesos(1840250000)).toBe('$ 1.840.250.000');
+    expect(milMillones(1.21e12)).toBe('$ 1.210 mil M');
+  });
+
+  it('la serie de saldo termina en el saldo actual y tiene los puntos del rango', () => {
+    const s = serieSaldo('6M', SALDO_ACTUAL);
+    expect(s.length).toBe(60);
+    expect(Math.round(s[59])).toBe(SALDO_ACTUAL);
+    expect(serieSaldo('1M', SALDO_ACTUAL).length).toBe(22);
+    expect(Number.isFinite(variacion(s))).toBe(true);
+    expect(variacion([100])).toBe(0);
+  });
+
+  it('calcula edad, días para el cumpleaños y su aviso', () => {
+    const hoy = new Date(2026, 11, 2); // 2 dic 2026
+    expect(fechaCorta('1984-12-05')).toBe('5 dic 1984');
+    expect(edad('1984-12-05', hoy)).toBe(41);
+    expect(edad('1984-12-02', hoy)).toBe(42);
+    expect(diasParaCumple('1984-12-05', hoy)).toBe(3);
+    expect(diasParaCumple('1990-12-02', hoy)).toBe(0);
+    expect(diasParaCumple('1990-12-01', hoy)).toBe(364);
+    expect(diasParaCumple('1990-01-01', hoy)).toBe(30);
+    expect(diasParaCumple('2000-02-29', new Date(2027, 1, 20))).toBe(8);
+    expect([0, 1, 3, 30, 31].map(avisoCumple)).toEqual(['Cumple hoy', 'Cumple mañana', 'Cumple en 3 días', 'Cumple en 30 días', '']);
+  });
+
+  it('los contratos de cada cliente suman su saldo total', () => {
+    for (const c of CLIENTES) {
+      expect(c.productos.reduce((t, p) => t + p.saldo, 0)).toBe(c.saldo);
+      expect(c.productos.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('las gráficas de la cartera cuadran con el total y con las oportunidades', () => {
+    const suma = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+    expect(suma(PRODUCTOS_POR_CLIENTE)).toBe(TOTAL_CLIENTES);
+    expect(suma(EDADES.map((e) => e.clientes))).toBe(TOTAL_CLIENTES);
+    expect(suma(CLIENTES_SEGMENTO.map((e) => e.clientes))).toBe(TOTAL_CLIENTES);
+    const unProducto = OPORTUNIDADES.find((o) => o.id === 'cross')?.clientes;
+    expect(unProducto).toBe(PRODUCTOS_POR_CLIENTE[0]);
+    expect(BASE_CARTERA.clientesUnProducto).toBe(PRODUCTOS_POR_CLIENTE[0]);
+  });
+});

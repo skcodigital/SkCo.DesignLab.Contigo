@@ -1,0 +1,579 @@
+// «Mis clientes» · tabla. Diseño «Mis clientes en Contigo» adaptado a los tokens del portal.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Tonos de las oportunidades
+.mc-t-warning {
+  --tono: var(--sk-color-warning-strong);
+  --tono-txt: #8a5300;
+}
+.mc-t-brand {
+  --tono: var(--sk-color-primary);
+  --tono-txt: var(--sk-color-primary-dark);
+}
+.mc-t-info {
+  --tono: var(--sk-color-info);
+  --tono-txt: #0070a3;
+}
+.mc-t-violeta {
+  --tono: var(--sk-charts-c08);
+  --tono-txt: var(--sk-charts-c08);
+}
+.mc-t-teal {
+  --tono: var(--sk-charts-c03);
+  --tono-txt: #3d7d7a;
+}
+
+// Oportunidades
+.mc-ops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.mc-op {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-card);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  &:hover {
+    box-shadow: 0 0 8px rgba(61, 75, 92, 0.25);
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--tono);
+    box-shadow: 0 4px 14px -4px rgba(61, 75, 92, 0.35);
+  }
+}
+.mc-op-tipo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tono-txt);
+}
+.mc-op-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tono);
+}
+.mc-op-tit {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-ink);
+}
+.mc-op-n {
+  font-family: var(--sk-font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sk-color-ink);
+  small {
+    font-family: var(--sk-font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sk-color-text-2);
+  }
+}
+
+// Cartera
+.mc-cartera {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-card);
+}
+.mc-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mc-buscar {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  color: var(--sk-color-primary);
+  &:focus-within {
+    border-color: var(--sk-color-primary);
+    outline: 2px solid rgba(0, 199, 61, 0.25);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--sk-color-text);
+    &::placeholder {
+      color: var(--sk-color-placeholder);
+    }
+  }
+}
+.mc-segs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mc-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--sk-color-brand-light);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  color: var(--sk-color-text);
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-soft);
+  }
+  &[aria-pressed='true'] {
+    background: var(--sk-color-primary);
+    font-weight: 700;
+    color: #fff;
+  }
+}
+.mc-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sk-color-primary-dark);
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-tint);
+  }
+}
+
+.mc-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.mc-resumen {
+  font-size: 14px;
+  color: var(--sk-color-text-2);
+}
+.mc-sel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 9999px;
+  background: var(--sk-color-primary-soft);
+  strong {
+    font-size: 14px;
+    color: var(--sk-color-ink);
+  }
+  button {
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--sk-color-primary);
+    border-radius: 9999px;
+    background: var(--sk-color-surface);
+    font-family: var(--sk-font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sk-color-primary-dark);
+    cursor: pointer;
+  }
+  .mc-sel-pri {
+    background: var(--sk-color-primary);
+    color: #fff;
+  }
+  .mc-sel-x {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-color-text-2);
+  }
+}
+
+// Tabla
+.mc-tabla-caja {
+  overflow-x: auto;
+  border: 1px solid var(--sk-color-border-3);
+  border-radius: 12px;
+}
+.mc-tabla {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+  font-size: 14px;
+  th {
+    padding: 12px 10px;
+    vertical-align: bottom;
+    background: var(--sk-color-surface-2);
+    font-weight: 700;
+    text-align: left;
+    color: var(--sk-color-ink);
+  }
+  td {
+    padding: 10px;
+    border-top: 1px solid var(--sk-color-border-3);
+    vertical-align: middle;
+  }
+  tbody tr:hover,
+  tbody tr.on {
+    background: var(--sk-color-primary-tint);
+  }
+  .num {
+    text-align: right;
+  }
+  .cen {
+    text-align: center;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--sk-color-primary-strong);
+    cursor: pointer;
+  }
+}
+.mc-tabla .mc-col-sel {
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding-left: 11px;
+  padding-right: 11px;
+}
+// Encabezados en una sola línea (la tabla se desplaza de lado)
+.mc-tabla thead th {
+  white-space: nowrap;
+}
+// Al desplazar la tabla de lado, solo el nombre del cliente queda fijo
+.mc-tabla .mc-fijo {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--sk-color-surface);
+  box-shadow: 6px 0 8px -6px rgba(61, 75, 92, 0.2);
+}
+.mc-tabla thead .mc-fijo {
+  background: var(--sk-color-surface-2);
+}
+.mc-tabla tbody tr:hover > .mc-fijo,
+.mc-tabla tbody tr.on > .mc-fijo {
+  background: var(--sk-color-primary-tint);
+}
+// Separación sutil entre bloques de columnas
+.mc-tabla .mc-ini {
+  border-left: 1px solid var(--sk-color-border-3);
+}
+.mc-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--sk-color-text-2);
+}
+.mc-riesgo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sk-color-text-3);
+  }
+  &[data-r='Conservador']::before {
+    background: var(--sk-color-info);
+  }
+  &[data-r='Moderado']::before {
+    background: var(--sk-color-warning);
+  }
+  &[data-r='Agresivo']::before {
+    background: var(--sk-color-danger);
+  }
+}
+.mc-sn {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--sk-color-surface-4);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-color-text-2);
+  &.si {
+    background: #ecfdf3;
+    color: var(--sk-color-primary-dark);
+  }
+  &.alerta {
+    background: var(--sk-color-warning-light);
+    color: #8a5300;
+  }
+}
+.mc-cli {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+// Mismo ícono de cliente que el buscador del header
+.mc-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ecfdf3;
+  color: #16d727;
+}
+.mc-cli-t {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+// Nombre: lleva a la ficha del cliente
+.mc-nombre {
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--sk-color-ink);
+  text-decoration: none;
+  &:hover {
+    color: var(--sk-color-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  &:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--sk-color-text-2);
+  }
+}
+// Cédula, celular y correo: se copian al pulsarlos (subrayados, sin ícono)
+.mc-cc,
+.mc-copia {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  color: var(--sk-color-text-2);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: copy;
+  &:hover {
+    color: var(--sk-color-primary-dark);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 1px;
+  }
+}
+// Número de productos: abre la modal con el detalle de los contratos
+.mc-prod {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+.mc-seg {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  &[data-seg='Elite'] {
+    background: var(--sk-color-ink);
+    color: #fff;
+  }
+  &[data-seg='Privilegio'] {
+    background: var(--sk-color-info-light);
+    color: #0070a3;
+  }
+  &[data-seg='Wealth'] {
+    background: #efeafc;
+    color: #5236c4;
+  }
+  &[data-seg='Finanzas Personales'] {
+    background: #ecfdf3;
+    color: var(--sk-color-primary-dark);
+  }
+}
+.mc-cumple {
+  display: table;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--sk-color-warning-light);
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a5300;
+}
+.mc-saldo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--sk-color-ink);
+}
+.mc-vacio {
+  margin: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--sk-color-surface-2);
+  text-align: center;
+}
+
+.mc-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--sk-color-text-2);
+}
+.mc-pag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  span {
+    padding: 0 8px;
+  }
+  .on {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--sk-color-primary);
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+.mc-op:focus-visible,
+.mc-chip:focus-visible,
+.mc-btn:focus-visible,
+.mc-sel button:focus-visible,
+.mc-tabla input:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .mc-ops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mc-cartera {
+    padding: 14px;
+  }
+  .mc-buscar {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-op {
+    transition: none;
+  }
+}
+
+// Celular y correo con el tamaño de texto de la tabla
+.mc-copia {
+  font-size: 14px;
+  color: var(--sk-color-text);
+}
+
+// Botón «Columnas» y su panel
+.mc-col-ancla {
+  position: relative;
+}
+.mc-btn-n {
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--sk-color-primary-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+// Grupo reforma
+.mc-reforma {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: var(--sk-color-surface-4);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-color-text-2);
+  &.trans {
+    background: var(--sk-color-info-light);
+    color: #0070a3;
+  }
+}

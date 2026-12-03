@@ -1,0 +1,160 @@
+<div class="gc-kpis">
+  @for (k of kpis; track k.etiqueta) {
+    <div class="gc-kpi">
+      <span class="gc-kpi-e">{{ k.etiqueta }}</span>
+      <span class="gc-kpi-v">{{ k.valor }}</span>
+      <span class="gc-kpi-n" [attr.data-tono]="k.tono">{{ k.nota }}</span>
+    </div>
+  }
+</div>
+
+<!-- Proyección: con y sin seguimiento -->
+<nc-proyeccion-cartera />
+
+<div class="gc-grid">
+  <!-- Evolución de clientes -->
+  <section class="gc-card" aria-labelledby="gc-evo-t">
+    <div class="gc-card-cab">
+      <h2 id="gc-evo-t">Evolución de clientes</h2>
+      @if (desacelera) {
+        <span class="gc-alerta">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+          El neto se desacelera
+        </span>
+      }
+    </div>
+    <p class="gc-sub2">Clientes nuevos y perdidos por año en tu cartera</p>
+    <ul class="gc-leyenda" aria-label="Leyenda">
+      <li><i class="gc-sw nuevos"></i>Nuevos</li>
+      <li><i class="gc-sw perdidos"></i>Perdidos</li>
+    </ul>
+    <div class="gc-pares" role="img" [attr.aria-label]="'Clientes nuevos y perdidos: ' + evoLabel()">
+      @for (e of evolucion; track e.anio) {
+        <div class="gc-par">
+          <div class="gc-par-barras">
+            <span class="gc-bar nuevos" [style.height.%]="e.altoN" [title]="e.anio + ': ' + miles(e.nuevos) + ' clientes nuevos'"><b>{{ miles(e.nuevos) }}</b></span>
+            <span class="gc-bar perdidos" [style.height.%]="e.altoP" [title]="e.anio + ': ' + miles(e.perdidos) + ' clientes perdidos'"><b>{{ miles(e.perdidos) }}</b></span>
+          </div>
+          <span class="gc-par-anio">{{ e.anio }}{{ e.parcial ? '*' : '' }}</span>
+          <span class="gc-par-neto" [class.neg]="e.neto < 0">Neto {{ e.neto >= 0 ? '+' : '−' }}{{ miles(abs(e.neto)) }}</span>
+        </div>
+      }
+    </div>
+    <div class="gc-info">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7v6M12 16.5v.01" /></svg>
+      <p>
+        En {{ ultimo.anio }}, <b>ganaste {{ miles(ultimo.nuevos) }} clientes y perdiste {{ miles(ultimo.perdidos) }}.</b>
+        El neto se desacelera: {{ netos() }}.
+        <button type="button" class="gc-link" (click)="verTabla.emit('ret')">Ver los clientes en riesgo<span aria-hidden="true"> ›</span></button>
+      </p>
+    </div>
+    <p class="gc-nota">* {{ ultimo.anio }} hasta hoy.</p>
+  </section>
+
+  <!-- Productos por cliente -->
+  <section class="gc-card" aria-labelledby="gc-prod-t">
+    <div class="gc-card-cab">
+      <h2 id="gc-prod-t">Productos por cliente</h2>
+    </div>
+    <div class="gc-prod-cab">
+      <span class="gc-sub2">Base: {{ totalClientes }} clientes de tu cartera</span>
+      <span class="gc-prod-dos"><b>{{ dosOMas }}%</b> con 2 o más</span>
+    </div>
+    <div class="gc-stack" role="img" [attr.aria-label]="'Productos por cliente: ' + prodLabel()">
+      @for (t of productos; track t.nivel) {
+        <span [class]="'gc-seg p' + t.nivel" [style.width.%]="t.pct" [title]="t.nombre + ': ' + miles(t.n) + ' clientes · ' + t.pct + '%'">
+          @if (t.pct >= 8) {
+            <b>{{ t.pct }}%</b>
+          }
+        </span>
+      }
+    </div>
+    <ul class="gc-prod-lista">
+      @for (t of productos; track t.nivel; let i = $index) {
+        <li>
+          <i [class]="'gc-sw p' + t.nivel"></i>
+          @if (i === 0) {
+            <button type="button" class="gc-link" (click)="verTabla.emit('cross')">{{ t.nombre }}</button>
+          } @else {
+            <span>{{ t.nombre }}</span>
+          }
+          <b>{{ miles(t.n) }}</b>
+          <span class="gc-pct">{{ t.pct }}%</span>
+        </li>
+      }
+    </ul>
+    <div class="gc-info">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7v6M12 16.5v.01" /></svg>
+      <p>
+        <b>{{ miles(productos[0].n) }} clientes monoproducto</b> son la vía rápida: ya confían en Skandia, les falta el segundo producto.
+        <button type="button" class="gc-link" (click)="verTabla.emit('cross')">Ver los clientes monoproducto<span aria-hidden="true"> ›</span></button>
+      </p>
+    </div>
+  </section>
+
+  <!-- Clientes por rango de edad -->
+  <section class="gc-card" aria-labelledby="gc-edad-t">
+    <h2 id="gc-edad-t" class="gc-h2">Clientes por rango de edad</h2>
+    <p class="gc-sub2">Los {{ totalClientes }} clientes de tu cartera, por edad</p>
+    <div class="gc-edades" role="img" [attr.aria-label]="'Clientes por rango de edad: ' + edadLabel()">
+      @for (e of edades; track e.rango) {
+        <div class="gc-edad">
+          <span class="gc-edad-barra"><span [style.height.%]="e.alto" [title]="e.rango + ': ' + miles(e.clientes) + ' clientes'"><b>{{ miles(e.clientes) }}</b></span></span>
+          <span class="gc-edad-r">{{ e.rango }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Clientes por segmento (homologado con Radiografía de empresa) -->
+  <section class="gc-card" aria-labelledby="gc-seg-t">
+    <h2 id="gc-seg-t" class="gc-h2">Clientes por segmento</h2>
+    <p class="gc-sub2">Los {{ totalClientes }} clientes de tu cartera, según su segmento</p>
+    <div class="gc-seg">
+      <svg class="gc-dona" viewBox="0 0 180 180" role="img" [attr.aria-label]="segLabel()">
+        <g transform="rotate(-90 90 90)">
+          @for (x of segmentos; track x.nombre) {
+            <circle class="gc-dona-seg" cx="90" cy="90" r="70" [attr.data-seg]="x.nombre" [attr.stroke-dasharray]="x.dash" [attr.stroke-dashoffset]="x.offset">
+              <title>{{ x.nombre }}: {{ miles(x.n) }} clientes · {{ x.pctTexto }}%</title>
+            </circle>
+          }
+        </g>
+        <text x="90" y="86" text-anchor="middle" class="gc-dona-total">{{ totalClientes }}</text>
+        <text x="90" y="106" text-anchor="middle" class="gc-dona-label">clientes</text>
+      </svg>
+      <ul class="gc-prod-lista gc-seg-lista">
+        @for (x of segmentos; track x.nombre) {
+          <li>
+            <i class="gc-sw gc-sw-seg" [attr.data-seg]="x.nombre"></i>
+            <span>{{ x.nombre }}</span>
+            <b>{{ miles(x.n) }}</b>
+            <span class="gc-pct">{{ x.pctTexto }}%</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Movimientos -->
+  <section class="gc-card" aria-labelledby="gc-mov-t">
+    <div class="gc-card-cab">
+      <h2 id="gc-mov-t">Movimientos de tus clientes</h2>
+      <button type="button" class="gc-link" (click)="verTabla.emit(null)">Ver en tabla</button>
+    </div>
+    <ul class="gc-movs">
+      @for (m of movimientos; track $index) {
+        <li>
+          <span class="gc-mov-h"><strong>{{ m.hora }}</strong>{{ m.dia }}</span>
+          <span class="gc-mov-c"><strong>{{ m.cliente }}</strong>{{ m.tipo }}</span>
+          <span class="gc-mov-m">
+            <strong [class.baja]="!m.entrada"><span aria-hidden="true">{{ m.entrada ? '▲' : '▼' }}</span><span class="sr">{{ m.entrada ? 'Entrada' : 'Salida' }}</span> {{ m.monto }}</strong>
+            {{ m.producto }}
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+
+</div>
+
+<p class="gc-nota">Datos de ejemplo para el diseño. Lo que ve cada usuario depende de su rol (asesor, aliado, promotor, director).</p>

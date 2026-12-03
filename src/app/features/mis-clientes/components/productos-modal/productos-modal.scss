@@ -1,0 +1,184 @@
+// Modal de productos del cliente: caja blanca centrada, como las demás modales claras del portal.
+.pm-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.94);
+}
+.pm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 860px;
+  max-width: 100%;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 28px 28px 24px;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: 0 8px 24px rgba(61, 75, 92, 0.3);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+  h2 {
+    margin: 0;
+    padding-right: 36px;
+    font-family: var(--sk-font-heading);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+  }
+}
+.pm-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+.pm-sub {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--sk-color-text-2);
+}
+.pm-caja {
+  border: 1px solid var(--sk-color-border-3);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pm-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  th,
+  td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  thead th {
+    background: var(--sk-color-surface-2);
+    font-weight: 700;
+    color: var(--sk-color-ink);
+    white-space: nowrap;
+  }
+  tbody td {
+    border-top: 1px solid var(--sk-color-border-3);
+  }
+  tbody strong {
+    color: var(--sk-color-ink);
+  }
+  tfoot th,
+  tfoot td {
+    border-top: 2px solid var(--sk-color-border-3);
+    background: var(--sk-color-surface-2);
+    font-weight: 700;
+    color: var(--sk-color-ink);
+  }
+  .num {
+    text-align: right;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+}
+.pm-saldo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-color-ink);
+}
+// Programa: mismo verde claro de la chip de cliente
+.pm-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #ecfdf3;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--sk-color-primary-dark);
+}
+
+// Móvil: cada contrato es una tarjeta con sus etiquetas
+@media (max-width: 600px) {
+  .pm {
+    padding: 22px 16px 18px;
+  }
+  .pm-caja {
+    border: 0;
+    border-radius: 0;
+  }
+  .pm-tabla,
+  .pm-tabla tbody,
+  .pm-tabla tr,
+  .pm-tabla td {
+    display: block;
+  }
+  .pm-tabla thead {
+    display: none;
+  }
+  .pm-tabla tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid var(--sk-color-border-3);
+    border-radius: 12px;
+  }
+  .pm-tabla tbody td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .pm-tabla tbody td::before {
+    content: attr(data-l);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sk-color-text-2);
+  }
+  .pm-tabla tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+  .pm-tabla tfoot,
+  .pm-tabla tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .pm-tabla tfoot tr {
+    width: 100%;
+  }
+  .pm-tabla tfoot th,
+  .pm-tabla tfoot td {
+    display: block;
+    border: 0;
+  }
+  .pm-tabla tfoot td:last-child {
+    display: none;
+  }
+}

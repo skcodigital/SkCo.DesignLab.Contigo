@@ -34,6 +34,12 @@ export const routes: Routes = [
           import('@features/radiografia/pages/radiografia-page/radiografia-page').then((m) => m.RadiografiaPage),
       },
       {
+        path: RUTAS.misClientes,
+        title: 'Mis clientes · Portal Contigo',
+        loadComponent: () =>
+          import('@features/mis-clientes/pages/mis-clientes-page/mis-clientes-page').then((m) => m.MisClientesPage),
+      },
+      {
         path: RUTAS.simuladores,
         title: 'Simuladores · Portal Contigo',
         loadComponent: () =>
