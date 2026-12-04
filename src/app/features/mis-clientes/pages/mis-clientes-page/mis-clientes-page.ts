@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import { GraficasCartera } from '@features/mis-clientes/components/graficas-cartera/graficas-cartera';
+import { InformesCartera } from '@features/mis-clientes/components/informes-cartera/informes-cartera';
 import { TablaClientes } from '@features/mis-clientes/components/tabla-clientes/tabla-clientes';
 import { IdOportunidad } from '@features/mis-clientes/data/mis-clientes.mock';
 import { ACTUALIZACION } from '@features/mis-clientes/data/resumen.mock';
 
-type Pestana = 'resumen' | 'detalle';
+type Pestana = 'resumen' | 'detalle' | 'informes';
 
 /**
  * «Mis clientes» (menú lateral), con la estructura del diseño «resumen asesores» de Figma: encabezado con
- * «Información», pestañas a todo el ancho (Resumen · Detalle de clientes), panel gris y fecha de actualización.
+ * «Información», pestañas a todo el ancho (Resumen · Detalle de clientes · Informes), panel gris y fecha de actualización.
  */
 @Component({
   selector: 'nc-mis-clientes-page',
-  imports: [TablaClientes, GraficasCartera],
+  imports: [TablaClientes, GraficasCartera, InformesCartera],
   templateUrl: './mis-clientes-page.html',
   styleUrl: './mis-clientes-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +22,7 @@ export class MisClientesPage {
   protected readonly pestanas: readonly { id: Pestana; nombre: string }[] = [
     { id: 'resumen', nombre: 'Resumen' },
     { id: 'detalle', nombre: 'Detalle de clientes' },
+    { id: 'informes', nombre: 'Informes' },
   ];
   protected readonly pestana = signal<Pestana>('resumen');
   protected readonly actualizacion = ACTUALIZACION;
