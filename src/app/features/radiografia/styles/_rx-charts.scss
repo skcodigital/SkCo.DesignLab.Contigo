@@ -107,6 +107,8 @@
 .aum-area { fill: rgba(96, 169, 166, 0.15); }
 .aum-line { fill: none; stroke: var(--sk-charts-c03); stroke-width: 3; stroke-linejoin: round; }
 .aum-dot { fill: var(--sk-color-surface); stroke: var(--sk-charts-c03); stroke-width: 3; }
+/* Zona invisible (r = 16) para el tooltip de cada punto: sin estilo, el SVG la pinta negra */
+.aum-hit { fill: transparent; cursor: pointer; }
 .aum-val { font: 700 12px var(--sk-font-body); fill: var(--texts-strong); }
 .aum-x { font: 400 12px var(--sk-font-body); fill: var(--sk-color-text-2); }
 .lin-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 12px; }
