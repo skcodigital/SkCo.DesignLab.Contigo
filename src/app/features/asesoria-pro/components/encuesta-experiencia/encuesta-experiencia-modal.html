@@ -4,6 +4,16 @@
       <button type="button" class="pp-md-x" aria-label="Cerrar" (click)="cerrar()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
+      @if (enviada()) {
+        <div class="ee-ok" role="status">
+          <span class="ee-ok-ico" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+          </span>
+          <h2 id="ee-tit">¡Gracias por contarnos tu experiencia!</h2>
+          <p id="ee-d">Recibimos tus respuestas. Nos ayudan a mejorar Planeación Pro para ti y tus clientes.</p>
+        </div>
+        <button #listo type="button" class="pp-md-ok" (click)="cerrar()">Entendido</button>
+      } @else {
       <h2 #titulo id="ee-tit" tabindex="-1">¿Cómo te fue con «Acompañamiento al retirar»?</h2>
       <p id="ee-d" class="ee-sub">Son 5 preguntas y te toma menos de un minuto.</p>
 
@@ -58,6 +68,7 @@
       <button type="button" class="pp-md-ok" [disabled]="!puedeEnviar()" (click)="confirmar()">Enviar</button>
       @if (!puedeEnviar()) {
         <p class="ee-falta">Responde la pregunta 1 para enviar.</p>
+      }
       }
     </div>
   </div>

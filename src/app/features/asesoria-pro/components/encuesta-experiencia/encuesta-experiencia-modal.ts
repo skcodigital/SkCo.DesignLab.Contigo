@@ -49,19 +49,26 @@ export class EncuestaExperienciaModal {
   protected readonly mejora = signal('');
   protected readonly recomendaria = signal<number | null>(null);
   protected readonly puedeEnviar = computed(() => this.facilidad() !== null);
+  /** Tras enviar, la modal muestra la confirmación «¡Gracias…!». */
+  protected readonly enviada = signal(false);
 
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
+  private readonly listo = viewChild<ElementRef<HTMLButtonElement>>('listo');
   private volverA: HTMLElement | null = null;
 
   constructor() {
     // Al abrir: foco en el título y se recuerda a dónde devolver el foco al cerrar.
     afterRenderEffect(() => {
-      if (!this.abierta()) return;
+      if (!this.abierta() || this.enviada()) return;
       const caja = this.caja()?.nativeElement;
       if (!caja || caja.contains(document.activeElement)) return;
       this.volverA = document.activeElement as HTMLElement | null;
       this.titulo()?.nativeElement.focus();
+    });
+    // Confirmación: foco en «Entendido».
+    afterRenderEffect(() => {
+      if (this.enviada()) this.listo()?.nativeElement.focus();
     });
   }
 
@@ -84,11 +91,12 @@ export class EncuestaExperienciaModal {
     this.util.set('');
     this.mejora.set('');
     this.recomendaria.set(null);
-    this.cerrar();
+    this.enviada.set(true);
   }
 
   protected cerrar(): void {
     this.abierta.set(false);
+    this.enviada.set(false);
     const destino = this.volverA;
     this.volverA = null;
     if (destino?.isConnected) destino.focus();

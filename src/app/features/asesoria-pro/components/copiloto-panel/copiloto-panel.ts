@@ -88,7 +88,6 @@ export class CopilotoPanel {
   protected enviarEncuesta(_r: RespuestaEncuesta): void {
     if (this.encuestaDe !== null) this.store.calificar(this.encuestaDe);
     this.encuestaDe = null;
-    this.aviso.mostrar(TEXTOS.encuestaGracias);
   }
 
   // ---- Journey ----

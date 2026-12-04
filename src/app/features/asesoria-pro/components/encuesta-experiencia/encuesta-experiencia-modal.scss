@@ -58,6 +58,25 @@
   cursor: pointer;
 }
 
+.ee-ok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.ee-ok-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--sk-color-brand-light);
+  color: var(--sk-color-primary-dark);
+}
+
 .ee-sub {
   margin-top: -12px !important;
   text-align: center;
@@ -276,6 +295,10 @@ textarea {
     background: #363636;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     color: var(--sk-color-mission-text);
+  }
+  .ee-ok-ico {
+    background: rgba(0, 199, 61, 0.14);
+    color: var(--sk-color-primary);
   }
   .pp-md h2,
   .ee-preg legend,
