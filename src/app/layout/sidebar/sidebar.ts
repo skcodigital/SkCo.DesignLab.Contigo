@@ -47,6 +47,8 @@ export class Sidebar {
   protected readonly enMisClientes = computed(() => this.url().startsWith(this.rutaMisClientes));
   /** Inicio se marca salvo cuando la vista pertenece a otro ítem del menú. */
   protected readonly enInicio = computed(() => !this.enComercial() && !this.enMisClientes());
+  /** Página de Inicio (dashboard): solo ahí aparece el globo «Ahora en Contigo». */
+  protected readonly enPaginaInicio = computed(() => this.url().split(/[?#]/)[0] === `/${RUTAS.inicio}`);
 
   constructor() {
     // Al pasar a escritorio se cierra el menú móvil (y viceversa con el drawer).

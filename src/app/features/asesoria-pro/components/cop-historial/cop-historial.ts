@@ -11,10 +11,25 @@ import { deIso, fNumerica, horaTxt } from '../../utils/formato';
   template: `
     <div class="cop-hist-lista">
       @for (f of filas(); track f.id) {
-        <button type="button" class="cop-hist" (click)="abrir.emit(f.id)">
-          <div><span class="jy-t">{{ titulo }}</span><span class="jy-d">{{ f.detalle }}</span></div>
-          <span class="cop-estado" [class]="'cop-estado cop-estado--' + f.tono">{{ f.estado }}</span>
-        </button>
+        <div class="cop-hist">
+          <button type="button" class="cop-hist-abrir" (click)="abrir.emit(f.id)">
+            <div><span class="jy-t">{{ titulo }}</span><span class="jy-d">{{ f.detalle }}</span></div>
+            <span class="cop-estado" [class]="'cop-estado cop-estado--' + f.tono">{{ f.estado }}</span>
+          </button>
+          @if (f.reunion || f.calificar) {
+            <div class="cop-hist-pie">
+              @if (f.reunion) {
+                <span class="cop-hist-reu">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                  Próxima reunión: <b>{{ f.reunion }}</b>
+                </span>
+              }
+              @if (f.calificar) {
+                <button type="button" class="cop-hist-cal" aria-haspopup="dialog" (click)="calificar.emit(f.id)">Calificar experiencia</button>
+              }
+            </div>
+          }
+        </div>
       }
     </div>
   `,
@@ -23,7 +38,10 @@ import { deIso, fNumerica, horaTxt } from '../../utils/formato';
 })
 export class CopHistorial {
   readonly conversaciones = input.required<readonly Conversacion[]>();
+  /** Conversaciones con cierre y sin encuesta respondida. */
+  readonly sinCalificar = input<ReadonlySet<number>>(new Set());
   readonly abrir = output<number>();
+  readonly calificar = output<number>();
 
   protected readonly titulo = TEXTOS.tituloJourney;
   protected readonly filas = computed(() =>
@@ -31,8 +49,14 @@ export class CopHistorial {
       const [estado, tono] = TONO_HISTORIAL[estadoDe(cv)];
       const min = cv.st.segundos > 0 ? Math.max(1, Math.round(cv.st.segundos / 60)) : 0;
       const a = cv.st.agenda;
-      const agenda = agendada(a) ? ' · Reunión el ' + fNumerica(deIso(a.fecha)) + ' a las ' + horaTxt(a.hora) : '';
-      return { id: cv.id, estado, tono, detalle: TEXTOS.conversacionDel(fNumerica(cv.creada), min) + agenda };
+      return {
+        id: cv.id,
+        estado,
+        tono,
+        detalle: TEXTOS.conversacionDel(fNumerica(cv.creada), min),
+        reunion: agendada(a) ? fNumerica(deIso(a.fecha)) + ' a las ' + horaTxt(a.hora) : null,
+        calificar: this.sinCalificar().has(cv.id),
+      };
     }),
   );
 }

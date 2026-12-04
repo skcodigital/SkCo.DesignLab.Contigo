@@ -1,0 +1,64 @@
+@if (abierta()) {
+  <div class="pp-md-velo" (click)="clicVelo($event)" (keydown)="atraparFoco($event)">
+    <div #caja class="pp-md" role="dialog" aria-modal="true" aria-labelledby="ee-tit" aria-describedby="ee-d">
+      <button type="button" class="pp-md-x" aria-label="Cerrar" (click)="cerrar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+      <h2 #titulo id="ee-tit" tabindex="-1">¿Cómo te fue con «Acompañamiento al retirar»?</h2>
+      <p id="ee-d" class="ee-sub">Son 5 preguntas y te toma menos de un minuto.</p>
+
+      <fieldset class="ee-preg">
+        <legend>1. ¿Qué tan fácil fue acompañar a tu cliente con esta guía?</legend>
+        <div class="ee-escala">
+          @for (o of escala; track o.v) {
+            <label class="ee-paso" [class.on]="facilidad() === o.v">
+              <input type="radio" name="ee-facil" [value]="o.v" [checked]="facilidad() === o.v" (change)="facilidad.set(o.v)" />
+              <span class="ee-num">{{ o.v }}</span>
+              <span class="ee-txt">{{ o.t }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="ee-preg">
+        <legend>2. ¿Sientes que tu cliente tomó una decisión más informada?</legend>
+        <div class="ee-chips">
+          @for (o of opcionesDecision; track o.v) {
+            <label class="ee-chip" [class.on]="decision() === o.v">
+              <input type="radio" name="ee-dec" [value]="o.v" [checked]="decision() === o.v" (change)="decision.set(o.v)" />
+              {{ o.t }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="ee-preg">
+        <label class="ee-leg" for="ee-util">3. ¿Qué te sirvió más? <span>Opcional</span></label>
+        <textarea id="ee-util" rows="3" maxlength="500" [value]="util()" (input)="util.set(valor($event))"></textarea>
+      </div>
+
+      <div class="ee-preg">
+        <label class="ee-leg" for="ee-mejora">4. ¿Qué mejorarías? <span>Opcional</span></label>
+        <textarea id="ee-mejora" rows="3" maxlength="500" [value]="mejora()" (input)="mejora.set(valor($event))"></textarea>
+      </div>
+
+      <fieldset class="ee-preg">
+        <legend>5. ¿Qué tan probable es que recomiendes esta guía a otro asesor?</legend>
+        <div class="ee-nps">
+          @for (n of recomienda; track n) {
+            <label class="ee-paso" [class.on]="recomendaria() === n">
+              <input type="radio" name="ee-nps" [value]="n" [checked]="recomendaria() === n" (change)="recomendaria.set(n)" />
+              <span class="ee-num">{{ n }}</span>
+            </label>
+          }
+        </div>
+        <div class="ee-nps-ext" aria-hidden="true"><span>Nada probable</span><span>Muy probable</span></div>
+      </fieldset>
+
+      <button type="button" class="pp-md-ok" [disabled]="!puedeEnviar()" (click)="confirmar()">Enviar</button>
+      @if (!puedeEnviar()) {
+        <p class="ee-falta">Responde la pregunta 1 para enviar.</p>
+      }
+    </div>
+  </div>
+}

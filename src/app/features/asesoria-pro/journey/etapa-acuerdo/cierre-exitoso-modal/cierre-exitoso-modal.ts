@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, input, model, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, input, model, output, viewChild } from '@angular/core';
 
 /**
  * Modal de éxito al registrar el cierre del acompañamiento (Acuerdo). Mismo diseño que la modal
@@ -24,7 +24,10 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inpu
               Te hemos enviado el resumen de la conversación de hoy a tu correo.
             }
           </p>
-          <button #ok type="button" class="pp-md-ok" (click)="cerrar()">Entendido</button>
+          <div class="pp-md-pie">
+            <button type="button" class="pp-md-sec" (click)="cerrar()">Salir</button>
+            <button #ok type="button" class="pp-md-ok" (click)="pedirCalificar()">Calificar experiencia</button>
+          </div>
         </div>
       </div>
     }
@@ -37,13 +40,15 @@ export class CierreExitosoModal {
   readonly abierta = model(false);
   /** «Enviar resumen de la conversación al cliente» marcado en Próximos pasos. */
   readonly alCliente = input(false);
+  /** «Calificar experiencia»: se cierra y pide abrir la encuesta al salir del journey. */
+  readonly calificar = output<void>();
 
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
   private readonly ok = viewChild<ElementRef<HTMLButtonElement>>('ok');
   private volverA: HTMLElement | null = null;
 
   constructor() {
-    // Al abrir: foco en «Entendido» y se recuerda a dónde devolver el foco al cerrar.
+    // Al abrir: foco en «Calificar experiencia» y se recuerda a dónde devolver el foco al cerrar.
     afterRenderEffect(() => {
       if (!this.abierta()) return;
       const caja = this.caja()?.nativeElement;
@@ -51,6 +56,11 @@ export class CierreExitosoModal {
       this.volverA = document.activeElement as HTMLElement | null;
       this.ok()?.nativeElement.focus();
     });
+  }
+
+  protected pedirCalificar(): void {
+    this.calificar.emit();
+    this.cerrar();
   }
 
   protected cerrar(): void {

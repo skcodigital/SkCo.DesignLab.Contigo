@@ -46,6 +46,47 @@ export class ConversacionesStore {
     return m ? etapasCompletas(m.st) : 0;
   });
   /** Hay conversaciones nuevas en la sesión (la telemetría muestra «Última conversación» de hoy). */
+  /** Conversaciones cuya encuesta de experiencia ya se respondió. */
+  private readonly _calificadas = signal<ReadonlySet<number>>(new Set());
+  /** Conversación de la alerta «Completaste…» (la del último cierre registrado); null si se cerró la alerta. */
+  private readonly _alertaId = signal<number | null>(null);
+  readonly alertaId = this._alertaId.asReadonly();
+  readonly encuestaPendiente = computed(() => {
+    const id = this._alertaId();
+    return id !== null && !this._calificadas().has(id);
+  });
+  /** Con cierre registrado en la sesión y sin encuesta: en el historial muestran «Calificar experiencia». */
+  readonly sinCalificar = computed<ReadonlySet<number>>(
+    () =>
+      new Set(
+        this._convs()
+          .filter((c) => c.origen !== 'historial' && c.st.cerrado && !c.st.fuera && !this._calificadas().has(c.id))
+          .map((c) => c.id),
+      ),
+  );
+
+  cerrarAlertaEncuesta(): void {
+    this._alertaId.set(null);
+  }
+
+  calificar(id: number): void {
+    this._calificadas.update((s) => new Set(s).add(id));
+  }
+
+  /** «Calificar experiencia» en la modal de cierre: la encuesta se abre apenas se sale del journey. */
+  private encuestaAlSalir = false;
+
+  pedirEncuestaAlSalir(): void {
+    this.encuestaAlSalir = true;
+  }
+
+  /** `true` una sola vez si se pidió abrir la encuesta al salir. */
+  tomarEncuestaAlSalir(): boolean {
+    const r = this.encuestaAlSalir;
+    this.encuestaAlSalir = false;
+    return r;
+  }
+
   readonly hayNuevas = computed(() => this._convs().some((c) => c.origen !== 'historial'));
   /** Historial: abiertas primero, luego en seguimiento y al final las completadas. */
   readonly historial = computed(() =>
@@ -253,6 +294,7 @@ export class ConversacionesStore {
     }
     this.patch(() => ({ msg: { ok: true, t: r.ok } }));
     this.cerrarConversacion(false);
+    this._alertaId.set(this._activaId());
     return true;
   }
 

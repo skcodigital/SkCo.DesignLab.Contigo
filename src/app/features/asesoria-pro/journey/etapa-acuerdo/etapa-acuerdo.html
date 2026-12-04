@@ -49,5 +49,5 @@
     }
   </div>
 </section>
-<!-- Al registrar el cierre: «Tu acompañamiento fue exitoso» -->
-<nc-cierre-exitoso-modal [(abierta)]="exito" [alCliente]="st().np.resumen" />
+<!-- Al registrar el cierre: «Tu acompañamiento fue exitoso»; al cerrarla vuelve a Planeación Pro -->
+<nc-cierre-exitoso-modal [abierta]="exito()" (abiertaChange)="cambioExito($event)" (calificar)="calificar()" [alCliente]="st().np.resumen" />

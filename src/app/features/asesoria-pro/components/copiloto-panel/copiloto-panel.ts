@@ -15,6 +15,7 @@ import { CopHistorial } from '../cop-historial/cop-historial';
 import { CopOtras } from '../cop-otras/cop-otras';
 import { Icono } from '../icono/icono';
 import { IntroPlaneacion } from '../intro-planeacion/intro-planeacion';
+import { EncuestaExperienciaModal, RespuestaEncuesta } from '../encuesta-experiencia/encuesta-experiencia-modal';
 
 /** Solo la primera vez que se abre Planeación Pro en la sesión se muestra el loading introductorio. */
 const INTRO_VISTA_KEY = 'nc-asesoria-intro';
@@ -31,13 +32,13 @@ type Fase = 'cerrado' | 'cargando' | 'abierto';
  */
 @Component({
   selector: 'nc-copiloto-panel',
-  imports: [CopCabecera, CopOtras, CopHistorial, Icono, DescartarMisionModal, JourneyCarga, Journey, IntroPlaneacion],
+  imports: [CopCabecera, CopOtras, CopHistorial, Icono, DescartarMisionModal, JourneyCarga, Journey, IntroPlaneacion, EncuestaExperienciaModal],
   templateUrl: './copiloto-panel.html',
   styleUrl: './copiloto-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CopilotoPanel {
-  private readonly store = inject(ConversacionesStore);
+  protected readonly store = inject(ConversacionesStore);
   private readonly misiones = inject(MisionesStore);
   private readonly aviso = inject(AvisoStore);
   private readonly ui = inject(UiStore);
@@ -70,6 +71,25 @@ export class CopilotoPanel {
 
   protected readonly descartarAbierta = signal(false);
   private avisoDescarte: number | null = null;
+
+  // ---- Encuesta de experiencia (tras registrar un cierre) ----
+  protected readonly encuestaPendiente = this.store.encuestaPendiente;
+  protected readonly sinCalificar = this.store.sinCalificar;
+  protected readonly encuestaAbierta = signal(false);
+  /** Conversación que se está calificando. */
+  private encuestaDe: number | null = null;
+
+  protected abrirEncuesta(id: number | null): void {
+    if (id === null) return;
+    this.encuestaDe = id;
+    this.encuestaAbierta.set(true);
+  }
+
+  protected enviarEncuesta(_r: RespuestaEncuesta): void {
+    if (this.encuestaDe !== null) this.store.calificar(this.encuestaDe);
+    this.encuestaDe = null;
+    this.aviso.mostrar(TEXTOS.encuestaGracias);
+  }
 
   // ---- Journey ----
   protected readonly fase = signal<Fase>('cerrado');
@@ -123,6 +143,7 @@ export class CopilotoPanel {
   protected cerrarJourney(segundos: number): void {
     this.store.cerrarJourney(segundos);
     this.fase.set('cerrado');
+    if (this.store.tomarEncuestaAlSalir()) this.abrirEncuesta(this.store.alertaId());
   }
 
   protected pedirDescarte(e: Event): void {

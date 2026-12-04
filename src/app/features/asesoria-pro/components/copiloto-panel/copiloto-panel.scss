@@ -127,3 +127,16 @@
 .cop-intro-ring{border-color:rgba(255,255,255,.25)}
 .cop-intro-ring i{background:var(--sk-color-primary);box-shadow:0 0 8px rgba(0,199,61,.6)}
 .cop-intro-orb img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+
+// Alerta tras registrar un cierre: «Completaste…» + encuesta de experiencia
+.cop-encuesta{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:24px 0 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(0,199,61,.45);background:rgba(0,199,61,.10);font-size:14px;line-height:22px;color:#ffffff}
+.cop-encuesta p{flex:1 1 280px;margin:0;text-wrap:pretty}
+.cop-encuesta-ico{display:flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(0,199,61,.18);color:var(--sk-color-primary)}
+.cop-encuesta-cta{padding:6px 16px;border:0;border-radius:9999px;background:var(--sk-color-primary);color:var(--sk-color-mission-bg);font-family:var(--sk-font-heading);font-size:14px;line-height:22px;font-weight:700;cursor:pointer}
+.cop-encuesta-cta:hover{background:var(--sk-color-primary-strong)}
+.cop-encuesta-x{display:flex;padding:4px;border:0;border-radius:6px;background:none;color:var(--sk-color-mission-text);cursor:pointer}
+.cop-encuesta-cta:focus-visible,.cop-encuesta-x:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+@media (max-width:600px){.cop-encuesta{padding:16px}.cop-encuesta-cta{order:3;flex:1 1 100%}}
+// Con la misión gestionada: sin el hueco de la tarjeta vacía; alerta y «No hay recomendaciones» con el mismo alto y ritmo
+.cop-mis:empty{display:none}
+.panel-cop .cop-vacio--mis{margin:0 0 24px;padding:12px 16px;font-size:14px;line-height:22px}

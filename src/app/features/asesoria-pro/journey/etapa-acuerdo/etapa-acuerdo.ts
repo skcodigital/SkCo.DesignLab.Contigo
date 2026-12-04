@@ -21,6 +21,7 @@ import { soloLectura } from '../../utils/validaciones';
 import { AcuerdoProximos } from './acuerdo-proximos/acuerdo-proximos';
 import { CierreExitosoModal } from './cierre-exitoso-modal/cierre-exitoso-modal';
 import { AcuerdoTramite } from './acuerdo-tramite/acuerdo-tramite';
+import { JourneyUiStore } from '../journey-ui.store';
 
 interface OpcionDecision {
   d: Decision;
@@ -44,6 +45,7 @@ interface OpcionDecision {
 export class EtapaAcuerdo {
   private readonly store = inject(ConversacionesStore);
   private readonly injector = inject(Injector);
+  private readonly jui = inject(JourneyUiStore);
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly botonesDec = viewChildren<ElementRef<HTMLButtonElement>>('decBtn');
@@ -102,11 +104,22 @@ export class EtapaAcuerdo {
   /** Modal de éxito tras registrar el cierre. */
   protected readonly exito = signal(false);
 
+  /** Al cerrar la modal de éxito el asesor sale del journey y queda en el inicio de Planeación Pro. */
+  protected cambioExito(abierta: boolean): void {
+    this.exito.set(abierta);
+    if (!abierta) this.jui.pedirSalir();
+  }
+
+  /** «Calificar experiencia»: al salir, Planeación Pro abre la encuesta. */
+  protected calificar(): void {
+    this.store.pedirEncuestaAlSalir();
+  }
+
   protected registrarCierre(): void {
     const st = this.st();
     if (!st.dec || st.cerrado) return;
     if (this.store.registrarCierre()) {
-      this.exito.set(true); // modal «Tu acompañamiento fue exitoso»; al cerrarla el foco vuelve al botón del cierre
+      this.exito.set(true); // modal «Tu acompañamiento fue exitoso»; al cerrarla se sale del journey
     } else if (this.store.st().msg) {
       afterNextRender(() => this.tramite()?.enfocar(), { injector: this.injector });
     }

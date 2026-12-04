@@ -31,7 +31,7 @@
       </a>
       <!-- Novedad «Ahora en Contigo» (escritorio): señala «Mis clientes»; se apaga con la X.
            Dentro de Mis clientes no se muestra, para no tapar el contenido. -->
-      @if (nav.novedadMisClientes() && !movil() && !nav.drawerAbierto() && !enMisClientes()) {
+      @if (nav.novedadMisClientes() && !movil() && !nav.drawerAbierto() && enPaginaInicio()) {
         <div class="globo" role="status">
           <a class="globo-ir" [routerLink]="rutaMisClientes">
             <svg class="globo-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg>Ahora en Contigo<span class="sr">: Mis clientes</span>
