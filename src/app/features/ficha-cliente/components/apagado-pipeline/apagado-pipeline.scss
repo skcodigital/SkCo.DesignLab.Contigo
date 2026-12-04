@@ -69,11 +69,17 @@
     font-weight: 700;
   }
 
-  > p {
-    max-width: 460px;
+  .ap-desc {
+    max-width: 480px;
     margin: 0;
     font-size: 14px;
     line-height: 22px;
+
+    b {
+      display: block;
+      margin-top: 4px;
+      color: var(--sk-color-primary-dark);
+    }
   }
 }
 
@@ -122,12 +128,9 @@
   h3 {
     margin: 0;
     font-family: var(--sk-font-heading);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: var(--sk-color-text-3);
   }
 
   ul {
