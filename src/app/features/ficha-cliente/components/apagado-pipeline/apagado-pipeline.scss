@@ -59,6 +59,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  margin-bottom: 8px;
   text-align: center;
 
   h2 {
@@ -70,14 +71,16 @@
   }
 
   .ap-desc {
-    max-width: 480px;
+    max-width: 520px;
     margin: 0;
     font-size: 14px;
     line-height: 22px;
+    text-wrap: pretty;
 
+    // «La buena noticia…» va en su propia línea, separada del motivo
     b {
       display: block;
-      margin-top: 4px;
+      margin-top: 12px;
       color: var(--sk-color-primary-dark);
     }
   }
@@ -237,11 +240,10 @@
 }
 
 // ── Pie: seguir en Contigo o, después de la espera, ir a Pipeline ──
+// Los botones ocupan todo el largo de la modal (mitad y mitad; uno solo, todo el ancho).
 .ap-pie {
   display: flex;
   flex: none;
-  flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 12px;
   padding: 14px 32px 20px;
   border-top: 1px solid var(--sk-color-line);
@@ -249,6 +251,8 @@
 
 .ap-ok,
 .ap-pipeline {
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -365,6 +369,7 @@
   }
   .ap-ok,
   .ap-pipeline {
+    flex: none;
     width: 100%;
   }
 }
