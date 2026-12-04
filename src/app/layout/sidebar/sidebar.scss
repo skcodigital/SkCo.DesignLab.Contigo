@@ -402,3 +402,121 @@
     display: block;
   }
 }
+
+// ===== Novedad «Ahora en Contigo» sobre «Mis clientes» (mismo globo que Planeación Pro en la ficha) =====
+.con-globo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.item-l1 {
+  display: contents;
+}
+// En el riel el aviso es el globo; el tag «Nuevo» solo se ve en el menú móvil
+.item-tag {
+  display: none;
+}
+.globo {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 0 0;
+  border-radius: 8px;
+  background: var(--sk-color-text);
+  color: #fff;
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  animation: globoMc 0.35s ease-out both;
+
+  // Flecha hacia la izquierda, apuntando al ítem
+  &::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-right-color: var(--sk-color-text);
+  }
+}
+.globo-ir {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 4px 4px 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.globo-ico {
+  flex: none;
+  margin-right: 2px;
+  color: var(--sk-color-primary);
+}
+.globo-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+.globo-ir:focus-visible,
+.globo-x:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+@keyframes globoMc {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globo {
+    animation: none;
+  }
+}
+@media (max-width: 768px) {
+  .item-l1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .item-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--sk-color-info-light);
+    color: var(--sk-color-info);
+    font-family: var(--sk-font-heading);
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+}

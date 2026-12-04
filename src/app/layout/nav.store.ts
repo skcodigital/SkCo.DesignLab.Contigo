@@ -21,6 +21,17 @@ export class NavStore {
   /** El botón hamburguesa se vuelve «X» con el drawer o el menú móvil abiertos. */
   readonly burgerCerrar = this.veloVisible;
 
+  /**
+   * Globo «Ahora en Contigo» sobre «Mis clientes». Como el de Planeación Pro: aparece en cada carga
+   * de la app y solo se apaga al cerrarlo con la X.
+   */
+  private readonly _novedadMisClientes = signal(true);
+  readonly novedadMisClientes = this._novedadMisClientes.asReadonly();
+
+  apagarNovedadMisClientes(): void {
+    this._novedadMisClientes.set(false);
+  }
+
   alternarSeccion(id: SeccionMenu): void {
     this._seccion.set(this._seccion() === id ? null : id);
     this.ui.set('dr-open', this._seccion() !== null);

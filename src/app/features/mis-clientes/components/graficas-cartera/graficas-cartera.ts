@@ -1,20 +1,20 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
 import { ProyeccionCartera } from '@features/mis-clientes/components/proyeccion-cartera/proyeccion-cartera';
+import { ResumenMes } from '@features/mis-clientes/components/resumen-mes/resumen-mes';
 import {
-  CLIENTES_SEGMENTO,
   EDADES,
   EVOLUCION,
   IdOportunidad,
-  KPIS,
   MOVIMIENTOS,
   PRODUCTOS_POR_CLIENTE,
   TOTAL_CLIENTES,
 } from '@features/mis-clientes/data/mis-clientes.mock';
+import { ANIO_ACTUAL, MES_HOY, MESES_LARGOS } from '@features/mis-clientes/data/resumen.mock';
 
-/** «Mis clientes» · vista gráficas: indicadores, proyección, evolución, productos, edad, segmentos y movimientos. */
+/** «Mis clientes» · pestaña Resumen: período, resumen del mes, proyección, evolución, productos, edad y movimientos. */
 @Component({
   selector: 'nc-graficas-cartera',
-  imports: [ProyeccionCartera],
+  imports: [ProyeccionCartera, ResumenMes],
   templateUrl: './graficas-cartera.html',
   styleUrl: './graficas-cartera.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +23,11 @@ export class GraficasCartera {
   /** Ir a la tabla, opcionalmente filtrada por una oportunidad. */
   readonly verTabla = output<IdOportunidad | null>();
 
-  protected readonly kpis = KPIS;
+  /** Mes del período (0 = enero de 2026); por defecto, el mes en curso. */
+  protected readonly mes = signal(MES_HOY);
+  protected readonly meses = MESES_LARGOS;
+  protected readonly anio = ANIO_ACTUAL;
+  protected readonly mesHoy = MES_HOY;
   protected readonly movimientos = MOVIMIENTOS;
   protected readonly totalClientes = TOTAL_CLIENTES.toLocaleString('es-CO').replace(/,/g, '.');
   protected readonly miles = (n: number) => n.toLocaleString('es-CO').replace(/,/g, '.');
@@ -57,29 +61,6 @@ export class GraficasCartera {
     return EDADES.map((e) => ({ ...e, alto: (e.clientes / max) * 100 }));
   })();
 
-  /** Clientes por segmento: dona (r = 70) con el total al centro, como en Radiografía. 2 px de separación entre arcos. */
-  protected readonly segmentos = (() => {
-    const total = CLIENTES_SEGMENTO.reduce((a, b) => a + b.clientes, 0);
-    const C = 2 * Math.PI * 70;
-    const gap = 2;
-    let off = 0;
-    return CLIENTES_SEGMENTO.map((x) => {
-      const L = (x.clientes / total) * C;
-      const largo = Math.max(L - gap, 0.5);
-      const vm = {
-        nombre: x.segmento,
-        n: x.clientes,
-        pct: Math.round((x.clientes / total) * 100),
-        /** «<1» cuando el segmento tiene clientes pero redondea a 0 %. */
-        pctTexto: x.clientes > 0 && Math.round((x.clientes / total) * 100) === 0 ? '<1' : String(Math.round((x.clientes / total) * 100)),
-        dash: `${largo.toFixed(2)} ${(C - largo).toFixed(2)}`,
-        offset: (-off).toFixed(2),
-      };
-      off += L;
-      return vm;
-    });
-  })();
-
   // Etiquetas accesibles de las gráficas
   protected readonly evoLabel = () =>
     this.evolucion.map((e) => `${e.anio}: ${this.miles(e.nuevos)} nuevos y ${this.miles(e.perdidos)} perdidos`).join('; ');
@@ -87,6 +68,4 @@ export class GraficasCartera {
     this.evolucion.map((e) => `${e.neto >= 0 ? '+' : '−'}${this.miles(Math.abs(e.neto))} en ${e.anio}`).join(', ');
   protected readonly prodLabel = () => this.productos.map((t) => `${t.nombre} ${t.pct}%`).join(', ');
   protected readonly edadLabel = () => this.edades.map((e) => `${e.rango} ${this.miles(e.clientes)}`).join(', ');
-  protected readonly segLabel = () =>
-    'Clientes por segmento: ' + this.segmentos.map((x) => `${x.nombre} ${this.miles(x.n)} (${x.pctTexto}%)`).join(', ') + '.';
 }

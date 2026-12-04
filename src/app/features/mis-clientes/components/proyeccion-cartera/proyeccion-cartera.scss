@@ -1,9 +1,10 @@
-// «Proyección de tu cartera». Colores validados para daltonismo (verde ↔ magenta, ΔE 14,6),
-// con codificación secundaria: trazo continuo / guiones / puntos y etiquetas directas.
+// «Proyección de tu cartera». Colores de la guía de gráficos: el saldo (real y con seguimiento) usa c03,
+// como todo lo que es saldo en Mis clientes; «sin seguimiento» usa c12, el color de pérdida (como «Perdidos»).
+// Codificación secundaria obligatoria: trazo continuo / guiones / puntos y etiquetas directas al final.
 :host {
-  --pc-real: var(--sk-color-ink);
-  --pc-con: #00a234;
-  --pc-sin: #b4237a;
+  --pc-real: var(--sk-charts-c03);
+  --pc-con: var(--sk-charts-c03);
+  --pc-sin: var(--charts-c12, #bc6995);
   display: block;
 }
 
@@ -11,10 +12,10 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
+  padding: 16px;
   border-radius: 16px;
   background: var(--sk-color-surface);
-  box-shadow: var(--sk-shadow-card);
+  box-shadow: 0 0 2px rgba(61, 75, 92, 0.15);
 }
 .pc-cab {
   display: flex;
@@ -179,7 +180,7 @@
 }
 .pc-banda {
   fill: var(--pc-con);
-  fill-opacity: 0.08;
+  fill-opacity: 0.16;
 }
 .pc-hoy {
   stroke: var(--sk-color-text-3);
@@ -194,7 +195,7 @@
 .pc-l-con,
 .pc-l-sin {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -382,11 +383,11 @@
   border-radius: 50%;
   &.riesgo {
     background: #fbe9f3;
-    color: var(--pc-sin);
+    color: #8f3f6a;
   }
   &.gana {
-    background: #ecfdf3;
-    color: var(--pc-con);
+    background: #e7f3f2;
+    color: #2f6f6c;
   }
 }
 

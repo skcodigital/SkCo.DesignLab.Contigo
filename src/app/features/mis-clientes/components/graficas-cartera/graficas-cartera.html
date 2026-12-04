@@ -1,12 +1,20 @@
-<div class="gc-kpis">
-  @for (k of kpis; track k.etiqueta) {
-    <div class="gc-kpi">
-      <span class="gc-kpi-e">{{ k.etiqueta }}</span>
-      <span class="gc-kpi-v">{{ k.valor }}</span>
-      <span class="gc-kpi-n" [attr.data-tono]="k.tono">{{ k.nota }}</span>
-    </div>
-  }
+<!-- Encabezado del panel: período -->
+<div class="gc-periodo">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z" /><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" /></svg>
+  <h2 id="gc-periodo-t">Así se mueve tu cartera en</h2>
+  <label class="gc-mes">
+    <span class="sr">Mes</span>
+    <select (change)="mes.set(+$any($event.target).value)" aria-describedby="gc-periodo-t">
+      @for (m of meses; track m; let i = $index) {
+        @if (i <= mesHoy) {
+          <option [value]="i" [selected]="i === mes()">{{ m }} {{ anio }}{{ i === mesHoy ? ' (hasta hoy)' : '' }}</option>
+        }
+      }
+    </select>
+  </label>
 </div>
+
+<nc-resumen-mes [mes]="mes()" />
 
 <!-- Proyección: con y sin seguimiento -->
 <nc-proyeccion-cartera />
@@ -106,35 +114,6 @@
     </div>
   </section>
 
-  <!-- Clientes por segmento (homologado con Radiografía de empresa) -->
-  <section class="gc-card" aria-labelledby="gc-seg-t">
-    <h2 id="gc-seg-t" class="gc-h2">Clientes por segmento</h2>
-    <p class="gc-sub2">Los {{ totalClientes }} clientes de tu cartera, según su segmento</p>
-    <div class="gc-seg">
-      <svg class="gc-dona" viewBox="0 0 180 180" role="img" [attr.aria-label]="segLabel()">
-        <g transform="rotate(-90 90 90)">
-          @for (x of segmentos; track x.nombre) {
-            <circle class="gc-dona-seg" cx="90" cy="90" r="70" [attr.data-seg]="x.nombre" [attr.stroke-dasharray]="x.dash" [attr.stroke-dashoffset]="x.offset">
-              <title>{{ x.nombre }}: {{ miles(x.n) }} clientes · {{ x.pctTexto }}%</title>
-            </circle>
-          }
-        </g>
-        <text x="90" y="86" text-anchor="middle" class="gc-dona-total">{{ totalClientes }}</text>
-        <text x="90" y="106" text-anchor="middle" class="gc-dona-label">clientes</text>
-      </svg>
-      <ul class="gc-prod-lista gc-seg-lista">
-        @for (x of segmentos; track x.nombre) {
-          <li>
-            <i class="gc-sw gc-sw-seg" [attr.data-seg]="x.nombre"></i>
-            <span>{{ x.nombre }}</span>
-            <b>{{ miles(x.n) }}</b>
-            <span class="gc-pct">{{ x.pctTexto }}%</span>
-          </li>
-        }
-      </ul>
-    </div>
-  </section>
-
   <!-- Movimientos -->
   <section class="gc-card" aria-labelledby="gc-mov-t">
     <div class="gc-card-cab">
@@ -157,4 +136,3 @@
 
 </div>
 
-<p class="gc-nota">Datos de ejemplo para el diseño. Lo que ve cada usuario depende de su rol (asesor, aliado, promotor, director).</p>

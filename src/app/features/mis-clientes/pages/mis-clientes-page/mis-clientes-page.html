@@ -1,0 +1,78 @@
+<section class="mcp" aria-labelledby="mcp-t">
+  <header class="mcp-cab">
+    <div class="mcp-tit">
+      <h1 id="mcp-t">Mis clientes</h1>
+      <p>Cómo se mueve tu cartera y a quién contactar primero</p>
+    </div>
+    <div class="mcp-acc">
+      <span class="mcp-rol">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" /></svg>
+        Vista según tu rol: <strong>Asesor</strong>
+      </span>
+      <button type="button" class="mcp-info-btn" aria-haspopup="dialog" (click)="abrirInfo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.3-2.5 3.8M12 17h.01" /></svg>
+        Información
+      </button>
+    </div>
+  </header>
+
+  <div>
+    <div #tabs class="mcp-tabs" role="tablist" aria-label="Vistas de Mis clientes" (keydown)="teclaPestana($event)">
+      @for (p of pestanas; track p.id) {
+        <button
+          type="button"
+          role="tab"
+          class="mcp-tab"
+          [id]="'mcp-tab-' + p.id"
+          [attr.aria-selected]="pestana() === p.id"
+          [attr.aria-controls]="'mcp-panel-' + p.id"
+          [attr.tabindex]="pestana() === p.id ? 0 : -1"
+          (click)="pestana.set(p.id)"
+        >
+          @if (p.id === 'resumen') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z" /><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" /></svg>
+          } @else {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9.5h18M3 15h18M9 9.5V20" /></svg>
+          }
+          {{ p.nombre }}
+        </button>
+      }
+    </div>
+
+    <div class="mcp-cont" role="tabpanel" [id]="'mcp-panel-' + pestana()" [attr.aria-labelledby]="'mcp-tab-' + pestana()">
+      <div class="mcp-panel">
+        @if (pestana() === 'resumen') {
+          <nc-graficas-cartera (verTabla)="irATabla($event)" />
+        } @else {
+          <nc-tabla-clientes [oportunidadInicial]="oportunidad()" />
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class="mcp-act">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7v5l3 2" /></svg>
+    Última actualización: {{ actualizacion }}
+  </p>
+</section>
+
+<dialog #info class="mcp-dlg" aria-labelledby="mcp-dlg-t" (click)="clicFondo($event)">
+  <div class="mcp-dlg-c">
+    <div class="mcp-dlg-cab">
+      <h2 id="mcp-dlg-t">Sobre Mis clientes</h2>
+      <button type="button" class="mcp-dlg-x" aria-label="Cerrar" (click)="cerrarInfo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <dl>
+      <dt>Resumen</dt>
+      <dd>Cómo se mueve tu cartera en el mes que elijas: clientes, saldo administrado, segmentos y tus 10 clientes con más saldo. Usa «Comparar» para verlo frente al mes anterior o al mismo mes del año pasado.</dd>
+      <dt>Proyección</dt>
+      <dd>Es un modelo ilustrativo con los aportes y retiros de tus clientes. No es una promesa de resultados.</dd>
+      <dt>Detalle de clientes</dt>
+      <dd>Tu cartera completa, con filtros por oportunidad y segmento, para saber a quién contactar primero.</dd>
+    </dl>
+    <p class="mcp-dlg-nota">Lo que ves depende de tu rol (asesor, aliado, promotor o director). Datos de ejemplo para el diseño.</p>
+    <button type="button" class="mcp-dlg-ok" (click)="cerrarInfo()">Entendido</button>
+  </div>
+</dialog>

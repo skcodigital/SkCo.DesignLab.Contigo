@@ -19,10 +19,10 @@
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  padding: 20px;
+  padding: 16px;
   border-radius: 16px;
   background: var(--sk-color-surface);
-  box-shadow: var(--sk-shadow-card);
+  box-shadow: 0 0 2px rgba(61, 75, 92, 0.15);
 }
 .gc-card-cab {
   display: flex;
@@ -59,48 +59,6 @@
 }
 
 // Indicadores
-.gc-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-.gc-kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--sk-color-surface);
-  box-shadow: var(--sk-shadow-card);
-}
-.gc-kpi-e {
-  font-size: 14px;
-  color: var(--sk-color-text-2);
-}
-.gc-kpi-v {
-  font-family: var(--sk-font-heading);
-  font-size: 30px;
-  line-height: 1.1;
-  font-weight: 700;
-  color: var(--sk-color-ink);
-}
-.gc-kpi-n {
-  font-size: 13px;
-  font-weight: 700;
-  &[data-tono='brand'] {
-    color: var(--sk-color-primary-dark);
-  }
-  &[data-tono='warning'] {
-    color: #8a5300;
-  }
-  &[data-tono='danger'] {
-    color: var(--sk-color-danger);
-  }
-  &[data-tono='neutro'] {
-    color: var(--sk-color-text-2);
-  }
-}
-
 .gc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
@@ -161,87 +119,6 @@
   }
 }
 
-// Clientes por segmento (como en Radiografía). Colores validados para daltonismo en el orden del anillo.
-.gc-card {
-  --seg-fp: #368cb5;
-  --seg-privilegio: #f47230;
-  --seg-elite: #00a888;
-  --seg-wealth: #6a4ce2;
-}
-.gc-seg {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 8px;
-}
-.gc-dona {
-  flex: none;
-  width: 200px;
-  height: 200px;
-}
-.gc-dona-seg {
-  fill: none;
-  stroke-width: 28;
-  transition: stroke-width 0.15s;
-  &:hover {
-    stroke-width: 32;
-  }
-}
-[data-seg='Finanzas Personales'] {
-  stroke: var(--seg-fp);
-}
-[data-seg='Privilegio'] {
-  stroke: var(--seg-privilegio);
-}
-[data-seg='Elite'] {
-  stroke: var(--seg-elite);
-}
-[data-seg='Wealth'] {
-  stroke: var(--seg-wealth);
-}
-.gc-sw-seg {
-  border-radius: 50%;
-  &[data-seg='Finanzas Personales'] {
-    background: var(--seg-fp);
-  }
-  &[data-seg='Privilegio'] {
-    background: var(--seg-privilegio);
-  }
-  &[data-seg='Elite'] {
-    background: var(--seg-elite);
-  }
-  &[data-seg='Wealth'] {
-    background: var(--seg-wealth);
-  }
-}
-.gc-dona-total {
-  font: 700 24px/1 var(--sk-font-heading);
-  fill: var(--sk-color-ink);
-}
-.gc-dona-label {
-  font: 400 13px/1 var(--sk-font-body);
-  fill: var(--sk-color-text-2);
-}
-.gc-seg-lista {
-  flex: 1;
-  min-width: 0;
-}
-@media (max-width: 768px) {
-  .gc-seg {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .gc-dona {
-    align-self: center;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gc-dona-seg {
-    transition: none;
-  }
-}
-
-
 .gc-link:focus-visible {
   outline: 2px solid var(--sk-color-info);
   outline-offset: 2px;
@@ -255,13 +132,16 @@
 
 // ── Evolución, productos y edad (como en Radiografía de empresa, con la cartera del asesor) ──
 .gc-card {
-  --gc-nuevos: #368cb5;
-  --gc-perdidos: var(--sk-charts-c04);
-  // Productos por cliente: un solo tono de claro a oscuro (1P → 4P+ es un orden)
-  --gc-p1: #a9dbd8;
-  --gc-p2: #60a9a6;
-  --gc-p3: #3d7d7a;
-  --gc-p4: #23514f;
+  // Ganancia / pérdida de clientes: c02 / c12 (c12 = pérdida también en la proyección)
+  --gc-nuevos: var(--sk-charts-c02);
+  --gc-perdidos: var(--charts-c12, #bc6995);
+  // Productos por cliente: un solo tono (es un orden), derivado de c08
+  --gc-p1: #d6d9e3;
+  --gc-p2: #a8aec2;
+  --gc-p3: #7a829c;
+  --gc-p4: #4c5470;
+  // Edad: tono de c07 (no comparte color con ninguna otra gráfica; cifra visible en cada barra)
+  --gc-edad: #b9bc9f;
 }
 .gc-sub2 {
   margin: 0;
@@ -447,7 +327,6 @@
   }
   &.p2 {
     background: var(--gc-p2);
-    color: #fff;
   }
   &.p3 {
     background: var(--gc-p3);
@@ -514,7 +393,7 @@
     position: relative;
     width: min(80px, 100%);
     border-radius: 4px 4px 0 0;
-    background: var(--gc-p2);
+    background: var(--gc-edad);
   }
   b {
     position: absolute;
@@ -544,5 +423,34 @@
   }
   .gc-edad-barra b {
     font-size: 12px;
+  }
+}
+
+// ── Encabezado del panel: «◔ Así se mueve tu cartera en [mes ▾]» (como «Desempeño en Marzo 2026») ──
+.gc-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--sk-color-text);
+  h2 {
+    margin: 0;
+    font: 700 16px/24px var(--sk-font-heading);
+  }
+}
+.gc-mes select {
+  padding: 0 22px 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2300c73d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 2px center;
+  appearance: none;
+  font: 700 16px/24px var(--sk-font-heading);
+  color: var(--sk-color-primary-dark);
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
   }
 }
