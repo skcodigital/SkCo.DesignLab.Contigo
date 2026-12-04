@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Icono } from '../../components/icono/icono';
-import { AGENDA_NOM, DEC_CAT, MOTIVO, NOM_CAJA, PARTES, TEXTOS } from '../../constants/textos';
+import { AGENDA_NOM, DEC_CAT, MOTIVO, NOM_CAJA, PARTES, TEXTOS, TEXTOS_SIMULACION } from '../../constants/textos';
 import { nombreContrato } from '../../data/contratos.mock';
 import { Etapa, EstadoConversacion } from '../../interfaces/conversacion';
 import { ConversacionesStore } from '../../state/conversaciones.store';
+import { esRetiro } from '../../utils/acuerdo';
 import { agendada, conVia, cuandoAgenda } from '../../utils/agenda';
 import { combo, cred, ctSel, enAlcance, ordenFichas, retiro } from '../../utils/calculos';
 import { deIso, fLarga, pesos } from '../../utils/formato';
+import { textoRegistro } from '../../utils/simulacion';
 import { completa, ETAPAS, habilitada, soloLectura } from '../../utils/validaciones';
 
 const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
@@ -68,6 +70,8 @@ function filasOpciones(st: EstadoConversacion): Fila[] {
 function filasAcuerdo(st: EstadoConversacion): Fila[] {
   const reg = st.cerrado && !st.fuera;
   const f: Fila[] = [['Decisión', reg && st.dec ? DEC_CAT[st.dec] : null]];
+  // De dónde salen las cifras del retiro registrado: la simulación de Skandia (con su fecha efectiva) o el estimado
+  if (reg && esRetiro(st.dec)) f.push([TEXTOS_SIMULACION.cifrasDelRetiro, textoRegistro(st.cifrasRetiro)]);
   // La reunión agendada se registra aunque aún no se haya cerrado el acompañamiento
   const a = st.agenda;
   if (conVia(a) && a.estado !== 'no') {

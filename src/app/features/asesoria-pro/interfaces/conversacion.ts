@@ -1,3 +1,5 @@
+import { RegistroCifras, SimulacionesOficiales } from './simulacion';
+
 export type Etapa = 1 | 2 | 3 | 4;
 export type Motivo = 'liquidez' | 'vivienda' | 'objetivo' | 'rendimientos' | 'otro';
 export type Cuando = 'esta-semana' | 'este-mes' | 'en-meses';
@@ -105,6 +107,13 @@ export interface EstadoConversacion {
   apVista: VistaAportes;
   rentPer: PeriodoRent;
   verCalc: boolean;
+  /**
+   * Simulaciones de Skandia pedidas al llegar a las fichas, por contrato y monto. Con la conversación cerrada no se
+   * piden: se usan las que ya estaban.
+   */
+  oficiales?: SimulacionesOficiales;
+  /** Cifras del retiro decidido que quedaron en el registro del cierre. */
+  cifrasRetiro?: RegistroCifras | null;
 }
 
 export interface Conversacion {

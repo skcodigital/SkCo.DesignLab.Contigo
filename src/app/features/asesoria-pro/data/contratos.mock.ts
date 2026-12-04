@@ -1,4 +1,14 @@
 import { Contrato, Respaldo, Tramo } from '../interfaces/contrato';
+import { Plazo } from '../interfaces/simulacion';
+
+/** Lo que le falta a un aporte (meses y días); `CUMPLIDO`, que ya cumplió. */
+const plazo = (meses: number, dias: number): Plazo => ({ meses, dias });
+const CUMPLIDO = plazo(0, 0);
+
+/** Fecha efectiva de las simulaciones de Skandia ficticias: el día hábil siguiente a «hoy» (16 nov 2026). */
+export const FECHA_EFECTIVA = '2026-11-17';
+/** Retención sobre rendimientos en la simulación de Skandia. */
+export const RETENCION_RENDIMIENTOS = 0.07;
 
 /** Contratos ficticios del prototipo WPP (los 3 contratos de Óscar). */
 export const CONTRATOS: readonly Contrato[] = [
@@ -15,8 +25,19 @@ export const CONTRATOS: readonly Contrato[] = [
       { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 43820274, participacion: '20,7 %', rentabilidad: 10.95 },
       { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 29939273, participacion: '14,2 %', rentabilidad: 6.52 },
     ],
-    anios: [[2016, 27472940], [2018, 55643715], [2020, 24497456], [2024, 49581475]],
+    anios: [[2016, 27472940], [2017, 14320000], [2018, 41323715], [2020, 24497456], [2024, 49581475]],
     imp: 30791218 / (157195585 - 27472940), impExacto: 30791218, rentTxt: '14,15',
+    // Simulación de Skandia: con comisión por retiro y un aporte (2017) que cumple el beneficio tributario pronto
+    simulacion: {
+      comision: 0.004,
+      aportes: [
+        { fecha: '2016-03-15', parte: 0.175, rend: 0.58, rc: 0, faltaBeneficio: CUMPLIDO },
+        { fecha: '2017-03-15', parte: 0.091, rend: 0.52, rc: 0.05, faltaBeneficio: plazo(3, 26) },
+        { fecha: '2018-03-15', parte: 0.263, rend: 0.48, rc: 0, faltaBeneficio: plazo(15, 27) },
+        { fecha: '2020-03-15', parte: 0.156, rend: 0.38, rc: 0.035, faltaBeneficio: plazo(39, 26) },
+        { fecha: '2024-03-15', parte: 0.315, rend: 0.18, rc: 0.035, faltaBeneficio: plazo(87, 26) },
+      ],
+    },
   },
   {
     id: 'pension', nom: 'Pensión y seguro', num: '100007086103', prod: 'Skandia Capital + Seguro',
@@ -35,6 +56,19 @@ export const CONTRATOS: readonly Contrato[] = [
     ],
     anios: [[2016, 18557538], [2021, 14335735], [2022, 48773899], [2023, 75257146], [2024, 1073253], [2025, 891591], [2026, 699296]],
     imp: 33124226 / (159588458 - 18557538), impExacto: 33124226, rentTxt: '9,86',
+    // Simulación de Skandia de capital más seguro: permanencia de 3 años por aporte (el de 2024 cumple pronto)
+    simulacion: {
+      comision: 0,
+      aportes: [
+        { fecha: '2016-03-15', parte: 0.116, rend: 0.5, rc: 0, faltaBeneficio: CUMPLIDO, faltaPermanencia: CUMPLIDO },
+        { fecha: '2021-03-15', parte: 0.09, rend: 0.4, rc: 0, faltaBeneficio: plazo(51, 26), faltaPermanencia: CUMPLIDO },
+        { fecha: '2022-03-15', parte: 0.306, rend: 0.34, rc: 0.046, faltaBeneficio: plazo(63, 27), faltaPermanencia: CUMPLIDO },
+        { fecha: '2023-03-15', parte: 0.471, rend: 0.29, rc: 0.046, faltaBeneficio: plazo(75, 26), faltaPermanencia: CUMPLIDO },
+        { fecha: '2024-03-15', parte: 0.007, rend: 0.15, rc: 0.046, faltaBeneficio: plazo(87, 26), faltaPermanencia: plazo(3, 26) },
+        { fecha: '2025-03-15', parte: 0.006, rend: 0.08, rc: 0.046, faltaBeneficio: plazo(99, 26), faltaPermanencia: plazo(15, 27) },
+        { fecha: '2026-03-15', parte: 0.004, rend: 0.03, rc: 0.046, faltaBeneficio: plazo(111, 27), faltaPermanencia: plazo(27, 26) },
+      ],
+    },
   },
   {
     id: 'finca', nom: 'Proyecto finca', num: '100007600228', prod: 'Skandia Inversión Plus',
@@ -47,6 +81,14 @@ export const CONTRATOS: readonly Contrato[] = [
     ],
     anios: [[2015, 3404283], [2016, 13362956]],
     imp: 0, rentTxt: '8,61',
+    // Simulación de Skandia: todos los aportes ya cumplieron, sin retenciones ni comisión
+    simulacion: {
+      comision: 0,
+      aportes: [
+        { fecha: '2015-03-15', parte: 0.203, rend: 0.46, rc: 0, faltaBeneficio: CUMPLIDO },
+        { fecha: '2016-03-15', parte: 0.797, rend: 0.41, rc: 0, faltaBeneficio: CUMPLIDO },
+      ],
+    },
   },
   {
     // Ejemplo de 4.º contrato (ficticio) sin nombre personalizado: en pantalla se muestra «Contrato 100007845517».
@@ -63,6 +105,8 @@ export const CONTRATOS: readonly Contrato[] = [
     ],
     anios: [[2017, 30000000], [2019, 25500000], [2022, 24000000]],
     imp: 0.21, rentTxt: '11,42',
+    // La simulación de Skandia no responde: queda el estimado («Estimado: …»)
+    simulacion: 'sin-respuesta',
   },
 ];
 

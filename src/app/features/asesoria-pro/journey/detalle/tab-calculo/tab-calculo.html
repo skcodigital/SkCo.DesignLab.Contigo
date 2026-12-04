@@ -3,14 +3,23 @@
 } @else {
   @let c = contrato();
   @let r = k();
+  @let esq = cargando();
   <p class="jw-calc-h"><b>El retiro paso a paso</b><span>Contrato {{ c.num }}</span></p>
-  <div class="jw-pasos-calc">
-    <div><span>Recibe</span><b>{{ pesos(r.R) }}</b></div>
-    <div><span>+ Retención contingente</span><span>{{ pesos(r.rcA) }}</span></div>
-    <div><span>+ Retención sobre rendimientos{{ especial() ? '' : ' (7 %)' }}</span><span>{{ pesos(r.rrA) }}</span></div>
-    <div><span>+ 4×1000<em>Estimado</em></span><span>{{ pesos(r.g) }}</span></div>
-    <div class="tot"><span>= Valor total del retiro</span><span>{{ pesos(r.D) }}</span></div>
+  <!-- Mientras llega la simulación de Skandia, las cifras van en esqueleto -->
+  <div class="jw-pasos-calc" [attr.aria-busy]="esq">
+    <div><span>Recibe</span><b>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(r.R) }} }</b></div>
+    <div><span>+ Retención contingente</span><span>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(r.rcA) }} }</span></div>
+    <div><span>+ Retención sobre rendimientos{{ especial() ? '' : ' (7 %)' }}</span><span>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(r.rrA) }} }</span></div>
+    @if (r.com > 0.5) {
+      <div><span>+ Comisión por retiro</span><span>{{ pesos(r.com) }}</span></div>
+    }
+    <div><span>+ 4×1000<em>Estimado</em></span><span>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(r.g) }} }</span></div>
+    <div class="tot"><span>= Valor total del retiro</span><span>@if (esq) { <span class="jw-esq"></span> } @else { {{ pesos(r.D) }} }</span></div>
   </div>
+  @if (sale(); as s) {
+    <p class="jw-calc-sale">{{ s }}</p>
+  }
+  <nc-linea-fuente [fuente]="fuente()" />
   @if (!r.cubre) {
     <p class="jw-nota jw-nota--alerta"><span>Lo disponible no alcanza: faltan <b>{{ pesos(st().monto - r.R) }}</b>.</span></p>
   }
@@ -28,13 +37,48 @@
     </div>
   </div>
   <div class="jw-caja">
-    <h5>De qué aportes sale</h5>
-    <p>
-      @for (x of tramos(); track x[0]; let last = $last) {
-        {{ x[0] }} <b>{{ pesos(x[1]) }}</b>@if (!last) { · }
-      }
-    </p>
-    <p>{{ anios() }}</p>
+    <h5 [id]="'jw-calc-apo-' + c.id">De qué aportes sale</h5>
+    @if (tabla(); as t) {
+      <!-- Con la simulación: un aporte por fila, en su orden. En pantallas angostas la tabla se desplaza dentro de su caja -->
+      <div class="jw-tabla-wrap" tabindex="0" role="region" [attr.aria-labelledby]="'jw-calc-apo-' + c.id">
+        <table class="jw-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Aporte del</th>
+              <th scope="col">Capital</th>
+              <th scope="col">Rendimientos</th>
+              <th scope="col">Retenciones</th>
+              <th scope="col">Beneficio tributario</th>
+              @if (t.permanencia) {
+                <th scope="col">Permanencia</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of t.filas; track a.i) {
+              <tr>
+                <td>{{ a.fecha }}</td>
+                <td>{{ a.capital }}</td>
+                <td>{{ a.rendimientos }}</td>
+                <td>{{ a.retenciones }}</td>
+                <td [class.jw-pronto-cel]="a.beneficioPronto">{{ a.beneficio }}</td>
+                @if (t.permanencia) {
+                  <td [class.jw-pronto-cel]="a.permanenciaPronto">{{ a.permanencia }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>
+        @for (x of tramos(); track x[0]; let last = $last) {
+          {{ x[0] }} <b>{{ pesos(x[1]) }}</b>@if (!last) { · }
+        }
+      </p>
+      <p>{{ anios() }}</p>
+    }
   </div>
+  <nc-aportes-pronto [lista]="pronto()" />
   <p class="jw-ayuda">Lo que se retiene hoy es un anticipo: se descuenta del impuesto en la declaración de renta.</p>
 }

@@ -18,14 +18,17 @@ import { SiNo } from '../../interfaces/conversacion';
 import { ConversacionesStore } from '../../state/conversaciones.store';
 import { esp, ordenFichas } from '../../utils/calculos';
 import { mesAnio, millones, pesos } from '../../utils/formato';
+import { fuenteCifras } from '../../utils/simulacion';
 import { etapa1Completa, habilitada, soloLectura } from '../../utils/validaciones';
 import { JourneyUiStore } from '../journey-ui.store';
+import { LineaFuente } from '../simulacion/linea-fuente/linea-fuente';
 
 /** Tramo de la barra: los cuatro de retención más «En portafolios cerrados». */
 type TipoBarra = TipoTramo | 'cerr';
 
 /** Texto provisional del tooltip de «Descuentos» (Isa enviará el definitivo). */
-const TEXTO_DESCUENTOS = 'Incluye las retenciones y el 4×1000 que se descuentan al retirar.';
+const TEXTO_DESCUENTOS =
+  'Incluye las retenciones, la comisión por retiro, si la hay, y el 4×1000 que se descuentan al retirar.';
 
 const CERRADOS = {
   nombre: 'En portafolios cerrados',
@@ -45,7 +48,7 @@ interface TramoFicha {
 /** Etapa 2 · Situación: requisitos de pensión y fichas de contrato (del que conviene sacarlo). */
 @Component({
   selector: 'nc-etapa-situacion',
-  imports: [Icono],
+  imports: [Icono, LineaFuente],
   templateUrl: './etapa-situacion.html',
   styleUrl: './etapa-situacion.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +126,9 @@ export class EtapaSituacion {
       };
       return {
         c, varias, tramos, cerr, cubre: k.cubre, marcado: c.id === marcado,
+        // Simulación de Skandia: esqueleto en las cifras mientras carga y, debajo, la línea de la fuente
+        cargando: f.estado?.estado === 'cargando',
+        fuente: fuenteCifras(k, f.estado),
         menor: varias && ix === 0 && k.cubre,
         // Recibe: el monto de Entender (o lo máximo que alcanza); Total: lo que sale del contrato (el disponible si no alcanza)
         recibe: pesos(k.R), descuentos: pesos(k.D - k.R), total: pesos(k.D),

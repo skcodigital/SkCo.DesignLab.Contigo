@@ -2,16 +2,23 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
 import { NOM_CAJA, TEXTOS } from '../../../constants/textos';
 import { Retiro, TipoCaja } from '../../../interfaces/calculo';
+import { FuenteCifras } from '../../../interfaces/simulacion';
 import { ConversacionesStore } from '../../../state/conversaciones.store';
-import { ctId, impuesto, tocaNoExento } from '../../../utils/calculos';
+import { ctId, ctSel, estadoOficialDe, impuesto, tocaNoExento } from '../../../utils/calculos';
 import { soloLectura } from '../../../utils/validaciones';
 import { pesos } from '../../../utils/formato';
+import { fuenteCifras, porCumplir } from '../../../utils/simulacion';
 import { JourneyUiStore } from '../../journey-ui.store';
+import { AportesPronto } from '../../simulacion/aportes-pronto/aportes-pronto';
+import { LineaFuente } from '../../simulacion/linea-fuente/linea-fuente';
+
+/** El retiro total es hipotético: sigue estimado y sin línea de fuente. */
+const SIN_FUENTE: FuenteCifras = { tipo: 'estimado', porque: 'no-aplica' };
 
 /** Caja «Retiro» / «Retiro total» de Opciones (cajaRetiro del prototipo). */
 @Component({
   selector: 'nc-opcion-retiro',
-  imports: [Icono],
+  imports: [Icono, LineaFuente, AportesPronto],
   templateUrl: './opcion-retiro.html',
   styleUrl: './opcion-retiro.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +38,17 @@ export class OpcionRetiro {
   protected readonly faltan = computed(() => (this.st().monto || 0) - this.k().R);
   protected readonly pesos = pesos;
   protected readonly ro = computed(() => soloLectura(this.st()));
+
+  // ---- Simulación de Skandia (solo el retiro por lo que necesita) ----
+  private readonly estado = computed(() => (this.tipo() === 'retiro' ? estadoOficialDe(this.st(), ctSel(this.st())) : null));
+  /** Mientras llega la simulación, las cifras van en esqueleto. */
+  protected readonly cargando = computed(() => this.estado()?.estado === 'cargando');
+  protected readonly fuente = computed(() => (this.tipo() === 'retiro' ? fuenteCifras(this.k(), this.estado()) : SIN_FUENTE));
+  /** Aportes que cumplen pronto el beneficio tributario o la permanencia (6 meses o menos). */
+  protected readonly pronto = computed(() => {
+    const o = this.k().oficial;
+    return o ? porCumplir(o) : [];
+  });
 
   /** Desglose de «Descuentos de hoy», plegado por defecto. */
   protected readonly verDesc = signal(false);

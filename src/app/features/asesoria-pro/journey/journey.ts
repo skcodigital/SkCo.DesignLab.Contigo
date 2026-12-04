@@ -6,10 +6,12 @@ import {
   computed,
   DestroyRef,
   DOCUMENT,
+  effect,
   ElementRef,
   inject,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { UiStore } from '@core/state/ui.store';
@@ -21,7 +23,7 @@ import { Etapa } from '../interfaces/conversacion';
 import { ConversacionesStore } from '../state/conversaciones.store';
 import { ctSel, enAlcance } from '../utils/calculos';
 import { deIso, fCorta, pesos } from '../utils/formato';
-import { completa, ETAPAS, habilitada, soloLectura } from '../utils/validaciones';
+import { completa, etapa1Completa, ETAPAS, habilitada, soloLectura } from '../utils/validaciones';
 import { DetallePanel } from './detalle/detalle-panel';
 import { EtapaAcuerdo } from './etapa-acuerdo/etapa-acuerdo';
 import { EtapaEntender } from './etapa-entender/etapa-entender';
@@ -29,6 +31,7 @@ import { EtapaOpciones } from './etapa-opciones/etapa-opciones';
 import { EtapaSituacion } from './etapa-situacion/etapa-situacion';
 import { JourneyUiStore } from './journey-ui.store';
 import { Resumen } from './resumen/resumen';
+import { SimuladorRetiro } from './simulador-retiro';
 
 /**
  * Journey «Acompañamiento al retirar» (v5, cuatro partes) a pantalla del área de contenido: conserva header y menú
@@ -40,7 +43,7 @@ import { Resumen } from './resumen/resumen';
   templateUrl: './journey.html',
   styleUrl: './journey.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [JourneyUiStore],
+  providers: [JourneyUiStore, SimuladorRetiro],
   host: {
     '(document:keydown.escape)': 'escape()',
     '(window:resize)': 'encajar()',
@@ -51,6 +54,7 @@ export class Journey {
   private readonly uiPagina = inject(UiStore);
   private readonly doc = inject(DOCUMENT);
   protected readonly ui = inject(JourneyUiStore);
+  private readonly simulador = inject(SimuladorRetiro);
 
   /** Segundos que estuvo abierto. */
   readonly cerrar = output<number>();
@@ -104,6 +108,12 @@ export class Journey {
   private readonly abiertoDesde = Date.now();
 
   constructor() {
+    // Al llegar a las fichas por contrato se simula con Skandia cada contrato que cubre lo que necesita (en paralelo).
+    // Con la conversación cerrada (solo lectura) no se pide.
+    effect(() => {
+      const st = this.st();
+      if (!st.cerrado && st.etapa >= 2 && etapa1Completa(st)) untracked(() => this.simulador.pedir(st));
+    });
     // «Salir» desde una etapa (p. ej. tras finalizar fuera de alcance): cierra el journey como «Salir» del encabezado
     let salirAtendido = this.ui.salir();
     afterRenderEffect(() => {

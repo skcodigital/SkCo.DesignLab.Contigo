@@ -3,7 +3,8 @@ import { MisionesStore } from '@core/state/misiones.store';
 import { PREF_A_DECISION } from '../constants/textos';
 import { CLIENTE, CONVERSACION_ANTERIOR, HOY, nuevaConversacion } from '../data/conversaciones.mock';
 import { Conversacion, Cuando, Decision, EstadoConv, EstadoConversacion, Etapa, HerramientaAgenda, MetodoImpuesto, Motivo, OrigenConv, PeriodoRent, Preferencia, PreguntaEntender, ProximoPaso, RespuestaRx, SimCredito, SiNo, Tramite, VistaAportes } from '../interfaces/conversacion';
-import { validarCierre } from '../utils/acuerdo';
+import { EstadoSimulacion } from '../interfaces/simulacion';
+import { cifrasDecision, validarCierre } from '../utils/acuerdo';
 import { enAlcance, ordenFichas, simCredito } from '../utils/calculos';
 import { iso, masDias } from '../utils/formato';
 
@@ -292,7 +293,8 @@ export class ConversacionesStore {
       this.patch(() => ({ msg: { t: r.error } }));
       return false;
     }
-    this.patch(() => ({ msg: { ok: true, t: r.ok } }));
+    // El registro de la decisión guarda las cifras del retiro elegido (de la simulación de Skandia o estimadas)
+    this.patch((s) => ({ msg: { ok: true, t: r.ok }, cifrasRetiro: cifrasDecision(s) }));
     this.cerrarConversacion(false);
     this._alertaId.set(this._activaId());
     return true;
@@ -310,6 +312,21 @@ export class ConversacionesStore {
       cerrado: true, fuera, estado: 'cerrada-seguimiento', segHasta: iso(masDias(30)), abierta: null,
     }));
     this.sincronizar();
+  }
+
+  // ---- Simulación de Skandia ----
+  /** Estado de una simulación pedida (cargando, sus cifras o el error), por su clave. */
+  registrarSimulacion(clave: string, estado: EstadoSimulacion): void {
+    this.patch((s) => ({ oficiales: { ...s.oficiales, [clave]: estado } }));
+  }
+
+  /** Olvida las simulaciones que no alcanzaron a llegar (se cerró el journey): se piden de nuevo al volver. */
+  descartarSimulacionesPendientes(): void {
+    this.patch((s) =>
+      s.oficiales && Object.values(s.oficiales).some((e) => e.estado === 'cargando')
+        ? { oficiales: Object.fromEntries(Object.entries(s.oficiales).filter(([, e]) => e.estado !== 'cargando')) }
+        : {},
+    );
   }
 
   // ---- Panel de detalle ----
