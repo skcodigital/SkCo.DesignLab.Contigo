@@ -16,7 +16,7 @@
   <div class="cop">
     <nc-cop-cabecera [(vista)]="vista" [verSenal]="!gestionada()" [senal]="senal" [ultima]="ultima()" [hechas]="hechas()" (queEs)="bienvenida.set(true)" />
 
-    @if (encuestaPendiente() && fase() === 'cerrado') {
+    @if (encuestaPendiente() && fase() === 'cerrado' && vista() === 'journeys') {
       <div class="cop-encuesta" role="status">
         <span class="cop-encuesta-ico" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
