@@ -24,9 +24,10 @@ describe('ApagadoPipeline antes del apagado', () => {
 
   it('dice por qué, cuándo y cuántos días faltan', () => {
     const f = crear(new Date(2026, 11, 4, 10, 30));
-    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline dejará de estar disponible');
-    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Se apaga el 15 de enero de 2027Faltan 42 días');
-    expect(texto(raiz(f).querySelector('#ap-desc'))).toContain('coyuntura actual de seguridad informática');
+    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline se despide');
+    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('A partir del 15 de enero de 2027Faltan 42 días');
+    expect(texto(raiz(f).querySelector('#ap-desc'))).toContain('coyuntura global de ciberseguridad');
+    expect(texto(raiz(f).querySelector('#ap-desc'))).toContain('todo lo que hacías allí ya está en Contigo');
   });
 
   it('muestra dónde está en Contigo cada función de Pipeline', () => {
@@ -67,7 +68,7 @@ describe('ApagadoPipeline antes del apagado', () => {
     expect(continuo).toBe(true);
   });
 
-  it('cada función lleva a Contigo sin esperar; Escape, la X y «Entendido» cierran', () => {
+  it('cada función lleva a Contigo sin esperar; Escape, la X y «¡Listo, sigo en Contigo!» cierran', () => {
     const f = crear(new Date(2026, 11, 4));
     const elegidas: FuncionPipelineId[] = [];
     let cierres = 0;
@@ -95,8 +96,8 @@ describe('ApagadoPipeline antes del apagado', () => {
 describe('ApagadoPipeline desde el 15 de enero', () => {
   it('dice que ya no está disponible y no ofrece continuar', () => {
     const f = crear(new Date(2027, 0, 15, 8, 0));
-    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline ya no está disponible');
-    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Se apagó el 15 de enero de 2027');
+    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline ya se despidió');
+    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Desde el 15 de enero de 2027');
     expect(continuar(f)).toBeNull();
     expect(raiz(f).querySelectorAll('.ap-f').length).toBe(5);
   });

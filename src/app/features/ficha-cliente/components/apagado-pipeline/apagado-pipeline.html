@@ -12,28 +12,29 @@
         <p class="ap-fecha">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
           @if (apagado) {
-            <span>Se apagó el {{ fecha }}</span>
+            <span>Desde el {{ fecha }}</span>
           } @else {
-            <span>Se apaga el {{ fecha }}</span><b>{{ faltan }}</b>
+            <span>A partir del {{ fecha }}</span><b>{{ faltan }}</b>
           }
         </p>
         @if (apagado) {
-          <h2 id="ap-tit">Pipeline ya no está disponible</h2>
-          <p id="ap-desc">
-            Por seguridad, y por la coyuntura actual de seguridad informática, ya no se puede entrar a Pipeline. Todo lo
-            que hacías allí está en Contigo.
+          <h2 id="ap-tit">Pipeline ya se despidió</h2>
+          <p id="ap-desc" class="ap-desc">
+            Con la coyuntura global de ciberseguridad que estamos viviendo, queremos cuidar aún más la información de tus
+            clientes. Por eso, Pipeline ya no está disponible. Todo lo que hacías allí lo encuentras en Contigo.
           </p>
         } @else {
-          <h2 id="ap-tit">Pipeline dejará de estar disponible</h2>
-          <p id="ap-desc">
-            Por seguridad, y por la coyuntura actual de seguridad informática, desde esa fecha no se podrá entrar a
-            Pipeline. Todo lo que hacías allí ya está en Contigo.
+          <h2 id="ap-tit">Pipeline se despide</h2>
+          <p id="ap-desc" class="ap-desc">
+            Con la coyuntura global de ciberseguridad que estamos viviendo, queremos cuidar aún más la información de tus
+            clientes. Por eso, a partir de esa fecha, Pipeline dejará de estar disponible.
+            <b>La buena noticia: todo lo que hacías allí ya está en Contigo.</b>
           </p>
         }
       </div>
 
       <section class="ap-fun" aria-labelledby="ap-fun-tit">
-        <h3 id="ap-fun-tit">Encuéntralo en Contigo</h3>
+        <h3 id="ap-fun-tit">Lo que buscabas en Pipeline, ya está en Contigo</h3>
         <ul>
           @for (f of funciones; track f.id) {
             <li>
@@ -97,7 +98,7 @@
           }
         </button>
       }
-      <button type="button" class="ap-ok" (click)="cerrar.emit()">Entendido, sigo en Contigo</button>
+      <button type="button" class="ap-ok" (click)="cerrar.emit()">¡Listo, sigo en Contigo!</button>
       <p class="sr" aria-live="polite">{{ anuncio() }}</p>
     </div>
   </div>

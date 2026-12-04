@@ -24,7 +24,7 @@ export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
   {
     id: 'movimientos',
     titulo: 'Movimientos',
-    descripcion: 'Aportes, retiros y ajustes del contrato, con su valor bruto y neto.',
+    descripcion: 'Consulta los aportes, retiros y ajustes del contrato, con su valor bruto y neto.',
     ruta: ['Ficha del contrato', 'Movimientos'],
     seccion: 'movimientos',
     tipos: ['fic'],
@@ -32,7 +32,7 @@ export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
   {
     id: 'aportes',
     titulo: 'Detalle de aportes',
-    descripcion: 'Las unidades de cada aporte y los retiros que lo han afectado.',
+    descripcion: 'Mira las unidades de cada aporte y los retiros que lo han afectado.',
     ruta: ['Movimientos', 'Ver detalle del aporte'],
     seccion: 'movimientos',
     tipos: ['fic'],
@@ -40,7 +40,7 @@ export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
   {
     id: 'saldos-fechas',
     titulo: 'Saldos a otras fechas',
-    descripcion: 'El saldo y la composición del contrato en una fecha anterior.',
+    descripcion: 'Revisa el saldo y la composición del contrato en una fecha anterior.',
     ruta: ['Composición y saldos', 'Fecha de corte'],
     seccion: 'composicion',
     tipos: ['mf', 'fic'],
@@ -48,7 +48,7 @@ export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
   {
     id: 'permanencia',
     titulo: 'Beneficio de permanencia',
-    descripcion: 'Cuánto puede retirar sin perder el beneficio y el valor acumulado a alcanzar.',
+    descripcion: 'Conoce cuánto puede retirar tu cliente sin perder el beneficio.',
     ruta: ['Contrato Multifund', 'Beneficio de permanencia'],
     seccion: null,
     tipos: ['mf'],
@@ -56,7 +56,7 @@ export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
   {
     id: 'rentabilidades',
     titulo: 'Rentabilidades',
-    descripcion: 'La gráfica de rentabilidades del contrato.',
+    descripcion: 'Revisa la gráfica de rentabilidades del contrato.',
     ruta: ['Contrato Multifund', 'Comportamiento'],
     seccion: 'comportamiento',
     tipos: ['mf'],
