@@ -2,7 +2,24 @@
 @use '../styles/etapa';
 $v: ':host-context(#jm-velo)';
 
-.jw-dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+// Como las cajas del paso Decisión: una fila que ocupa todo el ancho si caben; si no, carrusel con flechas
+.jw-dec,#{$v} .jw-dec{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px;margin:-2px;scrollbar-width:none}
+.jw-dec::-webkit-scrollbar{display:none}
+.jw-dec>.jw-op{flex:1 0 160px;scroll-snap-align:start}
+@media (max-width:900px){.jw-dec>.jw-op{flex:0 0 calc((100% - 12px) / 1.15)}}
+.jw-car-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 -4px}
+.jw-car-pos{margin-right:4px;font-size:12px;line-height:16px;color:var(--sk-color-text-2)}
+.jw-car-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--sk-color-primary);border-radius:50%;background:transparent;color:var(--sk-color-primary-dark);cursor:pointer;transition:background-color .15s}
+.jw-car-btn svg{width:18px;height:18px}
+.jw-car-btn .jw-car-izq{transform:rotate(180deg)}
+.jw-car-btn:hover:not(:disabled){background:var(--sk-color-brand-light)}
+.jw-car-btn:disabled{border-color:var(--sk-color-border-2);color:var(--sk-color-placeholder);cursor:default}
+.jw-car-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+#{$v} .jw-car-pos{color:var(--tx2)}
+#{$v} .jw-car-btn{border-color:var(--lk);color:var(--lk)}
+#{$v} .jw-car-btn:hover:not(:disabled){background:var(--sel)}
+#{$v} .jw-car-btn:disabled{border-color:var(--bd2);color:var(--sk-color-mission-text-3);opacity:.5}
+@media (prefers-reduced-motion:reduce){.jw-car-btn{transition:none}}
 .jw-dec .jw-op{position:relative;min-height:76px}
 .jw-dec .jw-op:disabled{opacity:.45;cursor:not-allowed}
 .jw-dec .jw-tg{align-self:flex-start;margin-bottom:4px}

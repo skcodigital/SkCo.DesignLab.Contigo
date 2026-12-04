@@ -57,8 +57,8 @@ export class EtapaOpciones {
   private readonly pista = viewChild<ElementRef<HTMLElement>>('pista');
   /** Cajas en pantalla: las de la lista más «Si no retira» (que no va con vivienda). */
   protected readonly nCajas = computed(() => this.v().list.length + (this.v().viv ? 0 : 1));
-  /** Desde 4 cajas ya no caben en una fila: pasan a carrusel. */
-  protected readonly carrusel = computed(() => this.nCajas() >= 4);
+  /** Las cajas siempre van en carrusel (flechas y contador solo si hay más de las que caben). */
+  protected readonly carrusel = computed(() => this.nCajas() > 0);
   protected readonly puedeIzq = signal(false);
   protected readonly puedeDer = signal(false);
   private readonly rango = signal<[number, number]>([1, 1]);

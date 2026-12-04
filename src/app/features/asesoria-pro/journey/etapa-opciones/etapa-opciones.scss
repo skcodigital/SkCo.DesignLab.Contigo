@@ -23,7 +23,8 @@ $v: ':host-context(#jm-velo)';
 // ===== Carrusel de cajas (desde 4), igual al de las fichas de Situación =====
 .jw-ops3.jw-ops3--car,#{$v} .jw-ops3.jw-ops3--car{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px;margin:-2px;scrollbar-width:none}
 .jw-ops3--car::-webkit-scrollbar{display:none}
-.jw-ops3--car ::ng-deep .jw-o3{flex:0 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
+// flex-grow 1: si caben todas (3 o menos en escritorio) se reparten el ancho completo; si no, desbordan y se desliza
+.jw-ops3--car ::ng-deep .jw-o3{flex:1 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
 @media (max-width:1180px) and (min-width:901px){.jw-ops3--car ::ng-deep .jw-o3{flex-basis:calc((100% - 2 * 12px) / 2.2)}}
 @media (max-width:900px){.jw-ops3--car ::ng-deep .jw-o3{flex-basis:calc((100% - 12px) / 1.15)}}
 .jw-car-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}

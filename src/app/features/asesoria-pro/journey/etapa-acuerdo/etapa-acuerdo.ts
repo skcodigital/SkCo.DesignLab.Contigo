@@ -1,8 +1,10 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -89,6 +91,56 @@ export class EtapaAcuerdo {
       tasa: pct(tasa * 100, 2) + ' E.A.',
     };
   });
+
+  // ---- Carrusel de decisiones (igual al de las cajas de Opciones) ----
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly pista = viewChild<ElementRef<HTMLElement>>('pista');
+  protected readonly puedeIzq = signal(false);
+  protected readonly puedeDer = signal(false);
+  private readonly rango = signal<[number, number]>([1, 1]);
+  protected readonly hayMas = computed(() => this.puedeIzq() || this.puedeDer());
+  protected readonly posicion = computed(() => {
+    const [a, b] = this.rango();
+    return (a === b ? `${a}` : `${a}–${b}`) + ` de ${this.decisiones().length} decisiones`;
+  });
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.decisiones();
+      this.medir();
+    });
+    afterNextRender(() => {
+      const el = this.pista()?.nativeElement;
+      if (!el || typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(() => this.medir());
+      ro.observe(el);
+      this.destroyRef.onDestroy(() => ro.disconnect());
+    });
+  }
+
+  private paso(el: HTMLElement): number {
+    const f = el.querySelector<HTMLElement>('.jw-op');
+    return f ? f.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '12') : el.clientWidth;
+  }
+
+  protected medir(): void {
+    const el = this.pista()?.nativeElement;
+    if (!el) return;
+    this.puedeIzq.set(el.scrollLeft > 2);
+    this.puedeDer.set(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    const p = this.paso(el);
+    const n = this.decisiones().length;
+    const primera = Math.min(n, Math.round(el.scrollLeft / p) + 1);
+    const visibles = Math.max(1, Math.floor((el.clientWidth + 2) / p));
+    this.rango.set([primera, Math.min(n, primera + visibles - 1)]);
+  }
+
+  protected mover(dir: 1 | -1): void {
+    const el = this.pista()?.nativeElement;
+    if (!el) return;
+    const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir * this.paso(el), behavior: suave ? 'smooth' : 'auto' });
+  }
 
   protected readonly conDecision = computed(() => !!this.st().dec && this.st().dec !== 'fuera');
   protected readonly textoCierre = computed(() => (this.ro() ? TEXTOS.cierreHecho : TEXTOS.registrarCierre));
