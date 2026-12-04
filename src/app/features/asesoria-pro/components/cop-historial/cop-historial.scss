@@ -10,6 +10,8 @@
 .cop-hist-abrir:focus-visible,.cop-hist-cal:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
 .cop-estado{font-size:12px;font-weight:600;color:#009a2f;background:var(--sk-color-primary-soft);border-radius:9999px;padding:3px 10px}
 .cop-hist-lista{display:flex;flex-direction:column;gap:10px}
+// Móvil: la reunión arriba y «Calificar experiencia» a la izquierda debajo, con área táctil más alta
+@media (max-width:600px){.cop-hist-pie{flex-direction:column;align-items:flex-start;gap:4px}.cop-hist-cal{margin-left:0;padding:8px 0}}
 
 // Estilo espacial de Planeación Pro
 :host-context(.panel-cop) .cop-hist{background:var(--sk-color-graphite);border-color:var(--sk-color-text-4);color:#ffffff}

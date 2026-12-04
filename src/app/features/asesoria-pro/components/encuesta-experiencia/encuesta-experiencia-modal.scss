@@ -269,12 +269,27 @@ textarea {
     padding: 0;
   }
   .pp-md {
+    max-height: calc(100dvh - 16px);
     border-radius: 16px 16px 0 0;
     padding: 32px 16px 24px;
   }
   .ee-txt {
     font-size: 11px;
     line-height: 14px;
+  }
+  // 0–10 en dos filas (0–5 y 6–10): casillas de ~48px, fáciles de tocar
+  .ee-nps {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    .ee-paso {
+      padding: 10px 0;
+    }
+  }
+  // 16px evita el zoom automático de iOS al escribir
+  textarea {
+    font-size: 16px;
+    line-height: 24px;
   }
 }
 

@@ -139,12 +139,8 @@
 }
 
 @media (max-width: 600px) {
-  .pp-md-velo {
-    align-items: flex-end;
-    padding: 0;
-  }
+  // Centrada también en móvil (no como hoja inferior)
   .pp-md {
-    border-radius: 16px 16px 0 0;
     padding: 32px 16px 24px;
   }
   .pp-md-pie {
