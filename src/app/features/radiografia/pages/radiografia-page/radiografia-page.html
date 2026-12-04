@@ -39,6 +39,9 @@
   <span class="footer-copy">2026 © Skandia</span>
 </footer>
 
+<!-- Control del prototipo: empresa con / sin plan corporativo y vista por rol -->
+<nc-rx-selector-vista [plan]="store.plan()" [vista]="store.vista()" />
+
 @if (store.infoAbierta()) {
   <nc-rx-info-vista [vista]="store.vista()" [plan]="store.plan()" (cerrar)="store.cerrarInfo()" />
 }

@@ -29,11 +29,9 @@ const AYUDA_SHARE = {
   ],
 };
 const AYUDA_ACTIVOS = {
-  etiqueta: 'Qué son los activos de Skandia en la empresa',
+  etiqueta: 'Qué es el AUM de la empresa',
   partes: [
-    { t: 'Activos que Skandia administra para los empleados de la empresa en pensión obligatoria, voluntaria, cesantías, fiduciaria y el plan corporativo. ' },
-    { t: 'No incluye seguros', b: true },
-    { t: ': ahí se mide la prima.' },
+    { t: 'Activos que Skandia administra para los empleados de la empresa en pensión obligatoria, voluntaria, cesantías, fiduciaria y el plan corporativo.' },
   ],
 };
 
@@ -101,7 +99,7 @@ export const KPIS_RESUMEN_DIRECTOR: readonly KpiResumen[] = [
     ],
   },
   {
-    etiqueta: 'Activos de Skandia en la empresa',
+    etiqueta: 'AUM de la empresa',
     ayuda: AYUDA_ACTIVOS,
     valor: '$61.580 M',
     variacion: VAR_ACTIVOS,
@@ -169,13 +167,11 @@ export const KPIS_RESUMEN_FP: readonly KpiResumen[] = [
     sub: '1 de tus 2 clientes tiene 2 o más productos',
   },
   {
-    etiqueta: 'Tus activos en esta empresa',
+    etiqueta: 'Tu AUM en esta empresa',
     ayuda: {
-      etiqueta: 'Qué son tus activos en esta empresa',
+      etiqueta: 'Qué es tu AUM en esta empresa',
       partes: [
-        { t: 'Activos que administras para tus clientes de esta empresa en obligatoria, voluntaria, cesantías y fiduciaria. ' },
-        { t: 'No incluye seguros', b: true },
-        { t: '.' },
+        { t: 'Activos que administras para tus clientes de esta empresa en obligatoria, voluntaria, cesantías y fiduciaria.' },
       ],
     },
     valor: '$142,5 M',
@@ -226,21 +222,22 @@ export const PRODUCTOS_BLOQUEADOS: readonly GrupoProductos[] = [
 ];
 
 const HOY = { pos: 33, etiqueta: 'Hoy · 33,0%' };
-const META = { pos: 45, etiqueta: 'Meta 2027 · 45%' };
+/** Meta 2027: lo de hoy + 5 puntos. */
+const META = { pos: 38, etiqueta: 'Meta 2027 · 38%' };
 const ALERTA_RUTA = [
   { t: 'Hoy estás en ' },
   { t: '33,0%', b: true },
   { t: ' · Meta 2027: ' },
-  { t: '45%', b: true },
-  { t: ' (562 de 1.250 empleados) · faltan ' },
-  { t: '150 clientes', b: true },
+  { t: '38%', b: true },
+  { t: ' (475 de 1.250 empleados) · faltan ' },
+  { t: '63 clientes', b: true },
   { t: '. Para llegar a la meta se necesitan ' },
-  { t: '10 clientes netos al mes', b: true },
+  { t: 'unos 4 clientes netos al mes', b: true },
   { t: '; en 2026 el neto va en +1.' },
 ];
 
 export const RUTA_PENETRACION_DIRECTOR: RutaPenetracion = {
-  aria: 'Clientes activos hoy 33 por ciento: FP Asignado 13,7, Agencia Norte 2,4, otras agencias 16,9. Meta 2027: 45 por ciento.',
+  aria: 'Clientes activos hoy 33 por ciento: FP Asignado 13,7, Agencia Norte 2,4, otras agencias 16,9. Meta 2027: 38 por ciento.',
   segmentos: [
     { gestion: 'dueno', ancho: 13.7 },
     { gestion: 'agencia', ancho: 2.4 },
@@ -258,7 +255,7 @@ export const RUTA_PENETRACION_DIRECTOR: RutaPenetracion = {
 };
 
 export const RUTA_PENETRACION_DUENO: RutaPenetracion = {
-  aria: 'Clientes activos hoy 33 por ciento: tú 13,7, otros asesores 19,3. Meta 2027: 45 por ciento.',
+  aria: 'Clientes activos hoy 33 por ciento: tú 13,7, otros asesores 19,3. Meta 2027: 38 por ciento.',
   segmentos: [
     { gestion: 'dueno', ancho: 13.7 },
     { gestion: 'otras', ancho: 19.3 },
@@ -272,3 +269,57 @@ export const RUTA_PENETRACION_DUENO: RutaPenetracion = {
   ],
   alerta: ALERTA_RUTA,
 };
+
+// ── Empresa XYZ S.A.S. (sin PAC) · vista del asesor (otro FP) ──
+export const KPIS_RESUMEN_FP_SP: readonly KpiResumen[] = [
+  {
+    etiqueta: 'Tus clientes en esta empresa',
+    valor: '2',
+    lista: { clave: 'clientes', etiqueta: 'Ver tus 2 clientes en esta empresa' },
+    sub: '3 productos entre los dos',
+  },
+  {
+    etiqueta: 'Cross-sell 2P+ de tus clientes',
+    ayuda: {
+      etiqueta: 'Qué es el cross-sell 2P+',
+      partes: [
+        { t: 'Porcentaje de clientes que tienen ' },
+        { t: '2 o más líneas de producto', b: true },
+        { t: ' con Skandia (por ejemplo, obligatoria y voluntaria).' },
+      ],
+    },
+    valor: '50,0%',
+    sub: '1 de tus 2 clientes tiene 2 o más productos',
+  },
+  {
+    etiqueta: 'Tu AUM en esta empresa',
+    ayuda: {
+      etiqueta: 'Qué es tu AUM en esta empresa',
+      partes: [
+        { t: 'Activos que administras para tus clientes de esta empresa en obligatoria, voluntaria, cesantías y fiduciaria.' },
+      ],
+    },
+    valor: '$210 M',
+    sub: 'Tus clientes no tienen seguros',
+  },
+  {
+    etiqueta: 'Neto de clientes 2026',
+    ayuda: {
+      etiqueta: 'Qué es el neto',
+      partes: [{ t: 'Clientes nuevos menos clientes perdidos', b: true }, { t: ' en el año.' }],
+    },
+    valor: '+1',
+    sub: '1 nuevo · 0 perdidos (a octubre)',
+  },
+];
+
+/** Productos de Empresa XYZ vistos por el asesor: se ven, pero no se puede ingresar. */
+export const PRODUCTOS_BLOQUEADOS_SP: readonly GrupoProductos[] = [
+  {
+    titulo: 'Ahorro e inversión',
+    icono: 'savings',
+    productos: [
+      { nombre: 'Tesorería | #301000527714', meta: 'Fondo De Inversión Colectiva Skandia Efectivo · Lo atiende Agencia Norte' },
+    ],
+  },
+];

@@ -96,9 +96,9 @@ export class RadiografiaStore {
   /** Nombre del asesor elegido como FP Asignado (sin PAC); `null` mientras no haya. */
   readonly fpAsignado = this._fpAsignado.asReadonly();
 
-  /** Aplica lo que llega por la URL. `plan=sin` siempre entra como director. */
+  /** Aplica lo que llega por la URL. Sin plan corporativo no hay FP Asignado: `rol=dueno` entra como director. */
   configurar(plan: PlanEmpresa, vista: Vista, tab: TabId | null): void {
-    const vistaFinal: Vista = plan === 'sin' ? 'director' : vista;
+    const vistaFinal: Vista = plan === 'sin' && vista === 'dueno' ? 'director' : vista;
     if (plan !== this._plan()) {
       this._plan.set(plan);
       this.reiniciarRuta();

@@ -7,7 +7,7 @@
             @if (sinPac()) { Vista gerencial: la empresa completa y los asesores que la atienden } @else { Vista gerencial: la empresa completa y la gestión del FP Asignado }
           }
           @case ('dueno') { Eres el FP Asignado: ves la empresa completa }
-          @case ('fp') { Esta radiografía muestra solo tus {{ sinPac() ? 31 : 2 }} clientes en Empresa ABC S.A. }
+          @case ('fp') { Esta radiografía muestra solo tus 2 clientes en {{ sinPac() ? 'Empresa XYZ S.A.S.' : 'Empresa ABC S.A.' }} }
         }
       </h2>
       <button class="modal-close" aria-label="Cerrar" (click)="cerrar.emit()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -18,7 +18,7 @@
           @if (sinPac()) { La empresa no tiene Plan de Ahorro Corporativo, así que no tiene FP Asignado. Ves qué asesores la atienden y la oportunidad de proponerle el plan. } @else { Ves cuánto gestiona el FP Asignado frente a lo que vinculan otros asesores. }
         }
         @case ('dueno') { Lo que gestionan otros asesores aparece en gris y agregado. Sirve para dimensionar la empresa; no muestra sus clientes ni sus contratos. }
-        @case ('fp') { Puedes trabajar a tus clientes de esta empresa como siempre. El plan corporativo lo atiende otro asesor. }
+        @case ('fp') { Puedes trabajar a tus clientes de esta empresa como siempre. @if (sinPac()) { La empresa no tiene plan corporativo con Skandia. } @else { El plan corporativo lo atiende otro asesor. } }
       }
     </p>
     @switch (vista()) {

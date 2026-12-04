@@ -30,12 +30,21 @@ describe('RadiografiaStore', () => {
     expect(store.tab()).toBe('ruta');
   });
 
-  it('sin PAC siempre entra como director', () => {
-    store.configurar('sin', 'fp', 'clientes');
+  it('sin PAC no hay FP Asignado: entra como director', () => {
+    store.configurar('sin', 'dueno', 'clientes');
     expect(store.vista()).toBe('director');
     expect(store.sinPac()).toBe(true);
     expect(store.tab()).toBe('clientes');
     expect(store.nombreTab()).toBe('Clientes');
+  });
+
+  it('sin PAC tiene la vista del asesor (otro FP), sin Asesores ni Ruta comercial', () => {
+    store.configurar('sin', 'fp', 'ruta');
+    expect(store.vista()).toBe('fp');
+    expect(store.tabsVisibles()).toEqual(['resumen', 'clientes', 'relacion', 'plan']);
+    expect(store.tab()).toBe('resumen');
+    store.seleccionarTab('clientes');
+    expect(store.nombreTab()).toBe('Tus clientes');
   });
 
   it('irAProductos lleva al Resumen y deja el pedido pendiente', () => {

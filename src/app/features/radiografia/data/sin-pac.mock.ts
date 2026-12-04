@@ -103,3 +103,17 @@ export const CANDIDATOS_FP_SP: readonly CandidatoFp[] = [
   { valor: 'Diana Cortés Rojas', nombre: 'Diana Cortés Rojas', etiqueta: 'Asignar a Diana Cortés Rojas', clientes: '2', aum: '$250 M', productosPorCliente: '1,5', productos: [['Obligatoria', 2], ['Cesantías', 1]] },
   { valor: 'Tú (director comercial)', nombre: 'Tú', etiqueta: 'Asignar a Tú', cargo: 'Director comercial', clientes: '1', aum: '$80 M', productosPorCliente: '1,0', productos: [['Obligatoria', 1]] },
 ];
+
+// ── Vista del asesor (otro FP) · Empresa XYZ S.A.S.: solo sus 2 clientes (Agencia Centro) ──
+
+/** Clientes · evolución de sus clientes en la empresa (2026 a octubre). */
+export const EVOLUCION_FP_SP: readonly ParAnual[] = [
+  { anio: '2024', nuevos: 1, perdidos: 0 },
+  { anio: '2025', nuevos: 0, perdidos: 0 },
+  { anio: '2026*', nuevos: 1, perdidos: 0 },
+];
+/** Conteos 1P–4P+, segmentos y edades (mismo formato que la vista del asesor con plan corporativo). */
+export const PRODUCTOS_FP_SP: readonly [number, number, number, number] = [1, 1, 0, 0];
+export const SEGMENTOS_FP_SP: readonly [number, number, number, number] = [1, 1, 0, 0];
+export const EDAD_FP_SP: readonly [number, number, number, number] = [0, 2, 0, 0];
+export const TOTAL_FP_SP = 2;

@@ -18,6 +18,7 @@ import { injectMediaQuery } from '@core/utils/media-query';
 import { ChartTipView } from '@features/radiografia/components/comunes/chart-tip/chart-tip';
 import { ChartTipState } from '@features/radiografia/components/comunes/chart-tip/chart-tip.state';
 import { Encabezado } from '@features/radiografia/components/comunes/encabezado/encabezado';
+import { SelectorVista } from '@features/radiografia/components/comunes/selector-vista/selector-vista';
 import { Identidad } from '@features/radiografia/components/comunes/identidad/identidad';
 import { Migas } from '@features/radiografia/components/comunes/migas/migas';
 import { Pestanas } from '@features/radiografia/components/comunes/pestanas/pestanas';
@@ -58,6 +59,7 @@ const esTab = (t: string | undefined): t is TabId => !!t && (TAB_IDS as readonly
     DescartarMetaModal,
     AsignarFpModal,
     ChartTipView,
+    SelectorVista,
   ],
   templateUrl: './radiografia-page.html',
   styleUrl: './radiografia-page.scss',

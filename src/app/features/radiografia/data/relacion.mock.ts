@@ -134,14 +134,15 @@ export const RELACION_DUENO: RelacionIntegral = {
 };
 
 /** Línea del asesor: solo lo suyo, con el número de clientes como nota. */
-function lineaFp(nombre: string, valor: string, ancho: number, conValor: boolean): LineaNegocio {
+function lineaFp(nombre: string, valor: string, ancho: number, conValor: boolean, clientes = 1): LineaNegocio {
+  const nota = clientes === 1 ? '1 cliente' : `${clientes} clientes`;
   return {
     nombre,
     subtitulos: SUB[nombre] ?? [],
-    aria: `${nombre}: ${valor}, 1 cliente`,
+    aria: `${nombre}: ${valor}, ${nota}`,
     tramos: [{ gestion: 'dueno', ancho, valor: conValor ? valor : undefined }],
     detalle: [{ gestion: 'dueno', etiqueta: '', valor, resto: '' }],
-    nota: '1 cliente',
+    nota,
   };
 }
 
@@ -157,5 +158,20 @@ export const RELACION_FP: RelacionIntegral = {
   hallazgo: [
     { t: 'Mariana Quintero', b: true },
     { t: ' solo tiene cesantías contigo. Ofrecerle pensión voluntaria es tu oportunidad más clara en esta empresa.' },
+  ],
+};
+
+/** Empresa XYZ S.A.S. (sin PAC) · «Tus líneas» del asesor (otro FP). */
+export const RELACION_FP_SP: RelacionIntegral = {
+  titulo: 'Tus líneas de negocio',
+  sub: 'Lo que tienen tus clientes de esta empresa.',
+  leyenda: [],
+  lineas: [
+    lineaFp('Pensión obligatoria', '$150,0 M', 100, true, 2),
+    lineaFp('Pensión voluntaria', '$60,0 M', 40, true),
+  ],
+  hallazgo: [
+    { t: 'Juliana Patiño', b: true },
+    { t: ' solo tiene pensión obligatoria contigo. Ofrecerle pensión voluntaria es tu oportunidad más clara en esta empresa.' },
   ],
 };

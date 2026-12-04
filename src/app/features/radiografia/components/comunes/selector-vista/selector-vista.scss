@@ -1,0 +1,88 @@
+// Selector del prototipo «Empresa / Ver como» (como en el HTML original), encima de «Escritorio / Móvil».
+.vs {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 199;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 9999px;
+  background: var(--sk-color-text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  white-space: nowrap;
+}
+.vs-grupo {
+  display: flex;
+  gap: 2px;
+}
+.vs-label {
+  margin-right: 6px;
+  font-family: var(--sk-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sk-color-border-4, #c4c4c4);
+}
+.vs button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  font-family: var(--sk-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+}
+.vs button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.vs button[aria-checked='true'] {
+  background: var(--sk-color-primary);
+  color: #1b1b1b;
+}
+.vs button:focus-visible {
+  outline: 2px solid var(--sk-color-primary);
+  outline-offset: 2px;
+}
+.vs-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 8px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+// Dentro del teléfono de la vista previa y al imprimir el informe no se muestra
+:host-context(body.pv-embed) .vs {
+  display: none;
+}
+@media print {
+  .vs {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .vs {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+    border-radius: 18px;
+    padding: 6px 8px;
+  }
+  .vs-sep,
+  .vs-label {
+    display: none;
+  }
+  .vs button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

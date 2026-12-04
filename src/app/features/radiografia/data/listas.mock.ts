@@ -148,3 +148,40 @@ export const LISTAS_SIN_PAC: Listas = {
     filas: [f('agencia', 'Valentina Ortiz Gil', 'Diana Cortés Rojas', 'Pensión obligatoria', 'Salió de la empresa', 'Ago 2026', '$14.200.000')],
   },
 };
+
+/** Empresa XYZ S.A.S. (sin PAC), vista del asesor (otro FP): solo sus clientes en la empresa. */
+export const LISTAS_SIN_PAC_FP: Listas = {
+  clientes: {
+    titulo: 'Clientes en esta empresa',
+    sub: 'Tus clientes que trabajan en Empresa XYZ S.A.S. y sus productos contigo.',
+    total: 2,
+    dueno: 2,
+    agencia: 0,
+    otras: 0,
+    cols: ['Cliente', 'Productos', 'Segmento', 'Edad', 'Saldo'],
+    filas: [
+      f('dueno', 'Ricardo Salazar Mejía', 'Pensión obligatoria y voluntaria', 'Privilegio', '45', '$150.000.000'),
+      f('dueno', 'Juliana Patiño Gómez', 'Pensión obligatoria', 'Finanzas Personales', '33', '$60.000.000'),
+    ],
+  },
+  monoproducto: {
+    titulo: 'Clientes monoproducto',
+    sub: 'Tus clientes de esta empresa con un solo producto. Son la vía más rápida al segundo producto.',
+    total: 1,
+    dueno: 1,
+    agencia: 0,
+    otras: 0,
+    cols: ['Cliente', 'Producto que tiene', 'Segmento', 'Edad', 'Saldo'],
+    filas: [f('dueno', 'Juliana Patiño Gómez', 'Pensión obligatoria', 'Finanzas Personales', '33', '$60.000.000')],
+  },
+  perdidos: {
+    titulo: 'Clientes perdidos en 2026',
+    sub: 'Tus clientes que retiraron todo su saldo o salieron de la empresa entre enero y octubre de 2026.',
+    total: 0,
+    dueno: 0,
+    agencia: 0,
+    otras: 0,
+    cols: ['Cliente', 'Producto que tenía', 'Motivo', 'Fecha', 'Saldo retirado'],
+    filas: [],
+  },
+};

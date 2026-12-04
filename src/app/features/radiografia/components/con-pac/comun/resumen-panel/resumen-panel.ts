@@ -18,7 +18,7 @@ import { GrupoProductos, KpiResumen, RutaPenetracion } from '@features/radiograf
       }
     </div>
     <div class="resumen-grid" [class.resumen-grid--fp]="!ruta()">
-      <nc-rx-productos-empresa [grupos]="productos()" [idSeccion]="idProductos()" [bloqueados]="!ruta()" />
+      <nc-rx-productos-empresa [grupos]="productos()" [idSeccion]="idProductos()" [bloqueados]="!ruta()" [avisoBloqueo]="avisoBloqueo()" />
       @if (ruta(); as r) {
         <nc-rx-ruta-penetracion [ruta]="r" [sufijo]="sufijo()" />
       }
@@ -34,4 +34,5 @@ export class ResumenPanel {
   /** id de "Productos de la empresa" (destino de "Ver detalles del plan"). */
   readonly idProductos = input.required<string>();
   readonly sufijo = input('');
+  readonly avisoBloqueo = input('Estos productos los atiende el FP Asignado. Puedes ver cuáles tiene la empresa, pero no ingresar a ellos ni ver sus saldos.');
 }
