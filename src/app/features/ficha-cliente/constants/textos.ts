@@ -51,4 +51,11 @@ export const TEXTOS_FICHA = {
     verFicha: (nombre: string, contrato: string) => `Ver ficha del producto ${nombre}, contrato ${contrato}`,
     fichaDe: (nombre: string) => `Ficha del producto ${nombre}`,
   },
+  pipeline: {
+    faltan: (dias: number) => (dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`),
+    esperar: (segundos: number) => `Podrás continuar a Pipeline en ${segundos} segundos.`,
+    listo: 'Ya puedes continuar a Pipeline.',
+    /** Solo en el DesignLab: en Contigo el botón abre Pipeline en una pestaña nueva. */
+    avisoLab: 'En Contigo, aquí se abre Pipeline en una pestaña nueva.',
+  },
 } as const;

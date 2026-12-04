@@ -1,0 +1,64 @@
+import { InjectionToken } from '@angular/core';
+import { FuncionEnContigo } from '../interfaces/pipeline';
+
+/** Día en que Pipeline deja de estar disponible. */
+export const FECHA_APAGADO_PIPELINE = new Date(2027, 0, 15);
+
+/** Segundos que la modal pide leer antes de dejar seguir a Pipeline. */
+export const ESPERA_PIPELINE_S = 8;
+
+/** Cuánto se resalta la función al llegar a ella desde la modal. */
+export const DURACION_GUIA_MS = 4000;
+
+/** Hoy, para la cuenta regresiva del apagado (las pruebas lo reemplazan). */
+export const HOY_PIPELINE = new InjectionToken<() => Date>('HOY_PIPELINE', {
+  providedIn: 'root',
+  factory: () => () => new Date(),
+});
+
+/**
+ * Lo que los asesores van a buscar a Pipeline y dónde está en Contigo. La ruta y la descripción siguen a producción;
+ * `tipos` dice en qué contrato del DesignLab está construida cada una.
+ */
+export const FUNCIONES_EN_CONTIGO: readonly FuncionEnContigo[] = [
+  {
+    id: 'movimientos',
+    titulo: 'Movimientos',
+    descripcion: 'Aportes, retiros y ajustes del contrato, con su valor bruto y neto.',
+    ruta: ['Ficha del contrato', 'Movimientos'],
+    seccion: 'movimientos',
+    tipos: ['fic'],
+  },
+  {
+    id: 'aportes',
+    titulo: 'Detalle de aportes',
+    descripcion: 'Las unidades de cada aporte y los retiros que lo han afectado.',
+    ruta: ['Movimientos', 'Ver detalle del aporte'],
+    seccion: 'movimientos',
+    tipos: ['fic'],
+  },
+  {
+    id: 'saldos-fechas',
+    titulo: 'Saldos a otras fechas',
+    descripcion: 'El saldo y la composición del contrato en una fecha anterior.',
+    ruta: ['Composición y saldos', 'Fecha de corte'],
+    seccion: 'composicion',
+    tipos: ['mf', 'fic'],
+  },
+  {
+    id: 'permanencia',
+    titulo: 'Beneficio de permanencia',
+    descripcion: 'Cuánto puede retirar sin perder el beneficio y el valor acumulado a alcanzar.',
+    ruta: ['Contrato Multifund', 'Beneficio de permanencia'],
+    seccion: null,
+    tipos: ['mf'],
+  },
+  {
+    id: 'rentabilidades',
+    titulo: 'Rentabilidades',
+    descripcion: 'La gráfica de rentabilidades del contrato.',
+    ruta: ['Contrato Multifund', 'Comportamiento'],
+    seccion: 'comportamiento',
+    tipos: ['mf'],
+  },
+];

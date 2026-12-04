@@ -22,6 +22,7 @@ import { CATEGORIAS_PRODUCTOS } from '@features/ficha-cliente/data/productos.moc
 import { SALDOS_OSCAR } from '@features/ficha-cliente/data/saldos.mock';
 import { PestanaFichaId } from '@features/ficha-cliente/interfaces/pestanas';
 import { TipoProducto } from '@features/ficha-cliente/interfaces/productos';
+import { ApagadoPipelineStore } from '@features/ficha-cliente/state/apagado-pipeline.store';
 import { FichaStore } from '@features/ficha-cliente/state/ficha.store';
 import { normalizarPestana } from '@features/ficha-cliente/utils/pestanas';
 
@@ -38,6 +39,7 @@ export class FichaPage implements OnInit {
   readonly tab = input<string>();
 
   protected readonly store = inject(FichaStore);
+  protected readonly pipeline = inject(ApagadoPipelineStore);
   protected readonly ui = inject(UiStore);
   private readonly router = inject(Router);
   private readonly ventana = inject(DOCUMENT).defaultView;

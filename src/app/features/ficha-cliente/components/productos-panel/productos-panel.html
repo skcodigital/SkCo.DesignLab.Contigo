@@ -1,4 +1,6 @@
-<div class="m-pipe"><button type="button" class="pf-pipeline">Ir a Pipeline</button></div>
+<!-- Como en producción: arriba a la derecha de los productos (en móvil, a todo el ancho). Allá solo aparece si el
+     cliente es «Mi cliente» o «Cliente equipo». -->
+<div class="ir-pipeline"><button type="button" class="pf-pipeline" (click)="irAPipeline.emit()">Ir a Pipeline</button></div>
 <div>
   @for (cat of categorias(); track cat.id) {
     <div class="acc">

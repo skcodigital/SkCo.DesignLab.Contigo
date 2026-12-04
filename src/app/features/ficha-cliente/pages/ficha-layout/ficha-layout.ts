@@ -10,34 +10,43 @@ import {
 } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { RUTAS } from '@core/constants/rutas';
+import { AvisoStore } from '@core/state/aviso.store';
 import { ModoPagina, UiStore } from '@core/state/ui.store';
 import { injectMediaQuery } from '@core/utils/media-query';
+import { ApagadoPipeline } from '@features/ficha-cliente/components/apagado-pipeline/apagado-pipeline';
 import { FichaCabecera } from '@features/ficha-cliente/components/ficha-cabecera/ficha-cabecera';
 import { MSeccion } from '@features/ficha-cliente/components/m-seccion/m-seccion';
 import { RetirosEnCurso } from '@features/ficha-cliente/components/retiros-en-curso/retiros-en-curso';
 import { MQ_FICHA_MOVIL } from '@features/ficha-cliente/constants/pestanas';
+import { TEXTOS_FICHA } from '@features/ficha-cliente/constants/textos';
 import { CLIENTE_OSCAR } from '@features/ficha-cliente/data/cliente.mock';
 import { RETIROS_EN_CURSO } from '@features/ficha-cliente/data/retiros.mock';
+import { FuncionPipelineId } from '@features/ficha-cliente/interfaces/pipeline';
+import { ApagadoPipelineStore } from '@features/ficha-cliente/state/apagado-pipeline.store';
 import { FichaStore } from '@features/ficha-cliente/state/ficha.store';
+import { buscarFuncion, contratoDestino } from '@features/ficha-cliente/utils/pipeline';
 
 /** Modos de página que activa la ficha; al salir de ella no queda ninguno encendido. */
 const MODOS_FICHA: readonly ModoPagina[] = ['modo-mision', 'saldos-recogidos', 'm-detalle', 'vista-producto', 'm-pf-sec'];
 
 /**
  * Marco de la ficha del cliente: lo que se mantiene igual en la ficha y en la ficha del producto
- * (retiros en curso, flecha + nombre en móvil, migas, barra de identidad) y la navegación por niveles.
+ * (retiros en curso, flecha + nombre en móvil, migas, barra de identidad), la navegación por niveles y la modal del
+ * apagado de Pipeline, que abren «Ir a Pipeline» de la ficha y del contrato.
  */
 @Component({
   selector: 'nc-ficha-layout',
-  imports: [RouterOutlet, RetirosEnCurso, FichaCabecera, MSeccion],
-  providers: [FichaStore],
+  imports: [RouterOutlet, RetirosEnCurso, FichaCabecera, MSeccion, ApagadoPipeline],
+  providers: [FichaStore, ApagadoPipelineStore],
   templateUrl: './ficha-layout.html',
   styleUrl: './ficha-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FichaLayout {
   protected readonly store = inject(FichaStore);
+  protected readonly pipeline = inject(ApagadoPipelineStore);
   private readonly ui = inject(UiStore);
+  private readonly aviso = inject(AvisoStore);
   private readonly router = inject(Router);
   private readonly ventana = inject(DOCUMENT).defaultView;
   private readonly movil = injectMediaQuery(MQ_FICHA_MOVIL);
@@ -98,6 +107,22 @@ export class FichaLayout {
     } else if (nivel === 1) {
       this.cerrarProducto();
     }
+  }
+
+  /**
+   * Desde la modal de Pipeline: abre el contrato donde está la función, que la recibe del store, la abre y la
+   * resalta. Si el asesor ya está en ese contrato, no hay navegación: solo se abre la función.
+   */
+  protected irAFuncion(id: FuncionPipelineId): void {
+    const tipo = contratoDestino(buscarFuncion(id), this.pipeline.origen());
+    this.pipeline.elegir({ funcion: id, tipo });
+    void this.router.navigate(['/', RUTAS.ficha, RUTAS.producto], tipo === 'mf' ? {} : { queryParams: { tipo } });
+  }
+
+  /** En Contigo abre Pipeline en una pestaña nueva; el DesignLab no tiene a dónde llevar y lo avisa. */
+  protected continuarAPipeline(): void {
+    this.pipeline.cerrar();
+    this.aviso.mostrar(TEXTOS_FICHA.pipeline.avisoLab);
   }
 
   private arriba(): void {
