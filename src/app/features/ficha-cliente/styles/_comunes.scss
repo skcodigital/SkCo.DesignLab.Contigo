@@ -2,6 +2,34 @@
 // producto, contrato móvil, saldos). Cada componente las incluye en el punto del orden de cascada
 // que tenían en el prototipo.
 
+// Resaltado al llegar desde la modal del apagado de Pipeline: tres pulsos verdes sobre la función.
+// `--pf-guia-sombra` conserva la sombra propia del elemento (tarjetas) mientras pulsa.
+@mixin pf-guia {
+  .pf-guia {
+    animation: pf-guia 1.2s ease-out 3;
+  }
+  @keyframes pf-guia {
+    0% {
+      box-shadow:
+        0 0 0 0 rgba(0, 199, 61, 0.55),
+        var(--pf-guia-sombra, 0 0 0 0 transparent);
+    }
+    70%,
+    100% {
+      box-shadow:
+        0 0 0 12px rgba(0, 199, 61, 0),
+        var(--pf-guia-sombra, 0 0 0 0 transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-guia {
+      animation: none;
+      outline: 2px solid var(--sk-color-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
 // Tag de producto: --Background-Grey-Light y --Bordes-L del DS y texto --texts-dark (Label/Medium)
 @mixin prod-tag {
   .prod-tag {

@@ -6,6 +6,8 @@
   margin-top: 32px;
 }
 .pf-panel {
+  // Al llegar desde la modal de Pipeline el panel queda debajo del header fijo.
+  scroll-margin-top: calc(var(--sk-header-height) + 16px);
   position: relative;
   z-index: 1;
   background: var(--sk-color-surface);

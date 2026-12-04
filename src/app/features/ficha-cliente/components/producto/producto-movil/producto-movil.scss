@@ -6,6 +6,7 @@
 
 @include prod-tag;
 @include pf-pipeline;
+@include pf-guia;
 @include pf-dos;
 @include pf-aviso;
 
@@ -136,6 +137,7 @@
     padding: 8px 18px;
   }
   .m-pf-benef {
+    --pf-guia-sombra: 0 0 4px 0 rgba(68, 68, 68, 0.15);
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 0 4px 0 rgba(68, 68, 68, 0.15);

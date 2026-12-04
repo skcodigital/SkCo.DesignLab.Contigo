@@ -19,11 +19,17 @@
       <div class="m-pf-dona" role="img" [style.background]="donaGradiente()" [attr.aria-label]="donaEtiqueta()"></div>
     </div>
     <a href="#" class="m-pf-link" (click)="$event.preventDefault()">Saldo para retiro: {{ p.saldoRetiro }}</a>
-    <button type="button" class="pf-pipeline">Ir a pipeline</button>
+    <button type="button" class="pf-pipeline" (click)="irAPipeline.emit()">Ir a pipeline</button>
   </article>
   <!-- Beneficio de permanencia: solo Multifund -->
   @if (p.beneficio; as b) {
-    <details class="m-pf-benef">
+    <details
+      #beneficio
+      class="m-pf-benef"
+      [class.pf-guia]="guia() === 'permanencia'"
+      [open]="beneficioAbierto()"
+      (toggle)="beneficioAbierto.set(beneficio.open)"
+    >
       <summary>
         <span class="m-pf-benef-t"
           ><b>Beneficio de permanencia</b><span>Saldo para retiro sin perderlo: <b>{{ b.saldoSinPerder }}</b></span></span

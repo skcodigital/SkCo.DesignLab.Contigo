@@ -19,6 +19,8 @@ export class ProductosPanel {
   readonly categorias = input.required<readonly CategoriaProductos[]>();
   readonly oculto = input(false);
   readonly abrirProducto = output<TipoProducto>();
+  /** «Ir a Pipeline»: la página abre la modal del apagado. */
+  readonly irAPipeline = output<void>();
   /** «Monitor Contigo» abre el Monitor del cliente dentro de la ficha. */
   protected readonly rutaMonitor = `/${RUTAS.ficha}/${RUTAS.monitor}`;
 }

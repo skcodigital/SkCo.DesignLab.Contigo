@@ -1,3 +1,5 @@
+@use '../../../styles/comunes' as *;
+
 :host {
   display: block;
 }
@@ -109,4 +111,11 @@
   :host-context(.m-pf-sec) .pf-tabla th:first-child {
     background: transparent;
   }
+}
+
+@include pf-guia;
+
+// El ojo de cada aporte pulsa redondo.
+.pf-desc.pf-guia {
+  border-radius: 50%;
 }

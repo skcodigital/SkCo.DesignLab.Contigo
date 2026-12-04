@@ -1,7 +1,7 @@
 @let producto = ficha.producto();
 <section class="v-producto" [attr.aria-label]="etiqueta()" [attr.data-producto]="producto.tipo">
-  <nc-producto-movil [producto]="producto" />
-  <nc-producto-tarjetas [producto]="producto" />
+  <nc-producto-movil [producto]="producto" [guia]="guia()" (irAPipeline)="pipeline.abrir(producto.tipo)" />
+  <nc-producto-tarjetas [producto]="producto" [guia]="guia()" (irAPipeline)="pipeline.abrir(producto.tipo)" />
   <nc-producto-tabs
     [pestanas]="ficha.pestanasProducto()"
     [activa]="ficha.pestanaProducto()"
@@ -13,7 +13,7 @@
 
   @switch (ficha.panelProducto()) {
     @case ('composicion') {
-      <div class="pf-panel" data-pf-panel="composicion">
+      <div #panel class="pf-panel" data-pf-panel="composicion">
         <div class="pf-caja">
           <nc-producto-composicion
             [vista]="store.vista()"
@@ -28,12 +28,12 @@
       </div>
     }
     @case ('movimientos') {
-      <div class="pf-panel" data-pf-panel="movimientos">
-        <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" /></div>
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" [guia]="guia()" /></div>
       </div>
     }
     @default {
-      <div class="pf-panel" data-pf-panel="otros">
+      <div #panel class="pf-panel" data-pf-panel="otros">
         <div class="pf-caja pf-vacio"><p>Contenido de esta sección en construcción.</p></div>
       </div>
     }
