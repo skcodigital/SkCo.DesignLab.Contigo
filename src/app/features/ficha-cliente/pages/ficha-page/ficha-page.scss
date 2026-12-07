@@ -84,3 +84,17 @@
     padding: 16px 16px 32px;
   }
 }
+
+// Documentos: el panel maneja su propio layout (una sola columna)
+.panel-doc {
+  display: block;
+  min-height: 0;
+}
+@media (max-width: 600px) {
+  .panel-doc {
+    display: none;
+  }
+  :host-context(.m-detalle) .panel-doc {
+    display: block;
+  }
+}

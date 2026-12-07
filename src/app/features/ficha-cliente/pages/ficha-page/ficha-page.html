@@ -25,6 +25,11 @@
       <nc-rp-historial vista="cliente" />
     </section>
   }
+  @case ('documentos') {
+    <section class="panel panel-doc" id="p-documentos" data-panel-id="documentos">
+      <nc-documentos-panel (irARecomendacion)="abrirPestana('recomendacion')" />
+    </section>
+  }
   @default {
     <section class="panel panel-vacio" id="p-otros" data-panel-id="otros">
       <p>Contenido de esta pestaña en construcción.</p>
