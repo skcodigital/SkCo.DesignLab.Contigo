@@ -14,18 +14,30 @@ export function panelDePestana(id: PestanaFichaId): PanelFicha {
 
 /** Convierte el query param `?tipo=` de la ficha del producto (por defecto, Multifund). */
 export function normalizarTipoProducto(valor: string | null | undefined): TipoProducto {
-  return valor === 'fic' ? 'fic' : 'mf';
+  return valor === 'fic' || valor === 'cpa' ? valor : 'mf';
 }
 
 /** Secciones que muestra cada producto, con la etiqueta de Cuentas propia del producto. */
 export function pestanasDeProducto(producto: DetalleProducto): PestanaProducto[] {
-  return PESTANAS_PRODUCTO.filter((p) => !p.solo || p.solo === producto.tipo).map((p) =>
+  return PESTANAS_PRODUCTO.filter((p) => !p.tipos || p.tipos.includes(producto.tipo)).map((p) =>
     p.id === 'cuentas' ? { ...p, etiqueta: producto.etiquetaCuentas } : p,
   );
 }
 
-/** Composición tiene panel propio; Movimientos solo en el FIC; el resto, panel vacío. */
+/** Composición tiene panel propio; Movimientos en el FIC (tabla) y en el CPA (tarjetas); el resto, panel vacío. */
 export function panelDeProducto(id: PestanaProductoId, tipo: TipoProducto): PanelProducto {
   if (id === 'composicion') return 'composicion';
-  return id === 'movimientos' && tipo === 'fic' ? 'movimientos' : 'otros';
+  if (id === 'inmuebles') return 'inmuebles';
+  if (id === 'ingresos') return 'ingresos';
+  if (id === 'detalles' && tipo === 'cpa') return 'detalles-cpa';
+  if (id === 'cuentas' && tipo === 'cpa') return 'cuentas-cpa';
+  if (id === 'retenciones' && tipo === 'cpa') return 'retenciones-cpa';
+  if (id !== 'movimientos') return 'otros';
+  if (tipo === 'fic') return 'movimientos';
+  return tipo === 'cpa' ? 'movimientos-cpa' : 'otros';
+}
+
+/** Sección con la que abre cada producto: el CPA no tiene Composición y saldos, abre en Inmuebles. */
+export function seccionInicial(tipo: TipoProducto): PestanaProductoId {
+  return tipo === 'cpa' ? 'inmuebles' : 'composicion';
 }

@@ -1,0 +1,226 @@
+// Movimientos del CPA (Figma «MOV Todos»): tabla de celdas blancas sobre recuadro #FAFAFA.
+:host {
+  display: block;
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mc-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px 24px;
+  border-radius: 16px;
+  background: var(--sk-color-surface-2, #fafafa);
+}
+
+// Encabezado: título Montserrat Medium 18/26 y acciones a la derecha
+.mc-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h3 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 500;
+  }
+}
+
+.mc-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mc-redondo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &--verde {
+    background: var(--sk-color-primary);
+  }
+  &--azul {
+    background: var(--sk-color-info);
+  }
+}
+
+.mc-pag select {
+  height: 38px;
+  padding: 0 28px 0 8px;
+  border: 1px solid #e9e9e9;
+  border-radius: 8px;
+  background: #fff;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: #666;
+}
+
+// Scroll horizontal con la barra verde sobre #EDEDED
+.mc-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sk-color-primary) #ededed;
+
+  &::-webkit-scrollbar {
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    border-radius: 20px;
+    background: #ededed;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: var(--sk-color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+// Tabla: cada celda es una caja blanca de 5px de radio (Open Sans 12/20); encabezados en bold
+.mc-tabla {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+
+  th,
+  td {
+    padding: 4px;
+  }
+
+  th span,
+  td span {
+    display: block;
+    padding: 4px 8px;
+    border: 1px solid #fafafa;
+    border-radius: 5px;
+    background: #fff;
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: 700;
+  }
+
+  td {
+    font-weight: 400;
+  }
+
+  // Hover de la fila: fondo verde claro #F3FCE3
+  tbody tr td {
+    transition: background-color 0.15s;
+  }
+  tbody tr:hover td {
+    background: #f3fce3;
+  }
+  tbody tr:hover td:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  tbody tr:hover td:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+}
+
+.mc-col-det {
+  width: 65px;
+}
+
+// Ojo: caja blanca del mismo ancho que el título «Detalles»
+.mc-ojo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid #fafafa;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+// Paginación: Montserrat Medium 14/22, la página actual en verde
+.mc-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+
+.mc-pagina {
+  min-width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #444;
+  cursor: pointer;
+
+  &.on {
+    color: var(--sk-color-primary);
+  }
+}
+
+.mc-flecha {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+
+  &:disabled {
+    color: #a5a5a5;
+    cursor: default;
+  }
+}
+
+.mc-redondo:focus-visible,
+.mc-pagina:focus-visible,
+.mc-flecha:focus-visible,
+.mc-pag select:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .mc-caja {
+    padding: 16px 12px;
+  }
+}

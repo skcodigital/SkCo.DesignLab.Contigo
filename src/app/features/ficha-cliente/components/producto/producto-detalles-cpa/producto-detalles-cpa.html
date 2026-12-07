@@ -1,0 +1,64 @@
+@let d = detalles();
+<section class="dc-caja" aria-labelledby="dc-mas">
+  <h3 id="dc-mas">Más detalles</h3>
+  <dl class="dc-campos">
+    @for (c of d.datos; track $index) {
+      @if (!c.etiqueta) {
+        <div class="dc-hueco" aria-hidden="true"></div>
+      } @else {
+      <div class="dc-campo" [class.dc-ancho]="c.ancho">
+        <dt>{{ c.etiqueta }}</dt>
+        <dd>
+          @if (c.enlace) {
+            <a class="dc-enlace" [href]="c.enlace" target="_blank" rel="noopener noreferrer"
+              >{{ c.valor }}<span class="sr"> (abre en otra pestaña)</span></a
+            >
+          } @else if (c.enlace === '') {
+            <a href="#" class="dc-enlace" (click)="$event.preventDefault()">{{ c.valor }}</a>
+          } @else {
+            {{ c.valor }}
+          }
+        </dd>
+      </div>
+      }
+    }
+  </dl>
+</section>
+
+<section class="dc-caja" aria-labelledby="dc-ord">
+  <h3 id="dc-ord">Ordenantes</h3>
+  @for (p of d.ordenantes; track $index) {
+    <dl class="dc-persona">
+      <div class="dc-campo dc-ancho">
+        <dt>Ordenante {{ $index + 1 }}</dt>
+        <dd>{{ p.nombre }}</dd>
+      </div>
+      <div class="dc-campo">
+        <dt>Identificación</dt>
+        <dd>{{ p.identificacion }}</dd>
+      </div>
+      <div class="dc-campo">
+        <dt>Válido desde</dt>
+        <dd>{{ p.validoDesde }}</dd>
+      </div>
+    </dl>
+  }
+
+  <h3>Terceros registrados</h3>
+  @for (p of d.terceros; track $index) {
+    <dl class="dc-persona">
+      <div class="dc-campo dc-ancho">
+        <dt>Tercero {{ $index + 1 }}</dt>
+        <dd>{{ p.nombre }}</dd>
+      </div>
+      <div class="dc-campo">
+        <dt>Identificación</dt>
+        <dd>{{ p.identificacion }}</dd>
+      </div>
+      <div class="dc-campo">
+        <dt>Válido desde</dt>
+        <dd>{{ p.validoDesde }}</dd>
+      </div>
+    </dl>
+  }
+</section>

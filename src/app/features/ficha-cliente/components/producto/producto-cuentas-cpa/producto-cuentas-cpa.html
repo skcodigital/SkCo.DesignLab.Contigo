@@ -1,0 +1,31 @@
+<div class="cc-caja">
+  <h3>Cuentas registradas</h3>
+  <ul class="cc-lista">
+    @for (c of cuentas(); track c.numero) {
+      <li class="cc-cuenta">
+        <div class="cc-l1">
+          @if (c.principal) {
+            <!-- «Star» de la iconografía Skandia: cuenta principal -->
+            <span class="cc-estrella" role="img" aria-label="Cuenta principal"
+              ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#404040" d="M15.9785 4.98994C16.4082 4.98994 16.752 5.24775 16.9238 5.5915L19.8887 11.6501L26.4629 12.6384C26.8496 12.6813 27.1504 12.9821 27.2793 13.3259C27.4082 13.7126 27.3223 14.0993 27.0215 14.4001L22.252 19.1267L23.3691 25.7868C23.4551 26.1735 23.2832 26.6032 22.9824 26.8181C22.6387 27.0329 22.209 27.0759 21.8652 26.904L15.9785 23.7243L10.0918 26.904C9.74805 27.0759 9.36133 27.0329 9.01758 26.8181C8.7168 26.6032 8.54492 26.1735 8.58789 25.7868L9.74805 19.1267L4.97852 14.4001C4.67773 14.0993 4.5918 13.7126 4.7207 13.3259C4.84961 12.9821 5.15039 12.6813 5.53711 12.6384L12.1113 11.6501L15.0762 5.5915C15.248 5.24775 15.5918 4.98994 15.9785 4.98994ZM15.9785 8.38447L13.7441 13.0681C13.5723 13.3688 13.3145 13.5837 12.9707 13.6267L7.85742 14.3571L11.5527 18.0095C11.8105 18.2673 11.8965 18.611 11.8535 18.9548L10.9941 24.0681L15.5059 21.6618C15.8066 21.4899 16.1934 21.4899 16.4941 21.6618L21.0059 24.0681L20.1465 18.9548C20.0605 18.611 20.1895 18.2673 20.4473 18.0095L24.0996 14.3571L19.0293 13.6267C18.6855 13.5837 18.3848 13.3688 18.2559 13.0681L15.9785 8.38447Z" /></svg
+            ></span>
+          }
+          <b class="cc-banco">{{ c.banco }}</b>
+          <span class="cc-origen">{{ c.origen }}</span>
+          <span class="cc-chip" [class.cc-chip--activa]="c.activa" [class.cc-chip--inactiva]="!c.activa">{{ c.activa ? 'Activa' : 'Inactiva' }}</span>
+          @for (u of c.usos; track u) {
+            <span class="cc-chip cc-chip--uso">{{ u }}</span>
+          }
+        </div>
+        <ul class="cc-datos">
+          <li>{{ c.alias }}</li>
+          <li>{{ c.numero }}</li>
+          <li>{{ c.tipo }}</li>
+          @if (c.titular) {
+            <li>Titular {{ c.titular }}</li>
+          }
+        </ul>
+      </li>
+    }
+  </ul>
+</div>

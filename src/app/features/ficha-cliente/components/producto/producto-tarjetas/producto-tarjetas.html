@@ -1,5 +1,5 @@
 @let p = producto();
-<div class="pf-cards" [class.pf-cards-2]="!p.beneficio" #carrusel (scroll)="alDesplazar()">
+<div class="pf-cards" [class.pf-cards-2]="!p.beneficio && !p.rentas" [class.pf-cpa]="p.tipo === 'cpa'" #carrusel (scroll)="alDesplazar()">
   <article class="pf-card pf-principal">
     <div class="pf-tit">
       <h2>{{ p.fondo }}</h2>
@@ -10,17 +10,19 @@
     <div class="pf-saldo">
       <div class="pf-saldo-izq">
         <p class="pf-big">{{ p.saldoTotal }}</p>
-        <a href="#" class="pf-retiro" (click)="$event.preventDefault()">Saldo para retiro: {{ p.saldoRetiro }}</a>
-        <p class="pf-meta">Saldo total <i aria-hidden="true"></i> Contrato #{{ p.contrato }}</p>
+        @if (p.saldoRetiro) {
+          <a href="#" class="pf-retiro" (click)="$event.preventDefault()">Saldo para retiro: {{ p.saldoRetiro }}</a>
+        }
+        <p class="pf-meta">{{ p.etiquetaSaldo ?? 'Saldo total' }} <i aria-hidden="true"></i> Contrato #{{ p.contrato }}</p>
       </div>
-      <button type="button" class="pf-pipeline" (click)="irAPipeline.emit()">Ir a pipeline</button>
+      <button type="button" class="pf-pipeline" (click)="irAPipeline.emit()">{{ p.tipo === 'cpa' ? 'Ir a Pipeline' : 'Ir a pipeline' }}</button>
     </div>
-    <p class="pf-admin">Administrado por {{ p.administradora }}</p>
+    <p class="pf-admin">{{ p.tipo === 'cpa' ? p.administradora : 'Administrado por ' + p.administradora }}</p>
   </article>
 
   <article class="pf-card">
     <h3 class="pf-h">
-      Evolución histórica del contrato
+      {{ p.tipo === 'cpa' ? 'Evolución del contrato' : 'Evolución histórica del contrato' }}
       <span class="tip"
         ><button class="tip-btn pf-ayuda" type="button" aria-label="¿Qué es la evolución histórica?" aria-describedby="tip-evo">?</button
         ><span class="tip-box" role="tooltip" id="tip-evo"
@@ -32,7 +34,7 @@
     <div class="pf-evo">
       <div class="pf-datos">
         <div class="pf-dato pf-dato-a">
-          <span>Rendimientos totales</span>
+          <span>{{ p.etiquetaRendimientos ?? 'Rendimientos totales' }}</span>
           <p class="pf-big">
             {{ p.rendimientos }}
             <span class="trend"
@@ -48,6 +50,29 @@
       <div class="pf-donut pf-donut-evo" role="img" [style.background]="donaGradiente()" [attr.aria-label]="donaEtiqueta()"></div>
     </div>
   </article>
+
+  <!-- Rentas pagadas: solo FIC Inmobiliario Cerrado (CPA) -->
+  @if (p.rentas; as r) {
+    <article class="pf-card pf-rentas">
+      <div class="pf-rentas-datos">
+        <h3 class="pf-h">Rentas pagadas</h3>
+        <div class="pf-dato-r">
+          <span>Valor:</span>
+          <p class="pf-big">{{ r.valor }}</p>
+        </div>
+        <div class="pf-dato-r">
+          <span>Cantidad:</span>
+          <p class="pf-num">{{ r.cantidad }}</p>
+        </div>
+      </div>
+      <div class="pf-destino">
+        <span class="pf-destino-ico" aria-hidden="true"
+          ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+        ></span>
+        <p>Destino:<br /><b>{{ r.destino }}</b></p>
+      </div>
+    </article>
+  }
 
   <!-- Beneficio de permanencia: solo Multifund -->
   @if (p.beneficio; as b) {

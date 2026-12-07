@@ -3,7 +3,7 @@ import { PestanaFichaId, PestanaProductoId } from '../interfaces/pestanas';
 import { TipoProducto } from '../interfaces/productos';
 import { PESTANA_POR_DEFECTO, PESTANAS_FICHA } from '../constants/pestanas';
 import { PRODUCTOS } from '../data/productos.mock';
-import { panelDePestana, panelDeProducto, pestanasDeProducto } from '../utils/pestanas';
+import { panelDePestana, panelDeProducto, pestanasDeProducto, seccionInicial } from '../utils/pestanas';
 
 /**
  * Estado-cliente de la ficha de Óscar mientras el asesor está dentro de ella (ficha + ficha de producto).
@@ -52,7 +52,7 @@ export class FichaStore {
   /** Abrir un producto siempre empieza en Composición y saldos. */
   abrirProducto(tipo: TipoProducto): void {
     this._tipoProducto.set(tipo);
-    this._pestanaProducto.set('composicion');
+    this._pestanaProducto.set(seccionInicial(tipo));
   }
 
   abrirSeccionProducto(id: PestanaProductoId): void {

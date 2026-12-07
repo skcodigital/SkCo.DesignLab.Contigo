@@ -1,0 +1,133 @@
+// Pestaña Cuentas del CPA (Figma «FIC CUENTAS»).
+:host {
+  display: block;
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+// Recuadro #FAFAFA con título Montserrat Medium 18/26
+.cc-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px 24px;
+  border-radius: 16px;
+  background: var(--sk-color-surface-2, #fafafa);
+
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 500;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Dos tarjetas por fila
+.cc-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+// Tarjeta blanca de 84px, 16px de radio y sombra SK1
+.cc-cuenta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  filter: drop-shadow(0 0 2px rgba(61, 75, 92, 0.15));
+}
+
+.cc-l1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-estrella {
+  display: flex;
+  border-radius: 100px;
+  background: #ecfdf3;
+}
+
+// Banco: Montserrat Bold 16/24
+.cc-banco {
+  font-family: var(--sk-font-heading);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+// «Personal» / «Externa»: etiqueta con borde #EDEDED
+.cc-origen {
+  padding: 2px 4px;
+  border: 1px solid #ededed;
+  border-radius: 4px;
+  background: #fafafa;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+// Chips de estado y uso: Open Sans 12/20
+.cc-chip {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+
+  &--activa {
+    background: #caf9cb;
+  }
+  &--inactiva {
+    background: #e9e9e9;
+  }
+  &--uso {
+    background: #ddf6b1;
+  }
+}
+
+// Alias · número · tipo · titular, separados por líneas #EDEDED
+.cc-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+
+  li {
+    padding-right: 8px;
+  }
+
+  li + li {
+    padding-left: 0;
+  }
+
+  li:not(:last-child) {
+    border-right: 1px solid #ededed;
+  }
+}
+
+@media (max-width: 900px) {
+  .cc-lista {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cc-caja {
+    padding: 16px 12px;
+  }
+}

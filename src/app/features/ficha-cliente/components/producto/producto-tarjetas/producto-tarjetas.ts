@@ -29,8 +29,8 @@ export class ProductoTarjetas {
 
   private readonly carrusel = viewChild.required<ElementRef<HTMLElement>>('carrusel');
   private readonly beneficio = viewChild<ElementRef<HTMLElement>>('beneficio');
-  /** Un punto por tarjeta (el FIC no tiene la de beneficio de permanencia). */
-  protected readonly puntos = computed(() => (this.producto().beneficio ? [0, 1, 2] : [0, 1]));
+  /** Un punto por tarjeta (el FIC no tiene la de beneficio de permanencia; el CPA suma la de rentas pagadas). */
+  protected readonly puntos = computed(() => (this.producto().beneficio || this.producto().rentas ? [0, 1, 2] : [0, 1]));
   protected readonly donaGradiente = computed(() => gradienteRendimientos(this.producto().pctRendimientos));
   protected readonly donaEtiqueta = computed(() => etiquetaRendimientos(this.producto().pctRendimientos));
   protected readonly activa = signal(0);

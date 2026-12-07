@@ -9,18 +9,31 @@
   <article class="m-pf-card">
     <img class="m-pf-marca m-pf-marca-izq" src="assets/pc-card-marca-izq.svg" width="112.517" height="157" alt="" />
     <img class="m-pf-marca m-pf-marca-der" src="assets/pc-card-marca-der.svg" width="120.4" height="168" alt="" />
-    <div class="m-pf-top"><span class="m-pf-lbl">Saldo total:</span>@if (p.tag) {<span class="prod-tag">{{ p.tag }}</span>}</div>
+    <div class="m-pf-top"><span class="m-pf-lbl">{{ p.etiquetaSaldo ?? 'Saldo total' }}:</span>@if (p.tag) {<span class="prod-tag">{{ p.tag }}</span>}</div>
     <p class="m-pf-big">{{ p.saldoTotal }}</p>
     <div class="m-pf-mid">
       <ul class="m-pf-ley">
         <li><i style="background: var(--sk-charts-c02)"></i>Capital: {{ p.capital }}</li>
-        <li><i style="background: var(--sk-charts-c01)"></i>Rendimientos: {{ p.rendimientos }}</li>
+        <li><i style="background: var(--sk-charts-c01)"></i>{{ p.etiquetaRendimientos ?? 'Rendimientos' }}: {{ p.rendimientos }}</li>
       </ul>
       <div class="m-pf-dona" role="img" [style.background]="donaGradiente()" [attr.aria-label]="donaEtiqueta()"></div>
     </div>
-    <a href="#" class="m-pf-link" (click)="$event.preventDefault()">Saldo para retiro: {{ p.saldoRetiro }}</a>
+    @if (p.saldoRetiro) {
+      <a href="#" class="m-pf-link" (click)="$event.preventDefault()">Saldo para retiro: {{ p.saldoRetiro }}</a>
+    }
     <button type="button" class="pf-pipeline" (click)="irAPipeline.emit()">Ir a pipeline</button>
   </article>
+  <!-- Rentas pagadas: solo CPA -->
+  @if (p.rentas; as r) {
+    <div class="m-pf-rentas">
+      <b>Rentas pagadas</b>
+      <div class="pf-dos">
+        <div><span>Valor</span><b>{{ r.valor }}</b></div>
+        <div><span>Cantidad</span><b>{{ r.cantidad }}</b></div>
+      </div>
+      <p>Destino: <b>{{ r.destino }}</b></p>
+    </div>
+  }
   <!-- Beneficio de permanencia: solo Multifund -->
   @if (p.beneficio; as b) {
     <details

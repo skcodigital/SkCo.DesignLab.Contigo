@@ -18,12 +18,18 @@ import { injectMediaQuery } from '@core/utils/media-query';
 import { ProductoComposicion } from '@features/ficha-cliente/components/producto/producto-composicion/producto-composicion';
 import { ProductoMovil } from '@features/ficha-cliente/components/producto/producto-movil/producto-movil';
 import { ProductoMovimientos } from '@features/ficha-cliente/components/producto/producto-movimientos/producto-movimientos';
+import { ProductoRetencionesCpa } from '@features/ficha-cliente/components/producto/producto-retenciones-cpa/producto-retenciones-cpa';
+import { ProductoCuentasCpa } from '@features/ficha-cliente/components/producto/producto-cuentas-cpa/producto-cuentas-cpa';
+import { ProductoDetallesCpa } from '@features/ficha-cliente/components/producto/producto-detalles-cpa/producto-detalles-cpa';
+import { ProductoIngresos } from '@features/ficha-cliente/components/producto/producto-ingresos/producto-ingresos';
+import { ProductoInmuebles } from '@features/ficha-cliente/components/producto/producto-inmuebles/producto-inmuebles';
+import { ProductoMovimientosCpa } from '@features/ficha-cliente/components/producto/producto-movimientos-cpa/producto-movimientos-cpa';
 import { ProductoTabs } from '@features/ficha-cliente/components/producto/producto-tabs/producto-tabs';
 import { ProductoTarjetas } from '@features/ficha-cliente/components/producto/producto-tarjetas/producto-tarjetas';
 import { MQ_FICHA_MOVIL } from '@features/ficha-cliente/constants/pestanas';
 import { DURACION_GUIA_MS } from '@features/ficha-cliente/constants/pipeline';
 import { TEXTOS_FICHA } from '@features/ficha-cliente/constants/textos';
-import { MOVIMIENTOS_FIC } from '@features/ficha-cliente/data/productos.mock';
+import { CUENTAS_CPA, RETENCIONES_CPA, DETALLES_CPA, INGRESOS_CPA, INMUEBLES_CPA, MOVIMIENTOS_CPA, MOVIMIENTOS_FIC } from '@features/ficha-cliente/data/productos.mock';
 import { PestanaProductoId } from '@features/ficha-cliente/interfaces/pestanas';
 import { FuncionPipelineId } from '@features/ficha-cliente/interfaces/pipeline';
 import { TipoProducto } from '@features/ficha-cliente/interfaces/productos';
@@ -39,13 +45,13 @@ import { buscarFuncion } from '@features/ficha-cliente/utils/pipeline';
 const ESPERA_FOCO_MS = 150;
 
 /**
- * Ficha del producto (`/ficha/producto` Multifund, `/ficha/producto?tipo=fic` FIC). Las migas y la
+ * Ficha del producto (`/ficha/producto` Multifund, `?tipo=fic` FIC, `?tipo=cpa` FIC Inmobiliario Cerrado). Las migas y la
  * identidad del cliente vienen del layout; saldos, pestañas y retiros no se muestran (modo `vista-producto`).
  * Cuando el asesor elige una función en la modal del apagado de Pipeline, la abre y la resalta un momento.
  */
 @Component({
   selector: 'nc-producto-page',
-  imports: [ProductoMovil, ProductoTarjetas, ProductoTabs, ProductoComposicion, ProductoMovimientos],
+  imports: [ProductoMovil, ProductoTarjetas, ProductoTabs, ProductoComposicion, ProductoMovimientos, ProductoMovimientosCpa, ProductoInmuebles, ProductoIngresos, ProductoDetallesCpa, ProductoCuentasCpa, ProductoRetencionesCpa],
   providers: [ProductoStore],
   templateUrl: './producto-page.html',
   styleUrl: './producto-page.scss',
@@ -72,6 +78,12 @@ export class ProductoPage {
   protected readonly guia = signal<FuncionPipelineId | null>(null);
 
   protected readonly movimientos = MOVIMIENTOS_FIC;
+  protected readonly movimientosCpa = MOVIMIENTOS_CPA;
+  protected readonly inmuebles = INMUEBLES_CPA;
+  protected readonly ingresos = INGRESOS_CPA;
+  protected readonly detallesCpa = DETALLES_CPA;
+  protected readonly cuentasCpa = CUENTAS_CPA;
+  protected readonly retencionesCpa = RETENCIONES_CPA;
   protected readonly etiqueta = computed(() => TEXTOS_FICHA.producto.fichaDe(this.ficha.producto().nombre));
 
   constructor() {

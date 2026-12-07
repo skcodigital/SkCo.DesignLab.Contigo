@@ -84,7 +84,7 @@ export class FichaPage implements OnInit {
     }
   }
 
-  /** El Multifund es `/ficha/producto`; el FIC, `/ficha/producto?tipo=fic`. */
+  /** El Multifund es `/ficha/producto`; el FIC, `?tipo=fic`; el CPA, `?tipo=cpa`. */
   protected abrirProducto(tipo: TipoProducto): void {
     void this.router.navigate(['/', RUTAS.ficha, RUTAS.producto], tipo === 'mf' ? {} : { queryParams: { tipo } });
   }

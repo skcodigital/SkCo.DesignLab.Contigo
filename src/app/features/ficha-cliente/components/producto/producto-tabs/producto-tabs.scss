@@ -57,6 +57,17 @@
 .pf-tab.on svg {
   stroke: #fff;
 }
+// Íconos de relleno de la iconografía Skandia (Building): el color va en fill, no en stroke
+.pf-tab svg .pf-ico-relleno {
+  stroke: none;
+  fill: var(--sk-color-ink-2);
+}
+.pf-tab:not(.on):hover svg .pf-ico-relleno {
+  fill: var(--sk-color-primary);
+}
+.pf-tab.on svg .pf-ico-relleno {
+  fill: #fff;
+}
 // Globo de novedad sobre el tab Composición y saldos: sutil, se apaga al usar la función o al cerrarlo
 .pf-tabs-w {
   position: relative;
@@ -260,6 +271,12 @@
   .pf-tab svg,
   .pf-tab.on svg {
     stroke: var(--sk-color-ink-2);
+  }
+  .pf-tab svg .pf-ico-relleno,
+  .pf-tab.on svg .pf-ico-relleno,
+  .pf-tab:not(.on):hover svg .pf-ico-relleno {
+    stroke: none;
+    fill: var(--sk-color-ink-2);
   }
   .pf-tab:not(.on):hover {
     color: var(--sk-color-ink-2);

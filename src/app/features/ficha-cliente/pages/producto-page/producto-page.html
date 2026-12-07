@@ -32,6 +32,37 @@
         <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" [guia]="guia()" /></div>
       </div>
     }
+    @case ('inmuebles') {
+      <div #panel class="pf-panel" data-pf-panel="inmuebles">
+        <nc-producto-inmuebles [inmuebles]="inmuebles" />
+      </div>
+    }
+    @case ('ingresos') {
+      <div #panel class="pf-panel" data-pf-panel="ingresos">
+        <nc-producto-ingresos [ingresos]="ingresos" />
+      </div>
+    }
+    @case ('detalles-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="detalles">
+        <nc-producto-detalles-cpa [detalles]="detallesCpa" />
+      </div>
+    }
+    @case ('cuentas-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="cuentas">
+        <nc-producto-cuentas-cpa [cuentas]="cuentasCpa" />
+      </div>
+    }
+    @case ('retenciones-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="retenciones">
+        <nc-producto-retenciones-cpa [retenciones]="retencionesCpa" />
+      </div>
+    }
+    @case ('movimientos-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <!-- Sin .pf-caja: el componente trae su propio recuadro gris y la paginación va fuera de él (Figma «FIC CPA») -->
+        <nc-producto-movimientos-cpa [movimientos]="movimientosCpa" />
+      </div>
+    }
     @default {
       <div #panel class="pf-panel" data-pf-panel="otros">
         <div class="pf-caja pf-vacio"><p>Contenido de esta sección en construcción.</p></div>

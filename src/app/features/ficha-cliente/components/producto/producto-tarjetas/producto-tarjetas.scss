@@ -157,6 +157,68 @@
 .pf-cards.pf-cards-2 {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
 }
+// CPA: rentas pagadas (valor y cantidad) con el destino del pago a la derecha
+.pf-rentas {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.pf-rentas-datos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pf-rentas-datos .pf-h {
+  margin-bottom: 6px;
+}
+.pf-dato-r span {
+  font-size: 14px;
+}
+.pf-dato-r .pf-big {
+  margin-top: 4px;
+}
+.pf-dato-r .pf-num {
+  margin-top: 4px;
+}
+.pf-destino {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 154px;
+  box-sizing: border-box;
+  padding: 16px 8px;
+  border-radius: 16px;
+  background: var(--sk-color-brand-light);
+  text-align: center;
+}
+.pf-destino p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+.pf-destino-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ddf6b1;
+  color: var(--sk-color-primary-dark);
+}
+@media (max-width: 1280px) and (min-width: 601px) {
+  .pf-rentas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pf-destino {
+    width: auto;
+  }
+}
 @include pf-dos;
 @include trend;
 .pf-big .trend {
@@ -253,3 +315,115 @@
 
 @include pf-pipeline-tactil;
 @include tip-box-angosto;
+
+// ===== CPA (FIC Inmobiliario Cerrado): tipografía del Figma «FIC CPA» =====
+// Títulos y etiquetas: Open Sans 12/20 (títulos en bold); cifras grandes: Montserrat Bold 24/32;
+// cifras secundarias: Open Sans Bold 16/24; botón: Montserrat Bold 14/22.
+.pf-cpa {
+  .pf-tit h2,
+  .pf-h {
+    font-family: var(--sk-font-body);
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+  .pf-big {
+    font-family: var(--sk-font-heading);
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 700;
+  }
+  .pf-meta,
+  .pf-dato span,
+  .pf-dato-r span,
+  .pf-admin,
+  .pf-destino p {
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .pf-admin {
+    text-align: left;
+  }
+  .pf-num {
+    font-family: var(--sk-font-body);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+  }
+  .pf-pipeline {
+    padding: 4px 16px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 700;
+  }
+}
+
+// ===== CPA: medidas del Figma «saldos FIC CPA» (tarjetas de 192px, padding 16px, 32px entre tarjetas) =====
+@media (min-width: 1101px) {
+  .pf-cards.pf-cpa {
+    grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+.pf-cpa {
+  .pf-card {
+    min-height: 192px;
+    box-sizing: border-box;
+    padding: 16px;
+    box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+  }
+  // Principal: borde #8FE000 de 2px
+  .pf-principal {
+    border: 2px solid #8fe000;
+    background: #fff;
+    box-shadow: none;
+  }
+  .pf-saldo {
+    margin-top: 8px;
+    padding: 0 8px;
+  }
+  .pf-saldo-izq {
+    padding-left: 8px;
+  }
+  .pf-meta {
+    margin-top: 4px;
+    gap: 4px 8px;
+  }
+  .pf-admin {
+    padding: 12px 8px 0;
+  }
+  // Evolución: datos con línea de 2px, separados 16px; dona de 80px
+  .pf-evo {
+    flex: 1;
+    margin-top: 8px;
+    padding: 0 8px;
+  }
+  .pf-dato-a {
+    margin-bottom: 16px;
+  }
+  .pf-dato .pf-big,
+  .pf-dato .pf-num {
+    margin-top: 4px;
+  }
+  .pf-donut-evo {
+    width: 80px;
+    height: 80px;
+    -webkit-mask: radial-gradient(circle, transparent 29px, #000 30px);
+    mask: radial-gradient(circle, transparent 29px, #000 30px);
+  }
+  .pf-big .trend {
+    width: 24px;
+    height: 24px;
+  }
+  // Rentas pagadas
+  .pf-rentas {
+    gap: 8px;
+  }
+  .pf-rentas-datos {
+    padding: 0 8px;
+  }
+  .pf-dato-r .pf-big,
+  .pf-dato-r .pf-num {
+    margin-top: 4px;
+  }
+}

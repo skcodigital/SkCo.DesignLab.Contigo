@@ -348,3 +348,23 @@
     background: transparent;
   }
 }
+
+// CPA: rentas pagadas debajo del contrato
+.m-pf-rentas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--sk-color-surface-3);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--sk-color-text);
+}
+.m-pf-rentas p {
+  margin: 0;
+}
+.m-pf-rentas .pf-dos {
+  margin: 4px 0;
+}
