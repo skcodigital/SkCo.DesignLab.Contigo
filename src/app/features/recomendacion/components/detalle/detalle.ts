@@ -29,5 +29,8 @@ export class RpDetalle {
   readonly descargar = output<void>();
   readonly enviar = output<void>();
 
+  /** Pendiente de aprobación: muestra el CTA «Revisar y aprobar». */
+  protected readonly pendiente = computed(() => this.recomendacion().estado === 'PendienteAprobacion');
+
   protected readonly datos = computed(() => datosDetalle(this.recomendacion()));
 }

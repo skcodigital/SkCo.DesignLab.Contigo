@@ -90,6 +90,14 @@ export class RecomendacionStore {
     );
   }
 
+  /** «Aprobar recomendación» (revisión de una pendiente de aprobación): queda finalizada, lista para radicar */
+  aprobar(id: string): boolean {
+    const r = this.detalle(id);
+    if (!r || r.estado !== 'PendienteAprobacion') return false;
+    this._registros.update((rs) => rs.map((x) => (x.id === id ? { ...x, estado: 'Finalizada', modificada: ahora() } : x)));
+    return true;
+  }
+
   /** Borrado lógico: solo los borradores */
   eliminar(id: string): boolean {
     const r = this.detalle(id);

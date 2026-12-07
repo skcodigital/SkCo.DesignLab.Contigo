@@ -26,6 +26,11 @@
   background-color: var(--sk-color-info-light); // #ebf4ff
 }
 
+// Pestaña de la ficha: 32px entre la alerta y el resto (8px del gap + 24px)
+:host-context(.panel-rp) .aviso {
+  margin-bottom: 24px;
+}
+
 .aviso__icono {
   flex-shrink: 0;
   width: 32px;

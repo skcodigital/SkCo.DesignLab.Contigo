@@ -20,11 +20,14 @@ export class RpPie {
   readonly todoCompleto = input.required<boolean>();
   /** Abierto con «Ver»: sin botones de guardar */
   readonly soloVer = input(false);
+  /** Revisión de una recomendación pendiente de aprobación: muestra «Aprobar recomendación» al final */
+  readonly aprobable = input(false);
 
   readonly atras = output<void>();
   readonly continuar = output<void>();
   readonly guardar = output<void>();
   readonly finalizar = output<void>();
+  readonly aprobar = output<void>();
 
   protected readonly segmentos = computed(() => Array.from({ length: this.total() }, (_, i) => i));
 }

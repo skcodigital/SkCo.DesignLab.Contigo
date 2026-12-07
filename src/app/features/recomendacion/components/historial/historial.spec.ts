@@ -56,15 +56,25 @@ beforeEach(() => {
   });
 });
 
+/** Elige la tarjeta del historial que tenga ese folio. */
+const elegir = (f: Parameters<typeof raiz>[0], folio: string) => {
+  todos(f, '.tarjeta')
+    .find((t) => texto(t).includes(folio))!
+    .click();
+  f.detectChanges();
+};
+
 describe('RpHistorial desde la ficha', () => {
   it('pinta el aviso, las del cliente y selecciona la más reciente', () => {
     const f = crear('cliente');
     expect(texto(raiz(f).querySelector('.aviso__titulo'))).toContain(
       'no las que ya están radicadas',
     );
-    expect(todos(f, '.tarjeta')).toHaveLength(3);
-    expect(texto(raiz(f).querySelector('.tarjeta.seleccionada'))).toContain('RP-2026-000530');
-    expect(texto(raiz(f).querySelector('.tarjeta'))).toContain('En borrador');
+    expect(todos(f, '.tarjeta')).toHaveLength(4);
+    // La más reciente (de primeras) es la pendiente de aprobación, con su CTA
+    expect(texto(raiz(f).querySelector('.tarjeta.seleccionada'))).toContain('RP-2026-000561');
+    expect(texto(raiz(f).querySelector('.tarjeta'))).toContain('Pendiente de aprobación');
+    expect(texto(raiz(f).querySelector('nc-rp-detalle .revisar'))).toBe('Revisar y aprobar');
     // La ficha no tiene buscador ni el nombre del cliente en el detalle
     expect(raiz(f).querySelector('.buscador')).toBeNull();
     expect(todos(f, 'nc-rp-detalle .titulo').map(texto)).toEqual([
@@ -97,6 +107,7 @@ describe('RpHistorial desde la ficha', () => {
   it('elimina un borrador después de confirmar en la modal', () => {
     const f = crear('cliente');
     const avisos = TestBed.inject(AvisoStore);
+    elegir(f, 'RP-2026-000530');
     expect((raiz(f).querySelector('[title="Descargar"]') as HTMLButtonElement).disabled).toBe(true);
     (raiz(f).querySelector('[title="Eliminar"]') as HTMLButtonElement).click();
     f.detectChanges();
@@ -108,12 +119,13 @@ describe('RpHistorial desde la ficha', () => {
     expect(raiz(f).querySelector('nc-rp-modal-aviso')).toBeNull();
     expect(TestBed.inject(RecomendacionStore).detalle('rp-0003')).toBeNull();
     expect(avisos.actual()?.texto).toBe('Recomendación eliminada correctamente.');
-    expect(todos(f, '.tarjeta')).toHaveLength(2);
-    expect(texto(raiz(f).querySelector('.tarjeta.seleccionada'))).toContain('RP-2026-000412');
+    expect(todos(f, '.tarjeta')).toHaveLength(3);
+    expect(texto(raiz(f).querySelector('.tarjeta.seleccionada'))).toContain('RP-2026-000561');
   });
 
   it('«Cancelar» cierra la modal sin eliminar', () => {
     const f = crear('cliente');
+    elegir(f, 'RP-2026-000530');
     (raiz(f).querySelector('[title="Eliminar"]') as HTMLButtonElement).click();
     f.detectChanges();
     boton(f, 'nc-rp-modal-aviso button', 'Cancelar').click();
@@ -127,6 +139,7 @@ describe('RpHistorial desde la ficha', () => {
     boton(f, 'button', 'Nueva recomendación').click();
     f.detectChanges();
     expect(texto(raiz(f).querySelector('.asistente-falso'))).toBe('nueva');
+    elegir(f, 'RP-2026-000530');
     (raiz(f).querySelector('[title="Editar"]') as HTMLButtonElement).click();
     f.detectChanges();
     expect(texto(raiz(f).querySelector('.asistente-falso'))).toBe('editar');

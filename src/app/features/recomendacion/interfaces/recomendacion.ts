@@ -10,7 +10,7 @@ export type DecisionAsistente = 'accepted' | 'rejected';
 export type DecisionCliente = 'Aceptada' | 'NoAceptada';
 /** Ámbito de la vinculación (Persona Jurídica siempre es 'both') */
 export type AlcanceVinculacion = 'both' | 'fvp' | 'fic';
-export type EstadoRecomendacion = 'Borrador' | 'Finalizada' | 'Radicada';
+export type EstadoRecomendacion = 'Borrador' | 'Finalizada' | 'PendienteAprobacion' | 'Radicada';
 
 /** De dónde se ve el módulo: la pestaña de la ficha (el cliente) o la página del menú (las del asesor sin ficha) */
 export type VistaRecomendacion = 'cliente' | 'asesor';

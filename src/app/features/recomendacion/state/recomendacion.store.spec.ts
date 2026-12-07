@@ -35,4 +35,12 @@ describe('RecomendacionStore', () => {
     expect(decisionDe(r)).toBe('Aceptada');
     expect(nombreClienteDe(r)).toBe('Óscar Camilo Hernández Ramírez');
   });
+
+  it('aprueba solo las pendientes de aprobación: quedan finalizadas', () => {
+    const store = TestBed.inject(RecomendacionStore);
+    const pendiente = store.historial('cliente').find((r) => r.estado === 'PendienteAprobacion')!;
+    expect(store.aprobar(pendiente.id)).toBe(true);
+    expect(store.detalle(pendiente.id)?.estado).toBe('Finalizada');
+    expect(store.aprobar(pendiente.id)).toBe(false);
+  });
 });

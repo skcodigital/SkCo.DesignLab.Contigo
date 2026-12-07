@@ -29,7 +29,7 @@ import { RpPasoRecomendacion } from './pasos/recomendacion/recomendacion';
 import { RpPie } from './pie/pie';
 import { RpRiel } from './riel/riel';
 
-type Confirmacion = 'descartar' | 'finalizar';
+type Confirmacion = 'descartar' | 'finalizar' | 'aprobar';
 
 /**
  * Asistente de 5 pasos de la recomendación profesional, en su propia modal (como el wizard de producción).
@@ -82,6 +82,12 @@ export class RpAsistente implements OnInit {
       paso !== 0 &&
       paso !== 1
     );
+  });
+
+  /** Se está revisando una recomendación pendiente de aprobación («Revisar y aprobar» del historial) */
+  protected readonly aprobable = computed(() => {
+    const a = this.apertura();
+    return a.tipo === 'ver' && this.recomendaciones.detalle(a.id)?.estado === 'PendienteAprobacion';
   });
 
   protected readonly confirmacion = signal<Confirmacion | null>(null);
@@ -168,6 +174,11 @@ export class RpAsistente implements OnInit {
     this.confirmacion.set('finalizar');
   }
 
+  /** «Aprobar recomendación»: confirma antes de aprobar */
+  protected aprobar(): void {
+    this.confirmacion.set('aprobar');
+  }
+
   /** La X, Escape o un clic por fuera: confirma si hay algo que se perdería */
   protected cancelar(): void {
     if (this.estado.soloVer() || !this.estado.hayProgreso()) {
@@ -183,6 +194,12 @@ export class RpAsistente implements OnInit {
     if (accion !== 'confirmar') return;
     if (confirmacion === 'descartar') {
       this.cerrar.emit({ guardada: false });
+    } else if (confirmacion === 'aprobar') {
+      const a = this.apertura();
+      if (a.tipo === 'ver' && this.recomendaciones.aprobar(a.id)) {
+        this.avisos.mostrar(TEXTOS_ASISTENTE.avisos.aprobada);
+        this.cerrar.emit({ guardada: true });
+      }
     } else if (confirmacion === 'finalizar') {
       guardarDistribucion(this.estado, this.recomendaciones, this.vista(), true);
       this.avisos.mostrar(TEXTOS_ASISTENTE.avisos.finalizada);

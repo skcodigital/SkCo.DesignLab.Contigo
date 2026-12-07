@@ -11,6 +11,7 @@ export const TEXTOS_ASISTENTE = {
   avisos: {
     borrador: 'Progreso guardado como borrador.',
     finalizada: 'Recomendación guardada y finalizada correctamente.',
+    aprobada: 'Recomendación aprobada correctamente.',
     pasosConErrores: (pasos: string) =>
       `Hay errores en el o los pasos: ${pasos}. Corrígelos para poder finalizar la recomendación.`,
   },
@@ -26,6 +27,12 @@ export const TEXTOS_ASISTENTE = {
       descripcion: 'Se guardará la recomendación y no podrás editarla después de finalizar.',
       seguir: 'Seguir editando',
       confirmar: 'Guardar y finalizar',
+    },
+    aprobar: {
+      titulo: '¿Aprobar la recomendación?',
+      descripcion: 'La recomendación quedará aprobada y finalizada, lista para radicar.',
+      seguir: 'Seguir revisando',
+      confirmar: 'Aprobar recomendación',
     },
   },
   campos: {

@@ -204,7 +204,7 @@
 }
 .fx-globo {
   position: absolute;
-  z-index: 5;
+  z-index: 2; // sobre el panel (1) y debajo del header (3)
   display: flex;
   align-items: center;
   gap: 2px;

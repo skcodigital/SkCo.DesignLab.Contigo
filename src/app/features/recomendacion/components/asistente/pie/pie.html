@@ -19,6 +19,9 @@
       <button type="button" class="contorno" (click)="atras.emit()">Atrás</button>
     }
     @if (esUltimo()) {
+      @if (soloVer() && aprobable()) {
+        <button type="button" class="lleno" (click)="aprobar.emit()">Aprobar recomendación</button>
+      }
       @if (!soloVer()) {
         <button
           type="button"

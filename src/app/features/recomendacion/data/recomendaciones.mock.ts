@@ -237,6 +237,36 @@ export const RECOMENDACIONES_MOCK: readonly RecomendacionRp[] = [
     },
   },
 
+  {
+    // Pendiente de aprobación: el cliente se apartó de la recomendación y la operación espera el visto bueno
+    ...base,
+    id: 'rp-0004',
+    folio: 'RP-2026-000561',
+    creada: '2026-12-03T10:05:00',
+    modificada: '2026-12-03T10:41:00',
+    estado: 'PendienteAprobacion',
+    clienteSkandia: true,
+    respuestas: {
+      identification: identificacion(OSCAR, '2026-12-03'),
+      survey: { surveyAnswers: { ...RESPUESTAS_EJEMPLO_PN.Observador }, riskProfile: 'Observador' },
+      categorization: { category: 'Cliente inversionista', route: 'Normal' },
+      selection: {
+        objective: 'ahorro',
+        term: 'largo',
+        assignedMix: 'PACIENTE',
+        pjOffer: null,
+        clientDecision: 'rejected',
+      },
+      distribution: distribucion({
+        fvpSelection: fvp(
+          ['SKAUSA', 'Skandia Acciones USA', 50],
+          ['OMACTE', 'Skandia Acciones Nuevas Tecnologías', 30],
+          ['SKMMK', 'Skandia Strategist Conservador', 20],
+        ),
+      }),
+    },
+  },
+
   // ── Futuros clientes (página del menú) ──
   {
     // Ruta FastTrack: no pasa por la decisión del cliente (solo productos simples masivos)

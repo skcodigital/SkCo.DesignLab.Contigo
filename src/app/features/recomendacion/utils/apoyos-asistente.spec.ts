@@ -98,7 +98,7 @@ describe('apoyos del asistente', () => {
 
   it('fechas y tipo de documento', () => {
     expect(hoyIso(new Date(2026, 11, 1))).toBe('2026-12-01');
-    expect(fechaLarga('2026-12-01')).toBe('December 1, 2026');
+    expect(fechaLarga('2026-12-01')).toBe('1 de diciembre de 2026');
     expect(fechaLarga('')).toBe('');
     expect(opcionTipoDocumento('C')).toBe('C.C.');
     expect(opcionTipoDocumento('N')).toBe('NIT');

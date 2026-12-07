@@ -73,6 +73,8 @@
       [pasoCompleto]="estado.erroresDelPaso().length === 0"
       [todoCompleto]="estado.errores().length === 0"
       [soloVer]="estado.soloVer()"
+      [aprobable]="aprobable()"
+      (aprobar)="aprobar()"
       (atras)="estado.retroceder()"
       (continuar)="continuar()"
       (guardar)="guardarBorrador()"

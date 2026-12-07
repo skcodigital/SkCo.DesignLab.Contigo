@@ -143,7 +143,7 @@ describe('datos del detalle', () => {
       nombreCliente: 'Óscar Camilo Hernández Ramírez',
       folio: 'RP-2026-000412',
       esBorrador: false,
-      fechaCreacion: '9 de September de 2026 • 10:12 AM',
+      fechaCreacion: '9 de septiembre de 2026 • 10:12 a. m.',
       resultado: 'Aceptada',
       perfil: 'Observador',
       categoria: 'Cliente inversionista',

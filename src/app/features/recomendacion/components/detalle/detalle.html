@@ -5,15 +5,20 @@
 <div class="cabecera">
   <p class="titulo">Detalles</p>
   <div class="acciones">
-    <button
-      type="button"
-      class="boton-icono"
-      title="Ver"
-      ncMonTooltip="Ver toda la recomendación"
-      (click)="ver.emit()"
-    >
-      <nc-rp-icono nombre="ojo" />
-    </button>
+    @if (pendiente()) {
+      <!-- Pendiente de aprobación: el CTA reemplaza al ojo (abre la recomendación completa en solo lectura) -->
+      <button type="button" class="revisar" (click)="ver.emit()">Revisar y aprobar</button>
+    } @else {
+      <button
+        type="button"
+        class="boton-icono"
+        title="Ver"
+        ncMonTooltip="Ver toda la recomendación"
+        (click)="ver.emit()"
+      >
+        <nc-rp-icono nombre="ojo" />
+      </button>
+    }
     @if (d.esBorrador) {
       <button
         type="button"

@@ -111,3 +111,17 @@
 .caja-pdf__botones {
   display: flex;
 }
+
+// CTA «Revisar y aprobar» (pendiente de aprobación): botón relleno verde en lugar del ojo
+.revisar {
+  @include prod.boton-relleno;
+  flex: none;
+  padding: 4px 16px;
+  white-space: nowrap;
+  line-height: 22px;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}

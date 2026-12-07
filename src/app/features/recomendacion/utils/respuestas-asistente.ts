@@ -35,11 +35,11 @@ export function hoyIso(hoy = new Date()): string {
   return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
-/** Fecha de diligenciamiento como la muestra producción (`date: 'longDate'` sin locale: en inglés) */
+/** Fecha de diligenciamiento en español («1 de diciembre de 2026»); producción hoy la muestra en inglés */
 export function fechaLarga(iso: string): string {
   const [anio, mes, dia] = iso.split('-').map(Number);
   if (!anio || !mes || !dia) return '';
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(
+  return new Intl.DateTimeFormat('es-CO', { dateStyle: 'long' }).format(
     new Date(anio, mes - 1, dia),
   );
 }

@@ -33,12 +33,12 @@ describe('fechas', () => {
     );
   });
 
-  it('muestra la fecha como el pipe de producción (en inglés, sin locale registrado), en la hora local', () => {
+  it('muestra la fecha en español, en la hora local', () => {
     expect(fechaHistorial('2026-09-09T15:12:00', '-0500')).toBe(
-      '9 de September de 2026 • 10:12 AM',
+      '9 de septiembre de 2026 • 10:12 a. m.',
     );
     expect(fechaHistorial('2026-11-28T16:20:00', '-0500')).toBe(
-      '28 de November de 2026 • 11:20 AM',
+      '28 de noviembre de 2026 • 11:20 a. m.',
     );
   });
 });
@@ -120,6 +120,7 @@ describe('estado y decisión', () => {
     expect(etiquetaEstado('Borrador')).toEqual({ color: 'info', texto: 'En borrador' });
     expect(etiquetaEstado('Finalizada')).toEqual({ color: 'teal', texto: 'Finalizada' });
     expect(etiquetaEstado('Radicada')).toEqual({ color: 'success', texto: 'Radicada' });
+    expect(etiquetaEstado('PendienteAprobacion')).toEqual({ color: 'warning', texto: 'Pendiente de aprobación' });
     expect(etiquetaEstado('Otro')).toEqual({ color: 'gray', texto: 'Otro' });
   });
 
@@ -145,7 +146,7 @@ describe('filas del historial', () => {
     const f = filaHistorial(porId('rp-0001'), 'cliente', '-0500');
     expect(f).toEqual({
       id: 'rp-0001',
-      titulo: '9 de September de 2026 • 10:48 AM',
+      titulo: '9 de septiembre de 2026 • 10:48 a. m.',
       folio: 'RP-2026-000412',
       estado: { color: 'teal', texto: 'Finalizada' },
       decision: { color: 'success', texto: 'Aceptada' },

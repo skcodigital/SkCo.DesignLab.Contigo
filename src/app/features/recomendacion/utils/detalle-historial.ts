@@ -83,13 +83,15 @@ export interface Etiqueta {
   texto: string;
 }
 
-/** Borrador en progreso, Finalizada lista para radicar, Radicada es el estado final */
+/** Borrador en progreso, Finalizada lista para radicar, Pendiente de aprobación (espera visto bueno), Radicada es el estado final */
 export function etiquetaEstado(estado: EstadoRecomendacion | string): Etiqueta {
   switch (estado) {
     case 'Borrador':
       return { color: 'info', texto: TEXTOS.estadoBorrador };
     case 'Finalizada':
       return { color: 'teal', texto: estado };
+    case 'PendienteAprobacion':
+      return { color: 'warning', texto: 'Pendiente de aprobación' };
     case 'Radicada':
       return { color: 'success', texto: estado };
     default:
@@ -103,12 +105,18 @@ export function etiquetaDecision(decision: DecisionHistorial): Etiqueta {
   return { color: 'danger', texto: TEXTOS.decisiones.sinDecision };
 }
 
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
 /**
- * «9 de September de 2026 • 10:12 AM»: el formato del pipe `date` de producción, que no registra un locale y por eso
- * sale en inglés (en-US). `zona` solo para las pruebas (por defecto, la hora local del navegador).
+ * «9 de septiembre de 2026 • 10:12 a. m.» (en español). `zona` solo para las pruebas (por defecto, la hora local del
+ * navegador). Producción hoy la muestra en inglés (pipe `date` sin locale); el lab la deja en español.
  */
 export function fechaHistorial(valor: string, zona?: string): string {
-  return formatDate(comoFechaUtc(valor), "d 'de' MMMM 'de' y • h:mm a", 'en-US', zona);
+  const f = comoFechaUtc(valor);
+  const parte = (formato: string) => formatDate(f, formato, 'en-US', zona);
+  const mes = MESES[Number(parte('M')) - 1];
+  const ampm = parte('a') === 'AM' ? 'a. m.' : 'p. m.';
+  return `${parte('d')} de ${mes} de ${parte('y')} • ${parte('h:mm')} ${ampm}`;
 }
 
 /** Una fila del historial ya lista para pintar */
