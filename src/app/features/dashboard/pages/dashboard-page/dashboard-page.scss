@@ -75,7 +75,8 @@
   text-align: center;
 }
 
-// Módulos: Planeación Pro (compacto = media columna, ampliado = ancho completo) + «Lo nuevo en Contigo»
+// Módulos elegidos en «Personalizar», en su orden: media columna (Planeación Pro compacto y los que están en
+// construcción) o ancho completo (Logros y Planeación Pro ampliado)
 .ds-mods {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,9 +84,240 @@
   align-items: stretch;
 }
 
+.ds-mod {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border-radius: 16px;
 
-.ds-mods:has(.pp-sem.amplio) .ds-nuevo {
+  > .ds-mod-cont {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    > section {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+.ds-mod--ancho,
+.ds-mod:has(.pp-sem.amplio) {
   grid-column: 1 / -1;
+}
+
+// «Lo nuevo en Contigo» (fijo): media columna al lado del primer módulo; ancho completo si el primero lo es
+.ds-fijo {
+  display: flex;
+  min-width: 0;
+
+  > section {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.ds-mod--ancho + .ds-fijo,
+.ds-mod:has(.pp-sem.amplio) + .ds-fijo {
+  grid-column: 1 / -1;
+}
+
+// Mientras se organiza, no se mueve ni se quita
+.organizando .ds-fijo {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+// Módulo aún no construido en el lab
+.ds-construccion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 180px;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.ds-construccion-tag {
+  margin-top: auto;
+  padding: 4px 12px;
+  border-radius: 32px;
+  background: #ebf4ff;
+  color: var(--sk-color-info);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+// ===== Organizar pantalla inicial (Figma «MODULOS» en edición) =====
+// Barra bajo el header: #F7F7F7 con blur y botones centrados
+.ds-edicion {
+  position: sticky;
+  top: var(--sk-header-height, 80px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0 -24px;
+  padding: 8px 24px;
+  background: rgba(247, 247, 247, 0.92);
+  backdrop-filter: blur(4px);
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--sk-color-text);
+  }
+}
+
+.ds-edicion-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 80px;
+  padding: 4px 12px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 50px;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &--sec {
+    background: #fff;
+    color: var(--sk-color-primary);
+  }
+  &--sec:hover {
+    background: #caf9cb;
+  }
+  &--pri {
+    background: var(--sk-color-primary);
+    color: #fff;
+  }
+  &--pri:hover {
+    background: var(--sk-color-primary-strong, #03a835);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+// En edición cada módulo se puede arrastrar: borde punteado y sombra verde al pasar
+.organizando .ds-mod {
+  cursor: grab;
+  outline: 1px dashed rgba(0, 153, 222, 0.45);
+  outline-offset: 4px;
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: 0 0 8px rgba(10, 197, 61, 0.3);
+  }
+
+  &.arrastrando {
+    opacity: 0.4;
+  }
+
+  &.destino {
+    outline: 2px solid var(--sk-color-primary);
+  }
+}
+
+// Chip azul 48×24 arriba a la derecha: mover y quitar
+.ds-chip {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--sk-color-info);
+}
+
+.ds-chip-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+
+  &--mover {
+    cursor: grab;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+}
+
+// Sin módulos (Figma «EMPTY STATE»)
+.ds-vacio {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fff 0%, #f6fcf2 100%);
+  box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+
+  > div {
+    flex: 1;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -104,6 +336,14 @@
   }
   .ds-mods {
     grid-template-columns: 1fr;
+  }
+  .ds-vacio {
+    flex-direction: column;
+    text-align: center;
+  }
+  .ds-edicion {
+    margin: 0 -16px;
+    padding: 8px 16px;
   }
 }
 

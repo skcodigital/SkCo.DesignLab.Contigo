@@ -1,0 +1,470 @@
+// Modal «Elegir módulos» (Figma Onboarding 2/3 y Loading)
+.em-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+// Caja 1045px, radio 16, degradado blanco → #F6FCF2, padding 32, sombra suave
+.em {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 1045px;
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 32px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff 0%, #f6fcf2 100%);
+  box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+.em-x {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+
+// Encabezado: SAMI con destellos + título Montserrat Bold 18/26 y subtítulo Open Sans 16/24
+.em-cab {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding-right: 32px;
+  box-sizing: border-box;
+
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.em-sami {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 199, 61, 0.35) 0%, rgba(0, 199, 61, 0) 70%);
+
+  img {
+    display: block;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+  }
+
+  &--grande {
+    width: 120px;
+    height: 120px;
+    margin: 0;
+  }
+}
+
+.em-chispa {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  font-size: 22px;
+}
+
+.em-cuerpo {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+}
+
+// Tarjetas en dos columnas (475px)
+.em-tarjetas {
+  display: grid;
+  flex: 0 0 475px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Tarjeta: default blanca con sombra; hover #CAF9CB sin sombra; seleccionada borde 0.5px verde y sombra verde
+.em-tarjeta {
+  position: relative;
+  min-height: 98px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    background: #caf9cb;
+    box-shadow: none;
+  }
+
+  // Seleccionada: fondo verde #CAF9CB, como se ve hoy en Contigo
+  &.on {
+    background: #caf9cb;
+    box-shadow: 0 0 4px rgba(68, 68, 68, 0.15);
+  }
+
+  // «Pronto»: aún no ha salido; no se puede seleccionar (el ojo sí deja previsualizarla)
+  // Estado gris: fondo #F7F7F7, sin sombra y textos apagados (el ojo y el tag se ven normales)
+  &.bloqueada,
+  &.bloqueada:hover {
+    background: #f7f7f7;
+    box-shadow: none;
+
+    .em-sel {
+      cursor: not-allowed;
+    }
+
+    .em-tit,
+    .em-desc {
+      color: #a5a5a5;
+    }
+
+    .em-ej {
+      color: #c4c4c4;
+    }
+  }
+}
+
+.em-sel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 38px 8px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+.em-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.em-tit {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// Tag «Pronto»: beige, arriba a la derecha junto al ojo
+.em-pronto {
+  flex: none;
+  padding: 0 10px;
+  border-radius: 32px;
+  background: var(--sk-color-warning-light, #fff3e0);
+  color: var(--sk-color-text);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+// Tag «Nuevo» azul (el mismo de la ficha y de Personalizar)
+.em-nuevo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--sk-color-info-light);
+  color: var(--sk-color-info);
+  font-family: var(--sk-font-heading);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.em-desc,
+.em-ej {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.em-desc {
+  min-height: 32px;
+  max-height: 40px;
+  overflow: hidden;
+}
+
+.em-ej {
+  color: #a5a5a5;
+}
+
+// Ojo: 30px, verde; hover #F6FCF2, presionado gris, foco anillo verde; activo = el que se previsualiza
+.em-ojo {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+
+  &:hover,
+  &.on {
+    background: #f6fcf2;
+  }
+
+  &:active {
+    background: #878787;
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-primary);
+    outline-offset: 0;
+  }
+}
+
+// Previsualización: #FAFAFA, radio 16, padding 24
+.em-previa {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 310px;
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fafafa;
+  box-shadow: 0 0 2px rgba(68, 68, 68, 0.15);
+}
+
+.em-previa-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  b {
+    font-family: var(--sk-font-heading);
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.em-previa-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.em-previa-desc {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.em-previa-img {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #fff;
+
+  img {
+    position: absolute;
+    max-width: none;
+  }
+}
+
+.em-previa-sin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+
+.em-previa-vacia {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+// Flecha: círculo verde de 48px
+.em-seguir {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sk-color-primary);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sk-color-primary-strong, #03a835);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 3px;
+  }
+}
+
+.em-x:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+// Cargando (Figma «Loading»): mismo tamaño de la modal, SAMI con destellos, título Montserrat Bold 20/28 y contador
+.em:has(.em-carga) {
+  justify-content: center;
+  min-height: 550px;
+}
+
+.em-carga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .em-sami {
+    margin-top: 0;
+    animation: em-flota 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes em-flota {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .em-carga .em-sami {
+    animation: none;
+  }
+}
+
+// Tablet: previsualización debajo
+@media (max-width: 900px) {
+  .em-cuerpo {
+    flex-direction: column;
+  }
+  .em-tarjetas {
+    flex-basis: auto;
+  }
+}
+
+// Móvil: pantalla completa y tarjetas en una columna
+@media (max-width: 600px) {
+  .em-velo {
+    padding: 0;
+  }
+  .em {
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding: 24px 16px;
+    gap: 24px;
+  }
+  .em-tarjetas {
+    grid-template-columns: 1fr;
+  }
+  .em-previa {
+    min-height: 260px;
+  }
+}

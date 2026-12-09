@@ -1,0 +1,105 @@
+<div #velo class="em-velo" (click)="clicVelo($event)" (keydown)="atraparFoco($event)">
+  <div #caja class="em" role="dialog" aria-modal="true" aria-labelledby="em-tit" [attr.aria-busy]="cargando()">
+    @if (cargando()) {
+      <!-- Figma «Loading»: SAMI configurando el dashboard -->
+      <div class="em-carga">
+        <span class="em-sami" aria-hidden="true"
+          ><img src="assets/sami-cabeza.png" width="40" height="40" alt="" /><span class="em-chispa">✨</span></span
+        >
+        <h2 #titulo id="em-tit" tabindex="-1">Estoy configurando tu dashboard...</h2>
+        <!-- Contador (anotación del Figma) -->
+        <p role="timer" aria-live="off">Verás los resultados en <b>{{ segundos() }}s</b></p>
+      </div>
+    } @else {
+      <button type="button" class="em-x" aria-label="Cerrar" (click)="cerrar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+
+      <header class="em-cab">
+        <span class="em-sami" aria-hidden="true"
+          ><img src="assets/sami-cabeza.png" width="40" height="40" alt="" /><span class="em-chispa">✨</span></span
+        >
+        <div>
+          <h2 #titulo id="em-tit" tabindex="-1">Selecciona los módulos que deseas tener en tu pantalla de inicio</h2>
+          <p>Elige los que desees. Podrás cambiarlos en cualquier momento.</p>
+        </div>
+      </header>
+
+      <div class="em-cuerpo">
+        <ul class="em-tarjetas" aria-label="Módulos">
+          @for (m of modulos; track m.id) {
+            @let pronto = m.estado === 'pronto';
+            <li class="em-tarjeta" [class.on]="!pronto && elegidos().has(m.id)" [class.bloqueada]="pronto">
+              <button
+                type="button"
+                class="em-sel"
+                [attr.aria-pressed]="pronto ? null : elegidos().has(m.id)"
+                [attr.aria-disabled]="pronto ? 'true' : null"
+                [attr.aria-label]="pronto ? m.titulo + ': disponible pronto' : null"
+                (click)="!pronto && alternar(m.id)"
+              >
+                <!-- Título en un renglón: el tag («Nuevo» / «Pronto») va en la misma fila y el título se corta con «…» -->
+                <span class="em-fila">
+                  <span class="em-tit">{{ m.titulo }} {{ m.emoji }}</span>
+                  @if (m.estado === 'nuevo') {
+                    <span class="em-nuevo">Nuevo</span>
+                  } @else if (pronto) {
+                    <span class="em-pronto">Pronto</span>
+                  }
+                </span>
+                <span class="em-desc">{{ m.descripcion }}</span>
+                <span class="em-ej">{{ m.ejemplo }}</span>
+              </button>
+              <button
+                type="button"
+                class="em-ojo"
+                [class.on]="vistaId() === m.id"
+                [attr.aria-label]="'Previsualizar ' + m.titulo"
+                [attr.aria-pressed]="vistaId() === m.id"
+                (click)="mirar(m.id, $event)"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            </li>
+          }
+        </ul>
+
+        <section class="em-previa" aria-live="polite" aria-label="Previsualización">
+          @if (vista(); as v) {
+            <div class="em-previa-cab">
+              <b>{{ v.titulo }} {{ v.emoji }}</b>
+              <span class="em-previa-tag"
+                ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg
+                >Previsualización</span
+              >
+            </div>
+            <p class="em-previa-desc">{{ v.previa }}</p>
+            <div class="em-previa-img">
+              @if (v.imagen; as img) {
+                <img
+                  [src]="img.src"
+                  alt=""
+                  [style.width]="img.ancho"
+                  [style.height]="img.alto"
+                  [style.left]="img.x"
+                  [style.top]="img.y"
+                />
+              } @else {
+                <span class="em-previa-sin">Es el módulo que ya conoces en tu inicio.</span>
+              }
+            </div>
+          } @else {
+            <div class="em-previa-vacia">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              <p>Selecciona un módulo para previsualizar la información que encontrarás.</p>
+            </div>
+          }
+        </section>
+      </div>
+
+      <button type="button" class="em-seguir" aria-label="Guardar mi pantalla de inicio" (click)="continuar()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
+    }
+  </div>
+</div>
