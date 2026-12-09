@@ -52,6 +52,12 @@ export const routes: Routes = [
           import('@features/simuladores/pages/consolidacion-page/consolidacion-page').then((m) => m.ConsolidacionPage),
       },
       {
+        path: RUTAS.simuladorLibertad,
+        title: 'Libertad Financiera · Simuladores · Portal Contigo',
+        loadComponent: () =>
+          import('@features/simuladores/pages/libertad-page/libertad-page').then((m) => m.LibertadPage),
+      },
+      {
         path: RUTAS.novedades,
         title: 'Centro de novedades · Portal Contigo',
         loadComponent: () =>

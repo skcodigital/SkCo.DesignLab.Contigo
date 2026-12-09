@@ -56,6 +56,7 @@ export const SIMULADORES: readonly Simulador[] = [
     descripcion: 'Realiza proyecciones de rentabilidad basados en metas de ahorro de tu cliente.',
     categoria: 'planeacion',
     ilustracion: 'assets/simuladores/libertad-financiera.svg',
+    ruta: '/simuladores/libertad-financiera',
   },
   {
     id: 'planeacion-tributaria',
