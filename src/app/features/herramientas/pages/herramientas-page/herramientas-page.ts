@@ -29,12 +29,13 @@ export class HerramientasPage {
   private readonly location = inject(Location);
   private readonly aviso = inject(AvisoStore);
 
-  readonly seccion = input<SeccionHerramientas>('comercial');
+  /** Con withComponentInputBinding, una ruta sin `data.seccion` deja el input en undefined: se toma Comercial. */
+  readonly seccion = input<SeccionHerramientas | undefined>('comercial');
 
   protected readonly rutaInicio = `/${RUTAS.inicio}`;
-  protected readonly catalogo = computed(() => CATALOGOS[this.seccion()]);
+  protected readonly catalogo = computed(() => CATALOGOS[this.seccion() ?? 'comercial']);
   /** Al cambiar de sección se vuelve a «Todo». */
-  protected readonly filtro = linkedSignal<SeccionHerramientas, FiltroHerramienta>({
+  protected readonly filtro = linkedSignal<SeccionHerramientas | undefined, FiltroHerramienta>({
     source: this.seccion,
     computation: () => 'todo',
   });

@@ -60,6 +60,7 @@ export const routes: Routes = [
       {
         path: RUTAS.herramientas,
         title: 'Herramientas · Portal Contigo',
+        data: { seccion: 'comercial' },
         loadComponent: () =>
           import('@features/herramientas/pages/herramientas-page/herramientas-page').then((m) => m.HerramientasPage),
       },
