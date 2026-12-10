@@ -12,10 +12,10 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
     texto:
       'Para cuidar aún más la información de tus clientes, Pipeline dejará de estar disponible. Lo que hacías allí ya lo tienes aquí.',
     chips: [
-      { icono: 'movimientos', texto: 'Movimientos' },
       { icono: 'aportes', texto: 'Detalle de aportes' },
       { icono: 'saldos-fechas', texto: 'Saldos a otras fechas' },
-      { icono: 'rentabilidades', texto: 'Rentabilidades' },
+      { icono: 'productos', texto: 'Info de productos' },
+      { icono: 'mas', texto: 'Y más' },
     ],
   },
   // Slide general guardado para después del apagado de Pipeline:

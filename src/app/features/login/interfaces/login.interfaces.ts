@@ -21,7 +21,9 @@ export type IconoChip =
   | 'movimientos'
   | 'aportes'
   | 'saldos-fechas'
-  | 'rentabilidades';
+  | 'rentabilidades'
+  | 'productos'
+  | 'mas';
 
 export interface ChipSlide {
   icono: IconoChip;
