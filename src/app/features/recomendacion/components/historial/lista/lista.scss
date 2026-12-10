@@ -147,6 +147,11 @@
     background-color: var(--sk-color-warning-light); // #fff3e0
   }
 
+  // Pendiente de aprobación: amarillo (`bg-warning-sk` de Contigo)
+  &--amarillo {
+    background-color: #fce1b7;
+  }
+
   &--info {
     background-color: var(--sk-color-info-light); // #ebf4ff
   }

@@ -1,4 +1,30 @@
 <div class="cuerpo">
+  @if (!esAsesor()) {
+    <!-- Solo laboratorio: ver la pestaña como el asesor o como la operativa de la agencia -->
+    <div class="ver-como" role="group" aria-label="Ver la pestaña como">
+      <span class="ver-como__etiqueta">Laboratorio · Ver como</span>
+      <div class="ver-como__opciones">
+        <button
+          type="button"
+          class="ver-como__opcion"
+          [class.ver-como__opcion--activa]="!esOperativa()"
+          [attr.aria-pressed]="!esOperativa()"
+          (click)="verComo('asesor')"
+        >
+          Asesor
+        </button>
+        <button
+          type="button"
+          class="ver-como__opcion"
+          [class.ver-como__opcion--activa]="esOperativa()"
+          [attr.aria-pressed]="esOperativa()"
+          (click)="verComo('operativa')"
+        >
+          Operativa
+        </button>
+      </div>
+    </div>
+  }
   @if (!esAsesor() && !historial().length) {
     <!-- Ficha sin ninguna recomendación: solo este bloque, sin aviso, encabezado ni detalle -->
     <nc-rp-vacio
@@ -21,6 +47,15 @@
           <p class="aviso__texto">
             Para tus clientes actuales por favor dirígete a: Ficha Cliente &gt; Recomendación
             profesional
+          </p>
+        </div>
+      } @else if (esOperativa()) {
+        <div>
+          <p class="aviso__titulo">
+            Llena la recomendación con el cliente y asígnala a un asesor de tu agencia para que la revise y apruebe.
+          </p>
+          <p class="aviso__texto">
+            Mientras el asesor la revisa, quedará como «Pendiente de aprobación».
           </p>
         </div>
       } @else {

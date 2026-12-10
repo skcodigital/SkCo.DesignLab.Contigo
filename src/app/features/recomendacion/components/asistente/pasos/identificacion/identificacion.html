@@ -6,16 +6,58 @@
     </div>
     <div class="fila">
       <div class="col">
-        <label class="etiqueta" for="rp-advisor-name">Nombre del asesor *</label>
-        <input
-          id="rp-advisor-name"
-          type="text"
-          class="campo"
-          [class.invalido]="invalido('advisorName')"
-          [value]="id().advisorName"
-          [readOnly]="soloLectura('advisorName')"
-          (input)="cambiar('advisorName', $any($event.target).value)"
-        />
+        @if (estado.operativa()) {
+          <!-- Operativa: asigna un asesor de su agencia, que recibirá la recomendación para aprobarla -->
+          <label class="etiqueta" for="rp-advisor-name">Asesor que revisará y aprobará *</label>
+          <!-- Listbox de Contigo (Figma 36364:31650): opciones de 40 px, la elegida en verde claro -->
+          <div class="selector" (focusout)="alSalirSelector($event)" (keydown)="teclaSelector($event)">
+            <button
+              id="rp-advisor-name"
+              type="button"
+              class="lista selector__boton"
+              [class.invalido]="invalido('advisorName')"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="selectorAbierto()"
+              aria-controls="rp-asesores-agencia"
+              [attr.aria-activedescendant]="selectorAbierto() ? 'rp-asesor-' + activo() : null"
+              (click)="alternarSelector()"
+            >
+              <span class="selector__valor" [class.selector__valor--vacio]="!id().advisorName">
+                {{ id().advisorName || 'Selecciona un asesor de tu agencia' }}
+              </span>
+            </button>
+            @if (selectorAbierto()) {
+              <ul id="rp-asesores-agencia" class="selector__lista" role="listbox" aria-label="Asesores de tu agencia">
+                @for (a of asesoresAgencia; track a.documento; let i = $index) {
+                  <li
+                    [id]="'rp-asesor-' + i"
+                    role="option"
+                    class="selector__opcion"
+                    [class.selector__opcion--elegida]="id().advisorName === a.nombre"
+                    [class.selector__opcion--activa]="activo() === i"
+                    [attr.aria-selected]="id().advisorName === a.nombre"
+                    (mousedown)="$event.preventDefault()"
+                    (mouseenter)="activo.set(i)"
+                    (click)="elegirAsesor(a.nombre)"
+                  >
+                    {{ a.nombre }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        } @else {
+          <label class="etiqueta" for="rp-advisor-name">Nombre del asesor *</label>
+          <input
+            id="rp-advisor-name"
+            type="text"
+            class="campo"
+            [class.invalido]="invalido('advisorName')"
+            [value]="id().advisorName"
+            [readOnly]="soloLectura('advisorName')"
+            (input)="cambiar('advisorName', $any($event.target).value)"
+          />
+        }
         @if (invalido('advisorName')) {
           <div class="error">{{ textos.obligatorio }}</div>
         }
@@ -232,6 +274,19 @@
           <div class="error">{{ mensajeCorreo('clientEmail') }}</div>
         }
       </div>
+      @if (estado.operativa() || id().operativeEmail) {
+        <!-- La operativa que llenó la recomendación también recibe la evidencia (precargado, solo lectura) -->
+        <div class="col">
+          <label class="etiqueta" for="rp-operative-email">Correo de la operativa</label>
+          <input
+            id="rp-operative-email"
+            type="email"
+            class="campo"
+            [value]="id().operativeEmail ?? ''"
+            readOnly
+          />
+        </div>
+      }
     </div>
   </section>
 </div>

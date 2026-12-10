@@ -12,8 +12,23 @@ export const TEXTOS_ASISTENTE = {
     borrador: 'Progreso guardado como borrador.',
     finalizada: 'Recomendación guardada y finalizada correctamente.',
     aprobada: 'Recomendación aprobada correctamente.',
+    enviada: (asesor: string) => `Enviamos la recomendación a ${asesor} para su aprobación.`,
+    aprobadaConCambios: 'Guardamos tus cambios y la recomendación quedó aprobada.',
     pasosConErrores: (pasos: string) =>
       `Hay errores en el o los pasos: ${pasos}. Corrígelos para poder finalizar la recomendación.`,
+  },
+  exito: {
+    enviada: (asesor: string) => ({
+      titulo: '¡Recomendación enviada!',
+      descripcion: `${asesor} la recibió para revisarla y aprobarla. Mientras tanto la verás como «Pendiente de aprobación» en el historial.`,
+    }),
+    aprobada: (conCambios: boolean) => ({
+      titulo: '¡Recomendación aprobada!',
+      descripcion: conCambios
+        ? 'Guardamos los cambios que hiciste y la recomendación quedó aprobada y finalizada, lista para radicar.'
+        : 'La recomendación quedó aprobada y finalizada, lista para radicar.',
+    }),
+    entendido: 'Entendido',
   },
   confirmaciones: {
     descartar: {
@@ -28,6 +43,18 @@ export const TEXTOS_ASISTENTE = {
       seguir: 'Seguir editando',
       confirmar: 'Guardar y finalizar',
     },
+    descartarCambios: {
+      titulo: '¿Salir sin guardar los cambios?',
+      descripcion: 'Vas a perder los ajustes que hiciste en esta recomendación. Seguirá pendiente de aprobación.',
+      seguir: 'Seguir revisando',
+      confirmar: 'Salir sin guardar',
+    },
+    enviar: (asesor: string) => ({
+      titulo: '¿Enviar la recomendación a aprobación?',
+      descripcion: `${asesor} la recibirá para revisarla y aprobarla. Mientras tanto quedará pendiente de aprobación.`,
+      seguir: 'Seguir editando',
+      confirmar: 'Enviar a aprobación',
+    }),
     aprobar: {
       titulo: '¿Aprobar la recomendación?',
       descripcion: 'La recomendación quedará aprobada y finalizada, lista para radicar.',

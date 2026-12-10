@@ -22,6 +22,8 @@ export class RpPie {
   readonly soloVer = input(false);
   /** Revisión de una recomendación pendiente de aprobación: muestra «Aprobar recomendación» al final */
   readonly aprobable = input(false);
+  /** Rol operativa: «Enviar a aprobación» en vez de «Guardar y finalizar» */
+  readonly operativa = input(false);
 
   readonly atras = output<void>();
   readonly continuar = output<void>();

@@ -77,6 +77,10 @@ export class AsistenteStore {
   private readonly _recomendacionId = signal<string | null>(null);
   /** Abierto con «Ver»: nada se edita ni se guarda y todos los pasos se pueden recorrer */
   private readonly _soloVer = signal(false);
+  /** «Revisar y aprobar»: se puede editar todo y recorrer los pasos libremente; se guarda al aprobar */
+  private readonly _revision = signal(false);
+  /** La operativa llena la recomendación y la asigna a un asesor de su agencia */
+  private readonly _operativa = signal(false);
 
   // Paso 1 · Identificación
   private readonly _identificacion = signal<IdentificacionRp>({ ...IDENTIFICACION_VACIA });
@@ -107,6 +111,8 @@ export class AsistenteStore {
   readonly intentoEnviar = this._intentoEnviar.asReadonly();
   readonly recomendacionId = this._recomendacionId.asReadonly();
   readonly soloVer = this._soloVer.asReadonly();
+  readonly revision = this._revision.asReadonly();
+  readonly operativa = this._operativa.asReadonly();
   readonly identificacion = this._identificacion.asReadonly();
   readonly soloLectura = this._soloLectura.asReadonly();
   readonly respuestas = this._respuestas.asReadonly();
@@ -211,7 +217,7 @@ export class AsistenteStore {
 
   /** Clicable si ya se visitó, si los anteriores visibles están completos o si ya se intentó finalizar */
   esClicable(paso: number): boolean {
-    if (this._soloVer() || this._intentoEnviar() || this._visitados().has(paso)) return true;
+    if (this._soloVer() || this._revision() || this._intentoEnviar() || this._visitados().has(paso)) return true;
     const visibles = this.pasosVisibles();
     const incompletos = this.incompletos();
     return visibles.slice(0, visibles.indexOf(paso)).every((p) => !incompletos.has(p));
@@ -251,6 +257,11 @@ export class AsistenteStore {
   /** «Ver» del historial: solo lectura */
   activarSoloVer(): void {
     this._soloVer.set(true);
+  }
+
+  /** «Revisar y aprobar»: editable, sin guardar por paso (los cambios se guardan al aprobar) */
+  activarRevision(): void {
+    this._revision.set(true);
   }
 
   /** El borrador ya existe en RecomendacionStore: los pasos siguientes guardan sobre él */
@@ -317,7 +328,30 @@ export class AsistenteStore {
     this._soloLectura.set(soloLectura);
   }
 
+  /** Rol operativa: el asesor no se precarga, se elige entre los de la agencia */
+  activarOperativa(): void {
+    this._operativa.set(true);
+  }
+
   // ── Paso 1 ──
+
+  /** La operativa elige el asesor de su agencia: su cédula y correo quedan de solo lectura */
+  asignarAsesor(a: { nombre: string; documento: string; correo: string } | null): void {
+    this._identificacion.update((x) => ({
+      ...x,
+      advisorName: a?.nombre ?? '',
+      advisorDocNumber: a?.documento ?? '',
+      fpEmail: a?.correo ?? '',
+    }));
+    this._soloLectura.update((s) => {
+      const n = new Set(s);
+      for (const c of ['advisorDocNumber', 'fpEmail'] as const) {
+        if (a) n.add(c);
+        else n.delete(c);
+      }
+      return n;
+    });
+  }
 
   cambiarIdentificacion(campo: keyof IdentificacionRp, valor: string): void {
     this._identificacion.update((actual) => ({ ...actual, [campo]: valor }));

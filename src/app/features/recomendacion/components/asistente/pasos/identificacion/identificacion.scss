@@ -58,3 +58,84 @@
   @include prod.texto-ayuda;
   color: var(--rp-rojo);
 }
+
+// Selector de asesor de la operativa (Figma 36364:31650)
+.selector {
+  position: relative;
+}
+
+.selector__boton {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selector__valor {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--vacio {
+    color: var(--sk-color-placeholder, #a5a5a5);
+  }
+}
+
+// Listbox: blanco, esquinas de 8 px, sombra M y scroll propio de 8 px
+.selector__lista {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 200px;
+  margin: 0;
+  padding: 8px 4px 8px 8px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow:
+    2px 8px 8px 0 #7373730a,
+    2px 2px 16px 0 #73737329;
+  scrollbar-width: thin;
+  scrollbar-color: #c5c5c5 #f7f7f7;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 17px;
+    background: #f7f7f7;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 38px;
+    background: #c5c5c5;
+  }
+}
+
+// Opción: 40 px de alto, Open Sans 14/22; la elegida en verde claro
+.selector__opcion {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px;
+  font-family: var(--sk-font-body, 'Open Sans', sans-serif);
+  font-size: 14px;
+  line-height: 22px;
+  color: #404040;
+  background: #fff;
+  cursor: pointer;
+
+  &--activa {
+    background: #f6fcf2;
+  }
+
+  &--elegida {
+    background: #caf9cb;
+  }
+}

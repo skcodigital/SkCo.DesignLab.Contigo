@@ -76,7 +76,7 @@ export function decisionHistorial(r: RecomendacionRp): DecisionHistorial {
   return d === 'accepted' ? 'Aceptada' : d === 'rejected' ? 'NoAceptada' : '';
 }
 
-export type ColorEtiqueta = 'info' | 'teal' | 'success' | 'warning' | 'danger' | 'gray';
+export type ColorEtiqueta = 'info' | 'teal' | 'success' | 'warning' | 'amarillo' | 'danger' | 'gray';
 
 export interface Etiqueta {
   color: ColorEtiqueta;
@@ -91,7 +91,7 @@ export function etiquetaEstado(estado: EstadoRecomendacion | string): Etiqueta {
     case 'Finalizada':
       return { color: 'teal', texto: estado };
     case 'PendienteAprobacion':
-      return { color: 'warning', texto: 'Pendiente de aprobación' };
+      return { color: 'amarillo', texto: 'Pendiente de aprobación' };
     case 'Radicada':
       return { color: 'success', texto: estado };
     default:

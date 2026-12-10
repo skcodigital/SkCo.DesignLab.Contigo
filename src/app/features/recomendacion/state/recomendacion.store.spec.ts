@@ -43,4 +43,16 @@ describe('RecomendacionStore', () => {
     expect(store.detalle(pendiente.id)?.estado).toBe('Finalizada');
     expect(store.aprobar(pendiente.id)).toBe(false);
   });
+
+  it('la operativa envía un borrador a un asesor: queda pendiente y el asesor lo aprueba', () => {
+    const r = store.crear('cliente', 'PN', {});
+    expect(store.enviarAAprobacion(r.id, 'Laura Gómez', 'Camila Torres Restrepo')).toBe(true);
+    const enviada = store.detalle(r.id)!;
+    expect(enviada.estado).toBe('PendienteAprobacion');
+    expect(enviada.asesor).toBe('Laura Gómez');
+    expect(enviada.asignadoA).toBe('Camila Torres Restrepo');
+    // Ya no es borrador: no se vuelve a enviar
+    expect(store.enviarAAprobacion(r.id, 'Laura Gómez', 'Otro')).toBe(false);
+    expect(store.aprobar(r.id)).toBe(true);
+  });
 });

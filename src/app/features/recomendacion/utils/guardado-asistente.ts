@@ -1,5 +1,6 @@
 import type {
   DecisionAsistente,
+  RespuestasRp,
   TipoCliente,
   VistaRecomendacion,
 } from '../interfaces/recomendacion';
@@ -96,4 +97,31 @@ export function guardarDistribucion(
     }),
   });
   if (finalizar) recomendaciones.finalizar(id);
+}
+
+/** Todas las respuestas del asistente, para guardar los cambios hechos al revisar una pendiente de aprobación */
+export function respuestasDelAsistente(asistente: AsistenteStore): RespuestasRp {
+  return {
+    identification: { ...asistente.identificacion() },
+    survey: { surveyAnswers: { ...asistente.respuestas() }, riskProfile: asistente.perfil() },
+    categorization: { category: asistente.categoria(), route: asistente.ruta() || 'Normal' },
+    selection: {
+      objective: asistente.objetivo(),
+      term: asistente.plazo(),
+      assignedMix: asistente.mezcla() ?? '',
+      pjOffer: asistente.oferta()?.texto ?? null,
+      clientDecision: asistente.decision() as DecisionAsistente,
+    },
+    distribution: armarDistribucion({
+      fvp: asistente.fvp(),
+      fic: asistente.fic(),
+      otros: asistente.otros(),
+      alcance: asistente.alcance(),
+      otrosFic: asistente.otrosFic(),
+      nombresEspecificos: asistente.nombresEspecificos(),
+      analisisIntegral: asistente.analisisIntegral(),
+      justificacion: asistente.justificacion(),
+      requisitos: asistente.requisitos(),
+    }),
+  } as RespuestasRp;
 }

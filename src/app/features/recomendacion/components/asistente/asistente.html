@@ -23,6 +23,17 @@
 
     <div #area class="wizard-scroll-area">
       <div class="wizard-body">
+        @if (estado.revision() && estado.esPrimerPaso()) {
+          <div class="info-banner info-banner--info revision-aviso">
+            <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-exclamacion" /></span>
+            <div class="info-banner__contenido">
+              <p class="info-banner__title">{{ remitente() }} te ha enviado esta recomendación profesional para aprobar.</p>
+              <p class="info-banner__text">
+                Puedes modificar la información de cualquier paso. Los cambios se guardan al aprobar la recomendación.
+              </p>
+            </div>
+          </div>
+        }
         <fieldset class="solo-ver" [disabled]="estado.soloVer()">
           <div class="wizard-step-body">
             @switch (estado.paso()) {
@@ -74,6 +85,7 @@
       [todoCompleto]="estado.errores().length === 0"
       [soloVer]="estado.soloVer()"
       [aprobable]="aprobable()"
+      [operativa]="operativa()"
       (aprobar)="aprobar()"
       (atras)="estado.retroceder()"
       (continuar)="continuar()"
@@ -92,5 +104,17 @@
     [acciones]="accionesConfirmacion()"
     (accion)="responderConfirmacion($event)"
     (cerrar)="responderConfirmacion('cerrar')"
+  />
+}
+
+@if (exito(); as x) {
+  <nc-rp-modal-aviso
+    icono="circulo-check"
+    tipo="success"
+    [titulo]="x.titulo"
+    [descripcion]="x.descripcion"
+    [acciones]="accionesExito"
+    (accion)="cerrarExito()"
+    (cerrar)="cerrarExito()"
   />
 }

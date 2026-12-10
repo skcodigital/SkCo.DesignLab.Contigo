@@ -5,7 +5,7 @@
 <div class="cabecera">
   <p class="titulo">Detalles</p>
   <div class="acciones">
-    @if (pendiente()) {
+    @if (pendiente() && !operativa()) {
       <!-- Pendiente de aprobación: el CTA reemplaza al ojo (abre la recomendación completa en solo lectura) -->
       <button type="button" class="revisar" (click)="ver.emit()">Revisar y aprobar</button>
     } @else {
@@ -64,6 +64,12 @@
     <p class="campo__etiqueta">Mezcla sugerida</p>
     <p class="campo__valor">{{ d.mezcla }}</p>
   </div>
+  @if (pendiente() && recomendacion().asignadoA) {
+    <div>
+      <p class="campo__etiqueta">{{ operativa() ? 'Asignada a' : 'Enviada por' }}</p>
+      <p class="campo__valor">{{ operativa() ? recomendacion().asignadoA : recomendacion().asesor }}</p>
+    </div>
+  }
 </div>
 
 <p class="titulo titulo--seccion">Distribución de la inversión</p>

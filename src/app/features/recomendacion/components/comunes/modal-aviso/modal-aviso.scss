@@ -22,9 +22,9 @@
   outline: 0;
 }
 
-// `.modal-backdrop.modal-contigo-backdrop`: blanco al 90 %
+// Velo estándar de las modales del lab: blanco al 94 %
 .ventana::backdrop {
-  background-color: rgb(255 255 255 / 0.9);
+  background-color: rgb(255 255 255 / 0.94);
 }
 
 // `.modal-dialog.modal-dialog-centered` (`size: 'md'`: 500px desde 576px)
@@ -57,47 +57,51 @@
   background-clip: padding-box;
   border: none;
   border-radius: 16px;
-  box-shadow: 0px 0px 4px 0px #3d4b5c26;
+  box-shadow: 0 0 15px #3d4b5c26;
   outline: 0;
 }
 
-// `default-card-container d-flex flex-column gap-4 align-items-center text-center p-4`
+// Contenido (Figma 61093:9833): padding 32, ícono → título 16, título → texto 8, texto → botones 32
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 24px;
   align-items: center;
   text-align: center;
-  padding: 24px;
+  padding: 32px;
   background-color: var(--sk-color-surface);
   border-radius: 16px;
-  box-shadow: 0px 0px 4px 0px #3d4b5c26;
-  transition: box-shadow 0.3s ease-in;
 }
 
-// `.close-btn` (posición del not-data-modal)
+// X verde de 24 px arriba a la derecha
 .cerrar {
   @include prod.hereda-fuente;
   position: absolute;
   top: 10px;
-  right: 10px;
+  right: 9px;
+  display: inline-flex;
+  padding: 0;
   border: none;
   background-color: transparent;
   outline: none;
-  padding: 1px 6px;
   color: prod.$verde;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #16d727;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
-// `.icon-exclamation-custom.bg-{tipo}-sk` con el ícono `text-{tipo}-sk` (20px solo el de exclamación)
+// Círculo del ícono: padding 20, ícono de 32 px
 .icono {
-  display: inline-block;
-  border-radius: 60px;
+  display: inline-flex;
+  margin-bottom: 16px;
   padding: 20px;
-
-  &.grande {
-    font-size: 20px;
-  }
+  border-radius: 80px;
+  font-size: 32px;
 }
 
 .tipo-success {
@@ -116,43 +120,92 @@
 }
 
 .tipo-warning {
-  background-color: #fce1b7;
-  color: var(--sk-color-warning-strong); // #ffae08
+  background-color: #fff3e0;
+  color: #ffae08;
 }
 
-// `p.title-h3.bold`
+// Título: Montserrat 20/28 bold, centrado
 .titulo {
-  @include prod.titulo-h3;
+  width: 100%;
+  margin: 0 0 8px;
+  font-family: var(--sk-font-heading, 'Montserrat', sans-serif);
+  font-size: 20px;
+  line-height: 28px;
   font-weight: 700;
+  color: #404040;
 }
 
-// `p.not-data-modal-description.text-body-2`
+// Texto: Open Sans 14/22, alineado a la izquierda
 .descripcion {
-  @include prod.texto-cuerpo-2;
+  width: 100%;
+  margin: 0;
+  font-family: var(--sk-font-body, 'Open Sans', sans-serif);
+  font-size: 14px;
+  line-height: 22px;
+  color: #404040;
+  text-align: left;
 }
 
-// `d-flex gap-2 mt-2 w-100`
+// Botones: dos del mismo ancho, separados 16
 .acciones {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 16px;
+  margin-top: 32px;
   width: 100%;
 }
 
-// `w-100 sk-btn-primary-filled` / `w-100 sk-btn-primary-outlined`
+.relleno,
+.contorno {
+  display: flex;
+  flex: 1 0 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  padding: 4px 16px;
+  border: 1px solid #00c73d;
+  border-radius: 50px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid #16d727;
+    outline-offset: 2px;
+  }
+}
+
 .relleno {
-  @include prod.boton-relleno;
-  width: 100%;
+  background: #00c73d;
+  color: #fff;
+
+  &:hover {
+    background: #03a835;
+    border-color: #03a835;
+  }
 }
 
 .contorno {
-  @include prod.boton-contorno;
-  width: 100%;
+  background: #fff;
+  color: #00c73d;
+
+  &:hover {
+    background: #f6fcf2;
+  }
 }
 
-// `p.title-h5.bold`
+// Montserrat 14/22 bold
 .etiqueta {
-  @include prod.titulo-h5;
   display: block;
+  font-family: var(--sk-font-heading, 'Montserrat', sans-serif);
+  font-size: 14px;
+  line-height: 22px;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .acciones {
+    flex-direction: column-reverse;
+  }
 }

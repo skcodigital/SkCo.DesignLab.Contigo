@@ -6,6 +6,7 @@ export type NombreIconoRp =
   | 'cerrar'
   | 'chevron-derecha'
   | 'chevron-izquierda'
+  | 'circulo-check'
   | 'circulo-exclamacion'
   | 'descargar'
   | 'editar'

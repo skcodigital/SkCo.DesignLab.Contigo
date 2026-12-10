@@ -19,10 +19,11 @@
       <button type="button" class="contorno" (click)="atras.emit()">Atrás</button>
     }
     @if (esUltimo()) {
-      @if (soloVer() && aprobable()) {
-        <button type="button" class="lleno" (click)="aprobar.emit()">Aprobar recomendación</button>
-      }
-      @if (!soloVer()) {
+      @if (aprobable()) {
+        <button type="button" class="lleno" [disabled]="!todoCompleto()" (click)="aprobar.emit()">
+          Aprobar recomendación
+        </button>
+      } @else if (!soloVer()) {
         <button
           type="button"
           class="contorno"
@@ -32,7 +33,7 @@
           Guardar
         </button>
         <button type="button" class="lleno" [disabled]="!todoCompleto()" (click)="finalizar.emit()">
-          Guardar y finalizar
+          {{ operativa() ? 'Enviar a aprobación' : 'Guardar y finalizar' }}
         </button>
       }
     } @else {

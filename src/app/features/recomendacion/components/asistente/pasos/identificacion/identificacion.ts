@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TEXTOS_ASISTENTE } from '../../../../constants/textos-asistente';
 import { TIPOS_IDENTIFICACION } from '../../../../data/documentos';
+import { ASESORES_AGENCIA_RP } from '../../../../data/recomendaciones.mock';
 import type { IdentificacionRp } from '../../../../interfaces/recomendacion';
 import { AsistenteStore } from '../../../../state/asistente.store';
 import { esCiudadValida, filtrarCiudades } from '../../../../utils/municipios';
@@ -23,6 +24,7 @@ export class RpPasoIdentificacion {
   protected readonly estado = inject(AsistenteStore);
   protected readonly id = this.estado.identificacion;
   protected readonly tipos = TIPOS_IDENTIFICACION;
+  protected readonly asesoresAgencia = ASESORES_AGENCIA_RP;
   protected readonly textos = TEXTOS_ASISTENTE.campos;
   protected readonly buscarCiudad = (termino: string) => filtrarCiudades(termino);
   protected readonly fecha = computed(() => fechaLarga(this.id().fillDate));
@@ -62,6 +64,51 @@ export class RpPasoIdentificacion {
     const limpio = entrada.value.replace(/\D+/g, '');
     entrada.value = limpio;
     this.cambiar(campo, limpio);
+  }
+
+  // ── Selector de asesor (operativa) ──
+  protected readonly selectorAbierto = signal(false);
+  /** Opción resaltada con el teclado o el mouse */
+  protected readonly activo = signal(0);
+
+  protected alternarSelector(): void {
+    if (this.selectorAbierto()) {
+      this.selectorAbierto.set(false);
+      return;
+    }
+    const i = this.asesoresAgencia.findIndex((a) => a.nombre === this.id().advisorName);
+    this.activo.set(Math.max(0, i));
+    this.selectorAbierto.set(true);
+  }
+
+  /** Operativa: elige el asesor de la agencia que revisará y aprobará */
+  protected elegirAsesor(nombre: string): void {
+    this.estado.asignarAsesor(this.asesoresAgencia.find((a) => a.nombre === nombre) ?? null);
+    this.selectorAbierto.set(false);
+  }
+
+  /** Flechas para moverse, Enter o espacio para elegir y Escape para cerrar */
+  protected teclaSelector(e: KeyboardEvent): void {
+    const total = this.asesoresAgencia.length;
+    if (!this.selectorAbierto()) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.alternarSelector();
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') this.activo.update((i) => Math.min(total - 1, i + 1));
+    else if (e.key === 'ArrowUp') this.activo.update((i) => Math.max(0, i - 1));
+    else if (e.key === 'Enter' || e.key === ' ') this.elegirAsesor(this.asesoresAgencia[this.activo()].nombre);
+    else if (e.key === 'Escape') this.selectorAbierto.set(false);
+    else return;
+    e.preventDefault();
+  }
+
+  /** Se cierra cuando el foco sale del selector */
+  protected alSalirSelector(e: FocusEvent): void {
+    const destino = e.relatedTarget as Node | null;
+    if (!destino || !(e.currentTarget as HTMLElement).contains(destino)) this.selectorAbierto.set(false);
   }
 
   protected salirDeCiudad(): void {

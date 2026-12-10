@@ -120,7 +120,7 @@ describe('estado y decisión', () => {
     expect(etiquetaEstado('Borrador')).toEqual({ color: 'info', texto: 'En borrador' });
     expect(etiquetaEstado('Finalizada')).toEqual({ color: 'teal', texto: 'Finalizada' });
     expect(etiquetaEstado('Radicada')).toEqual({ color: 'success', texto: 'Radicada' });
-    expect(etiquetaEstado('PendienteAprobacion')).toEqual({ color: 'warning', texto: 'Pendiente de aprobación' });
+    expect(etiquetaEstado('PendienteAprobacion')).toEqual({ color: 'amarillo', texto: 'Pendiente de aprobación' });
     expect(etiquetaEstado('Otro')).toEqual({ color: 'gray', texto: 'Otro' });
   });
 

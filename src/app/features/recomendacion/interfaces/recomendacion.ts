@@ -31,6 +31,8 @@ export interface IdentificacionRp {
   fillDate: string;
   fpEmail: string;
   clientEmail: string;
+  /** Correo de la operativa que llenó la recomendación (también recibe la evidencia) */
+  operativeEmail?: string;
 }
 
 /** Paso 2 · Encuesta de perfil de riesgo */
@@ -92,8 +94,10 @@ export interface RecomendacionRp {
   /** La última vez que se guardó cualquier paso (lo que muestra el historial) */
   modificada: string;
   estado: EstadoRecomendacion;
-  /** Nombre del asesor que la hizo */
+  /** Nombre de quien la hizo (el asesor, o la operativa que la envió a aprobación) */
   asesor: string;
+  /** Asesor de la agencia al que la operativa la asignó para revisar y aprobar */
+  asignadoA?: string;
   /** Cliente de Skandia (desde la ficha) o futuro cliente (desde la página del menú) */
   clienteSkandia: boolean;
   tipoCliente: TipoCliente;

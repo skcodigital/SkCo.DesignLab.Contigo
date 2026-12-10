@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { RolRpStore } from '../../state/rol-rp.store';
 import { Tooltip } from '@features/monitor/components/comunes/tooltip/tooltip';
 import type { RecomendacionRp, VistaRecomendacion } from '../../interfaces/recomendacion';
 import { datosDetalle } from '../../utils/detalle-datos';
@@ -30,6 +31,9 @@ export class RpDetalle {
   readonly enviar = output<void>();
 
   /** Pendiente de aprobación: muestra el CTA «Revisar y aprobar». */
+  private readonly rol = inject(RolRpStore);
+  /** La operativa (solo en la ficha) ve las pendientes, pero no las aprueba */
+  protected readonly operativa = computed(() => this.vista() === 'cliente' && this.rol.rol() === 'operativa');
   protected readonly pendiente = computed(() => this.recomendacion().estado === 'PendienteAprobacion');
 
   protected readonly datos = computed(() => datosDetalle(this.recomendacion()));

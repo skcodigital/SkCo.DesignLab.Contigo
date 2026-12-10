@@ -90,11 +90,36 @@ export class RecomendacionStore {
     );
   }
 
+  /** La operativa la envía a un asesor de su agencia: queda pendiente de aprobación */
+  enviarAAprobacion(id: string, remitente: string, asignadoA: string): boolean {
+    const r = this.detalle(id);
+    if (!r || r.estado !== 'Borrador') return false;
+    this._registros.update((rs) =>
+      rs.map((x) =>
+        x.id === id
+          ? { ...x, estado: 'PendienteAprobacion', asesor: remitente, asignadoA, modificada: ahora() }
+          : x,
+      ),
+    );
+    return true;
+  }
+
   /** «Aprobar recomendación» (revisión de una pendiente de aprobación): queda finalizada, lista para radicar */
-  aprobar(id: string): boolean {
+  aprobar(id: string, respuestas?: Partial<RespuestasRp>): boolean {
     const r = this.detalle(id);
     if (!r || r.estado !== 'PendienteAprobacion') return false;
-    this._registros.update((rs) => rs.map((x) => (x.id === id ? { ...x, estado: 'Finalizada', modificada: ahora() } : x)));
+    this._registros.update((rs) =>
+      rs.map((x) =>
+        x.id === id
+          ? {
+              ...x,
+              estado: 'Finalizada',
+              modificada: ahora(),
+              respuestas: respuestas ? { ...x.respuestas, ...respuestas } : x.respuestas,
+            }
+          : x,
+      ),
+    );
     return true;
   }
 

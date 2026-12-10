@@ -17,6 +17,7 @@ import type {
   VistaRecomendacion,
 } from '../../interfaces/recomendacion';
 import { RecomendacionStore } from '../../state/recomendacion.store';
+import { type RolRp, RolRpStore } from '../../state/rol-rp.store';
 import { buscarEnHistorial, FiltroPeriodo, filtrarPorPeriodo } from '../../utils/detalle-historial';
 import { RpAsistente } from '../asistente/asistente';
 import { RpIcono } from '../comunes/icono/icono';
@@ -48,6 +49,7 @@ export class RpHistorial implements OnInit {
   readonly vista = input.required<VistaRecomendacion>();
 
   private readonly store = inject(RecomendacionStore);
+  protected readonly rolStore = inject(RolRpStore);
   private readonly avisos = inject(AvisoStore);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -66,6 +68,8 @@ export class RpHistorial implements OnInit {
   protected readonly enviando = signal(false);
 
   protected readonly esAsesor = computed(() => this.vista() === 'asesor');
+  /** Pestaña de la ficha vista como la operativa (selector del laboratorio) */
+  protected readonly esOperativa = computed(() => !this.esAsesor() && this.rolStore.rol() === 'operativa');
   /** Todo el historial de la vista, sin filtros */
   protected readonly historial = computed(() => this.store.historial(this.vista()));
   private readonly enPeriodo = computed(() =>
@@ -81,6 +85,14 @@ export class RpHistorial implements OnInit {
   });
 
   ngOnInit(): void {
+    this.seleccionarMasReciente();
+  }
+
+  /** Selector del laboratorio «Ver como»: cierra el asistente abierto y vuelve a la más reciente */
+  protected verComo(rol: RolRp): void {
+    if (this.rolStore.rol() === rol) return;
+    this.apertura.set(null);
+    this.rolStore.cambiar(rol);
     this.seleccionarMasReciente();
   }
 

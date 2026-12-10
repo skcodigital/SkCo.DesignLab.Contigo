@@ -22,6 +22,20 @@ export const ASESOR_RP = {
   certificacionAmv: 'Vigente',
 } as const;
 
+/** La operativa de la agencia (rol «Operativa» de la pestaña de la ficha; nombre ficticio) */
+export const OPERATIVA_RP = {
+  nombre: 'Laura Gómez',
+  correo: 'laura.gomez@ejemplo.com',
+  agencia: 'Agencia Bogotá Norte',
+} as const;
+
+/** Asesores de la agencia a los que la operativa puede asignar una recomendación (ficticios) */
+export const ASESORES_AGENCIA_RP: readonly { nombre: string; documento: string; correo: string }[] = [
+  { nombre: ASESOR_RP.nombre, documento: ASESOR_RP.documento, correo: ASESOR_RP.correo },
+  { nombre: 'Camila Torres Restrepo', documento: '52000002', correo: 'camila.torres@ejemplo.com' },
+  { nombre: 'Andrés Felipe Mejía Ruiz', documento: '79000003', correo: 'andres.mejia@ejemplo.com' },
+];
+
 /** El cliente de la ficha del laboratorio */
 export const CLIENTE_FICHA_RP = {
   tipoDoc: 'C.C.',
@@ -245,9 +259,12 @@ export const RECOMENDACIONES_MOCK: readonly RecomendacionRp[] = [
     creada: '2026-12-03T10:05:00',
     modificada: '2026-12-03T10:41:00',
     estado: 'PendienteAprobacion',
+    // La envía otra persona del equipo para que el asesor la apruebe (nombre ficticio)
+    asesor: 'Laura Gómez',
+    asignadoA: ASESOR_RP.nombre,
     clienteSkandia: true,
     respuestas: {
-      identification: identificacion(OSCAR, '2026-12-03'),
+      identification: { ...identificacion(OSCAR, '2026-12-03'), operativeEmail: OPERATIVA_RP.correo },
       survey: { surveyAnswers: { ...RESPUESTAS_EJEMPLO_PN.Observador }, riskProfile: 'Observador' },
       categorization: { category: 'Cliente inversionista', route: 'Normal' },
       selection: {

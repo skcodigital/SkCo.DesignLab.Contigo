@@ -130,3 +130,58 @@
     margin-top: 8px;
   }
 }
+
+// Solo laboratorio: «Ver como» Asesor / Operativa (borde punteado para que no se confunda con producción)
+.ver-como {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border: 1px dashed #a5a5a5;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.ver-como__etiqueta {
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.ver-como__opciones {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 50px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(61, 75, 92, 0.15);
+}
+
+.ver-como__opcion {
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 50px;
+  background: transparent;
+  font-family: var(--sk-font-heading, 'Montserrat', sans-serif);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #404040;
+  cursor: pointer;
+
+  &--activa {
+    background: var(--sk-color-primary, #00c73d);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #16d727;
+    outline-offset: 2px;
+  }
+}
