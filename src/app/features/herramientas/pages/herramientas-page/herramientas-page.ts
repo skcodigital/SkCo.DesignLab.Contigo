@@ -1,17 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { RUTAS } from '@core/constants/rutas';
 import { AvisoStore } from '@core/state/aviso.store';
-import { FiltroHerramienta, FILTROS, Herramienta } from '@features/herramientas/data/herramientas.mock';
+import {
+  CATALOGOS,
+  FiltroHerramienta,
+  Herramienta,
+  SeccionHerramientas,
+} from '@features/herramientas/data/herramientas.mock';
 import { porCategoria } from '@features/herramientas/utils/herramientas';
 
 /** Aviso al abrir una herramienta: en el laboratorio aún no hay herramientas. */
 const AVISO = 'Las herramientas aún no están en el laboratorio.';
 
 /**
- * «Herramientas» (menú Comercial): catálogo de recursos comerciales con filtros por categoría.
- * Sigue el diseño de «Simuladores» (Figma «Portal Contigo»).
+ * «Herramientas» (menús Comercial y Operativo): catálogo de recursos con filtros por categoría.
+ * La sección llega como `data` de la ruta. Sigue el diseño de «Simuladores» (Figma «Portal Contigo»).
  */
 @Component({
   selector: 'nc-herramientas-page',
@@ -24,10 +29,16 @@ export class HerramientasPage {
   private readonly location = inject(Location);
   private readonly aviso = inject(AvisoStore);
 
+  readonly seccion = input<SeccionHerramientas>('comercial');
+
   protected readonly rutaInicio = `/${RUTAS.inicio}`;
-  protected readonly filtros = FILTROS;
-  protected readonly filtro = signal<FiltroHerramienta>('todo');
-  protected readonly herramientas = computed(() => porCategoria(this.filtro()));
+  protected readonly catalogo = computed(() => CATALOGOS[this.seccion()]);
+  /** Al cambiar de sección se vuelve a «Todo». */
+  protected readonly filtro = linkedSignal<SeccionHerramientas, FiltroHerramienta>({
+    source: this.seccion,
+    computation: () => 'todo',
+  });
+  protected readonly herramientas = computed(() => porCategoria(this.filtro(), this.catalogo().herramientas));
 
   /** La flecha siempre va al paso atrás. */
   protected volver(): void {

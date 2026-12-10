@@ -1,7 +1,16 @@
-// Catálogo de herramientas (menú Comercial → Herramientas), con el diseño de «Simuladores».
+// Catálogos de herramientas (menús Comercial → Herramientas y Operativo → Herramientas), con el diseño de «Simuladores».
 // Las herramientas son las del menú actual de Contigo; las descripciones son de ejemplo.
 
-export type CategoriaHerramienta = 'gestion' | 'formacion' | 'comunicacion';
+/** Sección del menú que abre la página: llega como `data` de la ruta. */
+export type SeccionHerramientas = 'comercial' | 'operativo';
+
+export type CategoriaHerramienta =
+  | 'gestion'
+  | 'formacion'
+  | 'comunicacion'
+  | 'operaciones'
+  | 'facturacion'
+  | 'registros';
 export type FiltroHerramienta = 'todo' | CategoriaHerramienta;
 
 export interface Herramienta {
@@ -14,14 +23,14 @@ export interface Herramienta {
   readonly nuevo?: boolean;
 }
 
-export const FILTROS: readonly (readonly [FiltroHerramienta, string])[] = [
+const FILTROS_COMERCIAL: readonly (readonly [FiltroHerramienta, string])[] = [
   ['todo', 'Todo'],
   ['gestion', 'Gestión'],
   ['formacion', 'Formación'],
   ['comunicacion', 'Comunicación'],
 ];
 
-export const HERRAMIENTAS: readonly Herramienta[] = [
+const HERRAMIENTAS_COMERCIAL: readonly Herramienta[] = [
   {
     id: 'balance-score-card',
     titulo: 'Balance Score Card',
@@ -86,3 +95,57 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     ilustracion: 'assets/herramientas/skandia-channel.svg',
   },
 ];
+
+const FILTROS_OPERATIVO: readonly (readonly [FiltroHerramienta, string])[] = [
+  ['todo', 'Todo'],
+  ['operaciones', 'Operaciones'],
+  ['facturacion', 'Facturación'],
+  ['registros', 'Registros'],
+];
+
+const HERRAMIENTAS_OPERATIVO: readonly Herramienta[] = [
+  {
+    id: 'guia-operaciones',
+    titulo: 'Guía de operaciones',
+    descripcion: 'Consulta los procesos y los pasos para gestionar las operaciones de tus clientes.',
+    categoria: 'operaciones',
+    ilustracion: 'assets/herramientas/guia-operaciones.svg',
+  },
+  {
+    id: 'facturas-gerenciales',
+    titulo: 'Facturas gerenciales',
+    descripcion: 'Consulta y descarga las facturas de las cuentas gerenciales.',
+    categoria: 'facturacion',
+    ilustracion: 'assets/herramientas/facturas-gerenciales.svg',
+  },
+  {
+    id: 'registro-ais',
+    titulo: 'Registro AIS',
+    descripcion: 'Ingresa al registro AIS y consulta el estado de tus solicitudes.',
+    categoria: 'registros',
+    ilustracion: 'assets/herramientas/registro-ais.svg',
+  },
+];
+
+export interface CatalogoHerramientas {
+  /** Nombre de la sección en la miga de pan. */
+  readonly seccion: string;
+  readonly descripcion: string;
+  readonly filtros: readonly (readonly [FiltroHerramienta, string])[];
+  readonly herramientas: readonly Herramienta[];
+}
+
+export const CATALOGOS: Readonly<Record<SeccionHerramientas, CatalogoHerramientas>> = {
+  comercial: {
+    seccion: 'Comercial',
+    descripcion: 'Encuentra los recursos que te ayudan a preparar, acompañar y cerrar tu gestión comercial con tus clientes.',
+    filtros: FILTROS_COMERCIAL,
+    herramientas: HERRAMIENTAS_COMERCIAL,
+  },
+  operativo: {
+    seccion: 'Operativo',
+    descripcion: 'Encuentra los recursos que te ayudan a gestionar la operación del día a día con tus clientes.',
+    filtros: FILTROS_OPERATIVO,
+    herramientas: HERRAMIENTAS_OPERATIVO,
+  },
+};

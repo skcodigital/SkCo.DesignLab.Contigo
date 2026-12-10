@@ -1,0 +1,48 @@
+<section class="vin" aria-labelledby="vin-t">
+  <nav class="vin-migas" aria-label="Ruta">
+    <a [routerLink]="rutaInicio">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span>Afiliaciones</span>
+    <span aria-hidden="true">/</span>
+    <span class="vin-migas-actual" aria-current="page">Vinculaciones Digitales</span>
+  </nav>
+
+  <div class="vin-cab">
+    <div class="vin-tit">
+      <button type="button" class="vin-atras" aria-label="Volver" (click)="volver()">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 16H7M14 23l-7-7 7-7" /></svg>
+      </button>
+      <h1 id="vin-t">Vinculaciones Digitales</h1>
+    </div>
+    <p class="vin-desc">Vincula a tus clientes a los productos de Skandia de forma digital, desde un solo lugar.</p>
+  </div>
+
+  <div class="vin-filtros" role="group" aria-label="Filtrar por línea de producto">
+    @for (f of filtros; track f[0]) {
+      <button type="button" class="vin-chip" [attr.aria-pressed]="filtro() === f[0]" (click)="filtro.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+
+  <ul class="vin-grid">
+    @for (v of vinculaciones(); track v.id) {
+      <li>
+        <article class="vin-card" [attr.aria-labelledby]="'vin-' + v.id">
+          <span class="vin-linea">{{ nombreLinea[v.linea] }}</span>
+          <span class="vin-ilu" aria-hidden="true"><img [src]="v.ilustracion" alt="" /></span>
+          <h2 class="vin-card-t" [id]="'vin-' + v.id">{{ v.titulo }}</h2>
+          <p class="vin-card-d">{{ v.descripcion }}</p>
+          <div class="vin-acciones">
+            @for (a of v.acciones; track a.texto) {
+              <button type="button" class="vin-btn" [class.sec]="a.tipo === 'secundaria'" (click)="accion(v, a)">
+                @if (a.mas) {
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                }
+                {{ a.texto }}
+              </button>
+            }
+          </div>
+        </article>
+      </li>
+    }
+  </ul>
+</section>

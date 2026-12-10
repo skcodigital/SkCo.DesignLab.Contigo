@@ -1,17 +1,29 @@
-import { FILTROS, HERRAMIENTAS } from '@features/herramientas/data/herramientas.mock';
+import { CATALOGOS, SeccionHerramientas } from '@features/herramientas/data/herramientas.mock';
 import { porCategoria } from './herramientas';
+
+const SECCIONES = Object.keys(CATALOGOS) as SeccionHerramientas[];
 
 describe('porCategoria', () => {
   it('«Todo» devuelve el catálogo completo', () => {
-    expect(porCategoria('todo')).toBe(HERRAMIENTAS);
+    const { herramientas } = CATALOGOS.comercial;
+    expect(porCategoria('todo', herramientas)).toBe(herramientas);
   });
 
   it('cada filtro deja solo las herramientas de su categoría', () => {
-    expect(porCategoria('comunicacion').map((h) => h.id)).toEqual(['tula-digital', 'herramientas-comerciales', 'whatsapp']);
-    expect(porCategoria('gestion').every((h) => h.categoria === 'gestion')).toBe(true);
+    expect(porCategoria('comunicacion', CATALOGOS.comercial.herramientas).map((h) => h.id)).toEqual([
+      'tula-digital',
+      'herramientas-comerciales',
+      'whatsapp',
+    ]);
+    expect(porCategoria('facturacion', CATALOGOS.operativo.herramientas).map((h) => h.id)).toEqual([
+      'facturas-gerenciales',
+    ]);
   });
 
-  it('ningún filtro queda vacío', () => {
-    for (const [f] of FILTROS) expect(porCategoria(f).length).toBeGreaterThan(0);
+  it('en cada sección ningún filtro queda vacío', () => {
+    for (const s of SECCIONES) {
+      const { filtros, herramientas } = CATALOGOS[s];
+      for (const [f] of filtros) expect(porCategoria(f, herramientas).length).toBeGreaterThan(0);
+    }
   });
 });

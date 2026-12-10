@@ -1,0 +1,256 @@
+// Vinculaciones Digitales (menú Afiliaciones): mismo diseño que Simuladores (Figma «Portal Contigo»).
+// Tokens --sk-* cuando coinciden.
+:host {
+  display: block;
+  color: var(--sk-color-text);
+}
+
+.vin {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 36px 0 48px;
+}
+
+// Miga de pan: Inicio / Afiliaciones / Vinculaciones Digitales (como en Consolidación de deuda)
+.vin-migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -16px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-text-2);
+}
+.vin-migas a {
+  color: var(--sk-color-text);
+  text-decoration: none;
+}
+.vin-migas a:hover {
+  text-decoration: underline;
+}
+.vin-migas-actual {
+  font-weight: 700;
+  color: var(--sk-color-primary);
+}
+
+// Título con flecha atrás + descripción
+.vin-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vin-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vin-tit h1 {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.vin-atras {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+.vin-desc {
+  margin: 0;
+  padding-bottom: 16px;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--sk-color-text);
+}
+
+// Chips de filtro: elegido verde brand con texto blanco en negrita; los demás verde muy claro
+.vin-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.vin-chip {
+  padding: 8px;
+  border: 0;
+  border-radius: 32px;
+  background: #f6fcf2;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.vin-chip:hover {
+  background: var(--sk-color-primary-soft);
+}
+.vin-chip[aria-pressed='true'] {
+  background: var(--sk-color-primary);
+  font-weight: 700;
+  color: #fff;
+}
+
+// Tarjetas: son cuatro productos, así que van de a dos por fila
+.vin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vin-grid > li {
+  display: flex;
+}
+.vin-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
+  text-align: center;
+  transition: box-shadow 0.15s;
+}
+.vin-card:hover {
+  box-shadow: 0 0 8px 0 rgba(0, 200, 60, 0.3);
+}
+// Línea de producto (la pestaña de Contigo), arriba a la derecha como el «¡Nuevo!» de Simuladores
+.vin-linea {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--sk-color-primary-tint);
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+}
+// Ilustración pequeña, del mismo alto que en Simuladores
+.vin-ilu {
+  display: grid;
+  place-items: center;
+  height: 66px;
+  margin-top: 12px;
+}
+.vin-ilu img {
+  display: block;
+  height: 65px;
+  width: auto;
+}
+.vin-card-t {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.vin-card-d {
+  flex: 1;
+  margin: 0;
+  max-width: 420px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--sk-color-text);
+}
+
+// Acciones: botón verde de Contigo; la secundaria con borde
+.vin-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.vin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 200px;
+  padding: 12px 24px;
+  border: 2px solid var(--sk-color-primary);
+  border-radius: 32px;
+  background: var(--sk-color-primary);
+  font-family: var(--sk-font-heading);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.vin-btn:hover {
+  border-color: var(--sk-color-primary-hover);
+  background: var(--sk-color-primary-hover);
+}
+.vin-btn.sec {
+  background: #fff;
+  color: var(--sk-color-primary-dark);
+}
+.vin-btn.sec:hover {
+  background: var(--sk-color-primary-soft);
+}
+
+.vin-btn:focus-visible,
+.vin-chip:focus-visible,
+.vin-atras:focus-visible,
+.vin-migas a:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .vin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .vin {
+    gap: 24px;
+    padding-top: 20px;
+  }
+  .vin-tit h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .vin-filtros {
+    gap: 8px;
+  }
+  .vin-grid {
+    gap: 16px;
+  }
+  .vin-btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vin-card,
+  .vin-btn {
+    transition: none;
+  }
+}

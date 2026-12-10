@@ -64,6 +64,19 @@ export const routes: Routes = [
           import('@features/herramientas/pages/herramientas-page/herramientas-page').then((m) => m.HerramientasPage),
       },
       {
+        path: RUTAS.herramientasOperativo,
+        title: 'Herramientas · Operativo · Portal Contigo',
+        data: { seccion: 'operativo' },
+        loadComponent: () =>
+          import('@features/herramientas/pages/herramientas-page/herramientas-page').then((m) => m.HerramientasPage),
+      },
+      {
+        path: RUTAS.vinculaciones,
+        title: 'Vinculaciones Digitales · Portal Contigo',
+        loadComponent: () =>
+          import('@features/vinculaciones/pages/vinculaciones-page/vinculaciones-page').then((m) => m.VinculacionesPage),
+      },
+      {
         path: RUTAS.novedades,
         title: 'Centro de novedades · Portal Contigo',
         loadComponent: () =>

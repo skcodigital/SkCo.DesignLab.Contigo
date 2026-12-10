@@ -8,6 +8,7 @@ export const RUTAS_MENU: Readonly<Partial<Record<string, string>>> = {
   Monitor: `/${RUTAS.monitor}`,
   'Recomendación profesional 🏆': `/${RUTAS.recomendacion}`,
   'Simuladores 📊': `/${RUTAS.simuladores}`,
+  'Vinculaciones Digitales': `/${RUTAS.vinculaciones}`,
 };
 
 export interface SubmenuMenu {
@@ -39,7 +40,12 @@ export const SUBMENUS: Readonly<Record<SeccionMenu, SubmenuMenu>> = {
     ],
     rutas: { Herramientas: `/${RUTAS.herramientas}` },
   },
-  'f-ope': { id: 'f-ope', titulo: 'Operativo', enlaces: ['Herramientas', 'Monitor', 'Tutoriales'] },
+  'f-ope': {
+    id: 'f-ope',
+    titulo: 'Operativo',
+    enlaces: ['Herramientas', 'Monitor', 'Tutoriales'],
+    rutas: { Herramientas: `/${RUTAS.herramientasOperativo}` },
+  },
 };
 
 export const SECCIONES_MENU: readonly SeccionMenu[] = ['f-afil', 'f-com', 'f-ope'];

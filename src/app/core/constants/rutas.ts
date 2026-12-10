@@ -20,6 +20,10 @@ export const RUTAS = {
   simuladorLibertad: 'simuladores/libertad-financiera',
   /** Herramientas: desde el menú Comercial → Herramientas. */
   herramientas: 'herramientas',
+  /** Herramientas de Operativo: desde el menú Operativo → Herramientas. */
+  herramientasOperativo: 'operativo/herramientas',
+  /** Vinculaciones Digitales: desde el menú Afiliaciones → Vinculaciones Digitales. */
+  vinculaciones: 'vinculaciones',
   /** Centro de novedades «Lo nuevo en Contigo»: desde el módulo de Inicio (`?id=` abre la guía de esa novedad). */
   novedades: 'novedades',
 } as const;

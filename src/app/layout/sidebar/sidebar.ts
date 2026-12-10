@@ -46,9 +46,15 @@ export class Sidebar {
   protected readonly enComercial = computed(() =>
     [RUTAS.simuladores, RUTAS.herramientas].some((r) => this.url().startsWith(`/${r}`)),
   );
+  /** Vistas del menú Afiliaciones (Vinculaciones Digitales): se marca Afiliaciones en lugar de Inicio. */
+  protected readonly enAfiliaciones = computed(() => this.url().startsWith(`/${RUTAS.vinculaciones}`));
+  /** Vistas del menú Operativo (Herramientas): se marca Operativo en lugar de Inicio. */
+  protected readonly enOperativo = computed(() => this.url().startsWith(`/${RUTAS.herramientasOperativo}`));
   protected readonly enMisClientes = computed(() => this.url().startsWith(this.rutaMisClientes));
   /** Inicio se marca salvo cuando la vista pertenece a otro ítem del menú. */
-  protected readonly enInicio = computed(() => !this.enComercial() && !this.enMisClientes());
+  protected readonly enInicio = computed(
+    () => !this.enComercial() && !this.enAfiliaciones() && !this.enOperativo() && !this.enMisClientes(),
+  );
   /** Página de Inicio (dashboard): solo ahí aparece el globo «Ahora en Contigo». */
   protected readonly enPaginaInicio = computed(() => this.url().split(/[?#]/)[0] === `/${RUTAS.inicio}`);
 
