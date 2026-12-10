@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { DecorSami } from '../../interfaces/login.interfaces';
 
 /**
  * Sami decorativo del panel derecho (imagen oficial `assets/sami-grande.png`) con íconos de trazo
@@ -21,6 +22,8 @@ export class SamiDecor {
    * en saltos seguidos sin tocar el DOM.
    */
   readonly salto = input(0);
+  /** Íconos alrededor: los generales o los del apagado de Pipeline (caja, escudo, candado y calendario) */
+  readonly variante = input<DecorSami>('general');
 
   protected readonly saltaA = computed(() => this.salto() % 2 === 1);
   protected readonly saltaB = computed(() => this.salto() > 0 && this.salto() % 2 === 0);

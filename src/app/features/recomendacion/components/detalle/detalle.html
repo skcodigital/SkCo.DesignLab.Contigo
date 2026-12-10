@@ -82,8 +82,8 @@
       type="button"
       class="boton-icono"
       title="Descargar"
-      ncMonTooltip="Descargar"
-      [disabled]="descargando() || d.esBorrador"
+      [ncMonTooltip]="pendiente() ? 'Disponible cuando se apruebe' : 'Descargar'"
+      [disabled]="descargando() || d.esBorrador || pendiente()"
       (click)="descargar.emit()"
     >
       <nc-rp-icono nombre="descargar" />
@@ -101,8 +101,8 @@
       type="button"
       class="boton-icono"
       title="Enviar por correo"
-      ncMonTooltip="Enviar por correo"
-      [disabled]="enviando() || d.esBorrador"
+      [ncMonTooltip]="pendiente() ? 'Disponible cuando se apruebe' : 'Enviar por correo'"
+      [disabled]="enviando() || d.esBorrador || pendiente()"
       (click)="enviar.emit()"
     >
       <nc-rp-icono nombre="sobre" />

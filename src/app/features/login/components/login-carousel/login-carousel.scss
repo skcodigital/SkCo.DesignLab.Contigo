@@ -256,3 +256,32 @@
 :host .lg-puntos {
   justify-content: center;
 }
+
+// Pastilla de fecha (la de la modal de apagado de Pipeline): crema, calendario ámbar y cuenta regresiva
+.lg-fecha {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background: var(--sk-color-warning-light, #fff3e0);
+  color: #404040;
+  font-family: var(--sk-font-heading);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+
+  svg {
+    flex: none;
+    color: var(--sk-color-warning-strong, #ffae08);
+  }
+
+  b {
+    padding-left: 8px;
+    border-left: 1px solid rgba(64, 64, 64, 0.2);
+    font-weight: 700;
+  }
+}

@@ -13,6 +13,7 @@ import { injectMediaQuery } from '@core/utils/media-query';
 import { TIEMPOS_LOGIN } from '../../constants/textos';
 import { LoginSlide } from '../../interfaces/login.interfaces';
 import { ChipIcono } from '../chip-icono/chip-icono';
+import { HOY_PIPELINE } from '@features/ficha-cliente/constants/pipeline';
 
 /**
  * Carrusel del panel derecho (patrón de Portal Clientes): flechas, puntos, teclado y avance automático
@@ -41,6 +42,16 @@ export class LoginCarousel {
   readonly cambio = output<void>();
 
   protected readonly indice = signal(0);
+  private readonly hoy = inject(HOY_PIPELINE);
+
+  /** «Faltan N días» hasta la fecha de la pastilla (vacío si ya pasó) */
+  protected faltan(hasta: Date): string {
+    const h = this.hoy();
+    const inicio = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+    const dias = Math.round((hasta.getTime() - inicio.getTime()) / 86_400_000);
+    if (dias <= 0) return '';
+    return dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`;
+  }
   protected readonly multiples = computed(() => this.slides().length > 1);
 
   private readonly quieto = injectMediaQuery('(prefers-reduced-motion: reduce)');

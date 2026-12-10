@@ -17,7 +17,17 @@
         [attr.aria-label]="etiqueta($index)"
         [attr.aria-hidden]="$index === indice() ? null : 'true'"
       >
-        <p class="lg-eyebrow">{{ s.eyebrow }}</p>
+        @if (s.fecha; as f) {
+          <p class="lg-fecha">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+            <span>{{ f.texto }}</span>
+            @if (faltan(f.hasta); as quedan) {
+              <b>{{ quedan }}</b>
+            }
+          </p>
+        } @else {
+          <p class="lg-eyebrow">{{ s.eyebrow }}</p>
+        }
         <h2>{{ s.titulo.antes }}<span>{{ s.titulo.resaltado }}</span>{{ s.titulo.despues }}</h2>
         <p class="lg-txt">{{ s.texto }}</p>
         <ul class="lg-chips">

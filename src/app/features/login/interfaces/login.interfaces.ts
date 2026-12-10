@@ -17,7 +17,11 @@ export type IconoChip =
   | 'journeys'
   | 'momentos'
   | 'conversaciones'
-  | 'historial';
+  | 'historial'
+  | 'movimientos'
+  | 'aportes'
+  | 'saldos-fechas'
+  | 'rentabilidades';
 
 export interface ChipSlide {
   icono: IconoChip;
@@ -25,7 +29,14 @@ export interface ChipSlide {
 }
 
 /** Diapositiva del carrusel del panel derecho. */
+/** Íconos que rodean a SAMI en el panel derecho */
+export type DecorSami = 'general' | 'pipeline';
+
 export interface LoginSlide {
+  /** Íconos alrededor de SAMI (por defecto, los generales) */
+  decor?: DecorSami;
+  /** Pastilla con calendario y cuenta regresiva en lugar de la frase superior (como la modal de Pipeline) */
+  fecha?: { texto: string; hasta: Date };
   eyebrow: string;
   titulo: TituloResaltado;
   texto: string;

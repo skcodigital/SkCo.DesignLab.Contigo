@@ -1,19 +1,36 @@
+import { FECHA_APAGADO_PIPELINE } from '@features/ficha-cliente/constants/pipeline';
 import { LoginSlide, NovedadMini, ReglaClaveVista } from '../interfaces/login.interfaces';
 
 /** Carrusel del panel derecho. Con una sola diapositiva se ocultan flechas y puntos. */
 export const LOGIN_SLIDES: readonly LoginSlide[] = [
+  // Apagado de Pipeline (15 de enero de 2027): mismo mensaje que la modal de la ficha, en tono positivo
   {
-    eyebrow: 'Contigo para grandes propósitos',
-    titulo: { antes: 'Herramientas para que llegues ', resaltado: 'más lejos', despues: '' },
+    decor: 'pipeline',
+    fecha: { texto: 'Pipeline se despide el 15 de enero', hasta: FECHA_APAGADO_PIPELINE },
+    eyebrow: 'Pipeline se despide el 15 de enero',
+    titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
     texto:
-      'Tecnología, conocimiento y un equipo experto para que te enfoques en el bienestar financiero de tus clientes.',
+      'Para cuidar aún más la información de tus clientes, Pipeline dejará de estar disponible. Lo que hacías allí ya lo tienes aquí.',
     chips: [
-      { icono: 'decisiones', texto: 'Mejores decisiones' },
-      { icono: 'clientes', texto: 'Clientes más cerca' },
-      { icono: 'crecimiento', texto: 'Crecimiento sostenible' },
-      { icono: 'metas', texto: 'Metas más reales' },
+      { icono: 'movimientos', texto: 'Movimientos' },
+      { icono: 'aportes', texto: 'Detalle de aportes' },
+      { icono: 'saldos-fechas', texto: 'Saldos a otras fechas' },
+      { icono: 'rentabilidades', texto: 'Rentabilidades' },
     ],
   },
+  // Slide general guardado para después del apagado de Pipeline:
+  // {
+  //   eyebrow: 'Contigo para grandes propósitos',
+  //   titulo: { antes: 'Herramientas para que llegues ', resaltado: 'más lejos', despues: '' },
+  //   texto:
+  //     'Tecnología, conocimiento y un equipo experto para que te enfoques en el bienestar financiero de tus clientes.',
+  //   chips: [
+  //     { icono: 'decisiones', texto: 'Mejores decisiones' },
+  //     { icono: 'clientes', texto: 'Clientes más cerca' },
+  //     { icono: 'crecimiento', texto: 'Crecimiento sostenible' },
+  //     { icono: 'metas', texto: 'Metas más reales' },
+  //   ],
+  // },
   // Slides guardados para después (PAC y Copiloto); en el prototipo están comentados:
   // {
   //   eyebrow: 'Nuevo en la ficha de cliente',
@@ -42,16 +59,8 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
 /** Banner móvil (≤900px). */
 export const NOVEDADES_MINI: readonly NovedadMini[] = [
   {
-    eyebrow: 'Contigo para grandes propósitos',
-    titulo: { antes: 'Herramientas para que llegues ', resaltado: 'más lejos', despues: '' },
-  },
-  {
-    eyebrow: 'Nuevo en la ficha de cliente',
-    titulo: { antes: 'Planes de ', resaltado: 'ahorro corporativo', despues: ' en la ficha' },
-  },
-  {
-    eyebrow: 'Nuevo en Contigo',
-    titulo: { antes: 'Sami te acompaña en cada ', resaltado: 'conversación', despues: '' },
+    eyebrow: 'Pipeline se despide el 15 de enero',
+    titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
   },
 ];
 
