@@ -1,0 +1,40 @@
+<section class="her" aria-labelledby="her-t">
+  <nav class="her-migas" aria-label="Ruta">
+    <a [routerLink]="rutaInicio">Inicio</a>
+    <span aria-hidden="true">/</span>
+    <span>Comercial</span>
+    <span aria-hidden="true">/</span>
+    <span class="her-migas-actual" aria-current="page">Herramientas</span>
+  </nav>
+
+  <div class="her-cab">
+    <div class="her-tit">
+      <button type="button" class="her-atras" aria-label="Volver" (click)="volver()">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 16H7M14 23l-7-7 7-7" /></svg>
+      </button>
+      <h1 id="her-t">Herramientas</h1>
+    </div>
+    <p class="her-desc">Encuentra los recursos que te ayudan a preparar, acompañar y cerrar tu gestión comercial con tus clientes.</p>
+  </div>
+
+  <div class="her-filtros" role="group" aria-label="Filtrar herramientas">
+    @for (f of filtros; track f[0]) {
+      <button type="button" class="her-chip" [attr.aria-pressed]="filtro() === f[0]" (click)="filtro.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+
+  <ul class="her-grid">
+    @for (h of herramientas(); track h.id) {
+      <li>
+        <button type="button" class="her-card" (click)="abrir(h)">
+          @if (h.nuevo) {
+            <span class="her-nuevo">¡Nuevo!</span>
+          }
+          <span class="her-ilu" aria-hidden="true"><img [src]="h.ilustracion" alt="" /></span>
+          <span class="her-card-t">{{ h.titulo }}</span>
+          <span class="her-card-d">{{ h.descripcion }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

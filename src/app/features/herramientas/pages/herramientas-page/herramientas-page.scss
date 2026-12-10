@@ -1,0 +1,209 @@
+// Herramientas (menú Comercial): mismo diseño que Simuladores (Figma «Portal Contigo»). Tokens --sk-* cuando coinciden.
+:host {
+  display: block;
+  color: var(--sk-color-text);
+}
+
+.her {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 36px 0 48px;
+}
+
+// Miga de pan: Inicio / Comercial / Herramientas (como en Consolidación de deuda)
+.her-migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -16px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-text-2);
+}
+.her-migas a {
+  color: var(--sk-color-text);
+  text-decoration: none;
+}
+.her-migas a:hover {
+  text-decoration: underline;
+}
+.her-migas-actual {
+  font-weight: 700;
+  color: var(--sk-color-primary);
+}
+
+// Título con flecha atrás + descripción
+.her-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.her-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.her-tit h1 {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.her-atras {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+.her-desc {
+  margin: 0;
+  padding-bottom: 16px;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--sk-color-text);
+}
+
+// Chips de filtro: elegido verde brand con texto blanco en negrita; los demás verde muy claro
+.her-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.her-chip {
+  padding: 8px;
+  border: 0;
+  border-radius: 32px;
+  background: #f6fcf2;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.her-chip:hover {
+  background: var(--sk-color-primary-soft);
+}
+.her-chip[aria-pressed='true'] {
+  background: var(--sk-color-primary);
+  font-weight: 700;
+  color: #fff;
+}
+
+// Tarjetas: 3 por fila, 24 px entre ellas
+.her-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.her-grid > li {
+  display: flex;
+}
+.her-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.her-card:hover {
+  box-shadow: 0 0 8px 0 rgba(0, 200, 60, 0.3);
+}
+.her-card:focus-visible,
+.her-chip:focus-visible,
+.her-atras:focus-visible,
+.her-migas a:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+.her-nuevo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--sk-color-info-light);
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-info);
+}
+.her-ilu {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 66px;
+}
+.her-ilu img {
+  display: block;
+  height: 65px;
+  width: auto;
+}
+.her-card-t {
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.her-card-d {
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--sk-color-text);
+}
+
+@media (max-width: 1100px) {
+  .her-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .her {
+    gap: 24px;
+    padding-top: 20px;
+  }
+  .her-tit h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .her-filtros {
+    gap: 8px;
+  }
+  .her-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .her-card {
+    transition: none;
+  }
+}

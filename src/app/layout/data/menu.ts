@@ -14,6 +14,8 @@ export interface SubmenuMenu {
   id: SeccionMenu;
   titulo: string;
   enlaces: readonly string[];
+  /** Rutas propias de la sección para enlaces que se repiten en otras (p. ej. «Herramientas»). */
+  rutas?: Readonly<Partial<Record<string, string>>>;
 }
 
 export const SUBMENUS: Readonly<Record<SeccionMenu, SubmenuMenu>> = {
@@ -35,6 +37,7 @@ export const SUBMENUS: Readonly<Record<SeccionMenu, SubmenuMenu>> = {
       'Comisiones 💫',
       'Simuladores 📊',
     ],
+    rutas: { Herramientas: `/${RUTAS.herramientas}` },
   },
   'f-ope': { id: 'f-ope', titulo: 'Operativo', enlaces: ['Herramientas', 'Monitor', 'Tutoriales'] },
 };

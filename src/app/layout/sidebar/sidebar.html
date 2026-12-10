@@ -54,7 +54,7 @@
       @if (movil()) {
         <div class="m-sub">
           @for (enlace of submenus['f-afil'].enlaces; track $index) {
-            @if (rutasMenu[enlace]; as ruta) {<a [routerLink]="ruta" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
+            @if (ruta('f-afil', enlace); as r) {<a [routerLink]="r" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
           }
         </div>
       }
@@ -71,7 +71,7 @@
       @if (movil()) {
         <div class="m-sub">
           @for (enlace of submenus['f-com'].enlaces; track $index) {
-            @if (rutasMenu[enlace]; as ruta) {<a [routerLink]="ruta" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
+            @if (ruta('f-com', enlace); as r) {<a [routerLink]="r" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
           }
         </div>
       }
@@ -83,7 +83,7 @@
       @if (movil()) {
         <div class="m-sub">
           @for (enlace of submenus['f-ope'].enlaces; track $index) {
-            @if (rutasMenu[enlace]; as ruta) {<a [routerLink]="ruta" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
+            @if (ruta('f-ope', enlace); as r) {<a [routerLink]="r" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
           }
         </div>
       }
@@ -103,7 +103,7 @@
     <div class="dr-sec">
       <h3>{{ submenus[id].titulo }}</h3>
       @for (enlace of submenus[id].enlaces; track $index) {
-        @if (rutasMenu[enlace]; as ruta) {<a [routerLink]="ruta" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
+        @if (ruta(id, enlace); as r) {<a [routerLink]="r" (click)="nav.cerrarTodo()">{{ enlace }}</a>} @else {<a href="" (click)="$event.preventDefault()">{{ enlace }}</a>}
       }
     </div>
   }

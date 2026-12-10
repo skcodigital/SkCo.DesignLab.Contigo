@@ -33,7 +33,7 @@ export class Sidebar {
   protected readonly asesor = ASESOR;
   protected readonly rutaInicio = `/${RUTAS.inicio}`;
   protected readonly rutaMonitor = `/${RUTAS.monitor}`;
-  /** Vistas del menú Comercial (p. ej. Simuladores): se marca Comercial en lugar de Inicio. */
+  /** Vistas del menú Comercial (Simuladores, Herramientas): se marca Comercial en lugar de Inicio. */
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -43,7 +43,9 @@ export class Sidebar {
     { initialValue: this.router.url },
   );
   protected readonly rutaMisClientes = `/${RUTAS.misClientes}`;
-  protected readonly enComercial = computed(() => this.url().startsWith(`/${RUTAS.simuladores}`));
+  protected readonly enComercial = computed(() =>
+    [RUTAS.simuladores, RUTAS.herramientas].some((r) => this.url().startsWith(`/${r}`)),
+  );
   protected readonly enMisClientes = computed(() => this.url().startsWith(this.rutaMisClientes));
   /** Inicio se marca salvo cuando la vista pertenece a otro ítem del menú. */
   protected readonly enInicio = computed(() => !this.enComercial() && !this.enMisClientes());
@@ -75,6 +77,11 @@ export class Sidebar {
 
   protected abierto(id: SeccionMenu): boolean {
     return this.movil() ? this.nav.subMovil() === id : this.nav.seccion() === id;
+  }
+
+  /** Ruta de un enlace del submenú: la propia de la sección o la general; sin ruta no navega. */
+  protected ruta(id: SeccionMenu, enlace: string): string | undefined {
+    return this.submenus[id].rutas?.[enlace] ?? this.rutasMenu[enlace];
   }
 
   protected cerrarSesion(e: Event): void {

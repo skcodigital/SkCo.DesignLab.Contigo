@@ -18,6 +18,8 @@ export const RUTAS = {
   simuladores: 'simuladores',
   simuladorConsolidacion: 'simuladores/consolidacion-deuda',
   simuladorLibertad: 'simuladores/libertad-financiera',
+  /** Herramientas: desde el menú Comercial → Herramientas. */
+  herramientas: 'herramientas',
   /** Centro de novedades «Lo nuevo en Contigo»: desde el módulo de Inicio (`?id=` abre la guía de esa novedad). */
   novedades: 'novedades',
 } as const;
