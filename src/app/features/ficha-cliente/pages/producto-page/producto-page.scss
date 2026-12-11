@@ -11,7 +11,8 @@
   position: relative;
   z-index: 1;
   background: var(--sk-color-surface);
-  border-radius: 0 16px 16px 16px;
+  // Arriba sin redondeo: empata con las pestañas (abajo sí, 16px)
+  border-radius: 0 0 16px 16px;
   box-shadow: 0 0 4px 0 rgba(61, 75, 92, 0.15);
   padding: 16px 16px 32px 16px;
 }
