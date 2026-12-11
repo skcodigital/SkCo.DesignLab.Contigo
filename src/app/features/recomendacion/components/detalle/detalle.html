@@ -76,7 +76,12 @@
 <nc-rp-distribucion [distribucion]="recomendacion().respuestas.distribution" />
 
 <div class="caja-pdf">
-  <p class="caja-pdf__titulo">Recomendación profesional</p>
+  <div class="caja-pdf__cabeza">
+    <p class="caja-pdf__titulo">Recomendación profesional</p>
+    @if (pendiente()) {
+      <span class="caja-pdf__tag">Pendiente de aprobación</span>
+    }
+  </div>
   <div class="caja-pdf__botones">
     <button
       type="button"

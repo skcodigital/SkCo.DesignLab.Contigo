@@ -48,6 +48,8 @@ export class RpPasoIdentificacion {
     return (campo === 'fpEmail' || campo === 'clientEmail') && !esCorreoValido(valor);
   }
 
+  protected readonly esOperativa = this.estado.operativa;
+
   /** El correo de la operativa viene fijo cuando la recomendación la llenó una operativa (o se revisa una enviada) */
   protected readonly correoOperativaFijo = computed(
     () => this.estado.operativa() || (this.estado.revision() && !!this.id().operativeEmail),

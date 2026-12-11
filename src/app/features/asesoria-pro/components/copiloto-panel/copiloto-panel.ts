@@ -127,6 +127,12 @@ export class CopilotoPanel {
     this.fase.set('cargando');
   }
 
+  /** «Acompañamiento al retirar» desde «Otras misiones»: retoma la misión si sigue activa; si no, abre una nueva */
+  protected abrirRetiro(): void {
+    if (this.verTarjeta()) this.abrirMision();
+    else this.abrirCatalogo();
+  }
+
   protected abrirCatalogo(): void {
     if (this.fase() !== 'cerrado') return;
     this.store.abrirCatalogo();
@@ -161,5 +167,10 @@ export class CopilotoPanel {
     if (this.avisoDescarte !== null && this.aviso.actual()?.id === this.avisoDescarte) this.aviso.deshacer();
     else this.misiones.restaurar(CLIENTE.id);
     this.avisoDescarte = null;
+  }
+
+  /** Revisión de estrategia de inversión: el journey aún se está armando */
+  protected abrirEstrategia(): void {
+    this.aviso.mostrar(TEXTOS.estrategiaPronto);
   }
 }

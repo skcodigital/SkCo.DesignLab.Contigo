@@ -104,6 +104,15 @@ export const TEXTOS = {
   guiaTitulo: (nombre: string) => `Acompaña a ${nombre.split(' ')[0]} a tomar las mejores decisiones a la hora de retirar.`,
   guiaTexto:
     'Si tu cliente ha decidido o tiene pensado realizar un retiro en Multifund puedes realizar acompañamiento a través de las etapas de Planeación Pro.',
+  /** Segunda misión: revisión de la estrategia de inversión (el journey se arma por etapas) */
+  estrategiaTitulo: (nombre: string) =>
+    `Revisa con ${nombre.split(' ')[0]} cómo está invertido y qué alternativas vale la pena analizar.`,
+  estrategiaTexto:
+    'Prepara la conversación con su portafolio, su perfil, la Estrategia Invested de Skandia como referencia y otras alternativas, y registra lo que decida, incluso mantener su estrategia.',
+  estrategiaConversacion: 'Revisión de estrategia de inversión',
+  /** Subtítulo en «Otras misiones» */
+  subtituloEstrategia: 'Cuando quieres revisar con tu cliente cómo está invertido y qué alternativas tiene.',
+  estrategiaPronto: 'Muy pronto podrás iniciar la revisión de estrategia de inversión.',
   iniciar: 'Iniciar acompañamiento',
   continuar: 'Continuar acompañamiento',
   progreso: 'de 1 completada esta semana',

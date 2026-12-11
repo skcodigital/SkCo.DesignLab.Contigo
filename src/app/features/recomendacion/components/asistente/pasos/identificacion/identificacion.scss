@@ -59,6 +59,13 @@
   color: var(--rp-rojo);
 }
 
+// Nota de envío para la operativa (sección «Envío de la evidencia»)
+.nota-envio {
+  @include prod.texto-ayuda;
+  margin: 0 0 16px;
+  color: var(--sk-color-text-secondary, #545454);
+}
+
 // Selector de asesor de la operativa (Figma 36364:31650)
 .selector {
   position: relative;

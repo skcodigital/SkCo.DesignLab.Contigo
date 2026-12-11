@@ -243,6 +243,11 @@
       <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="sobre" /></span>
       <p class="step-section-title__texto">Envío de la evidencia</p>
     </div>
+    @if (esOperativa()) {
+      <p class="nota-envio">
+        La evidencia será enviada una vez el asesor apruebe esta recomendación.
+      </p>
+    }
     <div class="fila">
       <div class="col">
         <label class="etiqueta" for="rp-fp-email">Correo del Financial Planner (FP) *</label>

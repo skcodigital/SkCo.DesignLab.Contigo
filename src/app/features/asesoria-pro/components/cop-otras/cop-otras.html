@@ -1,13 +1,16 @@
 <div class="cop-otras-h"><h3 class="cop-otras-tit">Otras misiones</h3></div>
-@if (conRetiro()) {
-  <!-- Si la misión ya se gestionó o se descartó, desde aquí se vuelve a abrir el acompañamiento -->
-  <div class="cop-otras">
-    <button class="jy" type="button" (click)="abrirRetiro.emit()">
-      <span class="jy-t">{{ textos.tituloJourney }}</span>
-      <!-- Cada journey lleva debajo de su nombre qué es, en palabras del asesor -->
-      <span class="jy-d">{{ textos.subtituloJourney }}</span>
-      <svg ncIcono="chev" class="jy-chev"></svg>
-    </button>
-  </div>
-}
+<!-- Todas las misiones de Planeación Pro: desde aquí se abre cualquiera, esté o no destacada arriba -->
+<div class="cop-otras">
+  <button class="jy" type="button" (click)="abrirRetiro.emit()">
+    <span class="jy-t">{{ textos.tituloJourney }}</span>
+    <!-- Cada journey lleva debajo de su nombre qué es, en palabras del asesor -->
+    <span class="jy-d">{{ textos.subtituloJourney }}</span>
+    <svg ncIcono="chev" class="jy-chev"></svg>
+  </button>
+  <button class="jy" type="button" (click)="abrirEstrategia.emit()">
+    <span class="jy-t">{{ textos.estrategiaConversacion }}</span>
+    <span class="jy-d">{{ textos.subtituloEstrategia }}</span>
+    <svg ncIcono="chev" class="jy-chev"></svg>
+  </button>
+</div>
 <p class="cop-pronto"><svg ncIcono="radar"></svg>Muy pronto traeremos para ti más herramientas de acompañamiento.</p>

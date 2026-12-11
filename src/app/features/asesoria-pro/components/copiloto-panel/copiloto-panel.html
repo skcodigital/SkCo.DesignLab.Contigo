@@ -32,23 +32,17 @@
     @if (vista() === 'journeys') {
       <div class="cop-b">
         <div class="cop-mis">
-          <!-- Tarjeta de misión como en Angular: señal de Dali Oportunidades (oportunidad 32, OPPORTUNITY_BASE, prioridad Alta),
-               que hoy no trae monto ni probabilidad -->
-          @if (verTarjeta()) {
-            <article class="mis mis-urg" [class.mis--curso]="enCurso()" (click)="abrirMision()">
-              <span class="mis-cat">Sugerido</span>
-              @if (enCurso()) {
-                <p class="mis-estado">{{ estadoMision() }}</p>
-              }
-              <div class="mis-guia">
-                <h4 class="mis-t">{{ textos.guiaTitulo(nombre) }}</h4>
-                <p class="mis-d">{{ textos.guiaTexto }}</p>
-              </div>
-              <button class="mis-btn" type="button" (click)="$event.stopPropagation(); abrirMision()">{{ enCurso() ? textos.continuar : textos.iniciar }}</button>
-              <p class="mis-conv">Conversación: <b>Acompañamiento al retirar</b></p>
-              <!-- «Descartar» omitido por ahora (la modal y la lógica siguen en el componente) -->
-            </article>
-          }
+          <!-- Misión destacada: Revisión de estrategia de inversión (el journey se construye por etapas).
+               «Acompañamiento al retirar» queda en «Otras misiones». -->
+          <article class="mis mis-urg" (click)="abrirEstrategia()">
+            <span class="mis-cat">Sugerido</span>
+            <div class="mis-guia">
+              <h4 class="mis-t">{{ textos.estrategiaTitulo(nombre) }}</h4>
+              <p class="mis-d">{{ textos.estrategiaTexto }}</p>
+            </div>
+            <button class="mis-btn" type="button" (click)="$event.stopPropagation(); abrirEstrategia()">{{ textos.iniciar }}</button>
+            <p class="mis-conv">Conversación: <b>{{ textos.estrategiaConversacion }}</b></p>
+          </article>
         </div>
         @if (descarte() && !gestionada()) {
           <div class="mis-descartada" role="status">
@@ -56,10 +50,7 @@
             <button type="button" (click)="deshacerDescarte()">Deshacer</button>
           </div>
         }
-        @if (gestionada()) {
-          <div class="cop-vacio cop-vacio--mis"><svg ncIcono="radar"></svg>No hay recomendaciones para este cliente hoy</div>
-        }
-        <nc-cop-otras [conRetiro]="gestionada() || !!descarte()" (abrirRetiro)="abrirCatalogo()" />
+        <nc-cop-otras (abrirRetiro)="abrirRetiro()" (abrirEstrategia)="abrirEstrategia()" />
       </div>
     } @else {
       <div class="cop-b">

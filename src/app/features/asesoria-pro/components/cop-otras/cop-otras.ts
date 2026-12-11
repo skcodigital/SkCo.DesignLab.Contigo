@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { TEXTOS } from '../../constants/textos';
 import { Icono } from '../icono/icono';
 
@@ -14,8 +14,8 @@ import { Icono } from '../icono/icono';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CopOtras {
-  readonly conRetiro = input(false);
   readonly abrirRetiro = output<void>();
+  readonly abrirEstrategia = output<void>();
 
   protected readonly textos = TEXTOS;
 }

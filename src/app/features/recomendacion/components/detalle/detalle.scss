@@ -107,6 +107,23 @@
   font-weight: 700;
 }
 
+.caja-pdf__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Mismo tag amarillo del historial (`bg-warning-sk`)
+.caja-pdf__tag {
+  @include prod.texto-cuerpo-3;
+  width: max-content;
+  padding: 4px 8px;
+  border-radius: 32px;
+  color: prod.$gris;
+  background-color: #fce1b7;
+}
+
 // `div.d-flex`
 .caja-pdf__botones {
   display: flex;
