@@ -1,0 +1,64 @@
+@if (abierto(); as f) {
+  @if (cabecera(); as c) {
+    <div #velo class="dfo-velo" (click)="clicVelo($event)">
+      <div
+        #caja
+        class="dfo-caja"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        [attr.aria-labelledby]="id + '-t'"
+        [attr.aria-describedby]="id + '-d'"
+        (keydown)="tecla($event)"
+      >
+        <div class="dfo-cab">
+          <h2 class="dfo-tit" [id]="id + '-t'">
+            {{ f.nombre }}
+            <span class="dfo-tiene" [class.si]="f.delCliente">{{ c.etiqueta }}</span>
+          </h2>
+          <p class="dfo-sub" [id]="id + '-d'">{{ c.subtitulo }}</p>
+        </div>
+
+        <div role="tablist" class="dfo-pestanas" [attr.aria-label]="ariaPestanas">
+          @for (p of pestanas; track p.id) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="pestana() === p.id"
+              [class.on]="pestana() === p.id"
+              (click)="pestana.set(p.id)"
+            >
+              @if (p.id === 'desempeno') {
+                <!-- ChartLine (lucide) -->
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+                  <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+              } @else {
+                <!-- ChartPie (lucide) -->
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"
+                  />
+                  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                </svg>
+              }
+              {{ p.etiqueta }}
+            </button>
+          }
+        </div>
+
+        @if (pestana() === 'composicion') {
+          <nc-es-en-que-invierte [portafolio]="c.portafolio" />
+        } @else {
+          <nc-es-desempeno-fondo [f]="f" />
+        }
+
+        <button type="button" class="dfo-x" aria-label="Cerrar" (click)="cerrar.emit()">
+          <!-- X (lucide) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+  }
+}

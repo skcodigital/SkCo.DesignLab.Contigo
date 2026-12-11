@@ -1,0 +1,62 @@
+<nc-es-seccion [titulo]="titulo()" [ayuda]="ayuda">
+  <a extra class="es-clf-link" [href]="hrefMonitor" target="_blank" rel="noreferrer">{{ enlace }} <svg ncIcono="ext" [tam]="12"></svg></a>
+
+  <div class="es-clf-barra">
+    <div class="es-clf-rg" role="radiogroup" aria-label="Periodo">
+      @for (p of periodos; track p.id) {
+        <button type="button" role="radio" [class.on]="periodo() === p.id" [attr.aria-checked]="periodo() === p.id" [title]="p.etiqueta" (click)="periodo.set(p.id)">{{ p.corta }}</button>
+      }
+    </div>
+    @if (ventana(); as v) {
+      <nc-es-chip-periodo [v]="v" />
+    }
+  </div>
+
+  @if (!filas().length) {
+    <nc-es-sin-dato [texto]="sinFilas" />
+  } @else {
+    <div class="es-clf-tabla">
+      <p class="es-clf-desliza">{{ desliza }}</p>
+      <table>
+        <thead>
+          <tr>
+            @for (col of columnas; track col.etiqueta; let i = $index) {
+              <th [attr.title]="col.ayuda ?? null" [class.es-clf-izq]="i < 2">{{ col.etiqueta }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filas(); track r.f.id) {
+            <tr (click)="abrir(r.f)">
+              <td class="es-clf-port">
+                <button type="button" [title]="r.x.verDetalle" [attr.aria-label]="r.x.verDetalle" (click)="abrir(r.f, $event)">
+                  <span class="es-clf-trunc">{{ r.f.nombre }}</span>
+                  <svg ncIcono="chev" [tam]="12"></svg>
+                </button>
+              </td>
+              <td>
+                <span class="es-clf-unidad">
+                  <nc-es-minigrafica [serie]="r.f.serie" [ancho]="56" [etiqueta]="r.x.etiquetaMinigrafica" />
+                  <span class="es-clf-var" [class.neg]="r.x.negVariacion">{{ r.x.variacion }}</span>
+                </span>
+              </td>
+              <td class="es-clf-saldo">
+                <span>{{ r.x.saldo }}</span>
+                <span class="es-clf-parte">{{ r.x.parte }}</span>
+              </td>
+              <td class="es-clf-mut">{{ r.x.aportes }}</td>
+              <td class="es-clf-mut">{{ r.x.retiros }}</td>
+              <td [class.neg]="r.x.negGanancia">{{ r.x.ganancia }}</td>
+              <td [class.neg]="r.x.negTir">{{ r.x.tir }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (sinPuntos(); as t) {
+    <p class="es-clf-sinpuntos">{{ t }}</p>
+  }
+  <nc-es-fuente [texto]="fuente" [fecha]="d().hasta" [prefijo]="prefijoFuente" />
+  <nc-es-detalle-fondo [abierto]="abierto()" (cerrar)="abierto.set(null)" />
+</nc-es-seccion>

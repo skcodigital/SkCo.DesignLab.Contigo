@@ -1,0 +1,14 @@
+<div class="es-br">
+  <div class="es-br-barra" role="img" [attr.aria-label]="lectura()">
+    @for (p of partes(); track p.id) {
+      <span [title]="p.texto" [style.flex-grow]="p.pct" [style.background]="p.fondo"></span>
+    }
+  </div>
+  @if (!compacta()) {
+    <ul class="es-br-ley">
+      @for (p of partes(); track p.id) {
+        <li><span class="es-br-pt" [style.background]="p.fondo" aria-hidden="true"></span>{{ p.nombre }} <b>{{ fmt(p.pct) }}</b></li>
+      }
+    </ul>
+  }
+</div>

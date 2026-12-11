@@ -1,0 +1,5 @@
+:host{display:inline-flex}
+.es-etq{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:600;line-height:calc(1.25 / .875);letter-spacing:.025em;text-transform:uppercase}
+.es-etq--neutro{background:var(--muted);color:var(--muted-foreground)}
+.es-etq--marca{background:var(--accent);color:var(--resalte)}
+.es-etq--aviso{background:color-mix(in srgb,var(--warning) 15%,transparent);color:var(--warning)}

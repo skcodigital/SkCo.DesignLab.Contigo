@@ -112,7 +112,6 @@ export const TEXTOS = {
   estrategiaConversacion: 'Revisión de estrategia de inversión',
   /** Subtítulo en «Otras misiones» */
   subtituloEstrategia: 'Cuando quieres revisar con tu cliente cómo está invertido y qué alternativas tiene.',
-  estrategiaPronto: 'Muy pronto podrás iniciar la revisión de estrategia de inversión.',
   iniciar: 'Iniciar acompañamiento',
   continuar: 'Continuar acompañamiento',
   progreso: 'de 1 completada esta semana',

@@ -1,0 +1,122 @@
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { DatosAlternativas } from '../../../logica/estrategia/alternativas';
+import {
+  ARIA_PARCIAL,
+  AYUDA_DISTRIBUCION,
+  AYUDA_PARCIAL,
+  AYUDA_TIPO_GESTION,
+  calibradorVisible,
+  cambioDeGestion,
+  cambioDeParcial,
+  evaluarDistribucion,
+  fondoAbierto,
+  listoParaDistribuir,
+  nombresDe,
+  opcionesParcial,
+  resultadoAutogestion,
+  TIPOS_GESTION,
+  TITULO_PARCIAL,
+  TITULO_TIPO_GESTION,
+  tituloDistribucion,
+} from '../../../logica/estrategia/autogestion';
+import type { FondoAbierto } from '../../../logica/estrategia/detalle-fondo';
+import { VentanaHistorico } from '../../../logica/estrategia/historico';
+import { Pesos, TipoGestion } from '../../../logica/estrategia/propuesta';
+import { DetalleFondo } from '../../../piezas/detalle-fondo/detalle-fondo';
+import { Seccion } from '../../../piezas/seccion/seccion';
+import { ResultadoPropuesta } from '../resultado-propuesta/resultado-propuesta';
+import { Calibrador } from './calibrador/calibrador';
+import { CambioLista, ConstructorDistribucion } from './constructor/constructor-distribucion';
+
+/** Lo que cambia el camino de autogestión (onCambiar de WN) */
+export interface CambioAutogestion {
+  gestion?: TipoGestion;
+  parcial?: string | null;
+  propuesta?: Pesos;
+  ventana?: VentanaHistorico;
+  nombres?: Record<string, string>;
+}
+
+/**
+ * Camino «Autogestión» de Alternativas (CaminoAutogestion de Wealth Navigator), como «Gestiona tus inversiones» del
+ * portal de clientes: sólo ejecución, sin análisis de conveniencia ni Recomendación Profesional. Primero el tipo de
+ * gestión (total, parcial o de aportes futuros) y después el constructor: portafolios Skandia con sus porcentajes, el
+ * calibrador y el resultado frente a hoy. Es una distribución hipotética para la conversación: la decide el cliente.
+ */
+@Component({
+  selector: 'nc-camino-autogestion',
+  imports: [Calibrador, ConstructorDistribucion, DetalleFondo, ResultadoPropuesta, Seccion],
+  templateUrl: './camino-autogestion.html',
+  styleUrl: './camino-autogestion.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CaminoAutogestion {
+  readonly d = input.required<DatosAlternativas>();
+  /** Distribución de hoy (pesos por portafolio, id en mayúsculas) */
+  readonly hoy = input.required<Pesos>();
+  /** Saldo de hoy por portafolio (id en mayúsculas) */
+  readonly saldos = input.required<Record<string, number>>();
+  readonly gestion = input.required<TipoGestion | null>();
+  readonly parcial = input.required<string | null>();
+  readonly propuesta = input.required<Pesos>();
+  readonly ventana = input.required<VentanaHistorico>();
+  readonly soloLectura = input.required<boolean>();
+  readonly nombres = input.required<(id: string) => string>();
+  readonly cambiar = output<CambioAutogestion>();
+
+  protected readonly textos = {
+    tipo: TITULO_TIPO_GESTION,
+    ayudaTipo: AYUDA_TIPO_GESTION,
+    parcial: TITULO_PARCIAL,
+    ayudaParcial: AYUDA_PARCIAL,
+    ariaParcial: ARIA_PARCIAL,
+    ayudaDistribucion: AYUDA_DISTRIBUCION,
+  };
+  protected readonly tipos = TIPOS_GESTION;
+
+  /** El portafolio abierto en el detalle */
+  protected readonly detalle = signal<FondoAbierto | null>(null);
+  protected readonly calibrando = signal(false);
+
+  protected readonly opciones = computed(() =>
+    opcionesParcial(this.hoy(), this.saldos(), this.nombres()),
+  );
+  protected readonly listo = computed(() => listoParaDistribuir(this.gestion(), this.parcial()));
+  protected readonly titulo = computed(() => {
+    const g = this.gestion();
+    const p = this.parcial();
+    return g ? tituloDistribucion(g, p ? this.nombres()(p) : null) : '';
+  });
+  /** Lo que se simula con la distribución: en gestión parcial, lo que queda en el contrato */
+  protected readonly evaluar = computed(() =>
+    evaluarDistribucion(this.gestion(), this.hoy(), this.parcial()),
+  );
+  protected readonly perfiles = computed(() => this.d().referencia?.perfiles ?? []);
+  protected readonly verCalibrador = computed(() =>
+    calibradorVisible(this.calibrando(), this.soloLectura(), this.propuesta()),
+  );
+  protected readonly resultado = computed(() => {
+    const g = this.gestion();
+    return g ? resultadoAutogestion(g, this.hoy(), this.propuesta(), this.parcial()) : null;
+  });
+
+  protected elegirGestion(tipo: TipoGestion): void {
+    this.cambiar.emit(cambioDeGestion(tipo, this.hoy(), this.parcial(), this.nombres()));
+  }
+
+  protected elegirParcial(id: string): void {
+    this.cambiar.emit(cambioDeParcial(id, this.nombres()));
+  }
+
+  protected cambiarLista(c: CambioLista): void {
+    this.cambiar.emit({ propuesta: c.propuesta, nombres: c.nombres });
+  }
+
+  protected aplicar(p: Pesos): void {
+    this.cambiar.emit({ propuesta: p, nombres: nombresDe(p, this.nombres()) });
+  }
+
+  protected verDetalle(f: { id: string; nombre: string }): void {
+    this.detalle.set(fondoAbierto(this.d(), f.id, f.nombre, this.hoy(), this.saldos()));
+  }
+}

@@ -1,0 +1,121 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
+import type { ObjetivoRevision } from '../../interfaces/valores';
+import { CONFIRMACIONES } from '../../logica/estrategia/claves';
+import {
+  type ObjetivoRegistrado,
+  registradosActivos,
+} from '../../logica/estrategia/objetivo-revision';
+import {
+  alternarConfirmado,
+  filasContratos,
+  MAX_NOTA_CLIENTE,
+  saldoMarcado,
+  TEXTOS_PARTE_CLIENTE,
+} from '../../logica/estrategia/parte-cliente';
+import { Aviso } from '../../piezas/aviso/aviso';
+import { Fuente } from '../../piezas/fuente/fuente';
+import { Seccion } from '../../piezas/seccion/seccion';
+import { SinDato } from '../../piezas/sin-dato/sin-dato';
+import { DatosEstrategia } from '../../state/datos-estrategia';
+import { EstrategiaStore } from '../../state/estrategia.store';
+import { ObjetivoRevision as ObjetivoRevisionComp } from './objetivo-revision/objetivo-revision';
+import { SelectorContratos } from './selector-contratos/selector-contratos';
+import { UltimaRecomendacion } from './ultima-recomendacion/ultima-recomendacion';
+
+/**
+ * Los objetivos que el cliente ya tiene registrados. Como en el prototipo de diseño del laboratorio de Lovable, Contigo
+ * no entrega ninguno para este cliente: la parte ofrece crear uno con él.
+ */
+const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
+
+/**
+ * Parte «Cliente» del journey de estrategia (ParteCliente de Wealth Navigator): los contratos que tiene en Skandia con
+ * un check para llevar a la conversación (obligatorias y cesantías se ven pero no se marcan), su última Recomendación
+ * Profesional en una línea con las anteriores a un clic, el objetivo al que se asocia la revisión (opcional) y lo que
+ * el asesor confirma con el cliente.
+ */
+@Component({
+  selector: 'nc-parte-cliente',
+  imports: [
+    Aviso,
+    Fuente,
+    ObjetivoRevisionComp,
+    Seccion,
+    SelectorContratos,
+    SinDato,
+    UltimaRecomendacion,
+  ],
+  templateUrl: './parte-cliente.html',
+  styleUrl: './parte-cliente.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ParteCliente {
+  private readonly store = inject(EstrategiaStore);
+  private readonly datos = inject(DatosEstrategia);
+
+  protected readonly textos = TEXTOS_PARTE_CLIENTE;
+  protected readonly confirmaciones = CONFIRMACIONES;
+  protected readonly maxNota = MAX_NOTA_CLIENTE;
+  protected readonly hoy = this.datos.hoy;
+  protected readonly registrados = registradosActivos(OBJETIVOS_REGISTRADOS);
+
+  protected readonly soloLectura = this.store.soloLectura;
+  protected readonly valor = this.store.cliente;
+
+  private readonly pos = computed(() => this.datos.posiciones());
+  protected readonly perfil = computed(() => this.datos.perfil());
+  private readonly seleccion = computed(() =>
+    this.datos.seleccion(this.valor().contratos, this.store.mision()?.contratos ?? []),
+  );
+  /** Los contratos que van a la conversación */
+  protected readonly marcados = computed(() => this.seleccion().contratos ?? []);
+
+  /** El mensaje si la lista de contratos no llegó */
+  protected readonly errorContratos = computed(() => {
+    const c = this.pos().contratos;
+    return c?.estado === 'error' ? this.textos.textoErrorContratos(c.mensaje) : null;
+  });
+  protected readonly filas = computed(() => filasContratos(this.pos(), this.perfil()));
+  protected readonly hasta = computed(() => this.pos().hasta);
+  /** Saldo de los contratos marcados, para el avance del objetivo */
+  protected readonly saldo = computed(() => saldoMarcado(this.pos(), this.marcados()));
+  protected readonly confirmados = computed(() => new Set(this.valor().confirmados ?? []));
+
+  constructor() {
+    // La selección inicial (los de la misión) queda guardada: es lo que se consideró en la conversación
+    effect(() => {
+      const inicial = this.seleccion().contratos;
+      const v = this.valor();
+      if (this.soloLectura() || v.contratos || !inicial) return;
+      untracked(() => this.store.cambiarCliente({ ...v, contratos: inicial }));
+    });
+  }
+
+  protected cambiarContratos(contratos: string[]): void {
+    this.store.cambiarCliente({ ...this.valor(), contratos });
+  }
+
+  protected cambiarObjetivo(objetivo: ObjetivoRevision | null): void {
+    this.store.cambiarCliente({ ...this.valor(), objetivo });
+  }
+
+  protected alternar(id: string): void {
+    const v = this.valor();
+    this.store.cambiarCliente({ ...v, confirmados: alternarConfirmado(v.confirmados, id) });
+  }
+
+  protected escribirNota(e: Event): void {
+    const el = e.target as HTMLTextAreaElement;
+    this.store.cambiarCliente({
+      ...this.valor(),
+      notaCliente: el.value.slice(0, MAX_NOTA_CLIENTE),
+    });
+  }
+}

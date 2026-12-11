@@ -1,0 +1,62 @@
+<div class="sc-cab">
+  <div>
+    <p class="sc-rot">Total en Skandia</p>
+    <p class="sc-total">{{ totalTexto() }}</p>
+  </div>
+  <div class="sc-elegidos">
+    <p class="sc-rot">{{ titulo() }}</p>
+    <p class="sc-resumen">{{ resumen() }}</p>
+    @if (conBotonTodos()) {
+      <button type="button" class="sc-todos" (click)="alternarTodos()">
+        {{ todos() ? 'Desmarcar todos' : 'Marcar todos' }}
+      </button>
+    }
+  </div>
+</div>
+
+<ul class="sc-lista">
+  @for (f of vista(); track f.numero) {
+    <li>
+      <!-- En una fila; si no cabe (celular), el saldo baja a su propia línea en vez de montarse -->
+      <label
+        class="sc-fila"
+        [class.sc-fila--marcado]="f.marcado"
+        [class.sc-fila--fijo]="!f.seleccionable"
+        [class.sc-fila--lectura]="soloLectura()"
+      >
+        @if (f.seleccionable) {
+          <input
+            type="checkbox"
+            class="sc-check"
+            [checked]="f.marcado"
+            [disabled]="soloLectura()"
+            [attr.aria-label]="f.aria"
+            (change)="alternar(f.numero)"
+          />
+        } @else {
+          <svg ncIcono="candado" class="sc-candado" [tam]="16" [grosor]="2"></svg>
+        }
+        <span class="sc-cuerpo">
+          <span class="sc-linea1">
+            <!-- El nombre conserva su ancho (hasta la línea completa); si no caben, las etiquetas bajan -->
+            <span class="sc-nombre">{{ f.nombre }}</span>
+            <span class="sc-tipo">{{ f.tipo }}</span>
+            @if (f.programa; as pr) {
+              <span class="sc-programa" [title]="pr.ayuda">{{ pr.nombre }}</span>
+            }
+          </span>
+          <span class="sc-detalle">{{ f.linea }}</span>
+          @if (f.motivo; as m) {
+            <span class="sc-motivo">{{ m }}</span>
+          }
+        </span>
+        <span class="sc-saldo">
+          <span class="sc-saldo-v">{{ f.saldo }}</span>
+          @if (f.pct; as pct) {
+            <span class="sc-pct">{{ pct }}</span>
+          }
+        </span>
+      </label>
+    </li>
+  }
+</ul>

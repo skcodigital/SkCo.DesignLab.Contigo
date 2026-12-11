@@ -1,0 +1,87 @@
+@if (registrada(); as r) {
+  <!-- Decisión registrada: la conversación queda en seguimiento y en solo lectura -->
+  <nc-es-seccion [titulo]="t.registrada" [ayuda]="t.ayudaRegistrada">
+    <p class="dc-hecha">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>{{ etiquetaRegistrada() }}
+    </p>
+    @if (conAccionRp()) {
+      <p class="dc-rp-hecha">{{ textoRp() }}</p>
+    }
+    @if (r.fechaSeguimiento; as f) {
+      <p class="dc-seg">{{ textoSeguimiento(f) }}</p>
+    }
+    <button type="button" class="dc-enviar" (click)="enviarResumen()">{{ t.enviar }}</button>
+  </nc-es-seccion>
+} @else {
+  <nc-es-seccion [titulo]="t.queDecidio" [ayuda]="t.ayudaQueDecidio">
+    <div class="dc-opciones">
+      @for (o of opciones; track o.code) {
+        <button type="button" class="dc-op" [class.dc-op--on]="valor().decision === o.code" [disabled]="soloLectura()" [attr.aria-pressed]="valor().decision === o.code" (click)="elegir(o.code)">
+          {{ o.label }}
+          @if (o.conRp) {
+            <span class="dc-op-sub">{{ t.conRecomendacion }}</span>
+          }
+        </button>
+      }
+    </div>
+  </nc-es-seccion>
+
+  <nc-es-seccion [titulo]="t.recomendacion" [ayuda]="t.ayudaRecomendacion">
+    @if (conRp() && !valor().rp) {
+      <p class="dc-pendiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>{{ t.pendienteRp }}
+      </p>
+    }
+    <p class="dc-abre">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>{{ t.abreRecomendacion }}
+    </p>
+    @if (recomendaciones().filas; as filas) {
+      <ul class="dc-rps">
+        @for (f of filas; track f.r.id) {
+          <li class="dc-rp">
+            <span class="dc-rp-tx">{{ f.texto }}@if (f.motivo) {<span class="dc-rp-motivo">{{ f.motivo }}</span>}</span>
+            @if (f.vinculable) {
+              <button type="button" class="dc-vincular" [class.dc-vincular--on]="f.vinculada" [disabled]="soloLectura()" [attr.aria-pressed]="f.vinculada" (click)="vincular(f.r)">{{ textoBotonRp(f.vinculada) }}</button>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (recomendaciones().error; as error) {
+      <nc-es-sin-dato [texto]="error" />
+    } @else {
+      <p class="dc-sin-rp">{{ t.sinRecomendaciones }}</p>
+    }
+    <nc-es-fuente [texto]="t.fuenteRecomendaciones" />
+  </nc-es-seccion>
+
+  <nc-es-seccion [titulo]="t.proximos">
+    <ul class="dc-pasos">
+      @for (n of pasos; track n.code) {
+        <li>
+          <label class="dc-paso"><input type="checkbox" [checked]="valor().pasos.includes(n.code)" [disabled]="soloLectura()" (change)="alternarPaso(n.code)" />{{ n.label }}</label>
+        </li>
+      }
+    </ul>
+    <div class="dc-campos">
+      <label class="dc-campo">{{ etiquetaFecha() }}<input #campoFecha type="date" [value]="valor().fechaSeguimiento" [disabled]="soloLectura()" (input)="cambiarFecha(campoFecha.value)" /></label>
+      <label class="dc-campo">{{ t.notas }}<input #campoNotas [value]="valor().notas" [disabled]="soloLectura()" (input)="cambiarNotas(campoNotas.value)" /></label>
+    </div>
+  </nc-es-seccion>
+
+  @if (valor().decision) {
+    <div class="dc-resumen">
+      <button type="button" class="dc-ver" [attr.aria-expanded]="verResumen()" (click)="verResumen.set(!verResumen())">{{ textoVerResumen(verResumen()) }}</button>
+      @if (verResumen()) {
+        <pre class="dc-pre">{{ resumen() }}</pre>
+      }
+    </div>
+  }
+  @if (!listo() && valor().decision && pideFecha()) {
+    <nc-es-aviso [nota]="true" [titulo]="t.faltaFecha.titulo" [texto]="t.faltaFecha.texto" />
+  }
+}
+
+<!-- El botón propio de la Decisión (WN: sin «Atrás»; registrada, la parte muestra «Decisión registrada») -->
+@if (!registrada()) {
+  <button type="button" class="dc-registrar" [disabled]="soloLectura() || !listo()" (click)="registrar()">{{ t.registrar }}</button>
+}

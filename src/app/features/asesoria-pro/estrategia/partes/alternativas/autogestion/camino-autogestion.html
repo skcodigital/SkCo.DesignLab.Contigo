@@ -1,0 +1,120 @@
+<nc-es-detalle-fondo [abierto]="detalle()" (cerrar)="detalle.set(null)" />
+
+<nc-es-seccion [titulo]="textos.tipo" [ayuda]="textos.ayudaTipo">
+  <div class="ag-tipos" role="radiogroup" [attr.aria-label]="textos.tipo">
+    @for (t of tipos; track t.id) {
+      <button
+        type="button"
+        role="radio"
+        class="ag-tipo"
+        [class.on]="gestion() === t.id"
+        [attr.aria-checked]="gestion() === t.id"
+        [disabled]="soloLectura()"
+        (click)="elegirGestion(t.id)"
+      >
+        <span class="ag-icono">
+          @switch (t.id) {
+            @case ('total') {
+              <!-- RefreshCw (lucide) -->
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                <path d="M8 16H3v5" />
+              </svg>
+            }
+            @case ('parcial') {
+              <!-- ChartColumn (lucide) -->
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+                <path d="M18 17V9" />
+                <path d="M13 17V5" />
+                <path d="M8 17v-3" />
+              </svg>
+            }
+            @default {
+              <!-- CalendarClock (lucide) -->
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 14v2.2l1.6 1" />
+                <path d="M16 2v4" />
+                <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" />
+                <path d="M3 10h5" />
+                <path d="M8 2v4" />
+                <circle cx="16" cy="16" r="6" />
+              </svg>
+            }
+          }
+        </span>
+        <span class="ag-tipo-n">{{ t.nombre }}</span>
+        <span class="ag-tipo-t">{{ t.texto }}</span>
+      </button>
+    }
+  </div>
+</nc-es-seccion>
+
+@if (gestion() === 'parcial') {
+  <nc-es-seccion [titulo]="textos.parcial" [ayuda]="textos.ayudaParcial">
+    <ul class="ag-parcial" role="radiogroup" [attr.aria-label]="textos.ariaParcial">
+      @for (o of opciones(); track o.id) {
+        <li>
+          <button
+            type="button"
+            role="radio"
+            [class.on]="parcial() === o.id"
+            [attr.aria-checked]="parcial() === o.id"
+            [disabled]="soloLectura()"
+            (click)="elegirParcial(o.id)"
+          >
+            <span class="ag-parcial-n">{{ o.nombre }}</span>
+            <span class="ag-parcial-d">{{ o.detalle }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nc-es-seccion>
+}
+
+@if (listo()) {
+  <nc-es-seccion [titulo]="titulo()" [ayuda]="textos.ayudaDistribucion">
+    <nc-es-constructor-distribucion
+      [d]="d()"
+      [hoy]="hoy()"
+      [propuesta]="propuesta()"
+      [soloLectura]="soloLectura()"
+      [nombres]="nombres()"
+      [calibrando]="calibrando()"
+      (cambiar)="cambiarLista($event)"
+      (verDetalle)="verDetalle($event)"
+      (calibrar)="calibrando.set(!calibrando())"
+    />
+    @if (verCalibrador()) {
+      <nc-es-calibrador
+        [hoy]="hoy()"
+        [propuesta]="propuesta()"
+        [evaluar]="evaluar()"
+        [ventana]="ventana()"
+        [perfiles]="perfiles()"
+        [nombres]="nombres()"
+        (aplicar)="aplicar($event)"
+        (cerrar)="calibrando.set(false)"
+      />
+    }
+    @if (resultado(); as r) {
+      <div class="ag-resultado">
+        <nc-resultado-propuesta
+          [d]="d()"
+          [hoy]="hoy()"
+          [saldos]="saldos()"
+          [saldoAl]="d().diagnostico.pos.hasta"
+          [propuesta]="r.propuesta"
+          [titulo]="r.titulo"
+          [tituloHoy]="r.tituloHoy"
+          [conCambios]="r.conCambios"
+          [ventana]="ventana()"
+          [nombres]="nombres()"
+          (cambiarVentana)="cambiar.emit({ ventana: $event })"
+        />
+      </div>
+    }
+  </nc-es-seccion>
+}

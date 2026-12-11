@@ -1,0 +1,37 @@
+// Lista estándar de contratos (SelectorContratos del laboratorio de Lovable), sobre el tema oscuro del journey
+:host{display:block;font-family:var(--sk-font-body)}
+p{margin:0}
+
+.sc-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.sc-rot{font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.sc-total{font-family:var(--sk-font-heading);font-size:24px;font-weight:600;line-height:32px;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.sc-elegidos{text-align:right}
+.sc-resumen{font-size:14px;font-weight:600;line-height:20px;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.sc-todos{padding:0;border:0;background:none;font-family:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--primary);cursor:pointer}
+.sc-todos:hover{text-decoration:underline}
+.sc-todos:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:2px}
+
+.sc-lista{display:flex;flex-direction:column;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+
+.sc-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px;border:1px solid var(--border);border-radius:20px;font-size:16px;line-height:24px;color:var(--foreground);cursor:pointer;transition:color .15s cubic-bezier(.4,0,.2,1),background-color .15s cubic-bezier(.4,0,.2,1),border-color .15s cubic-bezier(.4,0,.2,1)}
+.sc-fila:hover{border-color:color-mix(in srgb,var(--primary) 50%,transparent)}
+.sc-fila--marcado,.sc-fila--marcado:hover{border-color:var(--primary);background:color-mix(in srgb,var(--accent) 40%,transparent)}
+.sc-fila--fijo{background:color-mix(in srgb,var(--muted) 30%,transparent);cursor:not-allowed}
+.sc-fila--fijo:hover{border-color:var(--border)}
+.sc-fila--lectura{cursor:default}
+
+.sc-check{flex:none;width:16px;height:16px;margin:0;accent-color:var(--primary);color-scheme:dark;cursor:inherit}
+.sc-candado{flex:none;width:16px;height:16px;color:var(--muted-foreground)}
+
+.sc-cuerpo{flex:1 1 0%;min-width:9rem}
+.sc-linea1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.sc-nombre{flex-shrink:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
+.sc-fila--fijo .sc-nombre{color:var(--muted-foreground)}
+.sc-tipo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:9999px;background:var(--muted);font-size:10px;font-weight:600;line-height:15px;letter-spacing:.025em;text-transform:uppercase;color:var(--muted-foreground)}
+.sc-programa{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border:1px solid var(--border);border-radius:9999px;font-size:10px;font-weight:500;line-height:15px;color:var(--muted-foreground)}
+.sc-detalle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.sc-motivo{display:block;font-size:11px;line-height:16.5px;color:var(--muted-foreground)}
+
+.sc-saldo{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.sc-saldo-v{display:block;font-size:14px;line-height:20px;color:var(--foreground)}
+.sc-pct{display:block;font-size:11px;line-height:16.5px;color:var(--muted-foreground)}

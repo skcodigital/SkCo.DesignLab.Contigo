@@ -1,0 +1,30 @@
+// El diálogo de Wealth Navigator (Dialog de shadcn: max-w-4xl, rounded-2xl, alto máximo 92vh con scroll propio) sobre
+// un velo negro al 60 %. Cerrado no ocupa lugar en la parte que lo contiene. Abierto, el velo vive en el body (fuera del
+// host de `nc-estrategia`), así que lleva las variables del tema.
+@use '../../styles/tema';
+
+:host{display:contents}
+.dfo-velo{@include tema.variables;position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);animation:dfoAparece .2s ease both}
+.dfo-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;max-width:56rem;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--background,#2b2b2b);box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);font-family:var(--sk-font-body);line-height:1.5;color:var(--foreground);color-scheme:dark;scrollbar-color:#5a5a5a transparent;scrollbar-width:thin;animation:dfoEntra .2s ease both}
+.dfo-caja:focus{outline:none}
+.dfo-cab{display:flex;flex-direction:column;gap:6px;text-align:center}
+.dfo-tit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding-right:24px;font-family:var(--sk-font-heading);font-size:18px;font-weight:600;line-height:1;letter-spacing:-.025em;color:var(--foreground)}
+.dfo-tiene{padding:2px 10px;border-radius:9999px;background:var(--muted);font-family:var(--sk-font-body);font-size:12px;font-weight:600;line-height:16px;letter-spacing:normal;color:var(--muted-foreground)}
+.dfo-tiene.si{background:var(--accent);color:var(--resalte)}
+.dfo-sub{margin:0;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.dfo-pestanas{display:flex;width:fit-content;padding:4px;border:1px solid var(--border);border-radius:9999px;background:var(--background,#2b2b2b)}
+.dfo-pestanas button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:0;border-radius:9999px;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color .15s,background-color .15s}
+.dfo-pestanas button:hover{color:var(--foreground)}
+.dfo-pestanas button.on{background:var(--primary);color:var(--primary-foreground)}
+.dfo-pestanas svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dfo-x{position:absolute;top:16px;right:16px;display:flex;padding:0;border:0;border-radius:8px;background:transparent;color:var(--foreground);opacity:.7;cursor:pointer;transition:opacity .15s}
+.dfo-x:hover{opacity:1}
+.dfo-x:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:2px}
+.dfo-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes dfoAparece{from{opacity:0}}
+@keyframes dfoEntra{from{opacity:0;transform:scale(.95)}}
+@media (min-width:640px){
+  .dfo-cab{text-align:left}
+  .dfo-pestanas button{padding:6px 16px;font-size:14px;line-height:20px}
+}
+@media (prefers-reduced-motion:reduce){.dfo-velo,.dfo-caja{animation:none}}

@@ -1,0 +1,50 @@
+:host{display:block;min-width:0}
+
+// «Analizar en el Monitor», a la derecha del título
+.es-clf-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;line-height:16px;color:var(--primary);text-decoration:none}
+.es-clf-link:hover{text-decoration:underline}
+.es-clf-link:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+// Los periodos de Monitor y el chip con las fechas
+.es-clf-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.es-clf-rg{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--border);border-radius:20px;background:var(--background)}
+.es-clf-rg button{padding:4px 10px;border:0;border-radius:9999px;background:transparent;white-space:nowrap;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color 150ms cubic-bezier(.4,0,.2,1),background-color 150ms cubic-bezier(.4,0,.2,1)}
+.es-clf-rg button:hover{color:var(--foreground)}
+.es-clf-rg button.on{background:var(--primary);color:var(--primary-foreground)}
+.es-clf-rg button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (min-width:640px){.es-clf-rg button{padding:4px 12px}}
+
+// La tabla: se desliza en el celular
+.es-clf-tabla{overflow-x:auto}
+.es-clf-desliza{margin:0 0 4px;font-size:11px;line-height:16.5px;color:var(--muted-foreground)}
+@media (min-width:640px){.es-clf-desliza{display:none}}
+table{width:100%;min-width:38rem;border-collapse:collapse;white-space:nowrap;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+thead{color:var(--muted-foreground)}
+thead tr{border-bottom:1px solid var(--border)}
+th{padding:0 6px;font-weight:500;text-align:right}
+th:first-child{padding:6px 12px 6px 0}
+th:last-child{padding:0 0 0 6px}
+th.es-clf-izq{text-align:left}
+tbody tr{border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);cursor:pointer}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+td{padding:0 6px;text-align:right;color:var(--foreground)}
+td:last-child{padding:0 0 0 6px}
+td.neg{color:var(--destructive)}
+td.es-clf-mut{color:var(--muted-foreground)}
+td.es-clf-port{max-width:176px;padding:6px 12px 6px 0;text-align:left}
+.es-clf-port button{display:inline-flex;max-width:100%;align-items:center;gap:2px;padding:0;border:0;border-radius:4px;background:none;font:inherit;text-align:left;color:var(--foreground);cursor:pointer}
+.es-clf-port button:hover{color:var(--primary)}
+.es-clf-port button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ring)}
+.es-clf-port svg{flex:none;color:var(--muted-foreground)}
+.es-clf-port button:hover svg{color:var(--primary)}
+.es-clf-trunc{overflow:hidden;text-overflow:ellipsis}
+td:nth-child(2){text-align:left}
+.es-clf-unidad{display:inline-flex;align-items:center;gap:6px}
+.es-clf-var{width:44px;text-align:right;color:var(--muted-foreground)}
+.es-clf-var.neg{color:var(--destructive)}
+td.es-clf-saldo{padding:6px}
+.es-clf-saldo span{display:block}
+.es-clf-parte{font-size:10px;line-height:13.333px;color:var(--muted-foreground)}
+
+.es-clf-sinpuntos{margin:8px 0 0;font-size:12px;line-height:16px;color:var(--warning)}

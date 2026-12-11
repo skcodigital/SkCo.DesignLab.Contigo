@@ -1,0 +1,20 @@
+// Parte «Conversación»: las clases de Tailwind de ParteConversacion (WN) con las variables del tema oscuro del journey
+:host{display:flex;flex-direction:column;gap:16px;color-scheme:dark}
+
+// Las claves, agrupadas por tipo
+.cv-grupos{display:flex;flex-direction:column;gap:16px}
+.cv-tipo{margin:0;font-family:var(--sk-font-heading);font-size:12px;font-weight:600;line-height:16px;letter-spacing:.025em;text-transform:uppercase;color:var(--muted-foreground)}
+.cv-claves{display:flex;flex-direction:column;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.cv-clave{display:flex;gap:8px}
+// La casilla ocupa el alto de la clave y queda centrada (como el botón de WN)
+.cv-marca{flex:none;margin-top:2px;padding:0;border:0;background:none;color:var(--muted-foreground);cursor:pointer}
+.cv-marca svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv-marca--on{color:var(--primary)}
+.cv-marca:disabled{opacity:.6;cursor:default}
+.cv-marca:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.cv-texto{min-width:0;font-size:14px;line-height:20px;color:var(--foreground)}
+.cv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;font-size:11px;line-height:calc(1.25 / .875);color:var(--muted-foreground)}
+
+// Las notas
+.cv-notas{display:block;width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background);font-family:var(--sk-font-body);font-size:14px;line-height:20px;color:var(--foreground)}
+.cv-notas:disabled{opacity:.6;cursor:default}

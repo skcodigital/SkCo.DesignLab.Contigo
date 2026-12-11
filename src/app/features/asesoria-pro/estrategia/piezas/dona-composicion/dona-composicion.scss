@@ -1,0 +1,23 @@
+// Torta de la composición (DonaComposicion de WN): cuadrada, hasta 260 px, con el centro en un contenedor de consulta
+:host{display:block;min-width:0}
+.es-dona{position:relative;width:100%;max-width:260px;aspect-ratio:1/1;margin:0 auto;container-type:inline-size;container-name:dona}
+.es-dona-svg{display:block;width:100%;height:100%;overflow:visible}
+.es-dona-t{stroke:var(--card);stroke-width:2;outline:none;transition:fill-opacity 150ms}
+
+.es-dona-c{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.es-dona-pct{font-family:var(--sk-font-heading);font-size:18px;font-weight:600;line-height:28px;color:var(--foreground)}
+.es-dona-nom{display:-webkit-box;margin-top:2px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-dona-val{font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-dona-total{white-space:nowrap;font-family:var(--sk-font-heading);font-size:16px;font-weight:600;line-height:24px;color:var(--foreground)}
+.es-dona-fam{display:none;margin:4px 0 0;padding:0;list-style:none;font-size:11px;line-height:1.25;color:var(--muted-foreground)}
+.es-dona-fam li{white-space:nowrap}
+.es-dona-fam li + li{margin-top:1px}
+.es-dona-fam b{font-weight:500;color:var(--foreground)}
+.es-dona-en{margin-top:2px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+
+// Con la torta de 13rem o más, el centro crece y lista las clases agrupadas
+@container dona (min-width: 13rem){
+  .es-dona-pct{font-size:24px;line-height:32px}
+  .es-dona-total{font-size:20px;line-height:28px}
+  .es-dona-fam{display:block}
+}

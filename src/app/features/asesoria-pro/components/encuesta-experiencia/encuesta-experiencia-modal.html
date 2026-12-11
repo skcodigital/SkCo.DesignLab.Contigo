@@ -14,7 +14,7 @@
         </div>
         <button #listo type="button" class="pp-md-ok" (click)="cerrar()">Entendido</button>
       } @else {
-      <h2 #titulo id="ee-tit" tabindex="-1">¿Cómo te fue con «Acompañamiento al retirar»?</h2>
+      <h2 #titulo id="ee-tit" tabindex="-1">¿Cómo te fue con «{{ journey() }}»?</h2>
       <p id="ee-d" class="ee-sub">Son 5 preguntas y te toma menos de un minuto.</p>
 
       <fieldset class="ee-preg">

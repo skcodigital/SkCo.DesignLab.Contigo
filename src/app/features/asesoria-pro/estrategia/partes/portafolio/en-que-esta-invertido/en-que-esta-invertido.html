@@ -1,0 +1,18 @@
+@if (!vacia()) {
+  <nc-es-seccion [titulo]="titulo" [ayuda]="ayuda()">
+    <div extra class="es-eqi-sel" role="radiogroup" aria-label="Ver la composición por">
+      @for (d of dimensiones; track d.id) {
+        <button type="button" role="radio" [class.on]="dimension() === d.id" [attr.aria-checked]="dimension() === d.id" [title]="d.ayuda" (click)="elegir(d.id)">{{ d.etiqueta }}</button>
+      }
+    </div>
+    @if (porPortafolio()) {
+      <nc-es-composicion [c]="c()" [contratos]="contratos()" [(activa)]="activa" [saldoAl]="saldoAl()" />
+    } @else if (error(); as e) {
+      <nc-es-aviso [titulo]="tituloError" [texto]="e" />
+    } @else if (c().conFicha === 0) {
+      <nc-es-aviso [nota]="true" [titulo]="sinFichas.titulo" [texto]="sinFichas.texto" />
+    } @else {
+      <nc-es-composicion [c]="c()" [contratos]="contratos()" [(activa)]="activa" [saldoAl]="saldoAl()" />
+    }
+  </nc-es-seccion>
+}

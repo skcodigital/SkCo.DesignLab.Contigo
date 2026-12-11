@@ -1,0 +1,79 @@
+@if (objetivo(); as o) {
+  <nc-es-avance-objetivo
+    [objetivo]="o"
+    [saldo]="saldo()"
+    [hoy]="hoy()"
+    [quitable]="!soloLectura()"
+    (quitar)="cambiar.emit(null)"
+  />
+} @else {
+  <div class="ob">
+    @if (opciones().length) {
+      <div>
+        <p class="ob-rot">{{ textos.registrados }}</p>
+        <ul class="ob-registrados">
+          @for (r of opciones(); track r.o.objectiveId) {
+            <li>
+              <button type="button" class="ob-registrado" [disabled]="soloLectura()" (click)="elegir(r.o)">
+                {{ r.texto }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+    @if (!creando()) {
+      <button type="button" class="ob-crear" [disabled]="soloLectura()" (click)="creando.set(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+        {{ textoCrear() }}
+      </button>
+    } @else {
+      <div class="ob-form">
+        <div role="radiogroup" class="ob-tipos" [attr.aria-label]="textos.ariaTipo">
+          @for (t of tipos; track t.id) {
+            <button
+              type="button"
+              role="radio"
+              class="ob-tipo"
+              [class.ob-tipo--activo]="tipo() === t.id"
+              [attr.aria-checked]="tipo() === t.id"
+              (click)="tipo.set(t.id)"
+            >
+              {{ t.nombre }}
+            </button>
+          }
+        </div>
+        <div class="ob-campos">
+          <label class="ob-campo">
+            {{ textos.nombre }}
+            <input
+              class="ob-input"
+              [value]="nombre()"
+              [attr.maxlength]="maxNombre"
+              [placeholder]="placeholderNombre()"
+              (input)="escribirNombre($event)"
+            />
+          </label>
+          <label class="ob-campo">
+            {{ textos.meta }}
+            <nc-es-campo-pesos [(valor)]="meta" placeholder="0" />
+          </label>
+          <label class="ob-campo">
+            {{ textos.fecha }}
+            <input
+              class="ob-input"
+              type="date"
+              [value]="fecha()"
+              [min]="hoy()"
+              (input)="escribirFecha($event)"
+            />
+          </label>
+        </div>
+        <div class="ob-acciones">
+          <button type="button" class="ob-cancelar" (click)="creando.set(false)">{{ textos.cancelar }}</button>
+          <button type="button" class="ob-asociar" (click)="crear()">{{ textos.asociar }}</button>
+        </div>
+      </div>
+    }
+  </div>
+}

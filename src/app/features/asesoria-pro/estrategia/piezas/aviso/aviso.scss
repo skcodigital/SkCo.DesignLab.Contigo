@@ -1,0 +1,8 @@
+:host{display:block}
+.es-aviso{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--warning) 40%,transparent);border-radius:20px;background:color-mix(in srgb,var(--warning) 10%,transparent);font-size:14px;line-height:20px}
+.es-aviso svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--warning)}
+.es-aviso p{margin:0;color:var(--foreground)}
+.es-aviso b{font-weight:600}
+.es-aviso span{color:var(--muted-foreground)}
+.es-aviso--nota{border-color:var(--border);background:color-mix(in srgb,var(--muted) 40%,transparent)}
+.es-aviso--nota svg{color:var(--muted-foreground)}

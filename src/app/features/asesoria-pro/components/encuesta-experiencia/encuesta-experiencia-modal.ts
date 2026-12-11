@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, model, output, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, input, model, output, signal, viewChild } from '@angular/core';
 
 export type Facilidad = 1 | 2 | 3 | 4 | 5;
 export type DecisionInformada = 'si' | 'en-parte' | 'no';
@@ -13,7 +13,7 @@ export interface RespuestaEncuesta {
 }
 
 /**
- * Encuesta de experiencia de «Acompañamiento al retirar» (CTA de la alerta «Completaste…» en Planeación Pro).
+ * Encuesta de experiencia de un journey (CTA de la alerta «Completaste…» en Planeación Pro y «Calificar experiencia»).
  * Cinco preguntas: facilidad (obligatoria), decisión informada, qué le sirvió más, qué mejoraría y si la recomendaría. Mismo diseño que
  * las modales de Planeación Pro (variante grafito en modo misión).
  */
@@ -26,6 +26,8 @@ export interface RespuestaEncuesta {
 })
 export class EncuestaExperienciaModal {
   readonly abierta = model(false);
+  /** El journey que se califica (va en el título) */
+  readonly journey = input('Acompañamiento al retirar');
   readonly enviar = output<RespuestaEncuesta>();
 
   protected readonly escala: readonly { v: Facilidad; t: string }[] = [
