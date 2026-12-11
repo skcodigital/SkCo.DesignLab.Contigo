@@ -30,6 +30,8 @@ export interface ErrorValidacion {
 
 /** Lo que se valida (ya resuelto por el estado del asistente) */
 export interface EntradaValidacion {
+  /** La llena la operativa: su correo para la evidencia es obligatorio */
+  operativa?: boolean;
   esPJ: boolean;
   ruta: RutaRecomendacion | '';
   identificacion: IdentificacionRp;
@@ -73,12 +75,15 @@ function validarIdentificacion(
   OBLIGATORIOS_IDENTIFICACION.forEach(([campo, etiqueta]) => {
     if (!texto(campo)) agregar(0, etiqueta);
   });
+  if (e.operativa && !texto('operativeEmail')) agregar(0, V.correoOperativa);
   if (!e.esPJ && !texto('clientLastName')) agregar(0, V.apellidos);
   if (!esCiudadValida(id.city)) agregar(0, texto('city') ? V.ciudadInvalida : V.ciudad);
   (
     [
       ['fpEmail', V.correoFp],
       ['clientEmail', V.correoCliente],
+      // Opcional: solo se valida el formato si se escribió
+      ['operativeEmail', V.correoOperativa],
     ] as const
   ).forEach(([campo, etiqueta]) => {
     if (texto(campo) && !esCorreoValido(texto(campo))) agregar(0, V.formatoCorreo(etiqueta));

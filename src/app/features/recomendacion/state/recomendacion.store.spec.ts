@@ -55,4 +55,12 @@ describe('RecomendacionStore', () => {
     expect(store.enviarAAprobacion(r.id, 'Laura Gómez', 'Otro')).toBe(false);
     expect(store.aprobar(r.id)).toBe(true);
   });
+
+  it('el asesor guarda cambios de una pendiente sin aprobarla', () => {
+    const pendiente = store.historial('cliente').find((r) => r.estado === 'PendienteAprobacion')!;
+    expect(store.guardarCambiosPendiente(pendiente.id, { categorization: { category: 'Otra', route: 'Normal' } })).toBe(true);
+    const r = store.detalle(pendiente.id)!;
+    expect(r.estado).toBe('PendienteAprobacion');
+    expect(r.respuestas.categorization?.category).toBe('Otra');
+  });
 });

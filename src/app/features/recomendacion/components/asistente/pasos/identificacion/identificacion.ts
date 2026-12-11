@@ -48,6 +48,17 @@ export class RpPasoIdentificacion {
     return (campo === 'fpEmail' || campo === 'clientEmail') && !esCorreoValido(valor);
   }
 
+  /** El correo de la operativa viene fijo cuando la recomendación la llenó una operativa (o se revisa una enviada) */
+  protected readonly correoOperativaFijo = computed(
+    () => this.estado.operativa() || (this.estado.revision() && !!this.id().operativeEmail),
+  );
+
+  /** Opcional para el asesor: solo se marca si se escribió algo con formato inválido */
+  protected readonly correoOperativaInvalido = computed(() => {
+    const valor = (this.id().operativeEmail ?? '').trim();
+    return !this.correoOperativaFijo() && this.estado.intentoContinuar() && !!valor && !esCorreoValido(valor);
+  });
+
   protected mensajeCorreo(campo: CampoCorreo): string {
     return this.id()[campo].trim() ? this.textos.correoInvalido : this.textos.obligatorio;
   }

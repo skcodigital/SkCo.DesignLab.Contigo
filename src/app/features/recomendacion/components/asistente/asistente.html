@@ -23,6 +23,17 @@
 
     <div #area class="wizard-scroll-area">
       <div class="wizard-body">
+        @if (estado.operativa() && !estado.soloVer() && estado.esPrimerPaso()) {
+          <div class="info-banner info-banner--info revision-aviso">
+            <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-exclamacion" /></span>
+            <div class="info-banner__contenido">
+              <p class="info-banner__title">
+                Llena la recomendación con el cliente y asígnala a un asesor de tu agencia para que la revise y apruebe.
+              </p>
+              <p class="info-banner__text">Mientras el asesor la revisa, quedará como «Pendiente de aprobación».</p>
+            </div>
+          </div>
+        }
         @if (estado.revision() && estado.esPrimerPaso()) {
           <div class="info-banner info-banner--info revision-aviso">
             <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-exclamacion" /></span>

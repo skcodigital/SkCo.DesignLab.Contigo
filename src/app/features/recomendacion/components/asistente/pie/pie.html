@@ -20,6 +20,10 @@
     }
     @if (esUltimo()) {
       @if (aprobable()) {
+        <!-- Revisión del asesor: guarda los cambios sin aprobar (sigue pendiente) o aprueba -->
+        <button type="button" class="contorno" [disabled]="!todoCompleto()" (click)="guardar.emit()">
+          Guardar
+        </button>
         <button type="button" class="lleno" [disabled]="!todoCompleto()" (click)="aprobar.emit()">
           Aprobar recomendación
         </button>

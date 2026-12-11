@@ -104,6 +104,18 @@ export class RecomendacionStore {
     return true;
   }
 
+  /** «Guardar» en la revisión del asesor: guarda los cambios y la recomendación sigue pendiente de aprobación */
+  guardarCambiosPendiente(id: string, respuestas: Partial<RespuestasRp>): boolean {
+    const r = this.detalle(id);
+    if (!r || r.estado !== 'PendienteAprobacion') return false;
+    this._registros.update((rs) =>
+      rs.map((x) =>
+        x.id === id ? { ...x, modificada: ahora(), respuestas: { ...x.respuestas, ...respuestas } } : x,
+      ),
+    );
+    return true;
+  }
+
   /** «Aprobar recomendación» (revisión de una pendiente de aprobación): queda finalizada, lista para radicar */
   aprobar(id: string, respuestas?: Partial<RespuestasRp>): boolean {
     const r = this.detalle(id);

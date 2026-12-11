@@ -160,6 +160,7 @@ export class AsistenteStore {
 
   readonly errores = computed(() =>
     validarAsistente({
+      operativa: this._operativa(),
       esPJ: this.esPJ(),
       ruta: this._ruta(),
       identificacion: this._identificacion(),

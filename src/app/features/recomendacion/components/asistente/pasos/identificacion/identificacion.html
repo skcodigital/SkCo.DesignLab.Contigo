@@ -274,19 +274,27 @@
           <div class="error">{{ mensajeCorreo('clientEmail') }}</div>
         }
       </div>
-      @if (estado.operativa() || id().operativeEmail) {
-        <!-- La operativa que llenó la recomendación también recibe la evidencia (precargado, solo lectura) -->
-        <div class="col">
-          <label class="etiqueta" for="rp-operative-email">Correo de la operativa</label>
-          <input
-            id="rp-operative-email"
-            type="email"
-            class="campo"
-            [value]="id().operativeEmail ?? ''"
-            readOnly
-          />
-        </div>
-      }
+      <!--
+        Correo de la operativa: si la llenó una operativa viene precargado y en solo lectura; si la llena el asesor es
+        opcional y lo escribe solo si quiere enviarle la evidencia a su operativa.
+      -->
+      <div class="col">
+        <label class="etiqueta" for="rp-operative-email">
+          Correo de la operativa{{ correoOperativaFijo() ? ' *' : ' (opcional)' }}
+        </label>
+        <input
+          id="rp-operative-email"
+          type="email"
+          class="campo"
+          [class.invalido]="correoOperativaInvalido()"
+          [value]="id().operativeEmail ?? ''"
+          [readOnly]="correoOperativaFijo()"
+          (input)="cambiar('operativeEmail', $any($event.target).value)"
+        />
+        @if (correoOperativaInvalido()) {
+          <div class="error">{{ textos.correoInvalido }}</div>
+        }
+      </div>
     </div>
   </section>
 </div>

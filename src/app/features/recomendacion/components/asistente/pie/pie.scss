@@ -59,3 +59,16 @@
 .contorno {
   @include prod.boton-contorno;
 }
+
+// Botones de Figma (como los de las modales): Montserrat 14/22 bold, padding 4×16, borde de 1 px
+.lleno,
+.contorno {
+  min-width: 80px;
+  padding: 4px 16px;
+  border-width: 1px;
+  border-radius: 50px;
+  font-family: var(--sk-font-heading, 'Montserrat', sans-serif);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+}

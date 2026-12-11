@@ -64,6 +64,19 @@ describe('validarAsistente', () => {
     expect(validarAsistente(entrada())).toEqual([]);
   });
 
+  describe('operativa', () => {
+    it('exige su correo para la evidencia; el asesor lo deja opcional', () => {
+      expect(mensajes(entrada({ operativa: true }), 0)).toEqual(['Correo de la operativa']);
+      expect(mensajes(entrada({ operativa: true, identificacion: { ...IDENTIFICACION, operativeEmail: 'op@ejemplo.com' } }), 0)).toEqual([]);
+      expect(mensajes(entrada(), 0)).toEqual([]);
+    });
+
+    it('valida el formato del correo de la operativa si se escribió', () => {
+      const id = { ...IDENTIFICACION, operativeEmail: 'no-es-correo' };
+      expect(mensajes(entrada({ identificacion: id }), 0).length).toBe(1);
+    });
+  });
+
   describe('identificación', () => {
     it('exige los campos obligatorios, y apellidos solo en persona natural', () => {
       const vacia = { ...IDENTIFICACION, advisorLinkType: '', clientLastName: '', fpEmail: '' };

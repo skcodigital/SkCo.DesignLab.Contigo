@@ -186,6 +186,14 @@ export class RpAsistente implements OnInit {
 
   /** «Guardar»: la distribución queda en el borrador */
   protected guardarBorrador(): void {
+    // Revisión del asesor: guarda los cambios sin aprobar
+    const a = this.apertura();
+    if (this.estado.revision() && a.tipo === 'ver') {
+      if (this.hayCambios()) this.recomendaciones.guardarCambiosPendiente(a.id, respuestasDelAsistente(this.estado));
+      this.avisos.mostrar(TEXTOS_ASISTENTE.avisos.cambiosGuardados);
+      this.cerrar.emit({ guardada: true });
+      return;
+    }
     guardarDistribucion(this.estado, this.recomendaciones, this.vista(), false);
     this.avisos.mostrar(TEXTOS_ASISTENTE.avisos.borrador);
     this.cerrar.emit({ guardada: false });
@@ -239,6 +247,11 @@ export class RpAsistente implements OnInit {
     const confirmacion = this.confirmacion();
     this.confirmacion.set(null);
     if (accion !== 'confirmar') return;
+    // Enviar a aprobación o aprobar solo con todos los pasos completos
+    if ((confirmacion === 'enviar' || confirmacion === 'aprobar') && this.estado.errores().length) {
+      this.estado.marcarIntentoEnviar();
+      return;
+    }
     if (confirmacion === 'descartar' || confirmacion === 'descartarCambios') {
       this.cerrar.emit({ guardada: false });
     } else if (confirmacion === 'aprobar') {

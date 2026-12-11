@@ -6,6 +6,7 @@
 // en mayúsculas (CAUTA … AUDAZ), tipo de documento largo ('C.C.', 'NIT') y fechas en UTC sin zona
 // (yyyy-mm-ddTHH:mm:ss), que el historial muestra en la hora local (Bogotá = UTC − 5).
 import { RESPUESTAS_EJEMPLO_PJ, RESPUESTAS_EJEMPLO_PN } from './encuesta.mock';
+import { type LineaProducto, requisitosDe } from '../utils/fondos';
 import type {
   DistribucionRp,
   FilaFondoRp,
@@ -35,6 +36,11 @@ export const ASESORES_AGENCIA_RP: readonly { nombre: string; documento: string; 
   { nombre: 'Camila Torres Restrepo', documento: '52000002', correo: 'camila.torres@ejemplo.com' },
   { nombre: 'Andrés Felipe Mejía Ruiz', documento: '79000003', correo: 'andres.mejia@ejemplo.com' },
 ];
+
+/** Todos los requisitos documentales de los productos, marcados (`producto::requisito`) */
+function requisitosMarcados(linea: LineaProducto, productos: readonly string[]): Record<string, boolean> {
+  return Object.fromEntries(productos.flatMap((p) => requisitosDe(linea, p).map((r) => [`${p}::${r}`, true])));
+}
 
 /** El cliente de la ficha del laboratorio */
 export const CLIENTE_FICHA_RP = {
@@ -274,13 +280,27 @@ export const RECOMENDACIONES_MOCK: readonly RecomendacionRp[] = [
         pjOffer: null,
         clientDecision: 'rejected',
       },
-      distribution: distribucion({
-        fvpSelection: fvp(
-          ['SKAUSA', 'Skandia Acciones USA', 50],
-          ['OMACTE', 'Skandia Acciones Nuevas Tecnologías', 30],
-          ['SKMMK', 'Skandia Strategist Conservador', 20],
-        ),
-      }),
+      // Completa, como la deja la operativa al enviarla: análisis integral y requisitos documentales incluidos
+      distribution: {
+        ...distribucion({
+          fvpSelection: fvp(
+            ['SKAUSA', 'Skandia Acciones USA', 50],
+            ['OMACTE', 'Skandia Acciones Nuevas Tecnologías', 30],
+            ['SKMMK', 'Skandia Strategist Conservador', 20],
+          ),
+        }),
+        integralAnalysis: {
+          portafolio: 'Entre el 10% y el 25%',
+          situacion: 'Invierte excedentes; no compromete su liquidez ni sus obligaciones',
+          perdidas: 'Puede asumir pérdidas parciales significativas',
+          adecuacion: 'Sí, es adecuada',
+        },
+        requirementChecks: requisitosMarcados('FVP', [
+          'Skandia Acciones USA',
+          'Skandia Acciones Nuevas Tecnologías',
+          'Skandia Strategist Conservador',
+        ]),
+      },
     },
   },
 

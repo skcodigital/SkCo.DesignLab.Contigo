@@ -10,6 +10,7 @@ export const TEXTOS_ASISTENTE = {
   ],
   avisos: {
     borrador: 'Progreso guardado como borrador.',
+    cambiosGuardados: 'Guardamos tus cambios. La recomendación sigue pendiente de aprobación.',
     finalizada: 'Recomendación guardada y finalizada correctamente.',
     aprobada: 'Recomendación aprobada correctamente.',
     enviada: (asesor: string) => `Enviamos la recomendación a ${asesor} para su aprobación.`,
@@ -85,6 +86,7 @@ export const TEXTOS_ASISTENTE = {
     ciudadInvalida: 'Ciudad: selecciona un municipio válido de la lista',
     correoFp: 'Correo del FP',
     correoCliente: 'Correo del cliente',
+    correoOperativa: 'Correo de la operativa',
     formatoCorreo: (campo: string) => `${campo}: formato de correo no válido`,
     soloNumeros: (campo: string) => `${campo}: solo se permiten números`,
     amvVigente: 'La certificación AMV debe estar vigente (Art. 2.40.1.1.1)',
