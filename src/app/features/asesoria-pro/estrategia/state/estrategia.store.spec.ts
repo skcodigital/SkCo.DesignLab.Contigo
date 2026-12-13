@@ -121,4 +121,67 @@ describe('EstrategiaStore', () => {
     expect(store.soloLectura()).toBe(true);
     expect(JSON.parse(localStorage.getItem('nc-estrategia-lab-v1') ?? '[]')).toHaveLength(2);
   });
+
+  describe('el hilo con SAMI', () => {
+    const cerrar = () =>
+      store.registrarDecision({
+        codigoDecision: 'mantener-estrategia',
+        codigosPasos: [],
+        fechaSeguimiento: null,
+        notas: null,
+      });
+
+    it('la primera vez que se abre una parte, SAMI publica lo suyo en esa parte; volver no lo repite', () => {
+      store.crearMision('revision-periodica');
+      store.visitarActual();
+      store.ir('portafolio');
+      store.ir('cliente');
+      store.ir('portafolio');
+      const m = store.mensajes();
+      expect(m.map((x) => [x.rol, x.parte, x.naturaleza])).toEqual([
+        ['sami', 'cliente', 'dato'],
+        ['sami', 'portafolio', 'interpretacion'],
+      ]);
+      expect(m[0].texto).toContain('Empieza por lo que tiene en Skandia');
+      expect(m.map((x) => x.id)).toEqual([1, 2]);
+    });
+
+    it('lo que escribe el asesor queda en el hilo con la respuesta programada de SAMI; vacío no cuenta', () => {
+      store.crearMision('revision-periodica');
+      store.enviarTexto('   ');
+      expect(store.mensajes()).toEqual([]);
+      store.enviarTexto('  ¿Cuál es el saldo?  ');
+      const [asesor, sami] = store.mensajes();
+      expect(asesor).toMatchObject({
+        rol: 'asesor',
+        texto: '¿Cuál es el saldo?',
+        naturaleza: null,
+      });
+      expect(sami.rol).toBe('sami');
+      expect(sami.texto).toContain('solo uso los datos de las partes del journey');
+    });
+
+    it('una respuesta rápida deja la pregunta y la respuesta de SAMI', () => {
+      store.crearMision('revision-periodica');
+      store.respuestaRapida({
+        etiqueta: '¿De dónde sale el perfil?',
+        respuesta: { naturaleza: 'dato', texto: 'Del perfil registrado en cada contrato.' },
+      });
+      expect(store.mensajes().map((x) => [x.rol, x.texto])).toEqual([
+        ['asesor', '¿De dónde sale el perfil?'],
+        ['sami', 'Del perfil registrado en cada contrato.'],
+      ]);
+    });
+
+    it('cerrada, ya no se le escribe a SAMI, pero «Pregúntale a SAMI» sigue publicando; el hilo se guarda', () => {
+      store.crearMision('revision-periodica');
+      cerrar();
+      store.enviarTexto('Hola');
+      expect(store.mensajes()).toEqual([]);
+      store.publicarSami({ naturaleza: 'dato', texto: '«Cliente» responde…' });
+      expect(store.mensajes()).toHaveLength(1);
+      const guardado = JSON.parse(localStorage.getItem('nc-estrategia-lab-v1') ?? '[]');
+      expect(guardado[0].mensajes).toHaveLength(1);
+    });
+  });
 });

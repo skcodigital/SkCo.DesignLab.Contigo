@@ -20,6 +20,7 @@ import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from './constants/texto
 import { EtapaEstrategia } from './marco/etapa-estrategia/etapa-estrategia';
 import { PanelDetalleEstrategia } from './marco/panel-detalle/panel-detalle';
 import { ResumenEstrategia } from './marco/resumen-estrategia/resumen-estrategia';
+import { SamiJourney } from './sami/sami-journey/sami-journey';
 import { EstrategiaUiStore } from './state/estrategia-ui.store';
 import { EstrategiaStore } from './state/estrategia.store';
 
@@ -27,11 +28,12 @@ import { EstrategiaStore } from './state/estrategia.store';
  * Journey «Revisión de estrategia de inversión» (laboratorio) a pantalla del área de contenido, con el mismo marco que
  * «Acompañamiento al retirar»: encabezado «Salir · journey · cliente», título, pasos, tarjeta Resumen y una parte a la
  * vez. Es un espacio de trabajo libre: las cinco partes se abren en cualquier orden y nada avanza solo; una parte vista
- * cuenta como revisada y la Decisión se completa al registrarla. Al cerrar emite los segundos que estuvo abierto.
+ * cuenta como revisada y la Decisión se completa al registrarla. A la izquierda va SAMI (acoplado o recogido en el
+ * riel), que publica lo suyo la primera vez que se abre cada parte. Al cerrar emite los segundos que estuvo abierto.
  */
 @Component({
   selector: 'nc-estrategia',
-  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia],
+  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia, SamiJourney],
   templateUrl: './estrategia.html',
   styleUrl: './estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,14 +104,13 @@ export class Estrategia {
   protected readonly top = signal<string | null>(null);
 
   private readonly velo = viewChild.required<ElementRef<HTMLElement>>('velo');
-  private readonly modal = viewChild.required<ElementRef<HTMLElement>>('modal');
+  /** Lo que hace scroll: el journey (SAMI queda quieto a su izquierda) */
+  private readonly journey = viewChild.required<ElementRef<HTMLElement>>('journey');
   private readonly scroll = viewChild.required<ElementRef<HTMLElement>>('scroll');
   private readonly salir = viewChild.required<ElementRef<HTMLButtonElement>>('salir');
   private readonly abiertoDesde = Date.now();
 
   constructor() {
-    // Reabrir el journey cuenta como ver la parte donde quedó
-    this.store.visitarActual();
     this.uiPagina.set('jw-abierto', true);
     const body = this.doc.body;
     body.style.overflow = 'hidden';
@@ -120,17 +121,20 @@ export class Estrategia {
     afterNextRender(() => {
       this.encajar();
       this.salir().nativeElement.focus();
+      // Reabrir el journey cuenta como ver la parte donde quedó. Ya pintado, como en Lovable: si es la primera vez,
+      // lo que SAMI publica llega como mensaje nuevo
+      this.store.visitarActual();
     });
     // Una parte a la vez: cada cambio de parte vuelve arriba
     afterRenderEffect(() => {
       this.actual();
       this.scroll().nativeElement.scrollTop = 0;
-      this.modal().nativeElement.scrollTop = 0;
+      this.journey().nativeElement.scrollTop = 0;
     });
   }
 
   protected ir(p: ParteId): void {
-    if (p === this.actual()) this.modal().nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+    if (p === this.actual()) this.journey().nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
     else this.store.ir(p);
   }
 

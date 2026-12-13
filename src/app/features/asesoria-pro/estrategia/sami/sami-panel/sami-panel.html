@@ -1,0 +1,77 @@
+<div class="smp">
+  <div class="smp-cab">
+    <div class="smp-fila">
+      <img src="assets/sami-cabeza.png" [alt]="textos.avatar" width="36" height="36" class="smp-avatar" />
+      <div class="smp-titulos">
+        <p class="smp-titulo">{{ textos.titulo }}</p>
+        <p class="smp-journey">{{ journey() }}</p>
+      </div>
+      <button type="button" class="smp-recoger" [title]="tituloRecoger()" (click)="recoger.emit()">
+        <svg ncIcono="panel-izq-cerrar"></svg>{{ etiquetaRecoger() ?? textos.presentar }}
+      </button>
+    </div>
+    <p class="smp-cliente">
+      <span class="smp-nombre">{{ cliente() }}</span>
+      @if (documento(); as doc) {
+        <span class="smp-doc">· {{ doc }}</span>
+      }
+    </p>
+  </div>
+
+  <div #lista class="smp-lista">
+    @for (m of mensajes(); track m.id) {
+      @if (m.rol === 'asesor') {
+        <div class="smp-m smp-m--asesor"><div class="smp-b smp-b--asesor">{{ m.texto }}</div></div>
+      } @else {
+        <div class="smp-m">
+          <div class="smp-b smp-b--sami">
+            @if (m.naturaleza; as n) {
+              <span class="smp-tag" [class.smp-tag--dato]="n === 'dato'" [class.smp-tag--interp]="n === 'interpretacion'">{{ etiquetas[n] }}</span>
+            }
+            <p class="smp-texto">{{ m.texto }}</p>
+            @if (m.items?.length) {
+              <ol class="smp-items">
+                @for (it of m.items; track it) {
+                  <li>{{ it }}</li>
+                }
+              </ol>
+            }
+          </div>
+        </div>
+      }
+    }
+    @if (escribiendo()) {
+      <div class="smp-m" aria-live="polite" [attr.aria-label]="textos.escribiendo">
+        <div class="smp-escribe"><span></span><span></span><span></span></div>
+      </div>
+    }
+  </div>
+
+  @if (!soloLectura()) {
+    <div class="smp-pie">
+      @if (respuestasRapidas().length) {
+        <div class="smp-rapidas">
+          <div class="smp-rapidas-fila" (wheel)="rueda($event)">
+            @for (r of respuestasRapidas(); track r.etiqueta) {
+              <button type="button" class="smp-chip" (click)="rapida.emit(r)">{{ r.etiqueta }}</button>
+            }
+          </div>
+          <div class="smp-rapidas-fade" aria-hidden="true"></div>
+        </div>
+      }
+      <div class="smp-campo">
+        <textarea
+          rows="1"
+          class="smp-input"
+          [placeholder]="textos.placeholder"
+          [value]="borrador()"
+          (input)="escribir($event)"
+          (keydown)="tecla($event)"
+        ></textarea>
+        <button type="button" class="smp-enviar" [attr.aria-label]="textos.enviar" [disabled]="!borrador().trim()" (click)="mandar()">
+          <svg ncIcono="enviar"></svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>

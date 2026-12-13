@@ -7,23 +7,47 @@ export interface Parte {
   id: ParteId;
   nombre: string;
   pregunta: string;
+  /** Qué cubre la parte (descripción de la etapa en la definición del journey); la explica «Pregúntale a SAMI» */
+  descripcion: string;
 }
 
 /** Las cinco partes, en el orden de la barra de pasos; se recorren en cualquier orden */
 export const PARTES_ESTRATEGIA: readonly Parte[] = [
-  { id: 'cliente', nombre: 'Cliente', pregunta: '¿Qué tiene y qué sabemos de sus necesidades?' },
+  {
+    id: 'cliente',
+    nombre: 'Cliente',
+    pregunta: '¿Qué tiene y qué sabemos de sus necesidades?',
+    descripcion:
+      'La misión, el patrimonio en Skandia, el perfil por contrato, la última Recomendación Profesional y lo que hay que confirmar con el cliente.',
+  },
   {
     id: 'portafolio',
     nombre: 'Portafolio',
     pregunta: '¿Cómo está invertido y qué merece revisión?',
+    descripcion:
+      'La composición por clase de activo, calidad, Colombia o exterior y moneda; las concentraciones; el desempeño; lo que falta para interpretarlo y el mercado que lo toca.',
   },
   {
     id: 'alternativas',
     nombre: 'Alternativas',
     pregunta: '¿Qué alternativas vale la pena analizar?',
+    descripcion:
+      'La Estrategia Invested de Skandia como referencia, el explorador de portafolios Skandia, el comparador con criterios homogéneos y el simulador de composición.',
   },
-  { id: 'conversacion', nombre: 'Conversación', pregunta: '¿Qué llevar a la conversación?' },
-  { id: 'decision', nombre: 'Decisión', pregunta: '¿Qué decidió el cliente?' },
+  {
+    id: 'conversacion',
+    nombre: 'Conversación',
+    pregunta: '¿Qué llevar a la conversación?',
+    descripcion:
+      'Hallazgos, diferencias con la referencia, riesgos y restricciones, preguntas para validar y lo que hay que confirmar, cada uno con su fuente y su fecha.',
+  },
+  {
+    id: 'decision',
+    nombre: 'Decisión',
+    pregunta: '¿Qué decidió el cliente?',
+    descripcion:
+      'Lo que decidió el cliente (también mantener su estrategia), la Recomendación Profesional si aplica y el seguimiento.',
+  },
 ];
 
 /** El motivo de la misión, como lo traería el motor transversal de misiones */

@@ -1,8 +1,15 @@
 <section class="jw-etapa" [attr.aria-label]="parte().nombre">
   <p class="jw-eb">{{ parte().nombre }}</p>
   <h3 class="jw-h">{{ parte().pregunta }}</h3>
-  @if (actual() === 'portafolio') {
-    <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>{{ textos.verDetalle }}</button>
+  @if (actual() === 'portafolio' || !presentando()) {
+    <div class="es-accesos">
+      @if (actual() === 'portafolio') {
+        <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>{{ textos.verDetalle }}</button>
+      }
+      @if (!presentando()) {
+        <button type="button" class="es-ver-detalle es-preguntale" (click)="preguntarSami()"><img src="assets/sami-cabeza.png" alt="" width="16" height="16" />{{ textosSami.preguntale }}</button>
+      }
+    </div>
   }
   @switch (actual()) {
     @case ('cliente') { <nc-parte-cliente /> }

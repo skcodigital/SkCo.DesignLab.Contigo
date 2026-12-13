@@ -23,6 +23,12 @@
   --secondary-foreground: #e3e5e7;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.18);
+  // Radio base de Lovable (rounded-lg); rounded-md es 2px menos y rounded-xl 4px más
+  --radius: 0.75rem;
+  // Fondo suave de marca (SAMI), barras de desplazamiento y botón deshabilitado
+  --brand-soft: rgba(0, 199, 61, 0.12);
+  --barra: #5a5a5a;
+  --boton-deshabilitado: #4a4a4a;
   // Interacción y estados
   --primary: #00c73d;
   --primary-foreground: #1b1b1b;

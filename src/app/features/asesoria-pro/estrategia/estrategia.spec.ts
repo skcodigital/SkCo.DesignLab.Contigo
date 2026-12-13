@@ -86,4 +86,23 @@ describe('Estrategia · marco del journey', () => {
     botones(f.nativeElement as HTMLElement, 'Salir')[0].click();
     expect(segundos).toBe(0);
   });
+
+  it('SAMI recogido es el modo presentación: sin «Pregúntale a SAMI»; acoplado, lo ofrece y explica la parte', () => {
+    let el = pintar().nativeElement as HTMLElement;
+    expect(el.querySelector('.es-sami nc-sami-riel')).not.toBeNull();
+    expect(botones(el, 'Pregúntale a SAMI').length).toBe(0);
+
+    localStorage.setItem('nc-estrategia-sami', 'acoplado');
+    const f = pintar();
+    el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.es-sami.es-sami--abierto nc-sami-panel')).not.toBeNull();
+    botones(el, 'Pregúntale a SAMI')[0].click();
+    f.detectChanges();
+    const ultimo = store.mensajes().at(-1);
+    expect(ultimo?.rol).toBe('sami');
+    expect(ultimo?.texto).toBe(
+      '«Cliente» responde ¿Qué tiene y qué sabemos de sus necesidades? La misión, el patrimonio en Skandia, el perfil por contrato, la última Recomendación Profesional y lo que hay que confirmar con el cliente.',
+    );
+    expect(el.querySelectorAll('.smp-b--sami').length).toBe(store.mensajes().length);
+  });
 });

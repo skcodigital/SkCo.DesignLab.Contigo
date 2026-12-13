@@ -55,6 +55,8 @@ const ICONOS = {
   candado: { tam: 12, grosor: 2.4, formas: [rect(3, 11, 18, 11, 2), p('M7 11V7a5 5 0 0 1 10 0v4')] },
   prohibido: { tam: 16, grosor: 2.2, formas: [circulo(12, 12, 10), p('m4.9 4.9 14.2 14.2')] },
   panel: { tam: 16, grosor: 2, formas: [rect(3, 3, 18, 18, 2), p('M15 3v18')] },
+  'panel-izq-cerrar': { tam: 16, grosor: 2, formas: [rect(3, 3, 18, 18, 2), p('M9 3v18'), p('m16 15-3-3 3-3')] },
+  'panel-izq-abrir': { tam: 16, grosor: 2, formas: [rect(3, 3, 18, 18, 2), p('M9 3v18'), p('m14 9 3 3-3 3')] },
   enviar: { tam: 16, grosor: 2.2, formas: [p('M22 2 11 13'), p('m22 2-7 20-4-9-9-4Z')] },
   copiar: {
     tam: 14, grosor: 2,

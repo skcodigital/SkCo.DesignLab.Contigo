@@ -10,6 +10,13 @@ import {
   VIGENCIA_MISION_DIAS,
 } from '../constants/textos';
 import {
+  GUION_SAMI,
+  GuionSami,
+  NaturalezaSami,
+  RESPUESTAS_TEXTO_LIBRE,
+  RespuestaRapidaSami,
+} from '../constants/sami';
+import {
   ValorAlternativas,
   ValorCliente,
   ValorConversacion,
@@ -48,6 +55,17 @@ export interface DecisionRegistrada {
   accion: { actionType: string; label: string } | null;
 }
 
+/** Un mensaje del hilo de SAMI (Dali_ConversationMessage): de SAMI o del asesor, en la parte donde se dijo */
+export interface MensajeSami {
+  id: number;
+  rol: 'sami' | 'asesor';
+  /** Solo los de SAMI */
+  naturaleza: NaturalezaSami | null;
+  texto: string;
+  items?: readonly string[];
+  parte: ParteId;
+}
+
 /** Una conversación del journey (una por misión de prueba) */
 export interface EstadoEstrategia {
   mision: MisionEstrategia | null;
@@ -64,6 +82,8 @@ export interface EstadoEstrategia {
   segundos: number;
   /** Ya respondió la encuesta de experiencia («Calificar experiencia» deja de ofrecerse) */
   calificada: boolean;
+  /** El hilo con SAMI: queda con la conversación y se ve también cerrada */
+  mensajes: MensajeSami[];
 }
 
 export interface CierreInput {
@@ -71,6 +91,29 @@ export interface CierreInput {
   codigosPasos: string[];
   fechaSeguimiento: string | null;
   notas: string | null;
+}
+
+type MensajeNuevo = Omit<MensajeSami, 'id' | 'parte'>;
+
+const deSami = (g: GuionSami): MensajeNuevo => ({
+  rol: 'sami',
+  naturaleza: g.naturaleza,
+  texto: g.texto,
+  ...(g.items?.length ? { items: g.items } : {}),
+});
+
+/** Agrega mensajes al hilo, en la parte abierta (o la indicada) y con ids consecutivos */
+function conMensajes(
+  st: EstadoEstrategia,
+  nuevos: readonly MensajeNuevo[],
+  parte: ParteId = st.actual,
+): EstadoEstrategia {
+  if (!nuevos.length) return st;
+  const base = st.mensajes.reduce((max, m) => Math.max(max, m.id), 0);
+  return {
+    ...st,
+    mensajes: [...st.mensajes, ...nuevos.map((m, i) => ({ ...m, id: base + i + 1, parte }))],
+  };
 }
 
 const iso = (d: Date): string =>
@@ -96,6 +139,7 @@ export function estadoInicial(): EstadoEstrategia {
     registrada: null,
     segundos: 0,
     calificada: false,
+    mensajes: [],
   };
 }
 
@@ -152,6 +196,7 @@ export class EstrategiaStore {
   /** Día en que empezó la conversación (yyyy-mm-dd): una Recomendación Profesional anterior no respalda la decisión */
   readonly desde = computed(() => this.st().mision?.fecha ?? iso(HOY));
   readonly completas = computed(() => partesCompletas(this.st()));
+  readonly mensajes = computed(() => this.st().mensajes);
 
   /** La conversación en curso (misión de prueba sin decisión registrada), si hay */
   readonly enCurso = computed(() => {
@@ -269,14 +314,47 @@ export class EstrategiaStore {
     });
   }
 
+  /** El asesor le escribe a SAMI: SAMI responde con su texto programado (se turnan si hay varios) */
+  enviarTexto(texto: string): void {
+    const t = texto.trim();
+    if (!t) return;
+    this.siAbierta((st) => {
+      const delAsesor = st.mensajes.filter((m) => m.rol === 'asesor').length;
+      const respuesta =
+        RESPUESTAS_TEXTO_LIBRE[delAsesor % Math.max(1, RESPUESTAS_TEXTO_LIBRE.length)];
+      return conMensajes(st, [
+        { rol: 'asesor', naturaleza: null, texto: t },
+        ...(respuesta ? [deSami(respuesta)] : []),
+      ]);
+    });
+  }
+
+  /** Una respuesta rápida: la pregunta del asesor y lo que responde SAMI */
+  respuestaRapida(r: RespuestaRapidaSami): void {
+    this.siAbierta((st) =>
+      conMensajes(st, [
+        { rol: 'asesor', naturaleza: null, texto: r.etiqueta },
+        deSami(r.respuesta),
+      ]),
+    );
+  }
+
+  /** SAMI publica un texto en el hilo («Pregúntale a SAMI»); también con la conversación cerrada */
+  publicarSami(g: GuionSami): void {
+    this.actualizar((st) => conMensajes(st, [deSami(g)]));
+  }
+
   /** Borra las conversaciones del laboratorio */
   reiniciar(): void {
     this._viendo.set(0);
     this.guardarLista([]);
   }
 
+  /** La primera vez que se abre una parte, SAMI publica lo que tiene para ella */
   private conVisita(st: EstadoEstrategia, parte: ParteId): EstadoEstrategia {
-    return st.visitadas.includes(parte) ? st : { ...st, visitadas: [...st.visitadas, parte] };
+    if (st.visitadas.includes(parte)) return st;
+    const conParte = { ...st, visitadas: [...st.visitadas, parte] };
+    return conMensajes(conParte, GUION_SAMI[parte].intro.map(deSami), parte);
   }
 
   private siAbierta(f: (st: EstadoEstrategia) => EstadoEstrategia): void {
