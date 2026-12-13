@@ -3,6 +3,15 @@ import { EstrategiaUiStore } from '../../state/estrategia-ui.store';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ASOMO_MS, SamiJourney } from './sami-journey';
 
+/** El ancho de la pantalla para EstrategiaUiStore (otras pruebas dejan un matchMedia de celular en el entorno) */
+const pantalla = (escritorio: boolean) =>
+  ((q: string) => ({
+    matches: escritorio,
+    media: q,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+
 describe('SamiJourney · SAMI en el journey', () => {
   let store: EstrategiaStore;
 
@@ -14,12 +23,16 @@ describe('SamiJourney · SAMI en el journey', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    vi.stubGlobal('matchMedia', pantalla(true));
     TestBed.configureTestingModule({ providers: [EstrategiaUiStore] });
     store = TestBed.inject(EstrategiaStore);
     store.crearMision('revision-periodica');
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('arranca recogido en el riel; lo que SAMI publica después cuenta como nuevo y se asoma unos segundos', () => {
     vi.useFakeTimers();

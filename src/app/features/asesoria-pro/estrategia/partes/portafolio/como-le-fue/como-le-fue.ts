@@ -6,6 +6,7 @@ import {
   AYUDA_COMO_LE_FUE,
   celdasComoLeFue,
   COLUMNAS_COMO_LE_FUE,
+  CONSULTANDO_COMO_LE_FUE,
   DESLIZA_TABLA,
   fondoDeFila,
   FUENTE_COMO_LE_FUE,
@@ -22,7 +23,10 @@ import {
 } from '../../../logica/estrategia/como-le-fue';
 import type { FilaDesempeno } from '../../../logica/estrategia/desempeno';
 import type { FondoAbierto } from '../../../logica/estrategia/detalle-fondo';
+import { PERIODO_DIAGNOSTICO } from '../../../logica/estrategia/datos';
+import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
+import { Cargando } from '../../../piezas/cargando/cargando';
 import { ChipPeriodo } from '../../../piezas/chip-periodo/chip-periodo';
 import { DetalleFondo } from '../../../piezas/detalle-fondo/detalle-fondo';
 import { Fuente } from '../../../piezas/fuente/fuente';
@@ -37,13 +41,14 @@ import { Minigrafica } from '../minigrafica/minigrafica';
  */
 @Component({
   selector: 'nc-es-como-le-fue',
-  imports: [Seccion, Fuente, SinDato, ChipPeriodo, DetalleFondo, Minigrafica, Icono],
+  imports: [Cargando, Seccion, Fuente, SinDato, ChipPeriodo, DetalleFondo, Minigrafica, Icono],
   templateUrl: './como-le-fue.html',
   styleUrl: './como-le-fue.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComoLeFue {
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
   /** Los contratos marcados en la parte Cliente */
   readonly contratos = input.required<readonly string[]>();
@@ -57,6 +62,7 @@ export class ComoLeFue {
   protected readonly sinFilas = SIN_FILAS_COMO_LE_FUE;
   protected readonly fuente = FUENTE_COMO_LE_FUE;
   protected readonly prefijoFuente = PREFIJO_FUENTE_COMO_LE_FUE;
+  protected readonly consultandoTexto = CONSULTANDO_COMO_LE_FUE;
   /** El Monitor del cliente (con la base de la app: el DesignLab se publica en una subcarpeta) */
   protected readonly hrefMonitor = inject(LocationStrategy).prepareExternalUrl(
     `/${RUTAS.ficha}/${RUTAS.monitor}`,
@@ -69,6 +75,16 @@ export class ComoLeFue {
   protected readonly d = computed(() =>
     this.datos.desempeno([...this.contratos()], this.periodo()),
   );
+  /**
+   * Con las demoras del prototipo, mientras llegan los puntos de otro periodo (los de 12 meses llegaron con la parte)
+   */
+  protected readonly consultando = computed(() => {
+    const p = this.periodo();
+    return (
+      p !== PERIODO_DIAGNOSTICO &&
+      this.casos.consultando('desempeno', `${p}:${[...this.contratos()].sort().join(',')}`)
+    );
+  });
   private readonly total = computed(() => totalComoLeFue(this.d().filas));
   protected readonly titulo = computed(() => tituloComoLeFue(this.periodo()));
   protected readonly ventana = computed(() => ventanaComoLeFue(this.periodo(), this.d()));

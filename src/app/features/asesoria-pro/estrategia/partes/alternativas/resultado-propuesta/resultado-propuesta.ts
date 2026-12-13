@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Cargando } from '../../../piezas/cargando/cargando';
 import { Fuente } from '../../../piezas/fuente/fuente';
 import { DatosAlternativas } from '../../../logica/estrategia/alternativas';
 import { VentanaHistorico } from '../../../logica/estrategia/historico';
+import { idsHistoricos } from '../../../logica/estrategia/historicos';
 import { Pesos } from '../../../logica/estrategia/propuesta';
 import {
   BLOQUE_COMPOSICION,
   BLOQUE_MOVIMIENTOS,
   BLOQUE_RIESGO,
+  CALCULANDO_RIESGO,
   FUENTE_RESULTADO,
   lineasResultado,
   PREFIJO_FUENTE_RESULTADO,
@@ -15,6 +18,7 @@ import {
   vistaResultado,
   type LineaResultado,
 } from '../../../logica/estrategia/resultado-propuesta';
+import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
 import { AlertaPerfil, AvisoSimulacion } from '../comparacion/avisos';
 import { Bloque } from '../comparacion/bloque';
@@ -42,6 +46,7 @@ const mismasLineas = (a: readonly LineaResultado[], b: readonly LineaResultado[]
     AlertaPerfil,
     AvisoSimulacion,
     Bloque,
+    Cargando,
     ComposicionComparada,
     Fuente,
     GraficaHistorica,
@@ -96,7 +101,9 @@ export class ResultadoPropuesta {
   readonly cambiarVentana = output<VentanaHistorico>();
 
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
+  protected readonly calculandoRiesgo = CALCULANDO_RIESGO;
   protected readonly bloqueComposicion = BLOQUE_COMPOSICION;
   protected readonly bloqueMovimientos = BLOQUE_MOVIMIENTOS;
   protected readonly bloqueRiesgo = BLOQUE_RIESGO;
@@ -109,6 +116,10 @@ export class ResultadoPropuesta {
     { equal: mismasLineas },
   );
   protected readonly h = computed(() => this.datos.historicos(this.lineas(), this.ventana()));
+  /** Con las demoras del prototipo: cada ventana y cada distribución piden el valor de unidad de sus portafolios */
+  protected readonly consultando = computed(() =>
+    this.casos.consultando('fondos', `${this.ventana()}:${idsHistoricos(this.lineas()).join(',')}`),
+  );
   protected readonly vista = computed(() =>
     vistaResultado({
       d: this.d(),

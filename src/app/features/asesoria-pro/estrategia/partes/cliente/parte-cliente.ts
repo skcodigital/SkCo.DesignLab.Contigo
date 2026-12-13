@@ -14,15 +14,18 @@ import {
 } from '../../logica/estrategia/objetivo-revision';
 import {
   alternarConfirmado,
+  CONSULTANDO_RECOMENDACIONES,
   filasContratos,
   MAX_NOTA_CLIENTE,
   saldoMarcado,
   TEXTOS_PARTE_CLIENTE,
 } from '../../logica/estrategia/parte-cliente';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import { Fuente } from '../../piezas/fuente/fuente';
 import { Seccion } from '../../piezas/seccion/seccion';
 import { SinDato } from '../../piezas/sin-dato/sin-dato';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ObjetivoRevision as ObjetivoRevisionComp } from './objetivo-revision/objetivo-revision';
@@ -45,6 +48,7 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
   selector: 'nc-parte-cliente',
   imports: [
     Aviso,
+    Cargando,
     Fuente,
     ObjetivoRevisionComp,
     Seccion,
@@ -59,8 +63,10 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
 export class ParteCliente {
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
   protected readonly textos = TEXTOS_PARTE_CLIENTE;
+  protected readonly consultandoRecomendaciones = CONSULTANDO_RECOMENDACIONES;
   protected readonly confirmaciones = CONFIRMACIONES;
   protected readonly maxNota = MAX_NOTA_CLIENTE;
   protected readonly hoy = this.datos.hoy;
@@ -70,7 +76,12 @@ export class ParteCliente {
   protected readonly valor = this.store.cliente;
 
   private readonly pos = computed(() => this.datos.posiciones());
-  protected readonly perfil = computed(() => this.datos.perfil());
+  /** Con las demoras del prototipo: los contratos y el perfil se consultan a la vez y llegan cada uno a su tiempo */
+  protected readonly consultandoContratos = computed(() => this.casos.consultando('contratos'));
+  protected readonly consultandoPerfil = computed(() => this.casos.consultando('perfil'));
+  protected readonly perfil = computed(() =>
+    this.consultandoPerfil() ? null : this.datos.perfil(),
+  );
   private readonly seleccion = computed(() =>
     this.datos.seleccion(this.valor().contratos, this.store.mision()?.contratos ?? []),
   );

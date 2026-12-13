@@ -4,7 +4,9 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   signal,
+  untracked,
 } from '@angular/core';
 import { GUION_SAMI, RespuestaRapidaSami, TEXTOS_SAMI } from '../../constants/sami';
 import { TEXTOS_ESTRATEGIA } from '../../constants/textos';
@@ -55,8 +57,14 @@ export class SamiJourney {
   private readonly deSami = computed(() => this.mensajes().filter((m) => m.rol === 'sami'));
   private readonly ultimo = computed(() => this.deSami().at(-1) ?? null);
   private readonly ultimoId = computed(() => this.ultimo()?.id ?? 0);
-  /** Último mensaje de SAMI que el asesor tuvo a la vista: lo que ya estaba al abrir no cuenta como nuevo */
-  private readonly visto = signal(this.ultimoId());
+  /**
+   * Último mensaje de SAMI que el asesor tuvo a la vista: lo que ya estaba al abrir no cuenta como nuevo. Si la
+   * conversación cambia con el journey abierto (otro caso del prototipo, empezar de nuevo), su hilo es todo nuevo.
+   */
+  private readonly visto = linkedSignal<string | null, number>({
+    source: () => this.store.mision()?.id ?? null,
+    computation: (_, antes) => (antes ? 0 : untracked(() => this.ultimoId())),
+  });
   /** El mensaje que se asoma junto al riel */
   protected readonly asomoId = signal<number | null>(null);
 

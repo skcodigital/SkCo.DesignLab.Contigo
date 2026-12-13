@@ -14,7 +14,9 @@
     }
   </div>
 </div>
-@if (aviso(); as a) {
+@if (consultando()) {
+  <nc-es-cargando [texto]="consultandoTexto" />
+} @else if (aviso(); as a) {
   @if (a.titulo; as t) {
     <nc-es-aviso class="gh-aviso" [titulo]="t" [texto]="a.texto" />
   } @else {

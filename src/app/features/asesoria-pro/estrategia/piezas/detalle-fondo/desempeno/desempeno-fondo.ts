@@ -28,6 +28,7 @@ import {
   tablaDetalle,
   textoSinSerie,
 } from '../../../logica/estrategia/detalle-fondo';
+import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
 import { ChipPeriodo } from '../../chip-periodo/chip-periodo';
 import { Fuente } from '../../fuente/fuente';
@@ -48,6 +49,7 @@ import { opcionesValorUnidad } from './grafica-valor-unidad';
 })
 export class DesempenoFondo {
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
   readonly f = input.required<FondoAbierto>();
 
@@ -81,6 +83,12 @@ export class DesempenoFondo {
       metricas: { estado: 'ok', datos: this.datos.metricas(periodo, activosDetalle(id)) },
     });
   });
+
+  /** Con las demoras del prototipo, mientras llega el valor de unidad del portafolio: sus cifras dicen «…» */
+  protected readonly consultando = computed(() => this.casos.consultando('fondos', this.f().id));
+  protected readonly kpis = computed(() =>
+    this.consultando() ? this.d().kpis.map((k) => ({ ...k, v: '…', mal: false })) : this.d().kpis,
+  );
 
   protected readonly delCliente = computed(() => {
     const p = this.f().delCliente;

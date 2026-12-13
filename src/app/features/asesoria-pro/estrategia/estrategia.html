@@ -47,4 +47,8 @@
       </div>
     </div>
   </div>
+  <!-- Control del prototipo (no es parte del diseño): no tapa el chat de SAMI a pantalla completa -->
+  @if (ui.escritorio() || !ui.chatAbierto()) {
+    <nc-prototipo-estrategia />
+  }
 </div>

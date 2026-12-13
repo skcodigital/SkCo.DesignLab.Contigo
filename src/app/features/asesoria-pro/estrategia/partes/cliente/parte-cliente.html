@@ -1,5 +1,7 @@
 <nc-es-seccion [titulo]="textos.contratosTitulo" [ayuda]="textos.contratosAyuda">
-  @if (errorContratos(); as error) {
+  @if (consultandoContratos()) {
+    <nc-es-cargando [texto]="textos.consultandoContratos" />
+  } @else if (errorContratos(); as error) {
     <nc-es-aviso [titulo]="textos.errorContratos" [texto]="error" />
   } @else if (!filas().length) {
     <nc-es-sin-dato [texto]="textos.sinContratos" />
@@ -17,7 +19,11 @@
   }
 </nc-es-seccion>
 
-<nc-es-ultima-recomendacion [perfil]="perfil()" />
+@if (consultandoPerfil()) {
+  <nc-es-cargando [texto]="consultandoRecomendaciones" />
+} @else {
+  <nc-es-ultima-recomendacion [perfil]="perfil()" />
+}
 
 <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
   <nc-es-objetivo-revision

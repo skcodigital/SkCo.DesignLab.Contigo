@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import {
   AYUDA_MERCADO_PORTAFOLIO,
   avisoPortafolio,
+  CONSULTANDO_PORTAFOLIOS,
   contratosInvertidos,
   TITULO_MERCADO_PORTAFOLIO,
   todosLosPortafolios,
 } from '../../logica/estrategia/parte-portafolio';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import { Seccion } from '../../piezas/seccion/seccion';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ComoLeFue } from './como-le-fue/como-le-fue';
@@ -22,9 +25,19 @@ import { MercadoRelacionado } from './mercado/mercado-relacionado';
  */
 @Component({
   selector: 'nc-parte-portafolio',
-  imports: [Aviso, Seccion, EnQueEstaInvertido, Concentraciones, ComoLeFue, MercadoRelacionado],
+  imports: [
+    Aviso,
+    Cargando,
+    Seccion,
+    EnQueEstaInvertido,
+    Concentraciones,
+    ComoLeFue,
+    MercadoRelacionado,
+  ],
   template: `
-    @if (aviso(); as a) {
+    @if (consultando()) {
+      <nc-es-cargando [texto]="consultandoTexto" />
+    } @else if (aviso(); as a) {
       <nc-es-aviso [titulo]="a.titulo" [texto]="a.texto" />
     } @else {
       <nc-es-en-que-esta-invertido
@@ -52,7 +65,13 @@ import { MercadoRelacionado } from './mercado/mercado-relacionado';
 export class PartePortafolio {
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
+  protected readonly consultandoTexto = CONSULTANDO_PORTAFOLIOS;
+  /** Con las demoras del prototipo: la lista de contratos y, después, los puntos de cada uno */
+  protected readonly consultando = computed(
+    () => this.casos.consultando('contratos') || this.casos.consultando('posiciones'),
+  );
   protected readonly tituloMercado = TITULO_MERCADO_PORTAFOLIO;
   protected readonly ayudaMercado = AYUDA_MERCADO_PORTAFOLIO;
 

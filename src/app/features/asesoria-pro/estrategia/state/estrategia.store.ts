@@ -4,6 +4,7 @@ import { HOY } from '../../data/conversaciones.mock';
 import {
   DECISIONES,
   DIAS_OBSERVACION,
+  MOTIVOS_MISION,
   MotivoMision,
   ParteId,
   PARTES_ESTRATEGIA,
@@ -348,6 +349,17 @@ export class EstrategiaStore {
   reiniciar(): void {
     this._viendo.set(0);
     this.guardarLista([]);
+  }
+
+  /**
+   * «Empezar de nuevo» del panel «Prototipo» (y cambiar de caso): borra las conversaciones del laboratorio y deja otra
+   * con el mismo motivo abierta en Cliente, ya vista (SAMI publica lo suyo).
+   */
+  empezarDeNuevo(): void {
+    const motivo = this.st().mision?.motivo ?? MOTIVOS_MISION[0].id;
+    this.reiniciar();
+    this.crearMision(motivo);
+    this.visitarActual();
   }
 
   /** La primera vez que se abre una parte, SAMI publica lo que tiene para ella */

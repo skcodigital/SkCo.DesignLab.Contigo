@@ -6,6 +6,7 @@ import type { ValorDecision } from '../../interfaces/valores';
 import {
   ABRE_RECOMENDACION,
   alternarPaso,
+  CONSULTANDO_RECOMENDACIONES_DECISION,
   alternarRp,
   AYUDA_DECISION_REGISTRADA,
   AYUDA_QUE_DECIDIO,
@@ -38,9 +39,11 @@ import {
   TITULO_RECOMENDACION,
 } from '../../logica/estrategia/parte-decision';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import { Fuente } from '../../piezas/fuente/fuente';
 import { Seccion } from '../../piezas/seccion/seccion';
 import { SinDato } from '../../piezas/sin-dato/sin-dato';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { RESUMEN_ENVIADO, seccionesCierre, textoCierre } from './resumen-cierre';
@@ -55,7 +58,7 @@ import { RESUMEN_ENVIADO, seccionesCierre, textoCierre } from './resumen-cierre'
  */
 @Component({
   selector: 'nc-parte-decision',
-  imports: [Seccion, Aviso, Fuente, SinDato],
+  imports: [Seccion, Aviso, Cargando, Fuente, SinDato],
   templateUrl: './parte-decision.html',
   styleUrl: './parte-decision.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +66,7 @@ import { RESUMEN_ENVIADO, seccionesCierre, textoCierre } from './resumen-cierre'
 export class ParteDecision {
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
   private readonly avisos = inject(AvisoStore);
 
   protected readonly t = {
@@ -74,6 +78,7 @@ export class ParteDecision {
     pendienteRp: TEXTO_PENDIENTE_RP,
     abreRecomendacion: ABRE_RECOMENDACION,
     sinRecomendaciones: SIN_RECOMENDACIONES,
+    consultandoRecomendaciones: CONSULTANDO_RECOMENDACIONES_DECISION,
     fuenteRecomendaciones: FUENTE_RECOMENDACIONES,
     proximos: TITULO_PROXIMOS_PASOS,
     notas: ETIQUETA_NOTAS_DECISION,
@@ -106,6 +111,9 @@ export class ParteDecision {
   protected readonly pideFecha = computed(() => pideFecha(this.valor()));
   protected readonly listo = computed(() => listoParaRegistrar(this.valor()));
   protected readonly etiquetaFecha = computed(() => etiquetaFechaSeguimiento(this.pideFecha()));
+
+  /** Con las demoras del prototipo, mientras llegan las Recomendaciones Profesionales */
+  protected readonly consultandoRp = computed(() => this.casos.consultando('perfil'));
 
   /** Las Recomendaciones Profesionales del cliente para vincular, o por qué no se ven */
   protected readonly recomendaciones = computed(() => {

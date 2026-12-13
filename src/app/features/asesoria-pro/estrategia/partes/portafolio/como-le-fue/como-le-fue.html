@@ -7,12 +7,16 @@
         <button type="button" role="radio" [class.on]="periodo() === p.id" [attr.aria-checked]="periodo() === p.id" [title]="p.etiqueta" (click)="periodo.set(p.id)">{{ p.corta }}</button>
       }
     </div>
-    @if (ventana(); as v) {
-      <nc-es-chip-periodo [v]="v" />
+    @if (!consultando()) {
+      @if (ventana(); as v) {
+        <nc-es-chip-periodo [v]="v" />
+      }
     }
   </div>
 
-  @if (!filas().length) {
+  @if (consultando()) {
+    <nc-es-cargando [texto]="consultandoTexto" />
+  } @else if (!filas().length) {
     <nc-es-sin-dato [texto]="sinFilas" />
   } @else {
     <div class="es-clf-tabla">
@@ -54,9 +58,11 @@
       </table>
     </div>
   }
-  @if (sinPuntos(); as t) {
-    <p class="es-clf-sinpuntos">{{ t }}</p>
+  @if (!consultando()) {
+    @if (sinPuntos(); as t) {
+      <p class="es-clf-sinpuntos">{{ t }}</p>
+    }
+    <nc-es-fuente [texto]="fuente" [fecha]="d().hasta" [prefijo]="prefijoFuente" />
   }
-  <nc-es-fuente [texto]="fuente" [fecha]="d().hasta" [prefijo]="prefijoFuente" />
   <nc-es-detalle-fondo [abierto]="abierto()" (cerrar)="abierto.set(null)" />
 </nc-es-seccion>

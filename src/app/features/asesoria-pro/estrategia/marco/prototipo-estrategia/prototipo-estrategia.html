@@ -1,0 +1,63 @@
+@if (!abierto()) {
+  <button type="button" class="pr-boton" (click)="cambiarAbierto(true)">
+    <!-- FlaskConical (lucide) -->
+    <svg class="pr-matraz pr-matraz--chico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+      <path d="M8.5 2h7" />
+      <path d="M7 16h10" />
+    </svg>
+    {{ textos.boton }}
+  </button>
+} @else {
+  <aside class="pr-panel" [attr.aria-label]="textos.titulo">
+    <header class="pr-cab">
+      <div>
+        <p class="pr-titulo">
+          <svg class="pr-matraz" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+            <path d="M8.5 2h7" />
+            <path d="M7 16h10" />
+          </svg>
+          {{ textos.titulo }}
+        </p>
+        <p class="pr-sub">{{ textos.subtitulo }}</p>
+      </div>
+      <button type="button" class="pr-recoger" [attr.aria-label]="textos.recoger" (click)="cambiarAbierto(false)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      </button>
+    </header>
+
+    <div class="pr-cuerpo">
+      <p class="pr-rotulo">{{ textos.casos }}</p>
+      <ul class="pr-casos" [attr.aria-label]="textos.ariaCasos">
+        @for (c of lista; track c.id) {
+          @let actual = c.id === casos.caso();
+          <li>
+            <button type="button" class="pr-caso" [class.pr-caso--on]="actual" [attr.aria-pressed]="actual" (click)="elegir(c.id)">
+              <span class="pr-caso-t">{{ c.titulo }}</span>
+              <span class="pr-caso-m">{{ c.muestra }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="pr-nota">{{ textos.notaCasos }}</p>
+    </div>
+
+    <footer class="pr-pie">
+      <div class="pr-demoras">
+        <span id="pr-demoras">{{ textos.demoras }}</span>
+        <button type="button" role="switch" class="pr-switch" aria-labelledby="pr-demoras" [attr.aria-checked]="casos.demoras()" (click)="cambiarDemoras()">
+          <span class="pr-switch-bola"></span>
+        </button>
+      </div>
+      @if (casos.demoras()) {
+        <p class="pr-nota pr-nota--pie">{{ textos.notaDemoras }}</p>
+      }
+      <button type="button" class="pr-empezar" (click)="empezarDeNuevo()">
+        <!-- RotateCcw (lucide) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+        {{ textos.empezar }}
+      </button>
+    </footer>
+  </aside>
+}

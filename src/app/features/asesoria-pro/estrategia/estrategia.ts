@@ -19,6 +19,7 @@ import { deIso, fCorta } from '../utils/formato';
 import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from './constants/textos';
 import { EtapaEstrategia } from './marco/etapa-estrategia/etapa-estrategia';
 import { PanelDetalleEstrategia } from './marco/panel-detalle/panel-detalle';
+import { PrototipoEstrategia } from './marco/prototipo-estrategia/prototipo-estrategia';
 import { ResumenEstrategia } from './marco/resumen-estrategia/resumen-estrategia';
 import { SamiJourney } from './sami/sami-journey/sami-journey';
 import { EstrategiaUiStore } from './state/estrategia-ui.store';
@@ -29,11 +30,19 @@ import { EstrategiaStore } from './state/estrategia.store';
  * «Acompañamiento al retirar»: encabezado «Salir · journey · cliente», título, pasos, tarjeta Resumen y una parte a la
  * vez. Es un espacio de trabajo libre: las cinco partes se abren en cualquier orden y nada avanza solo; una parte vista
  * cuenta como revisada y la Decisión se completa al registrarla. A la izquierda va SAMI (acoplado o recogido en el
- * riel), que publica lo suyo la primera vez que se abre cada parte. Al cerrar emite los segundos que estuvo abierto.
+ * riel), que publica lo suyo la primera vez que se abre cada parte. Abajo a la derecha va el panel «Prototipo» (casos y
+ * demoras; no es parte del diseño). Al cerrar emite los segundos que estuvo abierto.
  */
 @Component({
   selector: 'nc-estrategia',
-  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia, SamiJourney],
+  imports: [
+    Icono,
+    ResumenEstrategia,
+    EtapaEstrategia,
+    PanelDetalleEstrategia,
+    PrototipoEstrategia,
+    SamiJourney,
+  ],
   templateUrl: './estrategia.html',
   styleUrl: './estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

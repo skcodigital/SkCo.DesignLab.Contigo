@@ -1,4 +1,6 @@
-@if (sinMercado(); as t) {
+@if (consultando()) {
+  <nc-es-cargando [texto]="consultandoTexto" />
+} @else if (sinMercado(); as t) {
   <nc-es-sin-dato [texto]="t" />
 } @else if (!completo() && !grupos().length) {
   <p class="es-mr-nada">{{ sinRelacion }}</p>

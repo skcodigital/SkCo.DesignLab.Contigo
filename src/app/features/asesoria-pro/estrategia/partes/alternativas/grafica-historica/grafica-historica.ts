@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Aviso } from '../../../piezas/aviso/aviso';
+import { Cargando } from '../../../piezas/cargando/cargando';
 import { Fuente } from '../../../piezas/fuente/fuente';
 import type { LineaComparada } from '../../../logica/estrategia/comparacion';
 import {
@@ -20,6 +21,7 @@ import {
   ARIA_LINEAS,
   ARIA_VISTA_HISTORICA,
   avisoHistorico,
+  CONSULTANDO_HISTORICO,
   datosHistoricos,
   fmtMesEjeHistorico,
   formatoEjeHistorico,
@@ -54,7 +56,7 @@ interface Activo {
  */
 @Component({
   selector: 'nc-es-grafica-historica',
-  imports: [Aviso, Fuente],
+  imports: [Aviso, Cargando, Fuente],
   templateUrl: './grafica-historica.html',
   styleUrl: './grafica-historica.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,10 +65,13 @@ export class GraficaHistorica {
   readonly lineas = input.required<readonly LineaComparada[]>();
   /** La simulación de las líneas en la ventana elegida */
   readonly h = input.required<DatosHistoricos>();
+  /** Con las demoras del prototipo, mientras llega el valor de unidad de los portafolios */
+  readonly consultando = input(false);
   /** Nombre de cada portafolio (id en mayúsculas), para decir cuál limita el inicio */
   readonly nombres = input.required<(id: string) => string>();
 
   protected readonly vistas = VISTAS_HISTORICA;
+  protected readonly consultandoTexto = CONSULTANDO_HISTORICO;
   protected readonly titulo = TITULO_HISTORICA;
   protected readonly ariaVista = ARIA_VISTA_HISTORICA;
   protected readonly ariaLineas = ARIA_LINEAS;
