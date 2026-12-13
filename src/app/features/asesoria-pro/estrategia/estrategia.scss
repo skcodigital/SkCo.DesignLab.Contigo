@@ -1,0 +1,13 @@
+// Marco del journey de estrategia: el mismo de «Acompañamiento al retirar» (velo, cabecera, pasos, lienzo, avisos). La
+// tarjeta de la parte y sus controles están en `marco/etapa-estrategia`, dentro de `#jm-velo`, para tomar su variante
+// oscura. Las variables de color del laboratorio de Lovable (tema oscuro) quedan en el host para las partes.
+@use '../journey/journey';
+@use 'styles/tema';
+
+:host{@include tema.variables}
+
+// El aviso del journey cerrado con «Calificar experiencia» a la derecha (CierreDelJourney de WN)
+.es-cierre{display:flex;flex-direction:column;gap:8px}
+.es-cierre p{margin:0}
+.es-calificar{align-self:flex-end;padding:0;border:0;background:none;font-family:var(--sk-font-heading);font-size:12px;line-height:18px;font-weight:700;color:var(--sk-color-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.es-calificar:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}

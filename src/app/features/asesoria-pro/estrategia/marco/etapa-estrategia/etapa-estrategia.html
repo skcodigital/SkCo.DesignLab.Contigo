@@ -1,0 +1,24 @@
+<section class="jw-etapa" [attr.aria-label]="parte().nombre">
+  <p class="jw-eb">{{ parte().nombre }}</p>
+  <h3 class="jw-h">{{ parte().pregunta }}</h3>
+  @if (actual() === 'portafolio') {
+    <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>{{ textos.verDetalle }}</button>
+  }
+  @switch (actual()) {
+    @case ('cliente') { <nc-parte-cliente /> }
+    @case ('portafolio') { <nc-parte-portafolio /> }
+    @case ('alternativas') { <nc-parte-alternativas /> }
+    @case ('conversacion') { <nc-parte-conversacion /> }
+    @case ('decision') { <nc-parte-decision /> }
+  }
+  @if (pie(); as p) {
+    <div class="jw-pie" [class.jw-pie--nav]="p.anterior" [class.es-pie--solo-atras]="p.anterior && !p.siguiente">
+      @if (p.anterior; as anterior) {
+        <button type="button" class="jw-btn jw-btn--sec" (click)="ir.emit(anterior)"><svg ncIcono="flecha" class="jw-atras-ico"></svg>{{ textos.atras }}</button>
+      }
+      @if (p.siguiente; as siguiente) {
+        <button type="button" class="jw-btn" (click)="ir.emit(siguiente)">{{ textos.continuar }}<svg ncIcono="flecha"></svg></button>
+      }
+    </div>
+  }
+</section>

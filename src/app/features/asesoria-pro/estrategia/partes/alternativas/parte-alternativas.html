@@ -1,0 +1,100 @@
+@if (aviso(); as a) {
+  <nc-es-aviso [titulo]="a.titulo" [texto]="a.texto" />
+} @else {
+  <div class="pa-ctx">
+    <span>
+      @for (t of contexto(); track $index) {
+        @if (t.resaltado) {
+          <b>{{ t.texto }}</b>
+        } @else {
+          <span>{{ t.texto }}</span>
+        }
+      }
+    </span>
+    @if (objetivo(); as o) {
+      <span class="pa-obj">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+        <span
+          >Objetivo:&nbsp;<b>{{ o.nombre }}</b
+          >{{ o.plazo }}</span
+        >
+      </span>
+    }
+  </div>
+
+  <nc-es-seccion [titulo]="tituloCamino" [ayuda]="ayudaCamino">
+    <div class="pa-caminos" role="radiogroup" aria-label="Camino">
+      @for (c of caminos; track c.id) {
+        <button
+          type="button"
+          role="radio"
+          class="pa-camino"
+          [class.on]="camino() === c.id"
+          [attr.aria-checked]="camino() === c.id"
+          [disabled]="soloLectura()"
+          (click)="elegirCamino(c.id)"
+        >
+          <span class="pa-ico">
+            @if (c.id === 'invested') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                />
+                <path d="M20 2v4" />
+                <path d="M22 4h-4" />
+                <circle cx="4" cy="20" r="2" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 4.1 12 6" />
+                <path d="m5.1 8-2.9-.8" />
+                <path d="m6 12-1.9 2" />
+                <path d="M7.2 2.2 8 5.1" />
+                <path
+                  d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+                />
+              </svg>
+            }
+          </span>
+          <span class="pa-camino-t">{{ c.titulo }}</span>
+          <span class="pa-camino-tx">{{ c.texto }}</span>
+          <span class="pa-camino-b">{{ textoBoton(camino() === c.id) }}</span>
+        </button>
+      }
+    </div>
+  </nc-es-seccion>
+
+  @switch (camino()) {
+    @case ('invested') {
+      <nc-camino-invested
+        [d]="d()"
+        [hoy]="hoy()"
+        [saldos]="saldos()"
+        [saldoAl]="saldoAl()"
+        [mezcla]="valor().mezcla ?? null"
+        [ventana]="ventana()"
+        [soloLectura]="soloLectura()"
+        [nombres]="nombres()"
+        (cambiar)="poner($event)"
+      />
+    }
+    @case ('autogestion') {
+      <nc-camino-autogestion
+        [d]="d()"
+        [hoy]="hoy()"
+        [saldos]="saldos()"
+        [gestion]="valor().gestion ?? null"
+        [parcial]="valor().parcial ?? null"
+        [propuesta]="valor().propuesta ?? {}"
+        [ventana]="ventana()"
+        [soloLectura]="soloLectura()"
+        [nombres]="nombres()"
+        (cambiar)="poner($event)"
+      />
+    }
+  }
+}

@@ -1,0 +1,35 @@
+// «Objetivo de esta revisión» (ObjetivoRevision del laboratorio de Lovable), sobre el tema oscuro del journey
+:host{display:block;font-family:var(--sk-font-body)}
+p{margin:0}
+
+.ob{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.ob-rot{font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.ob-registrados{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+
+// Botones en píldora: objetivos registrados, crear y los tipos
+.ob-registrado,.ob-crear,.ob-tipo,.ob-cancelar,.ob-asociar{font-family:inherit;font-size:12px;line-height:16px;border-radius:9999px;cursor:pointer}
+.ob-registrado:focus-visible,.ob-crear:focus-visible,.ob-tipo:focus-visible,.ob-cancelar:focus-visible,.ob-asociar:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:2px}
+.ob-registrado:disabled,.ob-crear:disabled{opacity:.6;cursor:default}
+.ob-registrado{padding:4px 12px;border:1px solid var(--border);background:none;color:var(--foreground)}
+.ob-registrado:not(:disabled):hover{border-color:color-mix(in srgb,var(--primary) 60%,transparent)}
+.ob-crear{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;padding:6px 12px;border:1px dashed var(--border);background:none;font-weight:500;color:var(--primary)}
+.ob-crear:not(:disabled):hover{border-color:var(--primary)}
+.ob-crear svg{flex:none;width:14px;height:14px}
+
+.ob-form{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--border);border-radius:20px}
+.ob-tipos{display:flex;flex-wrap:wrap;gap:6px}
+.ob-tipo{padding:4px 12px;border:1px solid var(--border);background:none;color:var(--muted-foreground)}
+.ob-tipo:hover{color:var(--foreground)}
+.ob-tipo--activo,.ob-tipo--activo:hover{border-color:var(--primary);background:var(--accent);color:var(--resalte)}
+
+.ob-campos{display:grid;gap:8px}
+@media (min-width:640px){.ob-campos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ob-campo{display:block;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.ob-input{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background,#2b2b2b);font-family:inherit;font-size:14px;line-height:20px;color:var(--foreground);color-scheme:dark}
+.ob-input::placeholder{color:var(--muted-foreground)}
+.ob-input:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:0}
+
+.ob-acciones{display:flex;justify-content:flex-end;gap:8px}
+.ob-cancelar{padding:6px 12px;border:0;background:none;color:var(--muted-foreground)}
+.ob-cancelar:hover{color:var(--foreground)}
+.ob-asociar{padding:6px 16px;border:0;background:var(--primary);font-weight:600;color:var(--primary-foreground)}

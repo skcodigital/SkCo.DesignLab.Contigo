@@ -5,11 +5,35 @@ import { estadoDe } from '../../state/conversaciones.store';
 import { agendada } from '../../utils/agenda';
 import { deIso, fNumerica, horaTxt } from '../../utils/formato';
 
+/** Una fila del historial de otro journey */
+export interface FilaHistorial {
+  id: number;
+  titulo: string;
+  detalle: string;
+  estado: string;
+  tono: 'abierto' | 'seguimiento' | 'completado';
+  /** Cerrada y sin encuesta respondida: ofrece «Calificar experiencia» */
+  calificar?: boolean;
+}
+
 /** Historial de conversaciones de la ficha (clicable: la conversación se abre, en solo lectura si ya se cerró). */
 @Component({
   selector: 'nc-cop-historial',
   template: `
     <div class="cop-hist-lista">
+      @for (o of otras(); track o.id) {
+        <div class="cop-hist">
+          <button type="button" class="cop-hist-abrir" (click)="abrirOtra.emit(o.id)">
+            <div><span class="jy-t">{{ o.titulo }}</span><span class="jy-d">{{ o.detalle }}</span></div>
+            <span class="cop-estado" [class]="'cop-estado cop-estado--' + o.tono">{{ o.estado }}</span>
+          </button>
+          @if (o.calificar) {
+            <div class="cop-hist-pie">
+              <button type="button" class="cop-hist-cal" aria-haspopup="dialog" (click)="calificarOtra.emit(o.id)">Calificar experiencia</button>
+            </div>
+          }
+        </div>
+      }
       @for (f of filas(); track f.id) {
         <div class="cop-hist">
           <button type="button" class="cop-hist-abrir" (click)="abrir.emit(f.id)">
@@ -40,8 +64,12 @@ export class CopHistorial {
   readonly conversaciones = input.required<readonly Conversacion[]>();
   /** Conversaciones con cierre y sin encuesta respondida. */
   readonly sinCalificar = input<ReadonlySet<number>>(new Set());
+  /** Conversaciones de otros journeys (p. ej. los del laboratorio), ya armadas; van primero */
+  readonly otras = input<readonly FilaHistorial[]>([]);
   readonly abrir = output<number>();
+  readonly abrirOtra = output<number>();
   readonly calificar = output<number>();
+  readonly calificarOtra = output<number>();
 
   protected readonly titulo = TEXTOS.tituloJourney;
   protected readonly filas = computed(() =>

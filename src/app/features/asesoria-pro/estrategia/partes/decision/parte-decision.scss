@@ -1,0 +1,62 @@
+// Parte «Decisión»: las clases de Tailwind de ParteDecision (WN) con las variables del tema oscuro del journey.
+
+:host{display:flex;flex-direction:column;gap:16px;color-scheme:dark}
+p{margin:0}
+
+// ¿Qué decidió el cliente?
+.dc-opciones{display:grid;gap:8px}
+@media (min-width:640px){.dc-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dc-op{display:block;padding:8px 12px;border:1px solid var(--input);border-radius:16px;background:transparent;font-family:var(--sk-font-body);font-size:14px;font-weight:400;line-height:20px;text-align:left;color:var(--foreground);cursor:pointer;transition:color .15s cubic-bezier(.4,0,.2,1),background-color .15s cubic-bezier(.4,0,.2,1),border-color .15s cubic-bezier(.4,0,.2,1)}
+.dc-op:hover{border-color:color-mix(in srgb,var(--primary) 60%,transparent)}
+.dc-op--on,.dc-op--on:hover{border-color:var(--primary);background:var(--accent);font-weight:600;color:var(--resalte)}
+.dc-op:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dc-op:disabled{cursor:default}
+.dc-op-sub{display:block;font-size:11px;font-weight:400;line-height:calc(1.25 / .875);color:var(--muted-foreground)}
+
+// Recomendación Profesional
+.dc-pendiente{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;padding:12px;border:1px solid color-mix(in srgb,var(--warning) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--warning) 10%,transparent);font-size:14px;line-height:20px;color:var(--foreground)}
+.dc-pendiente svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--warning)}
+.dc-abre{display:flex;align-items:center;gap:4px;margin-bottom:8px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.dc-abre svg{flex:none;width:12px;height:12px}
+.dc-pendiente svg,.dc-abre svg,.dc-hecha svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dc-rps{margin:0;padding:0;list-style:none;font-size:14px;line-height:20px}
+.dc-rp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.dc-rp:not(:last-child){border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.dc-rp-tx{color:var(--foreground)}
+.dc-rp-motivo{display:block;font-size:11px;line-height:calc(1.25 / .875);color:var(--muted-foreground)}
+.dc-vincular{padding:4px 10px;border:1px solid var(--border);border-radius:9999px;background:transparent;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--muted-foreground);cursor:pointer}
+.dc-vincular:hover{color:var(--foreground)}
+.dc-vincular--on,.dc-vincular--on:hover{border-color:var(--primary);background:var(--accent);color:var(--resalte)}
+.dc-vincular:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dc-sin-rp{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+
+// Próximos pasos y seguimiento
+.dc-pasos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.dc-pasos li{display:flex;align-items:center;min-height:24px}
+.dc-paso{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--foreground)}
+.dc-paso input{flex:none;width:13px;height:13px;margin:0}
+.dc-campos{display:grid;gap:12px;margin-top:12px}
+@media (min-width:640px){.dc-campos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dc-campo{display:block;min-width:0;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.dc-campo input{display:block;width:100%;height:38px;margin-top:4px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background);font-family:var(--sk-font-body);font-size:14px;line-height:20px;color:var(--foreground)}
+
+// El resumen que queda registrado
+.dc-resumen{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.dc-ver{padding:0;border:0;background:none;font-family:var(--sk-font-body);font-size:12px;font-weight:500;line-height:16px;color:var(--primary);cursor:pointer}
+.dc-ver:hover{text-decoration:underline}
+.dc-ver:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dc-pre{align-self:stretch;margin:0;padding:12px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--muted) 30%,transparent);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:12px;line-height:16px;white-space:pre-wrap;color:var(--foreground)}
+
+// Decisión registrada
+.dc-hecha{display:flex;align-items:center;gap:8px;width:fit-content;padding-bottom:4px;font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
+.dc-hecha svg{flex:none;width:16px;height:16px;color:var(--primary)}
+.dc-rp-hecha{margin-top:8px;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.dc-seg{margin-top:4px;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.dc-enviar{display:block;margin-top:12px;padding:6px 12px;border:1px solid var(--border);border-radius:9999px;background:transparent;font-family:var(--sk-font-body);font-size:12px;font-weight:500;line-height:16px;color:var(--foreground);cursor:pointer}
+.dc-enviar:hover{border-color:color-mix(in srgb,var(--primary) 60%,transparent)}
+.dc-enviar:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+// «Registrar la decisión»: rounded-full bg-primary px-4 py-2 text-sm font-semibold (WN), a la izquierda
+.dc-registrar{align-self:flex-start;padding:8px 16px;border:0;border-radius:9999px;background:var(--primary);font-family:inherit;font-size:14px;font-weight:600;line-height:20px;color:var(--primary-foreground);cursor:pointer}
+.dc-registrar:disabled{opacity:.5;cursor:not-allowed}
+.dc-registrar:focus-visible{outline:2px solid var(--ring);outline-offset:2px}

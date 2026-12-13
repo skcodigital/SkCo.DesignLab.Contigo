@@ -1,0 +1,75 @@
+<nc-es-seccion [titulo]="titulo" [ayuda]="ayuda">
+  <nc-es-etiqueta extra tono="marca">{{ etiquetaInvestEd }}</nc-es-etiqueta>
+  <p class="ci-ref">{{ texto() }}</p>
+  <ul class="ci-mezclas" role="radiogroup" aria-label="Mezcla Invested">
+    @for (x of opciones(); track x.id) {
+      <li>
+        <button
+          type="button"
+          role="radio"
+          class="ci-mezcla"
+          [class.on]="elegida() === x.id"
+          [attr.aria-checked]="elegida() === x.id"
+          [disabled]="soloLectura()"
+          (click)="elegir(x.id, x.nombre)"
+        >
+          <span class="ci-mezcla-cab">
+            <span class="ci-mezcla-n">{{ x.nombre }}</span>
+            @if (x.rp) {
+              <nc-es-etiqueta tono="marca">{{ suUltimaRp }}</nc-es-etiqueta>
+            }
+          </span>
+          @if (x.clase; as clase) {
+            <span class="ci-mezcla-barra">
+              <nc-es-barra-reparto [reparto]="clase" dimension="clase" [etiqueta]="x.etiqueta" />
+            </span>
+          } @else {
+            <span class="ci-mezcla-sin">{{ sinPesos }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (m(); as m) {
+    <div class="ci-elegida">
+      @if (m.pesos.estado === 'ok') {
+        <details class="ci-det">
+          <summary>{{ verPortafolios() }}</summary>
+          <ul>
+            @for (p of portafolios(); track $index) {
+              <li>
+                <span class="ci-det-n">{{ p.nombre }}</span>
+                <span class="ci-det-v">{{ fmtP0(p.pct) }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      } @else {
+        <nc-es-sin-dato [texto]="textoSinPesos()" />
+      }
+      @if (sinId(); as s) {
+        <p class="ci-sin-id">{{ s }}</p>
+      }
+      @if (conPesos()) {
+        <nc-resultado-propuesta
+          [d]="d()"
+          [hoy]="hoy()"
+          [saldos]="saldos()"
+          [saldoAl]="saldoAl()"
+          [propuesta]="pesos()"
+          [titulo]="m.nombre"
+          [ventana]="ventana()"
+          [nombres]="nombres()"
+          [alertaPerfil]="false"
+          (cambiarVentana)="cambiar.emit({ ventana: $event })"
+        />
+      }
+      <nc-es-fuente
+        [texto]="fuente"
+        [fecha]="d().datos?.pesosAl ?? null"
+        [prefijo]="prefijoFuente"
+      />
+    </div>
+  }
+</nc-es-seccion>

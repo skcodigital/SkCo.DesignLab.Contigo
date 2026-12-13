@@ -118,9 +118,9 @@
 .cop-vacio--mis{margin:0 0 32px}
 .panel-cop .mis-estado{margin:-4px 0 0;font-size:12px;color:var(--sk-color-lime)}
 // Con «En curso · n de m etapas» la tarjeta suma una fila: el pie y Descartar bajan una
-.mis--curso:only-child>.mis-estado{grid-column:1;justify-self:start}
-.mis--curso:only-child>.mis-btn{grid-row:1/4}
-.mis--curso:only-child>.mis-conv,.mis--curso:only-child>.mis-desc{grid-row:4}
+.cop-mis>.mis--curso>.mis-estado{grid-column:1;justify-self:start}
+.cop-mis>.mis--curso>.mis-btn{grid-row:1/4}
+.cop-mis>.mis--curso>.mis-conv,.cop-mis>.mis--curso>.mis-desc{grid-row:4}
 
 // ===== Ventana de carga en «modo misión»: velo grafito, no blanco =====
 .cop-intro{background:radial-gradient(90% 60% at 85% 0%,rgba(56,56,56,.9) 0%,rgba(56,56,56,0) 60%),rgba(43,43,43,.96);color:var(--sk-color-mission-text)}

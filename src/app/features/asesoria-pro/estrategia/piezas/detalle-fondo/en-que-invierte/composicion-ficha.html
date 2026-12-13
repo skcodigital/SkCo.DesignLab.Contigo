@@ -1,0 +1,45 @@
+@for (s of secciones(); track s.id) {
+  <nc-es-seccion [class.ancha]="s.id === 'clases'" [titulo]="s.titulo" [ayuda]="s.ayuda">
+    @if (s.perfil; as p) {
+      <span extra class="cf-perfil" [attr.title]="p.titulo">{{ p.texto }}</span>
+    }
+    <nc-es-barra-composicion [segmentos]="s.segmentos" [etiqueta]="s.etiquetaBarra" />
+    @if (s.lista; as l) {
+      <div class="cf-plegable">
+        <button type="button" [attr.aria-expanded]="abiertas().has(s.id)" (click)="alternar(s.id)">
+          <!-- ChevronDown (lucide) -->
+          <svg viewBox="0 0 24 24" [class.abierto]="abiertas().has(s.id)" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+          {{ l.etiqueta }}
+        </button>
+        @if (abiertas().has(s.id)) {
+          <nc-es-lista-ficha class="cf-lista" [filas]="l.filas" [color]="l.color" />
+        }
+      </div>
+    }
+  </nc-es-seccion>
+}
+
+@if (indicadores(); as i) {
+  <nc-es-seccion [titulo]="porIndicador.titulo" [ayuda]="porIndicador.ayuda">
+    <nc-es-lista-ficha [filas]="i" />
+  </nc-es-seccion>
+}
+
+@if (indice(); as r) {
+  <nc-es-seccion class="ancha" [titulo]="r.titulo" [ayuda]="r.ayuda">
+    @if (r.tipo === 'texto') {
+      <p class="cf-indice-tx">{{ r.texto }}</p>
+    } @else {
+      <ul class="cf-indice">
+        @for (c of r.componentes; track c.nombre) {
+          <li>
+            <span class="cf-indice-n" [attr.title]="c.nombre">{{ c.nombre }}</span>
+            <span class="cf-pct" [class.neg]="c.pct < 0">{{ pct(c) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </nc-es-seccion>
+}

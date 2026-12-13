@@ -1,0 +1,125 @@
+@if (filas().length) {
+  <ul class="cd-lista">
+    @for (f of filas(); track f.id) {
+      <li>
+        <div class="cd-fila">
+          <span class="cd-info">
+            <span class="cd-nombre">
+              <nc-es-boton-detalle
+                [nombre]="f.nombre"
+                (abrir)="verDetalle.emit({ id: f.id, nombre: f.nombre })"
+              />
+              @if (f.hoy; as h) {
+                <nc-es-etiqueta class="cd-hoy">{{ h }}</nc-es-etiqueta>
+              }
+            </span>
+            <span class="cd-comp">{{ f.composicion }}</span>
+          </span>
+          <span class="cd-pct">
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              [value]="f.valor"
+              [disabled]="soloLectura()"
+              [attr.aria-label]="f.aria"
+              (input)="poner(f.id, $event)"
+            />
+            <span class="cd-signo">%</span>
+            @if (!soloLectura()) {
+              <button
+                type="button"
+                class="cd-quitar"
+                [attr.aria-label]="f.quitar"
+                (click)="quitar(f.id)"
+              >
+                <!-- X (lucide) -->
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+            }
+          </span>
+        </div>
+        <input
+          type="range"
+          class="cd-rango"
+          min="0"
+          max="100"
+          step="1"
+          [value]="f.valor"
+          [disabled]="soloLectura()"
+          [attr.aria-label]="f.aria"
+          (input)="poner(f.id, $event)"
+        />
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="cd-vacio">{{ t.vacio }}</p>
+}
+
+<div class="cd-pie">
+  <span class="cd-suma" [class.completa]="suma().completa">{{ suma().texto }}</span>
+  @if (!soloLectura() && filas().length > 1) {
+    <span class="cd-acciones">
+      <button type="button" class="cd-boton" (click)="repartir()">{{ t.partesIguales }}</button>
+      <button
+        type="button"
+        class="cd-boton cd-calibrar"
+        [class.on]="calibrando()"
+        [attr.aria-expanded]="calibrando()"
+        [disabled]="!validos()"
+        [attr.title]="tituloCalibrar()"
+        (click)="calibrar.emit()"
+      >
+        <!-- SlidersHorizontal (lucide) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />
+        </svg>
+        {{ t.calibrar }}
+      </button>
+    </span>
+  }
+</div>
+
+@if (!soloLectura()) {
+  <div class="cd-agregar">
+    <div class="cd-buscar">
+      <label class="cd-campo">
+        <!-- Search (lucide) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m21 21-4.34-4.34" />
+          <circle cx="11" cy="11" r="8" />
+        </svg>
+        <input
+          [value]="texto()"
+          [placeholder]="t.buscar"
+          [attr.aria-label]="t.ariaBuscar"
+          (input)="buscar($event)"
+        />
+      </label>
+      <label class="cd-ficha">
+        <input type="checkbox" [checked]="soloConFicha()" (change)="filtrar($event)" />
+        {{ t.soloConFicha }}
+      </label>
+    </div>
+    <ul class="cd-candidatos">
+      @for (f of candidatos(); track f.id) {
+        <li>
+          <span class="cd-info">
+            <nc-es-boton-detalle
+              [nombre]="f.nombre"
+              (abrir)="verDetalle.emit({ id: f.id, nombre: f.nombre })"
+            />
+            <span class="cd-comp">{{ f.detalle }}</span>
+          </span>
+          <button type="button" class="cd-mas" (click)="agregar(f.id, f.nombre)">
+            {{ t.agregar }}
+          </button>
+        </li>
+      } @empty {
+        <li class="cd-sin">{{ t.sinCandidatos }}</li>
+      }
+    </ul>
+  </div>
+}

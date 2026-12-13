@@ -1,0 +1,51 @@
+<div class="es-dona">
+  <svg class="es-dona-svg" [attr.viewBox]="viewBox" [attr.width]="lado" [attr.height]="lado" aria-hidden="true">
+    <defs>
+      <pattern [attr.id]="patron" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="var(--muted)" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted-foreground)" stroke-width="2" stroke-opacity="0.6" />
+      </pattern>
+      @for (p of conRayas(); track p.id) {
+        <pattern [attr.id]="patron + '-' + p.id" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+          <rect width="3" height="6" [attr.fill]="p.rayas[0]" />
+          <rect x="3" width="3" height="6" [attr.fill]="p.rayas[1]" />
+        </pattern>
+      }
+    </defs>
+    <g>
+      @for (t of tajadas(); track t.parte.id) {
+        <path
+          class="es-dona-t"
+          [attr.d]="t.d"
+          [attr.fill]="t.relleno"
+          [attr.fill-opacity]="opacidad(t.parte.id)"
+          (mouseenter)="activar.emit(t.parte.id)"
+          (mouseleave)="activar.emit(null)"
+        />
+      }
+    </g>
+  </svg>
+  <div class="es-dona-c" aria-live="polite">
+    @if (enParte(); as x) {
+      <span class="es-dona-pct">{{ x.pct }}</span>
+      <span class="es-dona-nom">{{ x.nombre }}</span>
+      @if (x.valor !== null) {
+        <span class="es-dona-val">{{ x.valor }}</span>
+      }
+    } @else if (enTotal(); as x) {
+      @if (x.valor !== null) {
+        <span class="es-dona-total">{{ x.valor }}</span>
+      }
+      @if (x.familias; as familias) {
+        <!-- Todas las clases agrupadas y lo que no se reparte: suman 100 %, como la torta -->
+        <ul class="es-dona-fam">
+          @for (f of familias; track f.id) {
+            <li><b>{{ f.pct }}</b> {{ f.nombre }}</li>
+          }
+        </ul>
+      } @else {
+        <span class="es-dona-en">{{ x.portafolios }}</span>
+      }
+    }
+  </div>
+</div>

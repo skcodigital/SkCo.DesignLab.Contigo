@@ -1,0 +1,126 @@
+<div class="tc-cab">
+  <div class="tc-tit">
+    <h3>{{ textos.titulo }}</h3>
+    <nc-es-chip-periodo [v]="ventana()" />
+  </div>
+  <div role="radiogroup" aria-label="Dato de la tabla" class="tc-metricas">
+    @for (m of metricas; track m.id) {
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="metrica() === m.id"
+        [class.on]="metrica() === m.id"
+        (click)="metrica.set(m.id)"
+      >
+        {{ m.etiqueta }}
+      </button>
+    }
+  </div>
+</div>
+<p class="tc-ayuda">{{ ayuda() }}</p>
+
+@if (metrica() === 'anios') {
+  @if (!anios().length) {
+    <p class="tc-sin-anios">{{ textos.sinAnios }}</p>
+  } @else {
+    <div class="tc-marco">
+      <table>
+        <thead>
+          <tr>
+            <th class="tc-fijo">{{ titulo() }}</th>
+            @for (a of anios(); track a) {
+              <th class="tc-col">{{ a }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (x of filasAnios(); track x.f.id; let n = $index) {
+            @if (n === primera()) {
+              <tr class="tc-comparado">
+                <td [attr.colspan]="anios().length + 1">{{ textos.comparado }}</td>
+              </tr>
+            }
+            <tr [class.tc-comp]="x.f.comparacion">
+              <td class="tc-fijo tc-nombre">
+                <span class="tc-n">
+                  <span class="tc-punto" [style.background]="x.f.color"></span>
+                  <span class="tc-nt" [attr.title]="x.f.nombre">{{ x.f.nombre }}</span>
+                </span>
+              </td>
+              @for (c of x.celdas; track c.anio) {
+                @if (c.tipo === 'vacia') {
+                  <td class="tc-vacia" [attr.title]="c.titulo">—</td>
+                } @else {
+                  <td class="tc-celda" [attr.title]="c.titulo">
+                    <span [class]="'tc-v ' + c.tono">{{ c.texto }}</span>
+                    @if (c.marca; as marca) {
+                      <span class="tc-det">{{ marca }}</span>
+                    }
+                  </td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="tc-nota">{{ textos.notaAnios }}</p>
+  }
+} @else {
+  <div class="tc-marco">
+    <table>
+      <thead>
+        <tr>
+          <th class="tc-fijo">{{ titulo() }}</th>
+          @for (v of ventanas(); track v.id) {
+            <th class="tc-col" [attr.title]="v.largo">
+              <span class="tc-corto">{{ v.corto }}</span><span class="tc-largo">{{ v.largo }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (x of filasVentanas(); track x.f.id; let n = $index) {
+          @if (n === primera()) {
+            <tr class="tc-comparado">
+              <td [attr.colspan]="ventanas().length + 1">{{ textos.comparado }}</td>
+            </tr>
+          }
+          <tr [class.tc-comp]="x.f.comparacion">
+            <td class="tc-fijo tc-nombre">
+              <span class="tc-n">
+                <span class="tc-punto" [style.background]="x.f.color"></span>
+                <span class="tc-nt" [attr.title]="x.f.nombre">{{ x.f.nombre }}</span>
+              </span>
+            </td>
+            @for (k of x.celdas; track k.id) {
+              @if (k.c.tipo === 'vacia') {
+                <td class="tc-vacia" [attr.title]="k.c.titulo">—</td>
+              } @else if (k.c.tipo === 'alza') {
+                <td class="tc-celda tc-alza" [attr.title]="k.c.titulo">
+                  <span class="tc-v neutro">{{ k.c.texto }}</span>
+                  <span class="tc-barra" aria-hidden="true">
+                    <span [class]="k.c.tonoBarra" [style.width.%]="k.c.ancho"></span>
+                  </span>
+                  <span class="tc-det">{{ k.c.detalle }}</span>
+                </td>
+              } @else if (k.c.tipo === 'caida') {
+                <td class="tc-celda" [attr.title]="k.c.titulo">
+                  <span [class]="'tc-v ' + k.c.tono">{{ k.c.texto }}</span>
+                  @if (k.c.detalle; as d) {
+                    <span class="tc-det">{{ d }}</span>
+                  }
+                </td>
+              } @else {
+                <td [class]="'tc-cifra ' + k.c.tono" [attr.title]="k.c.titulo">{{ k.c.texto }}</td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (notas(); as n) {
+    <p class="tc-nota">{{ n }}</p>
+  }
+}

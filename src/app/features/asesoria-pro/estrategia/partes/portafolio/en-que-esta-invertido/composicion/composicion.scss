@@ -1,0 +1,44 @@
+:host{display:block;min-width:0}
+.es-cmp{display:flex;flex-direction:column;gap:20px;min-width:0}
+
+// La torta y la lista de partes: una columna en el celular, lado a lado desde 768 px
+.es-cmp-g{display:grid;align-items:center;gap:24px}
+@media (min-width:768px){.es-cmp-g{grid-template-columns:minmax(0,260px) minmax(0,1fr)}}
+
+.es-cmp-l{min-width:0;margin:0;padding:0;list-style:none}
+.es-cmp-l > li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:6px 0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;transition:opacity 150ms cubic-bezier(.4,0,.2,1)}
+.es-cmp-l > li + li{border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.es-cmp-l > li.apagada{opacity:.4}
+.es-cmp-pt{width:12px;height:12px;border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:9999px}
+.es-cmp-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-foreground)}
+.es-cmp-pct{text-align:right;font-weight:600;color:var(--foreground)}
+.es-cmp-val{display:none;text-align:right;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+// «Otros portafolios»: lo que reúne, debajo
+.es-cmp-inc{grid-column:1/-1;margin:4px 0 0;padding:0 0 0 24px;list-style:none;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-cmp-inc li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.es-cmp-inc li + li{margin-top:2px}
+.es-cmp-n{text-align:right}
+.es-cmp-sm{display:none}
+@media (min-width:640px){
+  .es-cmp-l > li{grid-template-columns:auto minmax(0,1fr) auto auto}
+  .es-cmp-val,.es-cmp-sm{display:block}
+  .es-cmp-inc li{grid-template-columns:minmax(0,1fr) auto auto}
+}
+
+// Por contrato: una barra por contrato con saldo
+.es-cmp-pc{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid var(--border)}
+.es-cmp-pc-t{margin:0;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground)}
+.es-cmp-ct{min-width:0}
+.es-cmp-ct-h{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;line-height:16px}
+.es-cmp-ct-n{display:inline-flex;min-width:0;align-items:center;gap:6px;color:var(--foreground)}
+.es-cmp-ct-pt{flex:none;width:8px;height:8px;border-radius:9999px}
+.es-cmp-trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-cmp-ct-v{flex:none;font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.es-cmp-barra{display:flex;gap:2px;height:12px;margin-top:6px;overflow:hidden;border-radius:9999px}
+.es-cmp-barra span{min-width:3px;transition:opacity 150ms cubic-bezier(.4,0,.2,1)}
+.es-cmp-barra span:first-child{border-top-left-radius:9999px;border-bottom-left-radius:9999px}
+.es-cmp-barra span:last-child{border-top-right-radius:9999px;border-bottom-right-radius:9999px}
+.es-cmp-barra span.apagada{opacity:.3}
+
+.es-cmp-nota{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-cmp-nota p{margin:0}

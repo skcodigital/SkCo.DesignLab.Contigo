@@ -1,0 +1,8 @@
+:host{display:block;min-width:0}
+.es-sec{padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--card)}
+.es-sec-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.es-sec-tx{min-width:0}
+.es-sec-t{margin:0;font-family:var(--sk-font-heading);font-size:16px;font-weight:600;line-height:24px;color:var(--foreground)}
+.es-sec-a{margin:0;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-sec-b{margin-top:16px}
+@media (max-width:640px){.es-sec{padding:16px}}

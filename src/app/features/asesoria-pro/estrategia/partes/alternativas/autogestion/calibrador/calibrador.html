@@ -1,0 +1,118 @@
+<section class="ca" [attr.aria-label]="textos.aria">
+  <div class="ca-cab">
+    <div>
+      <p class="ca-titulo">
+        <!-- SlidersHorizontal (lucide) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3" />
+        </svg>
+        {{ textos.titulo }}
+      </p>
+      <p class="ca-explica">{{ explicacion() }}</p>
+    </div>
+    <button
+      type="button"
+      class="ca-cerrar"
+      [attr.aria-label]="textos.cerrar"
+      (click)="cerrar.emit()"
+    >
+      <!-- X (lucide) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+
+  <fieldset>
+    <legend>{{ textos.limite }}</legend>
+    <div class="ca-limites" role="radiogroup" [attr.aria-label]="textos.ariaLimite">
+      @for (b of bandas(); track b.perfil) {
+        <button
+          type="button"
+          role="radio"
+          class="ca-limite"
+          [class.on]="opcion() === b.perfil"
+          [attr.aria-checked]="opcion() === b.perfil"
+          (click)="elegir(b.perfil)"
+        >
+          {{ b.texto }}
+        </button>
+      }
+      <button
+        type="button"
+        role="radio"
+        class="ca-limite"
+        [class.on]="opcion() === 'maxima'"
+        [attr.aria-checked]="opcion() === 'maxima'"
+        (click)="elegir('maxima')"
+      >
+        {{ textos.otra }}
+      </button>
+      @if (opcion() === 'maxima') {
+        <label class="ca-maxima">
+          <input
+            inputmode="decimal"
+            [value]="maxima()"
+            [attr.aria-label]="textos.ariaMaxima"
+            [attr.aria-invalid]="!maximaValida()"
+            (input)="escribirMaxima($event)"
+          />
+          %
+        </label>
+      }
+    </div>
+    @if (sinPerfil(); as s) {
+      <p class="ca-nota">{{ s }}</p>
+    }
+    @if (opcion() === 'maxima' && !maximaValida()) {
+      <p class="ca-nota ca-aviso">{{ textos.maximaInvalida }}</p>
+    }
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ textos.noMover }}</legend>
+    <ul class="ca-fijos">
+      @for (f of lista(); track f.id) {
+        <li>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="f.fijo"
+              [disabled]="f.cerrado"
+              (change)="fijar(f.id, $event)"
+            />
+            {{ f.texto }}
+            @if (f.cerrado) {
+              <span class="ca-cerrado">{{ textos.cerrado }}</span>
+            }
+          </label>
+        </li>
+      }
+    </ul>
+  </fieldset>
+
+  <div class="ca-accion">
+    <button type="button" class="ca-calibrar" [disabled]="deshabilitado()" (click)="ejecutar()">
+      {{ textos.calibrar }}
+    </button>
+    @if (error(); as e) {
+      <p class="ca-aviso">{{ e }}</p>
+    }
+  </div>
+
+  @if (resultado(); as r) {
+    <div class="ca-resultado" role="status" [class.aviso]="r.aviso">
+      <span>{{ r.texto }}</span>
+      @if (r.previo; as previo) {
+        <button type="button" class="ca-deshacer" (click)="deshacer(previo)">
+          <!-- Undo2 (lucide) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+          </svg>
+          {{ textos.deshacer }}
+        </button>
+      }
+    </div>
+  }
+
+  <p class="ca-reglas">{{ textos.reglas }}</p>
+</section>
