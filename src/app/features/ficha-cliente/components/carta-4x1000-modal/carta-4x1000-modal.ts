@@ -9,46 +9,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { CATEGORIAS_PRODUCTOS } from '@features/ficha-cliente/data/productos.mock';
+import {
+  CONTRATOS_DOCUMENTOS,
+  ContratoDocumento,
+  DOCUMENTO_TITULAR,
+  fechaLarga,
+  TITULAR_DOCUMENTOS,
+} from '@features/ficha-cliente/data/contratos-documentos.mock';
 
-/** Contrato del cliente al que va el aporte. */
-interface ContratoCarta {
-  /** Número sin «#». */
-  readonly numero: string;
-  /** Nombre personalizado del plan (como en la pestaña Productos); sin él se muestra solo el número. */
-  readonly nombre?: string;
-  /** Para lectores de pantalla: «-ED Nombre, contrato #…». */
-  readonly etiqueta: string;
-  // Mismos datos que la fila de la pestaña Productos
-  readonly edicion?: string;
-  readonly emoji?: string;
-  readonly contrato: string;
-  readonly tag?: string;
-  readonly fondo: string;
-  readonly saldo: string;
-}
-
-/** Contratos de Ahorro Voluntario e Inversión de la ficha (los que pueden recibir aportes). */
-const CONTRATOS: readonly ContratoCarta[] = CATEGORIAS_PRODUCTOS.flatMap((cat) => cat.productos).map((p) => ({
-  numero: p.contrato.replace('#', ''),
-  nombre: p.nombre,
-  etiqueta: `${p.edicion ? p.edicion + ' ' : ''}${p.nombre}, contrato ${p.contrato}, saldo total ${p.saldoTotal}`,
-  edicion: p.edicion,
-  emoji: p.emoji,
-  contrato: p.contrato,
-  tag: p.tag,
-  fondo: p.fondo,
-  saldo: p.saldoTotal,
-}));
-
-/** Ejemplo de contrato sin nombre personalizado (solo en la carta; ficticio). */
-const SIN_NOMBRE: ContratoCarta = {
-  numero: '301000061174',
-  etiqueta: 'Contrato #301000061174, saldo total $3.250.000',
-  contrato: '#301000061174',
-  fondo: 'Fondo De Inversión Colectiva Skandia Efectivo',
-  saldo: '$3.250.000',
-};
+type ContratoCarta = ContratoDocumento;
 
 /** Cuenta Bancolombia registrada (por ahora la carta solo aplica a Bancolombia). */
 interface CuentaCarta {
@@ -58,9 +27,8 @@ interface CuentaCarta {
   readonly predeterminada?: boolean;
 }
 
-const TITULAR = 'Óscar Camilo Hernández Ramírez';
-const DOCUMENTO = '111111111';
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const TITULAR = TITULAR_DOCUMENTOS;
+const DOCUMENTO = DOCUMENTO_TITULAR;
 
 /**
  * Modal «Generar carta 4x1000» (prototipo de 4x1000/carta-4x1000-prototipo.html): contrato, cuenta Bancolombia y valor
@@ -80,7 +48,7 @@ export class Carta4x1000Modal {
 
   protected readonly titular = TITULAR;
   protected readonly documento = DOCUMENTO;
-  protected readonly contratos: readonly ContratoCarta[] = [...CONTRATOS, SIN_NOMBRE];
+  protected readonly contratos: readonly ContratoCarta[] = CONTRATOS_DOCUMENTOS;
 
   protected readonly contrato = signal(this.contratos[0].numero);
   protected readonly contratoElegido = computed(() => this.contratos.find((c) => c.numero === this.contrato()) ?? this.contratos[0]);
@@ -269,8 +237,7 @@ export class Carta4x1000Modal {
 
   // ---- Carta ----
   private textoCarta(): string {
-    const hoy = new Date();
-    const fecha = `${hoy.getDate()} de ${MESES[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+    const fecha = fechaLarga(new Date());
     const cuenta = this.cuentaElegida();
     const nombreCuenta = cuenta ? this.nombreCuenta(cuenta).replace('Cuenta', 'cuenta') : '';
     const transferencia = this.monto()
