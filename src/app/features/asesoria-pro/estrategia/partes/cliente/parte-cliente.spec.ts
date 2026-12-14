@@ -143,6 +143,8 @@ describe('ParteCliente', () => {
       const { el } = await pintar();
       expect(checks(el).length).toBe(0);
       expect(el.querySelectorAll('.sc-candado').length).toBeGreaterThan(0);
+      // No pide marcar lo que no se puede marcar
+      expect(el.querySelector('.pc-marca')).toBeNull();
     });
   });
 });

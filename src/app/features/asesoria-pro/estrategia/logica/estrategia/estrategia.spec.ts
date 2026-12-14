@@ -380,4 +380,26 @@ describe('claves para la conversación', () => {
     );
     expect(UMBRALES_CLAVES.portafolioMayor).toBe(50);
   });
+
+  it('sin saldo marcado no dice que el 100 % no tiene ficha; con saldo sin fichas, sí', () => {
+    const base = {
+      fechaSaldos: '2026-11-29',
+      clase: { partes: {}, sinDato: 100 },
+      zona: null,
+      moneda: null,
+      cortes: null,
+      perfiles: [],
+      horizonte: null,
+      referencia: [],
+      evaluadas: [],
+      confirmados: [],
+    };
+    const sinSaldo = clavesDe({ ...base, concentracion: concentracionDe([], new Map()) });
+    expect(sinSaldo.map((k) => k.id)).not.toContain('sin-dato');
+    const conSaldo = clavesDe({
+      ...base,
+      concentracion: concentracionDe([pos('1', 'MIX', 800)], new Map()),
+    });
+    expect(conSaldo.find((k) => k.id === 'sin-dato')?.texto).toMatch(/^El 100 % del saldo/);
+  });
 });

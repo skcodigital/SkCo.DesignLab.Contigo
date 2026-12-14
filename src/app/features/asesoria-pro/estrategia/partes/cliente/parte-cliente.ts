@@ -94,6 +94,10 @@ export class ParteCliente {
     return c?.estado === 'error' ? this.textos.textoErrorContratos(c.mensaje) : null;
   });
   protected readonly filas = computed(() => filasContratos(this.pos(), this.perfil()));
+  /** Pide marcar un contrato solo si hay alguno que el journey pueda trabajar */
+  protected readonly pedirMarca = computed(
+    () => !this.marcados().length && this.filas().some((f) => f.seleccionable),
+  );
   protected readonly hasta = computed(() => this.pos().hasta);
   /** Saldo de los contratos marcados, para el avance del objetivo */
   protected readonly saldo = computed(() => saldoMarcado(this.pos(), this.marcados()));

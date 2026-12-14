@@ -12,7 +12,7 @@
       [soloLectura]="soloLectura()"
       (cambiar)="cambiarContratos($event)"
     />
-    @if (!marcados().length) {
+    @if (pedirMarca()) {
       <p class="pc-marca">{{ textos.marcaUno }}</p>
     }
     <nc-es-fuente [texto]="textos.fuenteContratos" [fecha]="hasta()" [prefijo]="textos.prefijoFuente" />
