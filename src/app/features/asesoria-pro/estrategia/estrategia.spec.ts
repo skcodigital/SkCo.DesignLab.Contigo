@@ -27,15 +27,17 @@ describe('Estrategia · marco del journey', () => {
       'Revisión de estrategia de inversión · ',
     );
     expect(el.querySelector('.jw-intro')?.textContent).toContain(
-      'Prepara una conversación de inversión',
+      'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
     );
     const pasos = [...el.querySelectorAll('.jw-pt')].map((p) => p.textContent?.trim());
-    expect(pasos).toEqual(['Cliente', 'Portafolio', 'Alternativas', 'Conversación', 'Decisión']);
-    expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Cliente');
+    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Conversación', 'Decisión']);
+    expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Situación');
     expect(el.querySelector('.jw-etapa .jw-h')?.textContent?.trim()).toBe(
-      '¿Qué tiene y qué sabemos de sus necesidades?',
+      '¿Sobre qué contrato vamos a armar la estrategia?',
     );
-    expect(store.completas().has('cliente')).toBe(true);
+    // Viene marcado el motivo de la misión
+    expect(el.querySelector('.jw-chips [aria-pressed="true"]')?.textContent?.trim()).toBe('Revisión periódica de la estrategia');
+    expect(store.completas().has('situacion')).toBe(true);
   });
 
   it('navegación libre: los pasos abren cualquier parte; «Atrás» y «Continuar» van a la vecina', () => {
@@ -54,11 +56,11 @@ describe('Estrategia · marco del journey', () => {
     expect(store.actual()).toBe('alternativas');
   });
 
-  it('Portafolio ofrece «Ver detalle», que abre el panel con la pestaña Mercado', () => {
+  it('Portafolio ofrece «Ver detalle del mercado», que abre el panel con la pestaña Mercado', () => {
     store.ir('portafolio');
     const f = pintar();
     const el = f.nativeElement as HTMLElement;
-    botones(el, 'Ver detalle')[0].click();
+    botones(el, 'Ver detalle del mercado')[0].click();
     f.detectChanges();
     expect(el.querySelector('.jw-det [role="tab"]')?.textContent?.trim()).toBe('Mercado');
   });
@@ -70,7 +72,7 @@ describe('Estrategia · marco del journey', () => {
       fechaSeguimiento: null,
       notas: null,
     });
-    store.ir('cliente');
+    store.ir('portafolio');
     const el = pintar().nativeElement as HTMLElement;
     expect(el.querySelector('.jw-cierre-aviso')?.textContent).toContain(
       'Cierre registrado. El journey queda en seguimiento hasta el',

@@ -1,0 +1,98 @@
+// Fichas de contrato de la etapa Opciones: mismos estilos que las fichas del acompañamiento en el retiro en modo misión
+// (etapa-situacion.scss y _controles.scss con :host-context(#jm-velo)). Usa las variables del velo: --sf2, --bd, --bd2,
+// --lk, --tx, --tx2, --tx3, --vd y --sel.
+:host{display:block;font-family:var(--sk-font-body)}
+p{margin:0}
+
+// Contador y flechas, a la derecha sobre las fichas
+.fc-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.fc-pos{margin-right:4px;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-nav-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--lk);border-radius:50%;background:transparent;color:var(--lk);cursor:pointer;transition:background-color .15s}
+.fc-nav-btn svg{width:18px;height:18px}
+.fc-nav-btn .fc-izq{transform:rotate(180deg)}
+.fc-nav-btn:hover:not(:disabled){background:var(--sel)}
+.fc-nav-btn:disabled{border-color:var(--bd2);color:var(--sk-color-mission-text-3);opacity:.5;cursor:default}
+.fc-nav-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+
+// Carrusel: una fila con desplazamiento horizontal; se asoma la siguiente ficha (≈3,2 en escritorio)
+.fc-pista{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 2px;padding:2px;margin:-2px;scrollbar-width:none}
+.fc-pista::-webkit-scrollbar{display:none}
+.fc-pista>.fc-ficha{flex:0 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
+@media (max-width:1180px) and (min-width:901px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 2 * 12px) / 2.2)}}
+@media (max-width:900px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 12px) / 1.15)}}
+
+// Ficha: oscuro suave; activa sin fondo de color, solo con el borde verde y el radio
+.fc-ficha{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf2);box-shadow:none;color:var(--tx);cursor:pointer;transition:border-color .15s,background-color .15s}
+.fc-ficha:hover{border-color:var(--lk)}
+.fc-ficha:has(input:checked){background:var(--sf2);border-color:var(--lk);box-shadow:0 0 0 1px var(--lk) inset}
+.fc-ficha:has(input:focus-visible){outline:2px solid var(--sk-color-info);outline-offset:2px}
+@media (hover:none){.fc-ficha:hover{border-color:var(--bd)}.fc-ficha:has(input:checked):hover{border-color:var(--lk)}}
+
+.fc-top{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.fc-top input{appearance:none;width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--tx3);border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer}
+.fc-top input:checked{border-color:var(--lk)}
+.fc-top input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--sk-color-primary)}
+.fc-top input:disabled{cursor:default}
+.fc-candado{width:16px;height:16px;margin-top:3px;color:var(--tx3)}
+.fc-nom{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-family:var(--sk-font-heading);font-size:16px;line-height:22px;font-weight:700;color:var(--tx)}
+.fc-sep{font-weight:400;color:var(--tx3)}
+.fc-num{font-family:var(--sk-font-body);font-size:14px;font-weight:400;color:var(--tx3)}
+
+// Saldo a la izquierda; tags apilados a la derecha, en el espacio libre
+.fc-saldos{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fc-saldo{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-saldo b{font-family:var(--sk-font-heading);font-size:20px;line-height:28px;color:var(--tx)}
+.fc-saldo small{font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-tags{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:2px}
+.fc-tg{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid transparent;border-radius:4px;background:rgba(255,255,255,.06);font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--tx2);cursor:default}
+.fc-tg--mas{background:rgba(0,199,61,.16);color:var(--vd)}
+.fc-tg--menos{background:rgba(232,155,0,.16);color:var(--sk-color-warning)}
+
+.fc-meta{display:flex;flex-wrap:wrap;gap:4px 6px}
+.fc-prog{padding:2px 8px;border:1px solid var(--bd2);border-radius:4px;font-size:11px;font-weight:500;line-height:15px;color:var(--tx2)}
+.fc-detalle,.fc-motivo{font-size:12px;line-height:16px;color:var(--tx2)}
+
+// Barra de distribución (colores de gráficas de la librería): 8px, redondeada, 2px entre tramos
+.fc-dist{display:flex;flex-direction:column;gap:6px}
+.fc-barra{display:flex;gap:2px;height:8px;border-radius:9999px;overflow:hidden;background:var(--sk-color-text-4)}
+.fc-barra i{display:block;height:100%;min-width:2px;transition:filter .15s}
+.fc-barra i:hover{filter:brightness(1.25)}
+// Familias en 0 %: marca fija de 6px con su color, como los conceptos en $0 del retiro, para que todas las fichas muestren los mismos colores
+.fc-barra .fc-barra-cero{flex:0 0 6px}
+.fc-dist-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;margin-top:-4px;padding:2px 0;border:0;background:transparent;font-family:var(--sk-font-body);font-size:12px;line-height:16px;font-weight:600;color:var(--lk);cursor:pointer}
+.fc-dist-btn svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .15s}
+.fc-dist-btn.abierta svg{transform:rotate(-90deg)}
+.fc-dist-btn:hover{text-decoration:underline}
+.fc-dist-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px;border-radius:4px}
+.fc-ley{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--tx2)}
+.fc-ley li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:6px;align-items:start;line-height:16px}
+.fc-ley b{text-align:right;color:var(--tx);font-weight:600}
+.fc-cuad{width:9px;height:9px;margin-top:3px;border-radius:2px}
+
+// Tres cifras: una fila por concepto, valor a la derecha (como Recibe · Descuentos · Valor total del retiro)
+.fc-res{margin:0;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--bd);font-size:14px;line-height:20px;color:var(--tx)}
+.fc-res div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fc-res dt{font-size:14px;line-height:20px;color:var(--tx2)}
+.fc-res dd{margin:0;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;white-space:nowrap;color:var(--tx)}
+.fc-res .fc-res-tot{padding-top:6px;border-top:1px solid var(--bd)}
+.fc-res .fc-res-tot dt{color:var(--tx);font-weight:600}
+.fc-res .fc-res-tot dd{font-size:16px}
+
+// Rentabilidad con su flecha (Figma Portal Contigo, 20337:70559): píldora de radio 100, padding 2×6, fondo claro de
+// éxito o error y el ícono de 15×9; la de baja es el mismo ícono girado 180°
+.fc-rent{display:inline-flex;align-items:center;gap:6px;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;line-height:20px;white-space:nowrap;color:var(--tx);cursor:default}
+.fc-trend{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:100px}
+.fc-trend img{display:block}
+.fc-trend--sube{background:#f6fcf2}
+.fc-trend--baja{background:var(--sk-color-error-light,#fff5f4)}
+.fc-trend-giro{transform:rotate(180deg)}
+
+// CTA secundario (jw-btn jw-btn--sec jw-sel-cta): contorno verde; elegida → «Seleccionada», sin cambiar de fondo
+.fc-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;margin-top:auto;height:36px;padding:0 20px;border:1px solid var(--sk-color-primary);border-radius:9999px;background:transparent;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;color:var(--lk);cursor:pointer;transition:background-color .15s}
+.fc-cta svg{width:16px;height:16px}
+.fc-cta:hover:not(:disabled){background:var(--sel)}
+.fc-cta.on{cursor:default}
+.fc-cta:disabled:not(.on){opacity:.5;cursor:default}
+.fc-cta:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){.fc-nav-btn,.fc-ficha,.fc-barra i,.fc-dist-btn svg,.fc-cta{transition:none}}

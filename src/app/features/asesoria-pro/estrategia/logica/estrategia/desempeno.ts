@@ -29,6 +29,17 @@ export interface FilaDesempeno {
   serie: PuntoUnidad[];
   /** Cambio del valor de unidad en el periodo (fracción); null sin dos puntos */
   variacion: number | null;
+  /** Valor de la unidad en pesos al final del periodo (el real, no el normalizado); null si Contigo no lo entregó */
+  valorUnidad?: number | null;
+}
+
+/** El último valor de unidad real (en pesos) de la serie de Contigo */
+export function ultimoValorUnidad(p: Pick<PortafolioContigo, 'serie'>): number | null {
+  for (let i = p.serie.length - 1; i >= 0; i--) {
+    const v = p.serie[i].valorUnidad;
+    if (v !== null && Number.isFinite(v) && v > 0) return v;
+  }
+  return null;
 }
 
 const suma = (xs: (number | null)[]): number | null => {
@@ -86,6 +97,7 @@ export function filasDesempeno(
         tirPendiente: varios && cons === null && consolidadoPendiente,
         serie,
         variacion: variacionDe(serie),
+        valorUnidad: ultimoValorUnidad(primero.p),
       };
     })
     .sort((a, b) => b.saldo - a.saldo);

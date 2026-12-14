@@ -27,12 +27,9 @@ describe('ParteAlternativas', () => {
     store.ir('alternativas');
   });
 
-  it('pinta el contexto (saldo voluntario y contratos) y los dos caminos sin elegir', async () => {
+  it('omite la línea de contexto y pinta los dos caminos sin elegir', async () => {
     const el = (await pintar()).nativeElement as HTMLElement;
-    const ctx = el.querySelector('.pa-ctx')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    expect(ctx).toMatch(/^Sobre \$[\d.,]+ M voluntarios en \d+ contratos? marcados?$/);
-    expect(el.querySelector('.pa-ctx b')?.textContent).toMatch(/^\$[\d.,]+ M$/);
-    expect(el.textContent).toContain('¿Cómo quiere gestionar su inversión?');
+    expect(el.querySelector('.pa-ctx')).toBeNull();
     const caminos = radios(el, 'Camino');
     expect(caminos.map((b) => b.querySelector('.pa-camino-t')?.textContent?.trim())).toEqual([
       'Estrategia Invested de Skandia',

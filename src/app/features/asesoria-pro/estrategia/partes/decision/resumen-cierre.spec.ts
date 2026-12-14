@@ -6,7 +6,7 @@ describe('resumen de cierre', () => {
     ...estadoInicial(),
     cliente: { confirmados: ['perfil', 'liquidez'], notaCliente: '', contratos: ['1001', '1002'] },
     conversacion: { usadas: ['a', 'b'], notas: '' },
-    visitadas: ['cliente' as const, 'decision' as const],
+    visitadas: ['portafolio' as const, 'decision' as const],
     decision: {
       decision: 'formalizar-recomendacion',
       pasos: ['programar-seguimiento'],
@@ -45,7 +45,7 @@ describe('resumen de cierre', () => {
     );
     expect(valor('Recomendación Profesional')).toBe('Vinculada (RP-1, Finalizada)');
     expect(valor('Etapas conversadas')).toBe(
-      'Lo que tiene y lo que sabemos → Decisión y seguimiento',
+      'Composición del contrato → Decisión y seguimiento',
     );
     expect(valor('Notas')).toBe('Llamar en diciembre');
   });

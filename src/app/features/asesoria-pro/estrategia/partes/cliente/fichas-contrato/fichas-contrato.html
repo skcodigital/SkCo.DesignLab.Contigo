@@ -1,0 +1,98 @@
+<!-- Carrusel como en el retiro: flechas y contador solo si hay más fichas de las que caben -->
+@if (hayMas()) {
+  <div class="fc-nav">
+    <span class="fc-pos" aria-live="polite">{{ posicion() }}</span>
+    <button type="button" class="fc-nav-btn" aria-controls="fc-pista" aria-label="Contratos anteriores" [disabled]="!puedeIzq()" (click)="mover(-1)"><svg ncIcono="chev" class="fc-izq"></svg></button>
+    <button type="button" class="fc-nav-btn" aria-controls="fc-pista" aria-label="Más contratos" [disabled]="!puedeDer()" (click)="mover(1)"><svg ncIcono="chev"></svg></button>
+  </div>
+}
+
+<div #pista id="fc-pista" class="fc-pista" role="radiogroup" aria-label="Contrato para la estrategia" (scroll)="medir()">
+  @for (f of fichas(); track f.numero) {
+    <!-- Anatomía homologada con el retiro: Nombre | número · saldo con tags · barra de distribución · tres cifras ·
+         fuente · Seleccionar -->
+    <label class="fc-ficha" [class.fc-ficha--on]="f.elegido" [class.fc-ficha--fija]="!f.seleccionable">
+      <span class="fc-top">
+        @if (f.seleccionable) {
+          <input type="radio" name="fc-contrato" [value]="f.numero" [checked]="f.elegido" [disabled]="soloLectura()" (change)="marcar(f.numero)" />
+        } @else {
+          <svg ncIcono="candado" class="fc-candado" [tam]="16" [grosor]="2"></svg>
+        }
+        <span class="fc-nom">
+          <!-- Como en el retiro: objetivo del contrato | número; sin objetivo, solo el número -->
+          @if (f.nombre) {
+            <span>{{ f.nombre }}</span><span class="fc-sep" aria-hidden="true">|</span>
+          }
+          <span class="fc-num">{{ f.numero }}</span>
+        </span>
+      </span>
+
+      <div class="fc-saldos">
+        <p class="fc-saldo"><span>Saldo</span><b>{{ f.saldo }}</b>@if (f.pct; as pct) {<small>{{ pct }} del total</small>}</p>
+        <span class="fc-tags">
+          <!-- Rentabilidad de 12 meses con su flecha (sube en verde, baja en rojo), junto a los tags -->
+          @if (f.tir !== null) {
+            <span class="fc-rent" [title]="ayudaRentabilidad">
+              {{ f.tir | number: '1.1-1' }} % EA
+              @if (f.tir >= 0) {
+                <span class="fc-trend fc-trend--sube" role="img" aria-label="Rentabilidad de 12 meses positiva"><img src="assets/iconos/tendencia-sube.svg" alt="" width="15" height="9" /></span>
+              } @else {
+                <span class="fc-trend fc-trend--baja" role="img" aria-label="Rentabilidad de 12 meses negativa"><img class="fc-trend-giro" src="assets/iconos/tendencia-baja.svg" alt="" width="15" height="8.87" /></span>
+              }
+            </span>
+          }
+          @for (t of f.etiquetas; track t.texto) {
+            <span class="fc-tg" [class.fc-tg--mas]="t.nivel === 'mas'" [class.fc-tg--menos]="t.nivel === 'menos'" [title]="t.ayuda">{{ t.texto }}</span>
+          }
+          @if (!f.seleccionable) {
+            <span class="fc-tg">Solo contexto</span>
+          }
+        </span>
+      </div>
+
+      <p class="fc-meta">
+        @if (f.programa; as pr) {
+          <span class="fc-prog" [title]="pr.ayuda">{{ pr.nombre }}</span>
+        }
+      </p>
+      @if (f.detalle) {
+        <p class="fc-detalle">{{ f.detalle }}</p>
+      }
+
+      @if (f.seleccionable) {
+        @if (f.segmentos.length) {
+          <div class="fc-dist">
+            <span class="fc-barra" aria-hidden="true">
+              @for (s of f.segmentos; track s.etiqueta) {
+                <i [style.width.%]="s.pct" [class.fc-barra-cero]="s.pct < 0.5" [style.background]="s.color" [title]="s.etiqueta + ': ' + (s.pct | number: '1.0-0') + ' %'"></i>
+              }
+            </span>
+            <button type="button" class="fc-dist-btn" [class.abierta]="verDist()" [attr.aria-expanded]="verDist()" [attr.aria-controls]="'fc-ley-' + f.numero" (click)="alternarDist($event)">
+              {{ verDist() ? 'Ocultar distribución' : 'Ver distribución' }}<svg ncIcono="chev"></svg>
+            </button>
+            @if (verDist()) {
+              <ul class="fc-ley" [id]="'fc-ley-' + f.numero">
+                @for (s of f.segmentos; track s.etiqueta) {
+                  <li><span class="fc-cuad" [style.background]="s.color"></span>{{ s.etiqueta }} <b>{{ s.pct | number: '1.0-0' }} %</b></li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        <dl class="fc-res">
+          <div><dt>Portafolios</dt><dd>{{ f.portafolios }}</dd></div>
+          <div><dt>Clases de activo</dt><dd>{{ f.clases }}</dd></div>
+          <div class="fc-res-tot">
+            <dt>Mayor peso</dt>
+            <dd>@if (f.mayor; as m) { {{ m.etiqueta }} · {{ m.pct | number: '1.0-0' }} % } @else { — }</dd>
+          </div>
+        </dl>
+        <button type="button" class="fc-cta" [class.on]="f.elegido" [attr.aria-pressed]="f.elegido" [disabled]="soloLectura()" (click)="$event.preventDefault(); marcar(f.numero)">
+          @if (f.elegido) { <svg ncIcono="ok"></svg>Seleccionada } @else { Seleccionar }
+        </button>
+      } @else if (f.motivo) {
+        <p class="fc-motivo">{{ f.motivo }}</p>
+      }
+    </label>
+  }
+</div>

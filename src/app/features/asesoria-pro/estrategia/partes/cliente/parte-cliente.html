@@ -1,65 +1,73 @@
-<nc-es-seccion [titulo]="textos.contratosTitulo" [ayuda]="textos.contratosAyuda">
+<!-- Sin título ni ayuda, como las fichas de contrato del retiro -->
+<div class="pc-fichas">
   @if (errorContratos(); as error) {
     <nc-es-aviso [titulo]="textos.errorContratos" [texto]="error" />
   } @else if (!filas().length) {
     <nc-es-sin-dato [texto]="textos.sinContratos" />
   } @else {
-    <nc-es-selector-contratos
+    <!-- Fichas homologadas con el retiro: se elige un solo contrato -->
+    <nc-es-fichas-contrato
       [filas]="filas()"
-      [marcados]="marcados()"
+      [elegido]="marcados()[0] ?? null"
       [soloLectura]="soloLectura()"
-      (cambiar)="cambiarContratos($event)"
+      (elegir)="cambiarContratos([$event])"
     />
     @if (!marcados().length) {
       <p class="pc-marca">{{ textos.marcaUno }}</p>
     }
     <nc-es-fuente [texto]="textos.fuenteContratos" [fecha]="hasta()" [prefijo]="textos.prefijoFuente" />
   }
-</nc-es-seccion>
+</div>
 
 <nc-es-ultima-recomendacion [perfil]="perfil()" />
 
-<nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
-  <nc-es-objetivo-revision
-    [registrados]="registrados"
-    [objetivo]="valor().objetivo ?? null"
-    [saldo]="saldo()"
-    [hoy]="hoy"
-    [soloLectura]="soloLectura()"
-    (cambiar)="cambiarObjetivo($event)"
-  />
-</nc-es-seccion>
+<!-- «Objetivo de esta revisión» se omite por ahora -->
+@if (mostrarObjetivo) {
+  <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
+    <nc-es-objetivo-revision
+      [registrados]="registrados"
+      [objetivo]="valor().objetivo ?? null"
+      [saldo]="saldo()"
+      [hoy]="hoy"
+      [soloLectura]="soloLectura()"
+      (cambiar)="cambiarObjetivo($event)"
+    />
+  </nc-es-seccion>
+}
 
-<nc-es-seccion [titulo]="textos.confirmarTitulo" [ayuda]="textos.confirmarAyuda">
-  <ul class="pc-confirmar">
-    @for (c of confirmaciones; track c.id) {
-      @let hecho = confirmados().has(c.id);
-      <li>
-        <button
-          type="button"
-          class="pc-conf"
-          [disabled]="soloLectura()"
-          [attr.aria-pressed]="hecho"
-          (click)="alternar(c.id)"
-        >
-          @if (hecho) {
-            <svg class="pc-caja pc-caja--hecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" /><path d="m9 11 3 3L22 4" /></svg>
-          } @else {
-            <svg class="pc-caja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg>
-          }
-          {{ c.label }}
-        </button>
-      </li>
-    }
-  </ul>
-  <label class="pc-nota">
-    {{ textos.notaCliente }}
-    <textarea
-      rows="2"
-      [value]="valor().notaCliente ?? ''"
-      [disabled]="soloLectura()"
-      [attr.maxlength]="maxNota"
-      (input)="escribirNota($event)"
-    ></textarea>
-  </label>
-</nc-es-seccion>
+<!-- «Confirmar con el cliente» se omite por ahora -->
+@if (mostrarConfirmar) {
+  <nc-es-seccion [titulo]="textos.confirmarTitulo" [ayuda]="textos.confirmarAyuda">
+    <ul class="pc-confirmar">
+      @for (c of confirmaciones; track c.id) {
+        @let hecho = confirmados().has(c.id);
+        <li>
+          <button
+            type="button"
+            class="pc-conf"
+            [disabled]="soloLectura()"
+            [attr.aria-pressed]="hecho"
+            (click)="alternar(c.id)"
+          >
+            @if (hecho) {
+              <svg class="pc-caja pc-caja--hecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" /><path d="m9 11 3 3L22 4" /></svg>
+            } @else {
+              <svg class="pc-caja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg>
+            }
+            {{ c.label }}
+          </button>
+        </li>
+      }
+    </ul>
+    <label class="pc-nota">
+      {{ textos.notaCliente }}
+      <textarea
+        rows="2"
+        [value]="valor().notaCliente ?? ''"
+        [disabled]="soloLectura()"
+        [attr.maxlength]="maxNota"
+        (input)="escribirNota($event)"
+      ></textarea>
+    </label>
+  </nc-es-seccion>
+}

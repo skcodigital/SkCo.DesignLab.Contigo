@@ -40,7 +40,8 @@ describe('alternativasFicticias', () => {
 describe('perfilFicticio', () => {
   it('trae el perfil por contrato y las recomendaciones vigentes, una de hoy', () => {
     const p = perfilFicticio();
-    expect(p.contratos.estado === 'ok' && p.contratos.datos.length).toBe(6);
+    // 4 voluntarios y la obligatoria: las cesantías son de otro asesor
+    expect(p.contratos.estado === 'ok' && p.contratos.datos.length).toBe(5);
     const rps = p.recomendaciones.estado === 'ok' ? p.recomendaciones.datos : [];
     expect(rps[0]).toMatchObject({ fecha: HOY_ESTRATEGIA, estado: 'Finalizada' });
     expect(rps.every((r) => (r.fecha ?? '') <= HOY_ESTRATEGIA)).toBe(true);
@@ -60,7 +61,7 @@ describe('metricasFicticias', () => {
     ]);
     expect(m.fechaCorte).toBe(ULTIMO_DIA_HABIL);
     expect(m.activos.map((x) => x.nombre)).toEqual(['FPV Acciones USA', 'Invested Paciente']);
-    expect(m.activos[0].retorno).toBe(12.56);
+    expect(m.activos[0].retorno).toBe(-5.4);
     expect(m.activos[1].volatilidad ?? 0).toBeLessThan(m.activos[0].volatilidad ?? 0);
     expect(m.noEncontrados).toEqual([
       { tipoActivo: 'portafolio_skandia', idReferencia: 'FPOBMOD' },

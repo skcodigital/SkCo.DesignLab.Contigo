@@ -26,7 +26,7 @@ import { SinDato } from '../../piezas/sin-dato/sin-dato';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ObjetivoRevision as ObjetivoRevisionComp } from './objetivo-revision/objetivo-revision';
-import { SelectorContratos } from './selector-contratos/selector-contratos';
+import { FichasContrato } from './fichas-contrato/fichas-contrato';
 import { UltimaRecomendacion } from './ultima-recomendacion/ultima-recomendacion';
 
 /**
@@ -48,7 +48,7 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
     Fuente,
     ObjetivoRevisionComp,
     Seccion,
-    SelectorContratos,
+    FichasContrato,
     SinDato,
     UltimaRecomendacion,
   ],
@@ -57,6 +57,10 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParteCliente {
+  /** «Confirmar con el cliente» se omite por ahora */
+  protected readonly mostrarConfirmar = false;
+  /** «Objetivo de esta revisión» se omite por ahora */
+  protected readonly mostrarObjetivo = false;
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
 
@@ -82,7 +86,10 @@ export class ParteCliente {
     const c = this.pos().contratos;
     return c?.estado === 'error' ? this.textos.textoErrorContratos(c.mensaje) : null;
   });
-  protected readonly filas = computed(() => filasContratos(this.pos(), this.perfil()));
+  /** Solo los contratos de Multifund (MFUND): las obligatorias y las cesantías no se muestran en Opciones */
+  protected readonly filas = computed(() =>
+    filasContratos(this.pos(), this.perfil()).filter((f) => /^MFUND/i.test(f.producto.trim())),
+  );
   protected readonly hasta = computed(() => this.pos().hasta);
   /** Saldo de los contratos marcados, para el avance del objetivo */
   protected readonly saldo = computed(() => saldoMarcado(this.pos(), this.marcados()));

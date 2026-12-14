@@ -2,16 +2,14 @@ import { estadoInicial } from '../../state/estrategia.store';
 import { filasDe, resumenAlternativas } from './filas';
 
 describe('filas del Resumen', () => {
-  it('Cliente: contratos, objetivo y confirmaciones; lo que falta queda «Por definir» (null)', () => {
+  it('Situación: motivo, contrato y objetivo; lo que falta queda «Por definir» (null)', () => {
     const st = estadoInicial();
-    expect(filasDe('cliente', st)).toEqual([
+    expect(filasDe('situacion', st)).toEqual([
+      { etiqueta: 'Motivo', valor: null },
       { etiqueta: 'Contratos', valor: null },
-      { etiqueta: 'Objetivo', valor: null },
-      { etiqueta: 'Confirmado con el cliente', valor: '0 de 4' },
     ]);
-    st.cliente = { confirmados: ['perfil'], notaCliente: '', contratos: ['100201', '100202'] };
-    expect(filasDe('cliente', st)[0].valor).toBe('100201, 100202');
-    expect(filasDe('cliente', st)[2].valor).toBe('1 de 4');
+    st.cliente = { confirmados: ['perfil'], notaCliente: '', contratos: ['100201'] };
+    expect(filasDe('situacion', st)[1].valor).toBe('100201');
   });
 
   it('Alternativas: Invested con su mezcla o Autogestión con su tipo y portafolios', () => {

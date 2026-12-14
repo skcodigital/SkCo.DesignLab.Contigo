@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Aviso } from '../../piezas/aviso/aviso';
-import { Seccion } from '../../piezas/seccion/seccion';
 import type { ValorAlternativas } from '../../interfaces/valores';
 import {
-  AYUDA_CAMINO,
   avisoAlternativas,
   CAMINOS,
   nombresAlternativas,
@@ -32,7 +30,7 @@ import { resaltar } from './resaltar';
  */
 @Component({
   selector: 'nc-parte-alternativas',
-  imports: [Aviso, CaminoAutogestion, CaminoInvested, Seccion],
+  imports: [Aviso, CaminoAutogestion, CaminoInvested],
   templateUrl: './parte-alternativas.html',
   styleUrl: './parte-alternativas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +40,8 @@ export class ParteAlternativas {
   private readonly datos = inject(DatosEstrategia);
 
   protected readonly tituloCamino = TITULO_CAMINO;
-  protected readonly ayudaCamino = AYUDA_CAMINO;
+  /** Línea «Sobre $X voluntarios en N contratos» omitida por ahora. */
+  protected readonly mostrarContexto = false;
   protected readonly caminos = CAMINOS;
   protected readonly textoBoton = textoBotonCamino;
 

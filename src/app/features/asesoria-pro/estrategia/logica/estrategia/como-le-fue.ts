@@ -6,7 +6,7 @@
 // consolida Contigo, como en Monitor. Sin la plantilla.
 import { fmtP0, fmtP2 } from '../portafolios/analisis-ficha';
 import { PERIODOS, type PeriodoFijo } from '../portafolios/calculos';
-import { fmtPctSigno, fmtPesosCorto } from '../portafolios/formato';
+import { fmtPctSigno, fmtPesosCorto, fmtValorUnidad } from '../portafolios/formato';
 import { rangoFechas, type Ventana } from '../portafolios/ventana';
 import type { DesempenoPortafolios } from './datos';
 import type { FilaDesempeno } from './desempeno';
@@ -33,7 +33,7 @@ export const NOMBRE_PERIODO_COMO_LE_FUE: Record<PeriodoComoLeFue, string> = {
   inicio: 'Desde el inicio',
 };
 
-export const tituloComoLeFue = (p: PeriodoComoLeFue) => `Cómo le fue ${enElPeriodo(p)}`;
+export const tituloComoLeFue = (p: PeriodoComoLeFue) => `Desempeño de los portafolios de tu cliente ${enElPeriodo(p)}`;
 export const AYUDA_COMO_LE_FUE =
   'Saldo, aportes, retiros, ganancia y TIR de cada portafolio en sus contratos. Los aportes y retiros no son rentabilidad: la TIR los descuenta. Toca un portafolio para ver su gráfica, sus indicadores y en qué invierte.';
 export const ENLACE_COMO_LE_FUE = 'Analizar en el Monitor';
@@ -83,7 +83,10 @@ export const DESLIZA_TABLA = 'Desliza la tabla para ver todas las cifras.';
 /** Los encabezados de la tabla, con su explicación donde la tiene */
 export const COLUMNAS_COMO_LE_FUE: readonly { etiqueta: string; ayuda?: string }[] = [
   { etiqueta: 'Portafolio' },
-  { etiqueta: 'Valor de la unidad', ayuda: 'Cómo se movió el valor de la unidad en el periodo' },
+  {
+    etiqueta: 'Valor de la unidad',
+    ayuda: 'El valor de la unidad al final del periodo y cuánto cambió en el periodo',
+  },
   { etiqueta: 'Saldo', ayuda: 'Saldo al final del periodo y su parte del total' },
   { etiqueta: 'Aportes' },
   { etiqueta: 'Retiros' },
@@ -95,6 +98,8 @@ export const COLUMNAS_COMO_LE_FUE: readonly { etiqueta: string; ayuda?: string }
 export interface CeldasComoLeFue {
   verDetalle: string;
   etiquetaMinigrafica: string;
+  /** Valor de la unidad en pesos al final del periodo */
+  valorUnidad: string;
   variacion: string;
   negVariacion: boolean;
   saldo: string;
@@ -116,6 +121,7 @@ export function celdasComoLeFue(
   return {
     verDetalle: `Ver el detalle de ${f.nombre}`,
     etiquetaMinigrafica: `Valor de la unidad ${enElPeriodo(periodo)}: ${fmtPctSigno(f.variacion)}`,
+    valorUnidad: fmtValorUnidad(f.valorUnidad ?? null),
     variacion: fmtPctSigno(f.variacion),
     negVariacion: (f.variacion ?? 0) < 0,
     saldo: fmtPesosCorto(f.saldo),

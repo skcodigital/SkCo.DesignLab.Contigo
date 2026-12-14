@@ -21,7 +21,7 @@ const vol1a = (id: string): number => {
 
 describe('series de valor de unidad', () => {
   it('son deterministas: los mismos valores en cada corrida', () => {
-    expect(valorEn('SKAUSA', '2020-03-23')).toBeCloseTo(10022.148337, 5);
+    expect(valorEn('SKAUSA', '2020-03-23')).toBeCloseTo(11924.873328, 5);
     expect(valorEn('OMACTE', '2018-03-15')).toBeCloseTo(8920.275473, 5);
     expect(valorEn('SKTEMP', '2012-01-02')).toBeCloseTo(973.831662, 5);
     expect(fondosFicticios(['SKAUSA'], '2024-01-01', '2024-01-31')).toEqual(

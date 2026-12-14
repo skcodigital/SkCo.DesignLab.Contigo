@@ -75,7 +75,7 @@ export const evaluarDistribucion =
 
 export const TITULO_TIPO_GESTION = 'Tipo de gestión';
 export const AYUDA_TIPO_GESTION =
-  'Los mismos tipos que el cliente ve en «Gestión de portafolios» del portal de clientes. Autogestión es un servicio de sólo ejecución: el cliente decide y no recibe un análisis de conveniencia ni una Recomendación Profesional de Skandia.';
+  'Los mismos tipos que el cliente ve en «Gestión de portafolios» del portal de clientes.';
 export { TIPOS_GESTION };
 
 /** El cambio al elegir un tipo de gestión: arranca con su propuesta inicial */

@@ -135,13 +135,13 @@ export const MAX_NOTA_CLIENTE = 600;
 export const TEXTOS_PARTE_CLIENTE = {
   contratosTitulo: 'Lo que tiene en Skandia',
   contratosAyuda:
-    'Marca los contratos sobre los que va la conversación: Portafolio, Alternativas y las claves usan solo esos. Las pensiones obligatorias y las cesantías se ven, pero esta revisión no explora alternativas en ellas.',
+    'Elige el contrato sobre el que vas a armar la estrategia: Alternativas, Conversación y Decisión usan solo ese. Las pensiones obligatorias y las cesantías se ven, pero esta revisión no explora alternativas en ellas.',
   consultandoContratos: 'Consultando sus contratos en Contigo…',
   errorContratos: 'No se pudieron consultar sus contratos',
   /** El mensaje de la sección de contratos que no llegó */
   textoErrorContratos: (mensaje: string) => `${mensaje} (contratos de Contigo).`,
   sinContratos: 'Contigo no entregó contratos para este cliente.',
-  marcaUno: 'Marca al menos un contrato para revisar su portafolio y sus alternativas.',
+  marcaUno: 'Elige un contrato para revisar sus alternativas.',
   fuenteContratos:
     'Contigo: contratos, programa, saldos de los portafolios y perfil registrado de cada contrato',
   prefijoFuente: 'saldos al',

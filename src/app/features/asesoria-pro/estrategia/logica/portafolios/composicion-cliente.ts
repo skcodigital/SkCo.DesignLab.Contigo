@@ -32,6 +32,13 @@ export type DimensionComposicion =
   'clase' | 'familia' | 'portafolio' | 'calidad' | 'zona' | 'moneda';
 
 export const DIMENSIONES: { id: DimensionComposicion; etiqueta: string; ayuda: string }[] = [
+  // «Por portafolio» primero (y abierta por defecto en «En qué está invertido»)
+  {
+    id: 'portafolio',
+    etiqueta: 'Por portafolio',
+    ayuda:
+      'El saldo de cada portafolio en los contratos elegidos, sin abrirlo por clase de activo: no necesita ficha técnica. Los seis portafolios más grandes del cliente llevan color propio y los demás van juntos.',
+  },
   {
     id: 'clase',
     etiqueta: 'Clase de activo',
@@ -43,12 +50,6 @@ export const DIMENSIONES: { id: DimensionComposicion; etiqueta: string; ayuda: s
     etiqueta: 'Clases agrupadas',
     ayuda:
       'Las mismas clases en grandes grupos: renta fija (deuda pública, deuda privada, renta fija local e internacional), renta variable (acciones de Colombia y del exterior), liquidez, alternativos, bitcoin y criptoactivos, y derivados y otras.',
-  },
-  {
-    id: 'portafolio',
-    etiqueta: 'Por portafolio',
-    ayuda:
-      'El saldo de cada portafolio en los contratos elegidos, sin abrirlo por clase de activo: no necesita ficha técnica. Los seis portafolios más grandes del cliente llevan color propio y los demás van juntos.',
   },
   {
     id: 'calidad',

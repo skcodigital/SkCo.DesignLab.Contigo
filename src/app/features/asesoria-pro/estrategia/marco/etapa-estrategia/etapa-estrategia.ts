@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { Icono } from '../../../components/icono/icono';
-import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from '../../constants/textos';
+import { MotivoMision, MOTIVOS_MISION, ParteId, PARTES_ESTRATEGIA, PREGUNTA_MOTIVO, TEXTOS_ESTRATEGIA } from '../../constants/textos';
 import { ParteAlternativas } from '../../partes/alternativas/parte-alternativas';
 import { ParteCliente } from '../../partes/cliente/parte-cliente';
 import { ParteConversacion } from '../../partes/conversacion/parte-conversacion';
 import { ParteDecision } from '../../partes/decision/parte-decision';
 import { PartePortafolio } from '../../partes/portafolio/parte-portafolio';
+import { WrappedPortafolio } from '../wrapped-portafolio/wrapped-portafolio';
 import { EstrategiaUiStore } from '../../state/estrategia-ui.store';
 import { EstrategiaStore } from '../../state/estrategia.store';
 
@@ -23,6 +24,7 @@ import { EstrategiaStore } from '../../state/estrategia.store';
     ParteAlternativas,
     ParteConversacion,
     ParteDecision,
+    WrappedPortafolio,
   ],
   templateUrl: './etapa-estrategia.html',
   styleUrl: './etapa-estrategia.scss',
@@ -37,6 +39,10 @@ export class EtapaEstrategia {
 
   protected readonly textos = TEXTOS_ESTRATEGIA;
   protected readonly actual = this.store.actual;
+  protected readonly motivos = MOTIVOS_MISION;
+  protected readonly preguntaMotivo = PREGUNTA_MOTIVO;
+  protected readonly motivo = computed(() => this.store.motivo());
+  protected readonly soloLectura = this.store.soloLectura;
   protected readonly parte = computed(
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
   );
@@ -49,6 +55,10 @@ export class EtapaEstrategia {
     const siguiente = this.store.soloLectura() ? null : (PARTES_ESTRATEGIA[i + 1]?.id ?? null);
     return anterior || siguiente ? { anterior, siguiente } : null;
   });
+
+  protected elegirMotivo(m: MotivoMision): void {
+    this.store.cambiarMotivo(m);
+  }
 
   protected abrirDetalle(): void {
     this.ui.abrirDetalle('mercado');

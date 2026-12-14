@@ -1,5 +1,5 @@
 @if (!vacia()) {
-  <nc-es-seccion [titulo]="titulo" [ayuda]="ayuda()">
+  <nc-es-seccion [titulo]="titulo()" [ayuda]="ayuda()">
     <div extra class="es-eqi-sel" role="radiogroup" aria-label="Ver la composición por">
       @for (d of dimensiones; track d.id) {
         <button type="button" role="radio" [class.on]="dimension() === d.id" [attr.aria-checked]="dimension() === d.id" [title]="d.ayuda" (click)="elegir(d.id)">{{ d.etiqueta }}</button>

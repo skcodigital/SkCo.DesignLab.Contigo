@@ -1,7 +1,16 @@
 // Textos del journey «Revisión de estrategia de inversión» (laboratorio de Lovable, 30 de noviembre de 2026). Todos son
 // NUEVOS: requieren revisión de Cumplimiento antes de llegar a producción.
 
-export type ParteId = 'cliente' | 'portafolio' | 'alternativas' | 'conversacion' | 'decision';
+export type ParteId = 'situacion' | 'portafolio' | 'alternativas' | 'conversacion' | 'decision';
+
+/** La pregunta de la composición del contrato elegido (paso Portafolio) */
+export const PREGUNTA_PORTAFOLIO = '¿Cuál es la composición actual de su contrato?';
+
+/** En Situación, primero: el contrato sobre el que va la estrategia (la pregunta del paso) */
+export const PREGUNTA_CONTRATO = '¿Sobre qué contrato vamos a armar la estrategia?';
+
+/** En Situación, después de elegir el contrato: el motivo de la revisión */
+export const PREGUNTA_MOTIVO = '¿Qué lo lleva a revisar su inversión?';
 
 export interface Parte {
   id: ParteId;
@@ -9,18 +18,17 @@ export interface Parte {
   pregunta: string;
 }
 
-/** Las cinco partes, en el orden de la barra de pasos; se recorren en cualquier orden */
+/**
+ * Las partes, en el orden de la barra de pasos; se recorren en cualquier orden. «Situación» (motivo) homologa el paso 1
+ * de «Acompañamiento al retirar». Situación también elige el contrato (uno solo, con las fichas del retiro); «Portafolio» muestra la composición de ese contrato.
+ */
 export const PARTES_ESTRATEGIA: readonly Parte[] = [
-  { id: 'cliente', nombre: 'Cliente', pregunta: '¿Qué tiene y qué sabemos de sus necesidades?' },
-  {
-    id: 'portafolio',
-    nombre: 'Portafolio',
-    pregunta: '¿Cómo está invertido y qué merece revisión?',
-  },
+  { id: 'situacion', nombre: 'Situación', pregunta: PREGUNTA_CONTRATO },
+  { id: 'portafolio', nombre: 'Composición y desempeño', pregunta: PREGUNTA_PORTAFOLIO },
   {
     id: 'alternativas',
-    nombre: 'Alternativas',
-    pregunta: '¿Qué alternativas vale la pena analizar?',
+    nombre: 'Armar estrategia',
+    pregunta: '¿Cómo quiere gestionar su inversión?',
   },
   { id: 'conversacion', nombre: 'Conversación', pregunta: '¿Qué llevar a la conversación?' },
   { id: 'decision', nombre: 'Decisión', pregunta: '¿Qué decidió el cliente?' },
@@ -118,7 +126,7 @@ export const PROXIMOS_PASOS = [
 export const TEXTOS_ESTRATEGIA = {
   titulo: 'Revisión de estrategia de inversión',
   intro:
-    'Prepara una conversación de inversión: cómo está invertido tu cliente, qué alternativas vale la pena analizar y qué decide',
+    'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
   laboratorio: 'Laboratorio',
   porDefinir: 'Por definir',
   pasoActual: '(actual)',
@@ -127,7 +135,7 @@ export const TEXTOS_ESTRATEGIA = {
   continuar: 'Continuar',
   atras: 'Atrás',
   verDetalle: 'Ver detalle',
-  enCurso: (vistas: number) => `En curso · ${vistas} de 5 partes revisadas`,
+  enCurso: (vistas: number) => `En curso · ${vistas} de ${PARTES_ESTRATEGIA.length} partes revisadas`,
   cierreSeguimiento: (hasta: string) =>
     `Cierre registrado. El journey queda en seguimiento hasta el ${hasta} para observar el resultado en la transaccionalidad.`,
   estadoCerrado: 'Cerrado · en seguimiento',

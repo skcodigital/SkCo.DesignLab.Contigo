@@ -1,6 +1,7 @@
 @if (aviso(); as a) {
   <nc-es-aviso [titulo]="a.titulo" [texto]="a.texto" />
 } @else {
+  @if (mostrarContexto) {
   <div class="pa-ctx">
     <span>
       @for (t of contexto(); track $index) {
@@ -25,8 +26,10 @@
       </span>
     }
   </div>
+  }
 
-  <nc-es-seccion [titulo]="tituloCamino" [ayuda]="ayudaCamino">
+  <!-- Un solo encabezado en el paso: la pregunta «¿Cómo quiere gestionar su inversión?» (sin título de sección) -->
+  <div class="pa-camino-sec">
     <div class="pa-caminos" role="radiogroup" aria-label="Camino">
       @for (c of caminos; track c.id) {
         <button
@@ -60,13 +63,15 @@
               </svg>
             }
           </span>
-          <span class="pa-camino-t">{{ c.titulo }}</span>
-          <span class="pa-camino-tx">{{ c.texto }}</span>
+          <span class="pa-camino-tt">
+            <span class="pa-camino-t">{{ c.titulo }}</span>
+            <span class="pa-camino-tx">{{ c.texto }}</span>
+          </span>
           <span class="pa-camino-b">{{ textoBoton(camino() === c.id) }}</span>
         </button>
       }
     </div>
-  </nc-es-seccion>
+  </div>
 
   @switch (camino()) {
     @case ('invested') {

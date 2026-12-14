@@ -15,6 +15,8 @@
   @if (!filas().length) {
     <nc-es-sin-dato [texto]="sinFilas" />
   } @else {
+    <!-- Comparativo visual del desempeño, como la gráfica de portafolios del Monitor -->
+    <nc-es-grafica-desempeno [filas]="d().filas" />
     <div class="es-clf-tabla">
       <p class="es-clf-desliza">{{ desliza }}</p>
       <table>
@@ -35,9 +37,13 @@
                 </button>
               </td>
               <td>
+                <!-- El valor de la unidad en pesos y, debajo, su variación en el periodo, con la minigráfica -->
                 <span class="es-clf-unidad">
                   <nc-es-minigrafica [serie]="r.f.serie" [ancho]="56" [etiqueta]="r.x.etiquetaMinigrafica" />
-                  <span class="es-clf-var" [class.neg]="r.x.negVariacion">{{ r.x.variacion }}</span>
+                  <span class="es-clf-vu">
+                    <span>{{ r.x.valorUnidad }}</span>
+                    <span class="es-clf-var" [class.neg]="r.x.negVariacion">{{ r.x.variacion }}</span>
+                  </span>
                 </span>
               </td>
               <td class="es-clf-saldo">

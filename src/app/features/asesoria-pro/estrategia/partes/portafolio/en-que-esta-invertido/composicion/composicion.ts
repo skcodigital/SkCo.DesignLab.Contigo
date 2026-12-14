@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, signal } from '@angular/core';
 import type { ComposicionCliente, Parte } from '../../../../logica/portafolios/composicion-cliente';
 import {
   conVariosContratos,
@@ -10,6 +10,20 @@ import {
 } from '../../../../logica/portafolios/en-que-esta-invertido';
 import { fmtPct, fmtPesosCorto } from '../../../../logica/portafolios/formato';
 import { DonaComposicion } from '../../../../piezas/dona-composicion/dona-composicion';
+import {
+  AYUDA_DIVERSIFICACION,
+  ETIQUETA_DIVERSIFICACION,
+  type NivelDiversificacion,
+  nivelesDiversificacion,
+} from '../../../../logica/estrategia/diversificacion';
+import { DatosEstrategia } from '../../../../state/datos-estrategia';
+
+/** Una etiqueta de la barra de un contrato: más o menos diversificado, mejor o menor desempeño */
+interface EtiquetaContrato {
+  texto: string;
+  nivel: NivelDiversificacion;
+  ayuda: string;
+}
 
 /** La barra de un contrato en «Por contrato» */
 interface BarraContrato {
@@ -20,6 +34,7 @@ interface BarraContrato {
   /** El total o la parte bajo el cursor */
   detalle: string;
   partes: Parte[];
+  etiquetas: EtiquetaContrato[];
 }
 
 /**
@@ -35,6 +50,7 @@ interface BarraContrato {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Composicion {
+  private readonly datos = inject(DatosEstrategia);
   readonly c = input.required<ComposicionCliente>();
   readonly contratos = input.required<ContratoInvertido[]>();
   /** La parte bajo el cursor */
@@ -52,6 +68,14 @@ export class Composicion {
   protected readonly barras = computed<BarraContrato[]>(() => {
     const colores = new Map(this.contratos().map((x) => [x.numero, x.color]));
     const visto = this.detalle();
+    const div = nivelesDiversificacion(this.datos.diversificacion());
+    const etiquetas = (n: string): EtiquetaContrato[] => {
+      const r: EtiquetaContrato[] = [];
+      const d = div.get(n);
+      if (d) r.push({ texto: ETIQUETA_DIVERSIFICACION[d], nivel: d, ayuda: AYUDA_DIVERSIFICACION });
+      // «Mejor / Menor desempeño» se quitó: la rentabilidad va como cifra con su flecha
+      return r;
+    };
     return this.c()
       .contratos.filter((x) => x.total > 0)
       .map((x) => ({
@@ -61,6 +85,7 @@ export class Composicion {
         etiqueta: etiquetaBarraContrato(x),
         detalle: detalleContrato(x, visto?.contrato === x.numero ? visto.parte : null),
         partes: x.partes.filter((p) => p.valor > 0),
+        etiquetas: etiquetas(x.numero),
       }));
   });
   protected readonly nota = computed(() => notaComposicion(this.c(), this.saldoAl()));

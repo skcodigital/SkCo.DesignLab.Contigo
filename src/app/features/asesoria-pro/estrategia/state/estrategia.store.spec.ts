@@ -15,7 +15,7 @@ describe('EstrategiaStore', () => {
     expect(store.conversaciones()).toEqual([]);
   });
 
-  it('la misión de prueba es de laboratorio, vigente 30 días y abre en Cliente', () => {
+  it('la misión de prueba es de laboratorio, vigente 30 días y abre en Situación con su motivo', () => {
     store.crearMision('concentracion');
     const m = store.mision();
     expect(m?.origen).toBe('laboratorio');
@@ -23,7 +23,10 @@ describe('EstrategiaStore', () => {
     expect(m?.fecha).toBe('2026-11-16');
     expect(m?.vence).toBe('2026-12-16');
     expect(m?.contratos).toEqual([]);
-    expect(store.actual()).toBe('cliente');
+    expect(store.actual()).toBe('situacion');
+    expect(store.motivo()).toBe('concentracion');
+    store.cambiarMotivo('solicitud-cliente');
+    expect(store.motivo()).toBe('solicitud-cliente');
     expect(store.enCurso()).not.toBeNull();
   });
 
@@ -33,7 +36,7 @@ describe('EstrategiaStore', () => {
     store.ir('conversacion');
     store.ir('decision');
     expect(store.actual()).toBe('decision');
-    expect([...store.completas()].sort()).toEqual(['cliente', 'conversacion']);
+    expect([...store.completas()].sort()).toEqual(['conversacion', 'situacion']);
   });
 
   it('registrar la decisión cierra la conversación en seguimiento por 90 días y la deja en solo lectura', () => {

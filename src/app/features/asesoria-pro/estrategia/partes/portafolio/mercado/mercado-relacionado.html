@@ -1,5 +1,15 @@
 @if (sinMercado(); as t) {
   <nc-es-sin-dato [texto]="t" />
+} @else if (soloOtros()) {
+  @if (otros().length) {
+    <div class="es-mr-grid">
+      @for (c of otros(); track c.id) {
+        <nc-es-indicador-mercado [c]="c" [serie]="serie(c.id)" />
+      }
+    </div>
+  } @else {
+    <p class="es-mr-nada">Todos los indicadores se relacionan con su exposición.</p>
+  }
 } @else if (!completo() && !grupos().length) {
   <p class="es-mr-nada">{{ sinRelacion }}</p>
 } @else {
