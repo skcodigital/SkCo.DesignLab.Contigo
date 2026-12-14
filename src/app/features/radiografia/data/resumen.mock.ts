@@ -149,9 +149,9 @@ export const KPIS_RESUMEN_DUENO: readonly KpiResumen[] = [
 export const KPIS_RESUMEN_FP: readonly KpiResumen[] = [
   {
     etiqueta: 'Tus clientes en esta empresa',
-    valor: '2',
-    lista: { clave: 'clientes', etiqueta: 'Ver tus 2 clientes en esta empresa' },
-    sub: '3 productos entre los dos',
+    valor: '1',
+    lista: { clave: 'clientes', etiqueta: 'Ver tu cliente en esta empresa' },
+    sub: '2 productos',
   },
   {
     etiqueta: 'Cross-sell 2P+ de tus clientes',
@@ -163,8 +163,8 @@ export const KPIS_RESUMEN_FP: readonly KpiResumen[] = [
         { t: ' con Skandia (por ejemplo, obligatoria y voluntaria).' },
       ],
     },
-    valor: '50,0%',
-    sub: '1 de tus 2 clientes tiene 2 o más productos',
+    valor: '100,0%',
+    sub: 'Tu único cliente tiene 2 o más productos',
   },
   {
     etiqueta: 'Tu AUM en esta empresa',
@@ -174,8 +174,8 @@ export const KPIS_RESUMEN_FP: readonly KpiResumen[] = [
         { t: 'Activos que administras para tus clientes de esta empresa en obligatoria, voluntaria, cesantías y fiduciaria.' },
       ],
     },
-    valor: '$142,5 M',
-    sub: 'Tus clientes no tienen seguros',
+    valor: '$134,3 M',
+    sub: 'Tu cliente no tiene seguros',
   },
   {
     etiqueta: 'Neto de clientes 2026',

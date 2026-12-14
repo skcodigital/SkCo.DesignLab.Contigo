@@ -8,15 +8,10 @@ export const TEXTOS_CLIENTES = {
     skandia: 'Clientes nuevos y perdidos por año en la empresa',
     agencia: 'Clientes nuevos y perdidos por año, Agencia Norte (FP Asignado y demás asesores)',
   },
-  prodSub: (d: DatosAmbito): string => `Base: ${d.total} clientes de ${d.nombre}`,
-  segSub: {
-    skandia: 'Los 412 clientes de Skandia en la empresa, según su segmento',
-    agencia: 'Los 201 clientes de Agencia Norte en la empresa, según su segmento',
-  },
-  edadSub: {
-    skandia: 'Los 412 clientes de Skandia en la empresa, por edad',
-    agencia: 'Los 201 clientes de Agencia Norte en la empresa, por edad',
-  },
+  /** «Distribución de 412 clientes de Skandia en la empresa, según sus productos» (con selector Skandia / Agencia) */
+  prodSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'sus productos', a),
+  segSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'su segmento', a),
+  edadSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'su edad', a),
   aria1p: {
     director: '1 producto (1P): ver los clientes monoproducto de tu agencia',
     dueno: '1 producto (1P): ver tus clientes monoproducto',
@@ -37,6 +32,15 @@ export const TEXTOS_CLIENTES = {
 
 /** Nombre del ámbito en la alerta de Evolución: el mismo que muestra el selector. */
 const NOMBRE_SELECTOR: Readonly<Record<Ambito, string>> = { skandia: 'Skandia', agencia: 'Agencia Norte' };
+
+/**
+ * Subtítulo de las gráficas de Clientes: «Distribución de N cliente(s) [de Skandia | de Agencia X] en la empresa, según …».
+ * Sin ámbito (vistas sin selector) no nombra a quién pertenecen.
+ */
+export function distribucion(total: number, criterio: string, a?: Ambito): string {
+  const de = a ? ` de ${NOMBRE_SELECTOR[a]}` : '';
+  return `Distribución de ${total} ${total === 1 ? 'cliente' : 'clientes'}${de} en la empresa, según ${criterio}`;
+}
 
 /**
  * Alerta bajo "Evolución de clientes": la misma frase para los dos ámbitos, con el nombre del selector.
