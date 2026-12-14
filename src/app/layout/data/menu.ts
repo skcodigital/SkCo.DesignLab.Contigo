@@ -57,4 +57,4 @@ export const PIE_MENU = {
   copy: '2026 SKANDIA',
 } as const;
 
-export const ASESOR = { nombre: 'Juan', avatar: 'assets/avatar-asesor.jpg', notificaciones: 4 } as const;
+export const ASESOR = { nombre: 'Juan', avatar: 'assets/avatar-asesor.jpg' } as const;

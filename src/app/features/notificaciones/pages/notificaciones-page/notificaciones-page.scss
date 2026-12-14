@@ -1,0 +1,161 @@
+// Notificaciones (como la página de Contigo): miga, título, barra de filtro/orden/búsqueda y la lista.
+:host {
+  display: block;
+  color: var(--sk-color-text);
+}
+.ntp {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 0 48px;
+}
+.ntp-migas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-text-2);
+}
+.ntp-migas a {
+  color: var(--sk-color-text);
+  text-decoration: none;
+}
+.ntp-migas a:hover {
+  text-decoration: underline;
+}
+.ntp-migas-actual {
+  font-weight: 700;
+  color: var(--sk-color-primary);
+}
+.ntp-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ntp-cab h1 {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+}
+.ntp-cab p {
+  margin: 0;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  line-height: 24px;
+}
+.ntp-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 960px;
+}
+.ntp-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ntp-sec h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.ntp-sec h2 svg {
+  color: var(--sk-color-text-3);
+}
+.ntp-marcar {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ntp-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ntp-select select {
+  height: 42px;
+  min-width: 240px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 8px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23323232' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  color: var(--sk-color-text);
+  appearance: none;
+  cursor: pointer;
+}
+.ntp-orden {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 42px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+.ntp-buscar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 280px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--sk-color-surface-2);
+  color: var(--sk-color-text-3);
+}
+.ntp-buscar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 15px;
+  color: var(--sk-color-text);
+  outline: none;
+}
+.ntp-select select:focus-visible,
+.ntp-orden:focus-visible,
+.ntp-buscar:focus-within,
+.ntp-marcar:focus-visible,
+.ntp-migas a:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .ntp-select,
+  .ntp-select select,
+  .ntp-buscar {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}

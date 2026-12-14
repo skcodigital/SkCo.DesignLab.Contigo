@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RpHistorial } from '../../components/historial/historial';
 
 /**
@@ -8,7 +8,10 @@ import { RpHistorial } from '../../components/historial/historial';
 @Component({
   selector: 'nc-recomendacion-page',
   imports: [RpHistorial],
-  template: `<nc-rp-historial vista="asesor" />`,
+  template: `<nc-rp-historial vista="asesor" [rp]="rp()" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecomendacionPage {}
+export class RecomendacionPage {
+  /** Query param `?rp=`: abre esa recomendación, p. ej. desde una notificación */
+  readonly rp = input<string>();
+}

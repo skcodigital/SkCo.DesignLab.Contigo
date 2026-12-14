@@ -1,12 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { AvisoStore } from '@core/state/aviso.store';
 import { SinDatos } from '@features/monitor/components/comunes/sin-datos/sin-datos';
@@ -47,11 +52,15 @@ const ESPERA_MS = 800;
 })
 export class RpHistorial implements OnInit {
   readonly vista = input.required<VistaRecomendacion>();
+  /** Recomendación a abrir al llegar (query param `?rp=`, p. ej. desde una notificación de aprobación pendiente) */
+  readonly rp = input<string>();
 
   private readonly store = inject(RecomendacionStore);
   protected readonly rolStore = inject(RolRpStore);
   private readonly avisos = inject(AvisoStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly textos = TEXTOS;
   protected readonly accionesEliminar: readonly AccionModalRp[] = [
@@ -84,8 +93,28 @@ export class RpHistorial implements OnInit {
     return id ? this.store.detalle(id) : null;
   });
 
+  constructor() {
+    // Llegar con `?rp=` (o cambiarlo estando aquí) abre esa recomendación: como asesor, sin filtros y sin asistente.
+    effect(() => {
+      const id = this.rp();
+      if (!id) return;
+      untracked(() => {
+        if (!this.historial().some((r) => r.id === id)) return;
+        this.apertura.set(null);
+        this.rolStore.cambiar('asesor');
+        this.periodo.set('all');
+        this.termino.set('');
+        this.seleccionadaId.set(id);
+        // Se lleva la vista hasta la recomendación (en la ficha queda debajo de los saldos)
+        afterNextRender(() => this.host.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), {
+          injector: this.injector,
+        });
+      });
+    });
+  }
+
   ngOnInit(): void {
-    this.seleccionarMasReciente();
+    if (!this.seleccionadaId()) this.seleccionarMasReciente();
   }
 
   /** Selector del laboratorio «Ver como»: cierra el asistente abierto y vuelve a la más reciente */
