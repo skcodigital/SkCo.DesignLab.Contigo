@@ -26,25 +26,27 @@ describe('ParteDecision', () => {
     store.ir('decision');
   });
 
-  it('muestra las diez decisiones, las Recomendaciones Profesionales y los próximos pasos', async () => {
+  it('muestra las cinco decisiones, las Recomendaciones Profesionales y los próximos pasos', async () => {
     const el = (await pintar()).nativeElement as HTMLElement;
-    expect(el.textContent).toContain('¿Qué decidió el cliente?');
-    expect(el.querySelectorAll('.dc-op').length).toBe(10);
-    expect(el.querySelectorAll('.dc-op-sub').length).toBe(2);
+    expect(el.querySelector('.dc-opciones')?.getAttribute('aria-label')).toBe('¿Qué decidió el cliente?');
+    expect(el.querySelectorAll('.dc-op').length).toBe(5);
+    expect(el.querySelectorAll('.dc-op-sub').length).toBe(0);
     expect(el.textContent).toContain('Fuente: Contigo: Recomendaciones Profesionales');
     // La de hoy se puede vincular; las anteriores a la conversación, no
     expect(el.querySelectorAll('.dc-vincular').length).toBe(1);
     expect(el.textContent).toContain('Anterior a esta conversación: no se vincula');
-    expect(el.querySelectorAll('.dc-pasos input[type=checkbox]').length).toBe(3);
+    expect(el.querySelectorAll('.dc-prox input[type=checkbox]').length).toBe(1);
+    expect(el.textContent).toContain('Agendar reunión de seguimiento');
+    expect(el.textContent).toContain('Notas del Financial Planner');
     expect(boton(el, 'Registrar la decisión').disabled).toBe(true);
   });
 
   it('una decisión con Recomendación Profesional queda pendiente hasta vincular una', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    boton(el, 'Formalizar una Recomendación Profesional').click();
+    boton(el, 'Estrategia Invested de Skandia').click();
     f.detectChanges();
-    expect(store.decision().decision).toBe('formalizar-recomendacion');
+    expect(store.decision().decision).toBe('invested');
     expect(el.querySelector('.dc-pendiente')?.textContent).toContain(
       'Queda pendiente de Recomendación Profesional',
     );
@@ -55,20 +57,19 @@ describe('ParteDecision', () => {
     expect(el.querySelector('.dc-vincular')?.textContent?.trim()).toBe('Vinculada');
   });
 
-  it('posponer pide la fecha de seguimiento antes de registrar', async () => {
+  it('con la fecha de la reunión de seguimiento se habilita agendarla en Google Calendar o Teams', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    boton(el, 'Posponer la decisión').click();
+    boton(el, 'Mantener su estrategia actual').click();
     f.detectChanges();
-    expect(el.textContent).toContain('Fecha de seguimiento (obligatoria)');
-    expect(el.textContent).toContain('Falta la fecha de seguimiento.');
-    expect(boton(el, 'Registrar la decisión').disabled).toBe(true);
+    expect(el.querySelector('.dc-agenda-op')?.getAttribute('href')).toBeNull();
     const fecha = el.querySelector<HTMLInputElement>('input[type=date]')!;
     fecha.value = '2026-12-20';
     fecha.dispatchEvent(new Event('input'));
     f.detectChanges();
     expect(store.decision().fechaSeguimiento).toBe('2026-12-20');
-    expect(el.textContent).not.toContain('Falta la fecha de seguimiento.');
+    expect(store.decision().pasos).toEqual(['programar-seguimiento']);
+    expect(el.querySelector('.dc-agenda-op')?.getAttribute('href')).toContain('calendar.google.com');
     expect(boton(el, 'Registrar la decisión').disabled).toBe(false);
   });
 
@@ -77,35 +78,32 @@ describe('ParteDecision', () => {
     const el = f.nativeElement as HTMLElement;
     boton(el, 'Mantener su estrategia actual').click();
     f.detectChanges();
-    boton(el, 'Ver el resumen que queda registrado').click();
+    el.querySelector<HTMLElement>('.dc-resc summary')!.click();
     f.detectChanges();
+    expect(el.querySelector('.dc-resc summary')?.textContent).toBe('Ver resumen para el cliente');
     const pre = el.querySelector('pre')?.textContent ?? '';
     expect(pre).toContain('Revisión de estrategia de inversión · ');
     expect(pre).toContain('Datos del análisis: saldos de Contigo al');
     expect(pre).toContain('Decisión del cliente: Mantener su estrategia actual');
-    expect(boton(el, 'Ocultar el resumen')).toBeTruthy();
   });
 
   it('registrar deja la decisión con sus fuentes y muestra «Decisión registrada»', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    boton(el, 'Considerar un rebalanceo').click();
+    boton(el, 'Estrategia Invested de Skandia').click();
     f.detectChanges();
-    el.querySelectorAll<HTMLInputElement>('.dc-pasos input')[2].click();
-    f.detectChanges();
-    expect(store.decision().pasos).toEqual(['programar-seguimiento']);
     const fecha = el.querySelector<HTMLInputElement>('input[type=date]')!;
     fecha.value = '2026-12-30';
     fecha.dispatchEvent(new Event('input'));
     f.detectChanges();
     boton(el, 'Registrar la decisión').click();
     f.detectChanges();
-    expect(store.registrada()?.codigoDecision).toBe('considerar-rebalanceo');
+    expect(store.registrada()?.codigoDecision).toBe('invested');
     expect(store.registrada()?.accion?.label).toBe('Pendiente de Recomendación Profesional');
     expect(store.decision().fuentes?.saldosAl).toBeTruthy();
     expect(store.soloLectura()).toBe(true);
     expect(el.textContent).toContain('Decisión registrada');
-    expect(el.textContent).toContain('Considerar un rebalanceo o cambio de asignación');
+    expect(el.textContent).toContain('Estrategia Invested de Skandia');
     expect(el.querySelector('.dc-rp-hecha')?.textContent).toContain(
       'Queda pendiente de Recomendación Profesional',
     );
@@ -116,9 +114,11 @@ describe('ParteDecision', () => {
     expect(avisos.actual()?.texto).toContain('Resumen enviado al cliente');
   });
 
-  it('como WN, no pone «Atrás»: solo «Registrar la decisión», deshabilitado hasta elegir', async () => {
-    const el = (await pintar()).nativeElement as HTMLElement;
-    expect(boton(el, 'Atrás')).toBeUndefined();
+  it('pone «Atrás» y «Registrar la decisión», deshabilitado hasta elegir', async () => {
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
     expect((boton(el, 'Registrar la decisión') as HTMLButtonElement).disabled).toBe(true);
+    boton(el, 'Atrás').click();
+    expect(store.actual()).not.toBe('decision');
   });
 });

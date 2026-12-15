@@ -30,7 +30,8 @@ describe('Estrategia · marco del journey', () => {
       'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
     );
     const pasos = [...el.querySelectorAll('.jw-pt')].map((p) => p.textContent?.trim());
-    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Conversación', 'Cierre']);
+    // «Conversación» está oculta (PARTES_OCULTAS)
+    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Cierre']);
     expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Situación');
     expect(el.querySelector('.jw-etapa .jw-h')?.textContent?.trim()).toBe(
       '¿Sobre qué contrato vamos a armar la estrategia?',
@@ -47,13 +48,13 @@ describe('Estrategia · marco del journey', () => {
     botones(el, 'Continuar')[0].click();
     f.detectChanges();
     expect(store.actual()).toBe('portafolio');
-    // Salto directo a Conversación desde la barra de pasos
-    [...el.querySelectorAll<HTMLButtonElement>('.jw-p')][3].click();
-    f.detectChanges();
-    expect(store.actual()).toBe('conversacion');
-    botones(el, 'Atrás')[0].click();
+    // Salto directo a Armar estrategia desde la barra de pasos (Conversación está oculta)
+    [...el.querySelectorAll<HTMLButtonElement>('.jw-p')][2].click();
     f.detectChanges();
     expect(store.actual()).toBe('alternativas');
+    botones(el, 'Atrás')[0].click();
+    f.detectChanges();
+    expect(store.actual()).toBe('portafolio');
   });
 
   it('Portafolio ofrece «Ver detalle del mercado», que abre el panel con la pestaña Mercado', () => {
@@ -79,6 +80,29 @@ describe('Estrategia · marco del journey', () => {
     );
     expect(el.querySelector('.jw-estado-conv')?.textContent).toContain('Cerrado · en seguimiento');
     expect(botones(el, 'Continuar').length).toBe(0);
+  });
+
+  it('registrar el Cierre abre la modal de éxito; «Calificar experiencia» sale y pide la encuesta', () => {
+    const f = pintar();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('#pp-cierre-tit')).toBeNull();
+    store.registrarDecision({ codigoDecision: 'mantener-estrategia', codigosPasos: [], fechaSeguimiento: null, notas: null });
+    f.detectChanges();
+    expect(el.querySelector('#pp-cierre-tit')?.textContent).toContain('Gracias a tu acompañamiento');
+    let cerro = 0;
+    let califico = 0;
+    f.componentInstance.cerrar.subscribe(() => cerro++);
+    f.componentInstance.calificar.subscribe(() => califico++);
+    botones(el, 'Calificar experiencia').at(-1)!.click();
+    f.detectChanges();
+    expect(califico).toBe(1);
+    expect(cerro).toBe(1);
+  });
+
+  it('reabrir una conversación ya cerrada no vuelve a mostrar la modal de éxito', () => {
+    store.registrarDecision({ codigoDecision: 'mantener-estrategia', codigosPasos: [], fechaSeguimiento: null, notas: null });
+    const el = pintar().nativeElement as HTMLElement;
+    expect(el.querySelector('#pp-cierre-tit')).toBeNull();
   });
 
   it('«Salir» emite los segundos que estuvo abierto', () => {

@@ -8,7 +8,7 @@ describe('resumen de cierre', () => {
     conversacion: { usadas: ['a', 'b'], notas: '' },
     visitadas: ['portafolio' as const, 'decision' as const],
     decision: {
-      decision: 'formalizar-recomendacion',
+      decision: 'invested',
       pasos: ['programar-seguimiento'],
       fechaSeguimiento: '2026-12-30',
       notas: '',
@@ -17,7 +17,7 @@ describe('resumen de cierre', () => {
     },
   };
   const input = {
-    codigoDecision: 'formalizar-recomendacion',
+    codigoDecision: 'invested',
     codigosPasos: ['programar-seguimiento'],
     fechaSeguimiento: '2026-12-30',
     notas: ' Llamar en diciembre ',

@@ -37,7 +37,7 @@ describe('filas del Resumen', () => {
     const st = estadoInicial();
     expect(filasDe('decision', st)).toEqual([{ etiqueta: 'Decisión', valor: null }]);
     st.registrada = {
-      codigoDecision: 'posponer',
+      codigoDecision: 'autogestion-total',
       codigosPasos: [],
       fechaSeguimiento: '2027-01-15',
       notas: null,
@@ -46,7 +46,7 @@ describe('filas del Resumen', () => {
       accion: null,
     };
     const filas = filasDe('decision', st);
-    expect(filas[0].valor).toBe('Posponer la decisión');
+    expect(filas[0].valor).toBe('Autogestión · Gestión total');
     expect(filas[1].etiqueta).toBe('Seguimiento');
   });
 });

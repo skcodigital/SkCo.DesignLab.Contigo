@@ -1,11 +1,29 @@
+@use '../../../journey/styles/controles';
+
 // Parte «Decisión»: las clases de Tailwind de ParteDecision (WN) con las variables del tema oscuro del journey.
 
 :host{display:flex;flex-direction:column;gap:16px;color-scheme:dark}
 p{margin:0}
 
 // ¿Qué decidió el cliente?
-.dc-opciones{display:grid;gap:8px}
-@media (min-width:640px){.dc-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dc-decide{display:flex;flex-direction:column;gap:8px}
+.dc-ayuda{margin:0;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.dc-opciones{display:flex;flex-direction:column;gap:16px}
+// Tarjetas de decisión (como .jw-op del Cierre de retiro)
+.dc-opciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.dc-op{position:relative;display:flex!important;flex-direction:column;gap:2px;min-height:0;padding:12px 14px!important}
+.dc-op b{font-size:15px;line-height:20px;font-weight:600;color:var(--foreground)}
+.dc-op--on b{color:var(--resalte)}
+.dc-op-g{font-size:11px;font-weight:600;line-height:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-foreground)}
+.dc-op-det{font-size:13px;font-weight:400;line-height:18px;color:var(--muted-foreground)}
+.dc-op-tg{align-self:flex-start;margin-bottom:4px;padding:1px 8px;border-radius:9999px;background:var(--accent);font-size:11px;font-weight:600;line-height:16px;color:var(--resalte)}
+// Lo que queda tras elegir (como .jw-dest-card)
+.dc-dest{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:16px 18px;border:1px solid var(--border);border-radius:12px}
+.dc-dest-t{font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.dc-dest>b{font-family:var(--sk-font-heading);font-size:24px;line-height:32px;font-weight:700;color:var(--resalte)}
+.dc-dest-filas{display:flex;flex-direction:column;gap:4px;margin:4px 0 0;padding:0;list-style:none;font-size:14px;line-height:20px;color:var(--foreground)}
+.dc-dest-filas li{display:flex;justify-content:space-between;gap:12px}
+.dc-dest-p{font-weight:600;font-variant-numeric:tabular-nums}
 .dc-op{display:block;padding:8px 12px;border:1px solid var(--input);border-radius:16px;background:transparent;font-family:var(--sk-font-body);font-size:14px;font-weight:400;line-height:20px;text-align:left;color:var(--foreground);cursor:pointer;transition:color .15s cubic-bezier(.4,0,.2,1),background-color .15s cubic-bezier(.4,0,.2,1),border-color .15s cubic-bezier(.4,0,.2,1)}
 .dc-op:hover{border-color:color-mix(in srgb,var(--primary) 60%,transparent)}
 .dc-op--on,.dc-op--on:hover{border-color:var(--primary);background:var(--accent);font-weight:600;color:var(--resalte)}
@@ -31,6 +49,30 @@ p{margin:0}
 .dc-sin-rp{font-size:14px;line-height:20px;color:var(--muted-foreground)}
 
 // Próximos pasos y seguimiento
+.dc-resc summary{cursor:pointer;font-size:14px;font-weight:600;line-height:20px;color:var(--resalte);list-style-position:inside}
+.dc-resc summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dc-resc .dc-pre{margin:10px 0 6px;max-height:260px;overflow-y:auto;font-family:var(--sk-font-body);font-size:13px;line-height:20px}
+.dc-copiar{color:var(--resalte)}
+.dc-copiar svg{width:16px;height:16px}
+.dc-pie{padding-top:8px}
+.dc-pie .dc-registrar{margin-left:auto}
+.dc-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:600px){.dc-pie{flex-direction:column-reverse;align-items:stretch}.dc-pie .jw-btn{justify-content:center;margin-left:0}}
+.dc-prox{display:flex;flex-direction:column;gap:14px}
+.dc-agenda{display:flex;flex-direction:column;gap:8px}
+.dc-agenda-t{font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
+.dc-agenda-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.dc-agenda-campos .dc-campo{width:180px}
+.dc-agenda-p{font-size:14px;line-height:20px;color:var(--foreground)}
+.dc-agenda-p--suave{font-size:13px;color:var(--muted-foreground)}
+.dc-agenda-ops{display:flex;flex-wrap:wrap;gap:8px}
+.dc-agenda-op{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:transparent;font-size:14px;font-weight:600;line-height:20px;color:var(--foreground);text-decoration:none;cursor:pointer}
+.dc-agenda-op:hover{border-color:var(--primary)}
+.dc-agenda-op:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dc-agenda-logo{width:20px;height:20px;flex:none}
+.dc-agenda-ops--off .dc-agenda-op{opacity:.45;pointer-events:none;cursor:default}
+.dc-notas textarea{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background);font-family:var(--sk-font-body);font-size:14px;line-height:20px;color:var(--foreground);resize:vertical}
+@media (max-width:600px){.dc-agenda-op{flex:1 1 100%;justify-content:center}.dc-agenda-campos .dc-campo{width:auto;flex:1 1 140px}}
 .dc-pasos{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
 .dc-pasos li{display:flex;align-items:center;min-height:24px}
 .dc-paso{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--foreground)}

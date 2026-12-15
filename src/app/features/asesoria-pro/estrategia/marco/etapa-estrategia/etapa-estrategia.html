@@ -20,7 +20,7 @@
         <span class="es-wrapped-txt"><b>Ver resumen de diversificación</b><small>Una presentación con los datos más relevantes para mostrarle a tu cliente</small></span>
         <svg ncIcono="flecha"></svg>
       </button>
-      <nc-wrapped-portafolio #wrapped />
+      <nc-wrapped-portafolio #wrapped [oscuroInicial]="true" />
       <!-- «El mercado que lo toca» queda en «Ver detalle»; «Concentraciones» oculta por ahora -->
       <nc-parte-portafolio [conMercado]="false" [conConcentraciones]="false" />
     }

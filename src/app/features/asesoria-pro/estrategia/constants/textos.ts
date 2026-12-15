@@ -22,7 +22,7 @@ export interface Parte {
  * Las partes, en el orden de la barra de pasos; se recorren en cualquier orden. «Situación» (motivo) homologa el paso 1
  * de «Acompañamiento al retirar». Situación también elige el contrato (uno solo, con las fichas del retiro); «Portafolio» muestra la composición de ese contrato.
  */
-export const PARTES_ESTRATEGIA: readonly Parte[] = [
+const TODAS_LAS_PARTES: readonly Parte[] = [
   { id: 'situacion', nombre: 'Situación', pregunta: PREGUNTA_CONTRATO },
   { id: 'portafolio', nombre: 'Composición y desempeño', pregunta: PREGUNTA_PORTAFOLIO },
   {
@@ -33,6 +33,14 @@ export const PARTES_ESTRATEGIA: readonly Parte[] = [
   { id: 'conversacion', nombre: 'Conversación', pregunta: '¿Qué llevar a la conversación?' },
   { id: 'decision', nombre: 'Cierre', pregunta: '¿Qué decidió el cliente?' },
 ];
+
+/**
+ * Partes ocultas mientras se define su contenido. «Conversación» (¿Qué llevar a la conversación?) se ocultó el
+ * 15-dic-2026: para volver a mostrarla, quítala de esta lista.
+ */
+export const PARTES_OCULTAS: readonly ParteId[] = ['conversacion'];
+
+export const PARTES_ESTRATEGIA: readonly Parte[] = TODAS_LAS_PARTES.filter((p) => !PARTES_OCULTAS.includes(p.id));
 
 /** El motivo de la misión, como lo traería el motor transversal de misiones */
 export const MOTIVOS_MISION = [
@@ -59,7 +67,11 @@ export interface AccionDecision {
 /** Una decisión del cierre */
 export interface OpcionDecision {
   code: string;
+  /** El nombre completo, el que queda en el resumen («Autogestión · Gestión total») */
   label: string;
+  /** El grupo donde se muestra en el Cierre y el nombre corto dentro de él («Gestión total») */
+  grupo?: string;
+  corto?: string;
   expectedOutcomes?: readonly string[];
   action?: AccionDecision;
 }
@@ -71,49 +83,45 @@ export const ACCION_RECOMENDACION_PROFESIONAL: AccionDecision = {
   label: 'Recomendación Profesional en Contigo',
 };
 
-/** Decisiones del cierre (ClosingOptions de la versión 1) */
+/**
+ * Decisiones del cierre: el camino que eligió el cliente (Invested o Autogestión, con su tipo de gestión) o mantener su
+ * estrategia actual. Desde el 15-dic-2026 reemplazan las diez de la versión 1 (rebalanceo, posponer, etc.).
+ */
 export const DECISIONES: readonly OpcionDecision[] = [
+  {
+    code: 'invested',
+    label: 'Estrategia Invested de Skandia',
+    grupo: 'Invested',
+    expectedOutcomes: ['cambio-portafolio'],
+    action: ACCION_RECOMENDACION_PROFESIONAL,
+  },
+  {
+    code: 'autogestion-total',
+    label: 'Autogestión · Gestión total',
+    grupo: 'Autogestión',
+    corto: 'Gestión total',
+    expectedOutcomes: ['cambio-portafolio'],
+  },
+  {
+    code: 'autogestion-parcial',
+    label: 'Autogestión · Gestión parcial',
+    grupo: 'Autogestión',
+    corto: 'Gestión parcial',
+    expectedOutcomes: ['cambio-portafolio'],
+  },
+  {
+    code: 'autogestion-aportes',
+    label: 'Autogestión · Gestión de aportes futuros',
+    grupo: 'Autogestión',
+    corto: 'Gestión de aportes futuros',
+    expectedOutcomes: ['cambio-aportes'],
+  },
   {
     code: 'mantener-estrategia',
     label: 'Mantener su estrategia actual',
+    grupo: 'Sin cambios',
     expectedOutcomes: ['sin-cambio-portafolio'],
   },
-  {
-    code: 'actualizar-perfil',
-    label: 'Actualizar su perfil u objetivos',
-    expectedOutcomes: ['perfil-actualizado'],
-    action: {
-      actionType: 'actualizar-perfil',
-      targetSystem: 'contigo-perfilamiento',
-      label: 'Actualizar el perfil en Contigo',
-    },
-  },
-  { code: 'evaluar-invested', label: 'Evaluar una Estrategia Invested de Skandia' },
-  { code: 'evaluar-alternativa', label: 'Evaluar otra alternativa elegible' },
-  {
-    code: 'considerar-rebalanceo',
-    label: 'Considerar un rebalanceo o cambio de asignación',
-    expectedOutcomes: ['cambio-portafolio'],
-    action: ACCION_RECOMENDACION_PROFESIONAL,
-  },
-  {
-    code: 'formalizar-recomendacion',
-    label: 'Formalizar una Recomendación Profesional',
-    expectedOutcomes: ['cambio-portafolio'],
-    action: ACCION_RECOMENDACION_PROFESIONAL,
-  },
-  {
-    code: 'iniciar-solicitud',
-    label: 'Iniciar una solicitud autorizada',
-    action: {
-      actionType: 'solicitud-autorizada',
-      targetSystem: 'contigo',
-      label: 'Solicitud en Contigo',
-    },
-  },
-  { code: 'posponer', label: 'Posponer la decisión' },
-  { code: 'sin-cambios', label: 'Cerrar sin cambios', expectedOutcomes: ['sin-cambio-portafolio'] },
-  { code: 'no-procede', label: 'Cerrar por información insuficiente o misión no procedente' },
 ];
 
 /** Próximos pasos del cierre */

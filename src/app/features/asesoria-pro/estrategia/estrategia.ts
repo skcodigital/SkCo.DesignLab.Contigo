@@ -6,6 +6,7 @@ import {
   computed,
   DestroyRef,
   DOCUMENT,
+  effect,
   ElementRef,
   inject,
   output,
@@ -14,6 +15,7 @@ import {
 } from '@angular/core';
 import { UiStore } from '@core/state/ui.store';
 import { Icono } from '../components/icono/icono';
+import { CierreExitosoModal } from '../journey/etapa-acuerdo/cierre-exitoso-modal/cierre-exitoso-modal';
 import { CLIENTE } from '../data/conversaciones.mock';
 import { deIso, fCorta } from '../utils/formato';
 import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from './constants/textos';
@@ -31,7 +33,7 @@ import { EstrategiaStore } from './state/estrategia.store';
  */
 @Component({
   selector: 'nc-estrategia',
-  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia],
+  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia, CierreExitosoModal],
   templateUrl: './estrategia.html',
   styleUrl: './estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,6 +100,28 @@ export class Estrategia {
     this.calificar.emit(i);
   }
 
+  // --- Modal de éxito al registrar el Cierre (como en «Acompañamiento al retirar») ---
+  protected readonly exito = signal(false);
+  /** «Enviar resumen de la conversación al cliente» marcado en Próximos pasos */
+  protected readonly alCliente = computed(() => this.store.decision().pasos.includes('enviar-resumen'));
+  private saliendo = false;
+
+  /** Al cerrar la modal de éxito el asesor sale del journey */
+  protected cambioExito(abierta: boolean): void {
+    this.exito.set(abierta);
+    if (!abierta && !this.saliendo) {
+      this.saliendo = true;
+      this.cerrarJourney();
+    }
+  }
+
+  /** «Calificar experiencia»: sale del journey y Planeación Pro abre la encuesta */
+  protected calificarDesdeExito(): void {
+    if (this.saliendo) return;
+    this.saliendo = true;
+    this.calificarExperiencia();
+  }
+
   /** Borde inferior del header del shell (en móvil su alto varía): `--jw-top` */
   protected readonly top = signal<string | null>(null);
 
@@ -121,6 +145,13 @@ export class Estrategia {
       this.encajar();
       this.salir().nativeElement.focus();
     });
+    // Registrar el Cierre en esta sesión abre la modal de éxito (no al reabrir una conversación ya cerrada)
+    let yaRegistrada = this.store.registrada() !== null;
+    effect(() => {
+      const r = this.store.registrada();
+      if (r && !yaRegistrada) this.exito.set(true);
+      yaRegistrada = r !== null;
+    });
     // Una parte a la vez: cada cambio de parte vuelve arriba
     afterRenderEffect(() => {
       this.actual();
@@ -143,7 +174,7 @@ export class Estrategia {
   }
 
   protected escape(): void {
-    if (!this.ui.detalle()) this.cerrarJourney();
+    if (!this.ui.detalle() && !this.exito()) this.cerrarJourney();
   }
 
   /** Mide el header del shell para ocupar solo el área de contenido */

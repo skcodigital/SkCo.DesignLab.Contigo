@@ -33,10 +33,10 @@ describe('EstrategiaStore', () => {
   it('navegación libre: cualquier parte se abre y verla la marca como revisada; la Decisión no', () => {
     store.crearMision('revision-periodica');
     store.visitarActual();
-    store.ir('conversacion');
+    store.ir('alternativas');
     store.ir('decision');
     expect(store.actual()).toBe('decision');
-    expect([...store.completas()].sort()).toEqual(['conversacion', 'situacion']);
+    expect([...store.completas()].sort()).toEqual(['alternativas', 'situacion']);
   });
 
   it('registrar la decisión cierra la conversación en seguimiento por 90 días y la deja en solo lectura', () => {
@@ -60,7 +60,7 @@ describe('EstrategiaStore', () => {
   it('una decisión que cambia la asignación queda pendiente de Recomendación Profesional o vinculada', () => {
     store.crearMision('revision-periodica');
     store.registrarDecision({
-      codigoDecision: 'considerar-rebalanceo',
+      codigoDecision: 'invested',
       codigosPasos: [],
       fechaSeguimiento: null,
       notas: null,
@@ -73,7 +73,7 @@ describe('EstrategiaStore', () => {
       rp: { id: 'rp-1', folio: 'RP-0001', fecha: '2026-11-16', estado: 'finalizada' },
     });
     store.registrarDecision({
-      codigoDecision: 'formalizar-recomendacion',
+      codigoDecision: 'invested',
       codigosPasos: ['programar-seguimiento'],
       fechaSeguimiento: '2027-04-01',
       notas: null,
