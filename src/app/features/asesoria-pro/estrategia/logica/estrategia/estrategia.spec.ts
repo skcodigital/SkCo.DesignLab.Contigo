@@ -312,7 +312,7 @@ describe('comparador', () => {
     );
     expect(filas.map((f) => f.tipo)).toEqual(['cliente', 'portafolio', 'mezcla']);
     expect(filas[0]!.metricas).toBeNull();
-    expect(filas[0]!.sinMetricas).toMatch(/TIR está en Portafolio/);
+    expect(filas[0]!.sinMetricas).toMatch(/TIR está en Composición y desempeño/);
     expect(filas[1]!.metricas?.tea).toBe(9.1);
     expect(filas[1]!.horizonte).toBe(plazo.horizonte);
     expect(filas[2]!.sinMetricas).toMatch(/no tiene métricas/);

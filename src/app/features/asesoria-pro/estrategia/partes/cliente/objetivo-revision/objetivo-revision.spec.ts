@@ -91,7 +91,7 @@ describe('ObjetivoRevision', () => {
     expect(texto).toContain('Universidad');
     expect(texto).toContain('· Educación');
     expect(texto).toContain(
-      'Hoy tiene $100 M en los contratos marcados: el 25 % de la meta de $400 M.',
+      'Hoy tiene $100 M en el contrato elegido: el 25 % de la meta de $400 M.',
     );
     expect(texto).toContain('Le faltan $300 M.');
     expect(texto).toContain('faltan 4 años y 7 meses, mediano plazo (3 a 7 años).');

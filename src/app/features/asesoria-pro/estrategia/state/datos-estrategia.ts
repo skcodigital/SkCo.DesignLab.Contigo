@@ -59,7 +59,8 @@ import {
 import { SeleccionContratos, seleccionContratosDe } from '../logica/estrategia/seleccion';
 import { CasosEstrategia } from './casos-estrategia';
 import { voluntariosDe } from '../logica/estrategia/contratos';
-import { indiceDiversificacion, menosDiversificado, tirPonderada } from '../logica/estrategia/diversificacion';
+import { indiceDiversificacion, menosDiversificado } from '../logica/estrategia/diversificacion';
+import { TirContrato, tirDeContrato } from '../logica/estrategia/tir-contrato';
 
 /**
  * Los datos del journey «Revisión de estrategia de inversión» en el DesignLab: lo que en el laboratorio de Lovable
@@ -128,13 +129,16 @@ export class DatosEstrategia {
     );
   }
 
-  /** La TIR de los últimos 12 meses de cada contrato que se puede elegir (la de sus portafolios, ponderada por saldo) */
-  desempenoContratos(): { numero: string; tir: number | null }[] {
+  /**
+   * La TIR de los últimos 12 meses de cada contrato que se puede elegir, con la regla de Monitor (tirDeContrato): la de
+   * Contigo con un portafolio, la calculada con los flujos del contrato con varios. Nunca un promedio de sus TIR.
+   */
+  desempenoContratos(): ({ numero: string } & TirContrato)[] {
     return this.una('desempeno-contratos', () =>
-      this.voluntarios().map((numero) => ({
-        numero,
-        tir: tirPonderada(this.desempeno([numero], '12m').filas),
-      })),
+      this.voluntarios().map((numero) => {
+        const p = this.puntos('12m', [numero]).portafolios;
+        return { numero, ...tirDeContrato(p.estado === 'ok' ? p.datos : []) };
+      }),
     );
   }
 

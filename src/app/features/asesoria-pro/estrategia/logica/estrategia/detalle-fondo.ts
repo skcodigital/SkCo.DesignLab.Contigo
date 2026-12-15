@@ -121,7 +121,7 @@ export const activosDetalle = (id: string) => [
   { tipoActivo: 'portafolio_skandia' as const, idReferencia: id },
 ];
 
-/** Lo que tiene el cliente en el portafolio, por partes («(12 % de lo marcado)», « · su TIR en … », «+8,12 %») */
+/** Lo que tiene el cliente en el portafolio, por partes («(12 % del contrato)», « · su TIR en … », «+8,12 %») */
 export function lineaDelCliente(p: PosicionEnFondo): {
   saldo: string;
   parte: string | null;
@@ -130,12 +130,12 @@ export function lineaDelCliente(p: PosicionEnFondo): {
 } {
   return {
     saldo: fmtPesosCorto(p.saldo),
-    parte: p.pct !== null ? ` (${fmtP0(p.pct)} de lo marcado)` : null,
+    parte: p.pct !== null ? ` (${fmtP0(p.pct)} del contrato)` : null,
     prefijoTir: p.tirPct != null ? ` · su TIR ${p.periodoTir ? `${p.periodoTir} ` : ''}` : null,
     tir: p.tirPct != null ? `${p.tirPct > 0 ? '+' : ''}${fmtP2(p.tirPct)}` : null,
   };
 }
-export const PREFIJO_DEL_CLIENTE = 'En los contratos marcados tiene ';
+export const PREFIJO_DEL_CLIENTE = 'En el contrato elegido tiene ';
 export const ENLACE_MONITOR_DETALLE = 'Sus aportes y su precio promedio en el Monitor';
 
 /** Una cifra del periodo; `mal`: negativa (se resalta) */

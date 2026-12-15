@@ -32,7 +32,7 @@
         <span class="fc-tags">
           <!-- Rentabilidad de 12 meses con su flecha (sube en verde, baja en rojo), junto a los tags -->
           @if (f.tir !== null) {
-            <span class="fc-rent" [title]="ayudaRentabilidad">
+            <span class="fc-rent" [title]="f.ayudaTir">
               {{ f.tir | number: '1.1-1' }} % EA
               @if (f.tir >= 0) {
                 <span class="fc-trend fc-trend--sube" role="img" aria-label="Rentabilidad de 12 meses positiva"><img src="assets/iconos/tendencia-sube.svg" alt="" width="15" height="9" /></span>

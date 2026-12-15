@@ -20,7 +20,7 @@ export const nombrePerfilBanda = (p: PerfilRiesgo) =>
 
 export const FUENTE_PERFIL = {
   recomendacion: 'de su última Recomendación Profesional',
-  contratos: 'registrado en los contratos marcados',
+  contratos: 'registrado en el contrato elegido',
 } as const;
 
 /** «en los últimos 3 años», «en el último año» */
@@ -137,7 +137,7 @@ export const cambioMovimiento = (f: Pick<Movimiento, 'cambio'>) =>
       : { direccion: null, texto: 'Sin cambio' };
 
 export const notaMovimientos = (saldoAl: string | null) =>
-  `Montos aproximados con el saldo${saldoAl ? ` al ${fmtFecha(saldoAl)}` : ''} de los contratos marcados, sumando cada portafolio en todos ellos. No incluyen costos de traslado, retenciones ni impuestos; lo que se mueva depende del valor de unidad del día en que se procese y se hace contrato por contrato. Un porcentaje que queda como hoy, o que cambia menos de medio punto, se toma como sin cambio.`;
+  `Montos aproximados con el saldo${saldoAl ? ` al ${fmtFecha(saldoAl)}` : ''} del contrato elegido. No incluyen costos de traslado, retenciones ni impuestos; lo que se mueva depende del valor de unidad del día en que se procese. Un porcentaje que queda como hoy, o que cambia menos de medio punto, se toma como sin cambio.`;
 
 // --- Volatilidad y perfil ---
 
@@ -175,7 +175,7 @@ export function lecturaDistribucion(
     return {
       icono: null,
       resaltar: false,
-      texto: `Se mueve como un perfil ${banda}. Los contratos marcados tienen perfiles distintos (${lectura.perfiles.map(nombrePerfilBanda).join(' y ')}): ${lectura.coincide ? 'corresponde a uno de ellos' : 'no corresponde a ninguno'}.`,
+      texto: `Se mueve como un perfil ${banda}. Los contratos elegidos tienen perfiles distintos (${lectura.perfiles.map(nombrePerfilBanda).join(' y ')}): ${lectura.coincide ? 'corresponde a uno de ellos' : 'no corresponde a ninguno'}.`,
     };
   return {
     icono: null,

@@ -77,7 +77,7 @@ export const fondoDeFila = (
 
 export const CONSULTANDO_COMO_LE_FUE = 'Consultando sus portafolios en Contigo…';
 export const SIN_FILAS_COMO_LE_FUE =
-  'Contigo no entregó portafolios con saldo en los contratos marcados en este periodo.';
+  'Contigo no entregó portafolios con saldo en el contrato elegido en este periodo.';
 export const DESLIZA_TABLA = 'Desliza la tabla para ver todas las cifras.';
 
 /** Los encabezados de la tabla, con su explicación donde la tiene */
@@ -146,5 +146,5 @@ export const textoSinPuntosComoLeFue = (sinPuntos: readonly string[]) =>
     : null;
 
 export const FUENTE_COMO_LE_FUE =
-  'Contigo, los portafolios de los contratos marcados (si un portafolio está en varios, su TIR la consolida Contigo con todos ellos). Valor de la unidad: su cambio en el periodo';
+  'Contigo, los portafolios del contrato elegido. Valor de la unidad: su cambio en el periodo';
 export const PREFIJO_FUENTE_COMO_LE_FUE = 'al';

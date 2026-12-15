@@ -15,7 +15,7 @@ export const TIPOS_GESTION: readonly { id: TipoGestion; nombre: string; texto: s
     id: 'total',
     nombre: 'Gestión total',
     texto:
-      'Cambia la distribución de todo lo que tiene en los contratos marcados: un rebalanceo de todos sus portafolios.',
+      'Cambia la distribución de todo lo que tiene en el contrato elegido: un rebalanceo de todos sus portafolios.',
   },
   {
     id: 'parcial',
