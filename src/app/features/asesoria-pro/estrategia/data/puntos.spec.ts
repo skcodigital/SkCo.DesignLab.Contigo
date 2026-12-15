@@ -3,7 +3,7 @@ import { PeriodoId } from '../interfaces/contigo';
 import { ULTIMO_DIA_HABIL } from './calendario';
 import { portafolioPorNombre } from './catalogo.mock';
 import { CONTRATOS_ESTRATEGIA, contratosFicticios } from './contratos-estrategia.mock';
-import { puntosFicticios } from './puntos';
+import { puntosFicticios, repartir } from './puntos';
 
 const PERIODOS: PeriodoId[] = ['3m', '6m', 'ytd', '12m', '24m', 'inicio'];
 
@@ -39,10 +39,38 @@ describe('puntosFicticios', () => {
     const ahorro = portafolios('12m', ['100007012618']);
     expect(ahorro.map((p) => [p.id, p.saldoInicial, p.tirPct])).toEqual([
       ['OMACTE', 80_354_871, 13.28],
-      ['SKAUSA', 45_289_251, -5.35],
-      ['SKPRO2', 38_425_529, 10.98],
+      ['SKAUSA', 45_289_252, -5.35],
+      ['SKPRO2', 38_425_540, 10.98],
       ['SKTEMP', 27_356_982, 6.54],
     ]);
+  });
+
+  it('los movimientos de cada portafolio suman sus aportes y retiros, con unidades al valor de ese día', () => {
+    for (const periodo of PERIODOS)
+      for (const c of CONTRATOS) {
+        for (const p of portafolios(periodo, [c.num])) {
+          const movs = p.movimientos ?? [];
+          const suma = (t: string) =>
+            movs.filter((m) => m.tipo === t).reduce((s, m) => s + m.monto, 0);
+          expect(suma('aporte'), `${periodo} ${c.num} ${p.id}`).toBe(p.aportes);
+          expect(suma('retiro'), `${periodo} ${c.num} ${p.id}`).toBe(p.retiros);
+          expect(movs.map((m) => m.fecha)).toEqual(movs.map((m) => m.fecha).sort());
+          for (const m of movs) {
+            expect(m.contrato).toBe(c.num);
+            expect(m.monto).toBeGreaterThan(0);
+            expect(Math.abs(m.unidades! * m.valorUnidad! - m.monto)).toBeLessThan(
+              m.monto * 1e-3 + 1,
+            );
+          }
+        }
+      }
+  });
+
+  it('un aporte del contrato se reparte entre sus portafolios sin perder ni sobrar un peso', () => {
+    expect(repartir(1_000, [1, 1, 1])).toEqual([334, 333, 333]);
+    expect(repartir(1_500_000, [93.5, 44, 43.8, 29.9]).reduce((a, b) => a + b, 0)).toBe(1_500_000);
+    expect(repartir(-10, [1, 1, 1])).toEqual([-4, -3, -3]);
+    expect(repartir(100, [0, 0])).toEqual([0, 0]);
   });
 
   it('el saldo final de cada portafolio es el de los contratos del DesignLab en todos los periodos', () => {

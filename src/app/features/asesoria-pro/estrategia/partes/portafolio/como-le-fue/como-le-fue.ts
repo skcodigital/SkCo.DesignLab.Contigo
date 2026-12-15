@@ -103,6 +103,14 @@ export class ComoLeFue {
     this.d().filas.map((f) => ({ f, x: celdasComoLeFue(f, this.periodo(), this.total()) })),
   );
   protected readonly sinPuntos = computed(() => textoSinPuntosComoLeFue(this.d().sinPuntos));
+  /** El nombre de cada contrato para la burbuja de las marcas (el que le puso el cliente o su número) */
+  protected readonly nombresContratos = computed(() => {
+    const c = this.datos.posiciones().contratos;
+    const lista = c?.estado === 'ok' ? c.datos : [];
+    return Object.fromEntries(
+      lista.map((x) => [x.numero, x.nombre?.trim() || `Contrato ${x.numero}`]),
+    );
+  });
 
   protected abrir(f: FilaDesempeno, e?: Event): void {
     e?.stopPropagation();
