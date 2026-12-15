@@ -28,3 +28,6 @@ $v: ':host-context(#jm-velo)';
 
 // Solo «Atrás» (la conversación cerrada no ofrece «Continuar»): a la izquierda
 .es-pie--solo-atras{justify-content:flex-start}
+
+.es-pend-res{margin-left:auto;align-self:center;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.jw-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}

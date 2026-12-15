@@ -63,14 +63,13 @@
               </svg>
             }
           </span>
-          <span class="pa-camino-tt">
-            <span class="pa-camino-t">{{ c.titulo }}</span>
-            <span class="pa-camino-tx">{{ c.texto }}</span>
-          </span>
-          <span class="pa-camino-b">{{ textoBoton(camino() === c.id) }}</span>
+          <span class="pa-camino-t">{{ c.titulo }}</span>
         </button>
       }
     </div>
+    @if (textoCamino(); as t) {
+      <p class="pa-camino-tx">{{ t }}</p>
+    }
   </div>
 
   @switch (camino()) {

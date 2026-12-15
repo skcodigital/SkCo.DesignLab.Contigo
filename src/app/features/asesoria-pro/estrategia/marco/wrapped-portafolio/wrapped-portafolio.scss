@@ -90,6 +90,61 @@
 @keyframes wr-barra{from{transform:scaleX(0)}to{transform:none}}
 .wr-b-num{text-align:right;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:16px;color:#191919}
 
+// Qué sale (color de la actual) y qué entra (color de la nueva): nunca rojo ni verde
+.wr-b--sale .wr-b-val{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-b--entra .wr-b-val{background:var(--sk-charts-c03,#60a9a6)}
+
+// Pares: actual y nueva por clase de activo
+.wr-pares{width:100%;margin:0}
+.wr-pares figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#191919}
+.wr-pares ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.wr-pares li{display:flex;flex-direction:column;gap:3px;font-family:var(--sk-font-body,'Open Sans',sans-serif)}
+.wr-pares .wr-b-pista{height:10px}
+.wr-p-a .wr-b-val{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-p-b .wr-b-val{background:var(--sk-charts-c03,#60a9a6)}
+.wr-p-num{font-size:14px;font-weight:600;color:#5f6b7a}
+.wr-i-a{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-i-b{background:var(--sk-charts-c03,#60a9a6)}
+
+// Líneas en base 100 y la tabla de cifras
+.wr-lineas{display:flex;flex-direction:column;gap:12px;width:100%;margin:0}
+.wr-lineas svg{width:100%;height:180px;overflow:visible}
+.wr-l{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.wr-l-punt{stroke-width:2;stroke-dasharray:6 4}
+.wr-lineas figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#191919}
+.wr-lineas figcaption i{border:2px solid transparent;box-sizing:border-box}
+.wr-i-punt{background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px);border:0!important;height:3px!important;width:16px!important;border-radius:0!important;color:var(--wr-actual,#6a7491)}
+.wr-tabla{width:100%;border-collapse:collapse;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;color:#191919}
+.wr-tabla th,.wr-tabla td{padding:6px 8px;border-bottom:1px solid #eef1f4;text-align:right}
+.wr-tabla th[scope=row]{font-weight:400;text-align:left;color:#4a5562}
+.wr-tabla thead th{font-size:12px;font-weight:700;color:#5f6b7a}
+.wr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+// Advertencia de desviación de perfil: ícono + texto
+.wr-alerta{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border:1px solid #d9822b;border-radius:12px;background:#fff6ec;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:#191919}
+.wr-alerta svg{flex:none;color:#b35c00}
+.wr-diap--cierre .wr-nota{color:rgba(255,255,255,.75)}
+.wr-legal{margin:-4px 0 0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:11px;line-height:16px;color:#6b7683;text-align:center}
+
+// Termómetro de volatilidad con las bandas de perfil
+.wr-bandas{position:relative;width:100%;margin:0;padding-top:96px;font-family:var(--sk-font-body,'Open Sans',sans-serif)}
+.wr-bd-marcas{position:absolute;inset:0 0 auto 0;height:96px}
+.wr-bd-marca{position:absolute;bottom:8px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);white-space:nowrap}
+.wr-bd-marca:nth-child(2){bottom:52px}
+.wr-bd-marca b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:18px;color:#191919}
+.wr-bd-marca small{font-size:12px;color:#4a5562;border-bottom:3px solid var(--c)}
+.wr-bd-pista{position:relative;height:22px}
+.wr-bd-banda{position:absolute;top:0;bottom:0;border-right:2px solid #fff}
+.wr-bd-0{background:#e8f0f7;border-radius:9999px 0 0 9999px}
+.wr-bd-1{background:#d4e2ee}
+.wr-bd-2{background:#bccfe0;border-radius:0 9999px 9999px 0;border-right:0}
+.wr-bd-cli{box-shadow:inset 0 0 0 2px #3d4b5c}
+.wr-bd-pin{position:absolute;top:-6px;width:6px;height:34px;border-radius:3px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.wr-bd-etq{position:relative;height:24px;margin-top:6px}
+.wr-bd-etq span{position:absolute;text-align:center;font-size:13px;color:#4a5562}
+.wr-bd-cli-t{font-weight:700;color:#191919!important}
+.wr-bandas figcaption{margin-top:8px;font-size:13px;color:#4a5562}
+
 // Pie: Anterior · n/total · Siguiente
 .wr-pie{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .wr-fin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -97,5 +152,49 @@
 .wr-btn{min-width:80px;padding:4px 16px;border:1px solid var(--sk-color-primary,#00c73d);border-radius:50px;background:var(--sk-color-primary,#00c73d);font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:14px;line-height:22px;font-weight:700;color:#fff;cursor:pointer}
 .wr-btn--sec{background:#fff;color:#00873a}
 .wr-btn:disabled{opacity:.45;cursor:not-allowed}
+
+// Portada de resultados: dos donas (actual y nueva) y la tabla de portafolios con sus colores
+.wr-donas{display:flex;flex-direction:column;gap:16px;width:100%;margin:0}
+.wr-donas-fila{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.wr-dn{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wr-dn svg{width:170px;height:170px;transform:rotate(-90deg)}
+.wr-dn-t{display:flex;flex-direction:column;align-items:center;margin:0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:#fff}
+.wr-dn-t span{font-size:12px;opacity:.8}
+.wr-diap--inicio .wr-dona-pista{stroke:rgba(255,255,255,.12)}
+.wr-dn-ley{width:100%;border-collapse:collapse;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;line-height:18px;color:#fff}
+.wr-dn-ley th,.wr-dn-ley td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.18);text-align:right;white-space:nowrap}
+.wr-dn-ley th[scope=row]{display:flex;align-items:center;gap:8px;font-weight:400;text-align:left;white-space:normal}
+.wr-dn-ley thead th{font-size:11px;font-weight:700;opacity:.8}
+.wr-dn-ley i{flex:none;width:12px;height:12px;border-radius:3px}
+
+// Modo oscuro: los colores del journey (styles/_tema.scss). La estrategia actual pasa a c05 para contrastar con el fondo
+.wr-oscuro{--wr-actual:var(--sk-charts-c05,#8ba2c1);background:rgba(20,20,20,.94)}
+.wr-oscuro .wr-caja{background:#2b2b2b;box-shadow:0 0 30px rgba(0,0,0,.5);color:#fff}
+.wr-oscuro .wr-seg{background:rgba(255,255,255,.14)}
+.wr-oscuro .wr-seg--hecho{background:#a3a8ac}
+.wr-oscuro .wr-icono{color:#e3e5e7}
+.wr-oscuro .wr-icono:hover{background:rgba(255,255,255,.06)}
+.wr-oscuro .wr-diap{background:linear-gradient(135deg,#1f3a2a 0%,#2f2f2f 60%)}
+.wr-oscuro .wr-diap--inicio,.wr-oscuro .wr-diap--cierre{background:linear-gradient(135deg,#0f3d2a 0%,#00873a 100%)}
+.wr-oscuro .wr-eb{color:#8fe000}
+.wr-oscuro .wr-cifra,.wr-oscuro .wr-tit{color:#fff}
+.wr-oscuro .wr-txt{color:#c9cdd1}
+.wr-oscuro .wr-nota,.wr-oscuro .wr-legal,.wr-oscuro .wr-cont{color:#a3a8ac}
+.wr-oscuro .wr-alerta{border-color:#f0b54a;background:rgba(240,181,74,.12);color:#fff}
+.wr-oscuro .wr-alerta svg{color:#f0b54a}
+.wr-oscuro .wr-leyenda li,.wr-oscuro .wr-b-et,.wr-oscuro .wr-b-num,.wr-oscuro .wr-pares figcaption,.wr-oscuro .wr-lineas figcaption,.wr-oscuro .wr-puntos figcaption,.wr-oscuro .wr-tabla,.wr-oscuro .wr-bd-marca b,.wr-oscuro .wr-bd-cli-t{color:#fff!important}
+.wr-oscuro .wr-dona-pista{stroke:rgba(255,255,255,.08)}
+.wr-oscuro .wr-b-pista{background:rgba(255,255,255,.08)}
+.wr-oscuro .wr-barras figcaption,.wr-oscuro .wr-p-num,.wr-oscuro .wr-puntos small,.wr-oscuro .wr-tabla thead th{color:#a3a8ac}
+.wr-oscuro .wr-tabla th,.wr-oscuro .wr-tabla td{border-bottom-color:rgba(255,255,255,.1)}
+.wr-oscuro .wr-tabla th[scope=row],.wr-oscuro .wr-bd-marca small,.wr-oscuro .wr-bd-etq span,.wr-oscuro .wr-bandas figcaption{color:#c9cdd1}
+.wr-oscuro .wr-bd-0{background:rgba(255,255,255,.08)}
+.wr-oscuro .wr-bd-1{background:rgba(255,255,255,.14)}
+.wr-oscuro .wr-bd-2{background:rgba(255,255,255,.22)}
+.wr-oscuro .wr-bd-banda{border-right-color:#2f2f2f}
+.wr-oscuro .wr-bd-cli{box-shadow:inset 0 0 0 2px #fff}
+.wr-oscuro .wr-bd-pin{box-shadow:0 0 0 2px #2f2f2f}
+.wr-oscuro .wr-btn{color:#1b1b1b}
+.wr-oscuro .wr-btn--sec{background:transparent;color:#00c73d}
 
 @media (prefers-reduced-motion:reduce){.wr-texto,.wr-visual,.wr-cifra,.wr-b-val,.wr-punto,.wr-dona-arco{animation:none}}

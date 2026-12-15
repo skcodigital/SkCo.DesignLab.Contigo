@@ -6,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  input,
   model,
   signal,
   viewChild,
@@ -13,7 +14,7 @@ import {
 import { DecimalPipe } from '@angular/common';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
-import { diapositivasDe, Segmento } from './diapositivas';
+import { diapositivasDe, type Diapositiva, Segmento } from './diapositivas';
 
 /**
  * «Resumen del portafolio» (wrapped): los datos más relevantes de Portafolio, uno por pantalla, para abrir la
@@ -34,6 +35,18 @@ export class WrappedPortafolio {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly abierta = model(false);
+  /** Diapositivas ya armadas (p. ej. el resumen de la estrategia del paso 3); sin ellas, las del portafolio */
+  readonly propias = input<readonly Diapositiva[] | null>(null);
+  /** Leyenda fija bajo la diapositiva (disclaimer) */
+  readonly leyenda = input<string | null>(null);
+  /** Abre en modo oscuro (como el journey); se puede cambiar con el botón de la barra */
+  readonly oscuroInicial = input(false);
+  protected readonly oscuro = signal(false);
+  /** Lo que se ve si no hay diapositivas */
+  readonly vacio = input({
+    titulo: 'No hay datos del portafolio',
+    texto: 'Marca al menos un contrato con saldo para ver la presentación.',
+  });
 
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
   private readonly cerrarBtn = viewChild<ElementRef<HTMLButtonElement>>('cerrarBtn');
@@ -45,7 +58,7 @@ export class WrappedPortafolio {
       this.datos.seleccion(this.store.cliente().contratos, this.store.mision()?.contratos ?? []).contratos ?? [],
   );
   protected readonly diapositivas = computed(() =>
-    diapositivasDe({
+    this.propias() ?? diapositivasDe({
       nombre: this.datos.cliente.nombre,
       diagnostico: this.datos.diagnostico(this.contratos()),
       desempeno: this.datos.desempeno(this.contratos(), '12m').filas,
@@ -66,7 +79,7 @@ export class WrappedPortafolio {
   protected readonly redondo = (v: number) => Math.round(v);
 
   /** Arcos de la dona con 2px de separación entre segmentos (empieza arriba) */
-  protected arcos(segmentos: readonly Segmento[]) {
+  protected arcos(segmentos: readonly { etiqueta: string; pct: number; color: string }[]) {
     const gap = segmentos.length > 1 ? 2 : 0;
     let acum = 0;
     return segmentos.map((s) => {
@@ -83,7 +96,23 @@ export class WrappedPortafolio {
     });
   }
 
-  protected resumenDona(segmentos: readonly Segmento[]): string {
+  /** Trazo SVG de una serie en un lienzo de 320×160, con la escala común de todas las series */
+  protected trazo(valores: readonly number[], todas: readonly { valores: readonly number[] }[]): string {
+    const vs = todas.flatMap((t) => t.valores);
+    const min = Math.min(...vs);
+    const max = Math.max(...vs);
+    const rango = max - min || 1;
+    const n = Math.max(1, valores.length - 1);
+    return valores
+      .map((v, k) => `${k ? 'L' : 'M'}${((k / n) * 320).toFixed(1)},${(150 - ((v - min) / rango) * 140).toFixed(1)}`)
+      .join(' ');
+  }
+
+  protected maxPares(filas: readonly { a: number; b: number }[]): number {
+    return Math.max(1, ...filas.flatMap((f) => [f.a, f.b]));
+  }
+
+  protected resumenDona(segmentos: readonly { etiqueta: string; pct: number }[]): string {
     return segmentos.map((s) => `${s.etiqueta} ${Math.round(s.pct)} %`).join(', ');
   }
 
@@ -111,6 +140,7 @@ export class WrappedPortafolio {
   /** Abre desde el CTA: vuelve a la primera y deja el foco en la tarjeta */
   abrir(origen: HTMLElement | null): void {
     this.origen = origen;
+    this.oscuro.set(this.oscuroInicial());
     this.i.set(0);
     this.abierta.set(true);
     setTimeout(() => this.cerrarBtn()?.nativeElement.focus());

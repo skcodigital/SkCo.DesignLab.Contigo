@@ -169,6 +169,22 @@ export class EstrategiaStore {
   readonly desde = computed(() => this.st().mision?.fecha ?? iso(HOY));
   readonly completas = computed(() => partesCompletas(this.st()));
 
+  // Resultados de la nueva estrategia (paso 3): «Continuar» se activa al verlos. Solo en la sesión, sin guardar
+  private readonly _huellaResultados = signal<string | null>(null);
+  private readonly _resultadosVistos = signal<string | null>(null);
+  /** Ya se vieron los resultados de la estrategia que se muestra (si cambia la estrategia, hay que verlos de nuevo) */
+  readonly resultadosVistos = computed(
+    () => this._huellaResultados() !== null && this._huellaResultados() === this._resultadosVistos(),
+  );
+  /** La estrategia que se muestra en el resultado; null si no hay resultado en pantalla */
+  marcarHuellaResultados(h: string | null): void {
+    this._huellaResultados.set(h);
+  }
+  /** Se abrió la presentación de resultados de esa estrategia */
+  marcarResultadosVistos(h: string): void {
+    this._resultadosVistos.set(h);
+  }
+
   /** La conversación en curso (misión de prueba sin decisión registrada), si hay */
   readonly enCurso = computed(() => {
     const c = this._lista()[0];

@@ -20,9 +20,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 @media (min-width:640px){.ag-parcial{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:768px){.ag-tipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-// Tipos compactos: icono y texto en una fila
-.ag-tipos{gap:8px}
-.ag-tipo{flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;text-align:left}
-.ag-icono{flex:none;width:32px;height:32px}
-.ag-icono svg{width:16px;height:16px}
-.ag-tipo-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+// Tipos minimalistas: etiqueta, pastillas y la descripción del elegido
+.ag-tipo-sec{display:flex;flex-direction:column;gap:8px}
+.ag-lab{font-size:12px;font-weight:600;line-height:16px;letter-spacing:.02em;color:var(--muted-foreground)}
+.ag-tipos{display:flex;flex-wrap:wrap;gap:6px;grid-template-columns:none !important}
+.ag-tipo{flex-direction:row;gap:0;padding:6px 14px;border-radius:9999px;text-align:center}
+.ag-tipo.on,.ag-tipo.on:not(:disabled):hover{border-color:var(--primary);background:var(--primary)}
+.ag-tipo.on .ag-tipo-n{color:var(--primary-foreground)}
+.ag-tipo-n{font-size:13px;line-height:18px}
+.ag-tipo-tx{margin:0;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.ag-resultado{margin-top:0;padding-top:16px}

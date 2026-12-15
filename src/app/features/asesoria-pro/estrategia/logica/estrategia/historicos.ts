@@ -45,6 +45,16 @@ export function historicosDe(
   hoy: string,
 ): DatosHistoricos {
   const { desde, hasta } = fechasVentana(ventana, hoy);
+  return historicosEntre(lineas, desde, hasta, series);
+}
+
+/** Las líneas simuladas entre dos fechas cualesquiera (yyyy-mm-dd), con los valores de unidad de ese rango */
+export function historicosEntre(
+  lineas: readonly LineaPesos[],
+  desde: string,
+  hasta: string,
+  series: Seccion<Readonly<Record<string, readonly Punto[]>>> | null | undefined,
+): DatosHistoricos {
   const ids = idsHistoricos(lineas);
   const s = ids.length > 0 ? series : null;
   const datos = s?.estado === 'ok' ? s.datos : null;

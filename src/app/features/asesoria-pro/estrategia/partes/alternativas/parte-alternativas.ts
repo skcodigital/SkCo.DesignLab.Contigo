@@ -7,7 +7,6 @@ import {
   nombresAlternativas,
   ponerAlternativas,
   saldoVoluntario,
-  textoBotonCamino,
   textoContexto,
   textoObjetivoContexto,
   TITULO_CAMINO,
@@ -43,7 +42,10 @@ export class ParteAlternativas {
   /** Línea «Sobre $X voluntarios en N contratos» omitida por ahora. */
   protected readonly mostrarContexto = false;
   protected readonly caminos = CAMINOS;
-  protected readonly textoBoton = textoBotonCamino;
+  /** La descripción del camino elegido, en una línea bajo el selector */
+  protected readonly textoCamino = computed(
+    () => this.caminos.find((c) => c.id === this.camino())?.texto ?? null,
+  );
 
   protected readonly valor = this.store.alternativas;
   protected readonly soloLectura = this.store.soloLectura;

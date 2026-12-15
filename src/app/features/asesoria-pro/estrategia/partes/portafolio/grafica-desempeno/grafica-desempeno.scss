@@ -25,3 +25,6 @@ p{margin:0}
 .gd-tip-v b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--foreground)}
 .gd-nota{margin-top:8px;font-size:11px;line-height:1.5;color:var(--muted-foreground)}
 @media (prefers-reduced-motion:reduce){.gd-ley button{transition:none}}
+.gd-linea.gd-dest{stroke-width:3.5}
+.gd-linea.gd-punt{stroke-width:2.5;stroke-dasharray:6 4}
+.gd-ley i.gd-punt{background:transparent;border:2px dashed}

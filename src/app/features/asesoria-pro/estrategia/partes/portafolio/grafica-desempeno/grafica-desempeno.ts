@@ -12,7 +12,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { FilaDesempeno } from '../../../logica/estrategia/desempeno';
 import {
   AYUDA_LEYENDA_DESEMPENO,
   colorPortafolio,
@@ -20,6 +19,7 @@ import {
   fmtEjeVariacion,
   fmtVariacion,
   type LineaDesempeno,
+  type SerieGrafica,
   NOTA_GRAFICA_DESEMPENO,
   sinCodigo,
   TITULO_GRAFICA_DESEMPENO,
@@ -49,11 +49,11 @@ const ANCHO_EJE = 40;
 })
 export class GraficaDesempeno {
   /** Las filas de la tabla del periodo (mismo orden y mismos colores) */
-  readonly filas = input.required<readonly FilaDesempeno[]>();
+  readonly filas = input.required<readonly SerieGrafica[]>();
+  readonly titulo = input(TITULO_GRAFICA_DESEMPENO);
+  readonly nota = input(NOTA_GRAFICA_DESEMPENO);
 
-  protected readonly titulo = TITULO_GRAFICA_DESEMPENO;
   protected readonly ayudaLeyenda = AYUDA_LEYENDA_DESEMPENO;
-  protected readonly nota = NOTA_GRAFICA_DESEMPENO;
   protected readonly alto = ALTO_GRAFICA;
   protected readonly fmtFecha = fmtFecha;
   protected readonly fmtEje = fmtEjeVariacion;
@@ -70,7 +70,13 @@ export class GraficaDesempeno {
   protected readonly lineas = computed<LineaDesempeno[]>(() =>
     this.filas()
       .filter((f) => f.serie.length > 1)
-      .map((f, i) => ({ id: f.id, nombre: sinCodigo(f.nombre), color: colorPortafolio(i) })),
+      .map((f, i) => ({
+        id: f.id,
+        nombre: sinCodigo(f.nombre),
+        color: f.color ?? colorPortafolio(i),
+        destacada: f.destacada,
+        punteada: f.punteada,
+      })),
   );
   protected readonly visibles = computed(() => this.lineas().filter((l) => !this.ocultos().has(l.id)));
   protected readonly datos = computed(() =>

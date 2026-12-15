@@ -24,9 +24,8 @@ import { VentanaHistorico } from '../../../logica/estrategia/historico';
 import { Pesos, TipoGestion } from '../../../logica/estrategia/propuesta';
 import { DetalleFondo } from '../../../piezas/detalle-fondo/detalle-fondo';
 import { Seccion } from '../../../piezas/seccion/seccion';
+import { CambioMonitor, MonitorEstrategia } from '../monitor/monitor-estrategia';
 import { ResultadoPropuesta } from '../resultado-propuesta/resultado-propuesta';
-import { Calibrador } from './calibrador/calibrador';
-import { CambioLista, ConstructorDistribucion } from './constructor/constructor-distribucion';
 
 /** Lo que cambia el camino de autogestión (onCambiar de WN) */
 export interface CambioAutogestion {
@@ -45,7 +44,7 @@ export interface CambioAutogestion {
  */
 @Component({
   selector: 'nc-camino-autogestion',
-  imports: [Calibrador, ConstructorDistribucion, DetalleFondo, ResultadoPropuesta, Seccion],
+  imports: [DetalleFondo, MonitorEstrategia, ResultadoPropuesta, Seccion],
   templateUrl: './camino-autogestion.html',
   styleUrl: './camino-autogestion.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +72,10 @@ export class CaminoAutogestion {
     ayudaDistribucion: AYUDA_DISTRIBUCION,
   };
   protected readonly tipos = TIPOS_GESTION;
+  /** La descripción del tipo elegido, en una línea bajo el selector */
+  protected readonly textoTipo = computed(
+    () => this.tipos.find((t) => t.id === this.gestion())?.texto ?? null,
+  );
 
   /** El portafolio abierto en el detalle */
   protected readonly detalle = signal<FondoAbierto | null>(null);
@@ -100,6 +103,12 @@ export class CaminoAutogestion {
     return g ? resultadoAutogestion(g, this.hoy(), this.propuesta(), this.parcial()) : null;
   });
 
+  /** Lo que el monitor compara con hoy: la distribución resultante si ya suma 100; si no, la que se está armando */
+  /** El periodo elegido en el monitor: el resultado y su resumen usan el mismo */
+  protected readonly fechasMonitor = signal<{ desde: string; hasta: string } | null>(null);
+
+  protected readonly nuevaMonitor = computed(() => this.resultado()?.propuesta ?? this.propuesta());
+
   protected elegirGestion(tipo: TipoGestion): void {
     this.cambiar.emit(cambioDeGestion(tipo, this.hoy(), this.parcial(), this.nombres()));
   }
@@ -108,7 +117,7 @@ export class CaminoAutogestion {
     this.cambiar.emit(cambioDeParcial(id, this.nombres()));
   }
 
-  protected cambiarLista(c: CambioLista): void {
+  protected cambiarLista(c: CambioMonitor): void {
     this.cambiar.emit({ propuesta: c.propuesta, nombres: c.nombres });
   }
 

@@ -8,6 +8,20 @@ export interface LineaDesempeno {
   id: string;
   nombre: string;
   color: string;
+  /** Línea destacada (más gruesa), p. ej. la estrategia nueva */
+  destacada?: boolean;
+  /** Línea punteada, p. ej. la estrategia actual */
+  punteada?: boolean;
+}
+
+/** Lo que la gráfica dibuja: una serie con su nombre; color y trazo son opcionales (si no, el del orden) */
+export interface SerieGrafica {
+  id: string;
+  nombre: string;
+  serie: readonly PuntoUnidad[];
+  color?: string;
+  destacada?: boolean;
+  punteada?: boolean;
 }
 
 /** Colores de los portafolios en orden fijo (tema → paleta de gráficas de la librería); del séptimo en adelante, gris */

@@ -15,6 +15,15 @@ export interface Barra {
   largo: number;
   valor: string;
   destacada?: boolean;
+  /** Qué saldría (sale) o entraría (entra): cambia el color, nunca rojo ni verde */
+  direccion?: 'sale' | 'entra';
+}
+
+/** Un segmento de dona con cualquier etiqueta */
+export interface SegmentoLibre {
+  etiqueta: string;
+  pct: number;
+  color: string;
 }
 
 export interface Kpi {
@@ -26,10 +35,31 @@ export type Grafica =
   | { tipo: 'kpis'; kpis: Kpi[] }
   | { tipo: 'dona'; segmentos: Segmento[] }
   | { tipo: 'puntos'; pct: number; etiqueta: string }
-  | { tipo: 'barras'; barras: Barra[]; leyenda?: string };
+  | { tipo: 'barras'; barras: Barra[]; leyenda?: string }
+  /** Dos barras por fila (a: actual, b: nueva), en 0–100 */
+  | { tipo: 'pares'; filas: { etiqueta: string; a: number; b: number }[]; leyendaA: string; leyendaB: string }
+  /** Líneas en base 100 con una tabla corta de cifras de cada una */
+  | {
+      tipo: 'lineas';
+      series: { nombre: string; valores: number[]; color: string; punteada?: boolean }[];
+      kpis: { etiqueta: string; a: string; b: string }[];
+    }
+  /** Dos donas lado a lado (actual y nueva) con una leyenda común */
+  | {
+      tipo: 'donas';
+      donas: { titulo: string; detalle: string; segmentos: SegmentoLibre[] }[];
+      leyenda: { etiqueta: string; color: string; a: number; b: number }[];
+    }
+  /** Termómetro de volatilidad: bandas de perfil (posiciones 0–100) y dónde cae cada estrategia */
+  | {
+      tipo: 'bandas';
+      bandas: { etiqueta: string; desde: number; hasta: number; cliente: boolean }[];
+      marcas: { nombre: string; valor: string; pos: number; color: string }[];
+      notaCliente?: string;
+    };
 
 export interface Diapositiva {
-  id: 'inicio' | 'composicion' | 'liquidez' | 'concentracion' | 'desempeno' | 'mercado' | 'cierre';
+  id: 'inicio' | 'composicion' | 'liquidez' | 'concentracion' | 'desempeno' | 'mercado' | 'movimientos' | 'comportamiento' | 'volatilidad' | 'cierre';
   antetitulo: string;
   cifra: string | null;
   titulo: string;
@@ -37,6 +67,8 @@ export interface Diapositiva {
   grafica: Grafica | null;
   /** Advertencia corta bajo el texto (rentabilidades pasadas) */
   nota?: string;
+  /** Advertencia que pide atención (desviación de perfil): con ícono y texto, nunca solo color */
+  alerta?: string;
 }
 
 export interface EntradaDiapositivas {

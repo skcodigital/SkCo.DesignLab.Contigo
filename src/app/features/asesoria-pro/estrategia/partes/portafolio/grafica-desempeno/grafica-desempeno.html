@@ -1,19 +1,19 @@
 @if (lineas().length) {
-  <p class="gd-t">{{ titulo }}</p>
+  <p class="gd-t">{{ titulo() }}</p>
   <!-- Leyenda que compara: cada portafolio se muestra u oculta (como la leyenda de la gráfica del Monitor) -->
   <ul class="gd-ley" aria-label="Portafolios de la gráfica" [title]="ayudaLeyenda">
     @for (l of lineas(); track l.id) {
       @let on = !ocultos().has(l.id);
       <li>
         <button type="button" [class.off]="!on" [attr.aria-pressed]="on" (click)="alternar(l.id)">
-          <i [style.background]="l.color" aria-hidden="true"></i>{{ l.nombre }}
+          <i [class.gd-punt]="l.punteada" [style.background]="l.punteada ? null : l.color" [style.border-color]="l.color" aria-hidden="true"></i>{{ l.nombre }}
         </button>
       </li>
     }
   </ul>
   <div class="gd-area" [style.height.px]="alto">
     @if (g(); as g) {
-      <svg class="gd-svg" [attr.width]="g.x1 + 8" [attr.height]="alto" role="img" [attr.aria-label]="titulo"
+      <svg class="gd-svg" [attr.width]="g.x1 + 8" [attr.height]="alto" role="img" [attr.aria-label]="titulo()"
         (pointermove)="mover($event)" (pointerdown)="mover($event)" (pointerleave)="salir()">
         @for (m of g.marcasY; track m.valor) {
           <line class="gd-rej" [attr.x1]="g.x0" [attr.x2]="g.x1" [attr.y1]="m.y" [attr.y2]="m.y" />
@@ -29,7 +29,7 @@
           <line class="gd-cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="g.y0" [attr.y2]="g.y1" />
         }
         @for (l of visibles(); track l.id) {
-          <path class="gd-linea" [attr.d]="g.rutas[l.id]" [style.stroke]="l.color" />
+          <path class="gd-linea" [class.gd-dest]="l.destacada" [class.gd-punt]="l.punteada" [attr.d]="g.rutas[l.id]" [style.stroke]="l.color" />
         }
       </svg>
     }
@@ -44,5 +44,5 @@
       }
     }
   </div>
-  <p class="gd-nota">{{ nota }}</p>
+  <p class="gd-nota">{{ nota() }}</p>
 }

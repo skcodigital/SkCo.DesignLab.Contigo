@@ -65,7 +65,7 @@ describe('CaminoAutogestion', () => {
       'Gestión de aportes futuros',
     ]);
     expect(tipos.every((b) => b.getAttribute('aria-checked') === 'false')).toBe(true);
-    expect(el.textContent).not.toContain('Nueva distribución');
+    expect(el.querySelector('nc-es-monitor-estrategia')).toBeNull();
 
     tipos[0]!.click();
     f.detectChanges();
@@ -76,9 +76,11 @@ describe('CaminoAutogestion', () => {
     expect(Object.keys(v.propuesta).length).toBeGreaterThan(1);
     expect(suma(v.propuesta)).toBe(100);
     expect(Object.keys(v.nombres ?? {})).toEqual(Object.keys(v.propuesta));
-    expect(el.textContent).toContain('Nueva distribución de sus portafolios');
+    expect(el.textContent).not.toContain('Nueva distribución');
+    expect(el.textContent).toContain('Monitor de la estrategia');
+    expect(el.querySelectorAll('.me-chip').length).toBe(Object.keys(v.propuesta).length);
     expect(el.textContent).toContain('Suman 100 %');
-    expect(el.textContent).toContain('Simulación para la conversación, no una recomendación');
+    expect(el.textContent).not.toContain('Simulación para la conversación, no una recomendación');
   });
 
   it('gestión parcial pide el portafolio y la distribución arranca con todo en él', async () => {
@@ -86,7 +88,7 @@ describe('CaminoAutogestion', () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
     expect(el.textContent).toContain('¿Qué portafolio rebalancea?');
-    expect(el.textContent).not.toContain('Nueva distribución');
+    expect(el.querySelector('nc-es-monitor-estrategia')).toBeNull();
     const opcion = radios(el, 'Portafolio a rebalancear')[0]!;
     const nombre = limpio(opcion.querySelector('.ag-parcial-n')!);
     expect(limpio(opcion.querySelector('.ag-parcial-d')!)).toMatch(/^\$[\d.,]+ M · \d+ %$/);
@@ -98,61 +100,73 @@ describe('CaminoAutogestion', () => {
     expect(v.parcial).toBeTruthy();
     expect(v.propuesta).toEqual({ [v.parcial!]: 100 });
     expect(opcion.getAttribute('aria-checked')).toBe('true');
-    expect(el.textContent).toContain(`Nueva distribución de ${nombre}`);
+    expect(limpio(el.querySelector('.me-chip-n')!)).toBe(nombre);
   });
 
-  it('el constructor cambia un porcentaje, reparte en partes iguales y quita un portafolio', async () => {
+  it('el monitor agrega un portafolio en 0 %, reparte el resto al escribir un porcentaje y quita', async () => {
     store.cambiarAlternativas({ ...store.alternativas(), gestion: 'aportes', propuesta: {} });
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Distribución de sus próximos aportes');
-    // Agregar: el primero entra con 100 y el segundo con lo que falta (0)
+    const listo = async () => {
+      f.detectChanges();
+      await f.whenStable();
+      f.detectChanges();
+    };
+    // Sin propuesta, arranca con los portafolios de hoy
+    const deHoy = el.querySelectorAll('.me-chip').length;
+    expect(deHoy).toBeGreaterThan(1);
+    expect(el.textContent).toContain('Suman 100 %');
+
+    const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
+    sel.value = sel.options[1]!.value;
+    sel.dispatchEvent(new Event('change'));
+    await listo();
     boton(el, 'Agregar')!.click();
-    f.detectChanges();
-    boton(el, 'Agregar')!.click();
-    f.detectChanges();
-    await f.whenStable();
-    f.detectChanges();
-    const ids = Object.keys(store.alternativas().propuesta);
-    expect(ids.length).toBe(2);
+    await listo();
+    const p = store.alternativas().propuesta;
+    expect(Object.keys(p).length).toBe(deHoy + 1);
+    expect(p[sel.options[1]?.value ?? Object.keys(p).at(-1)!] ?? p[Object.keys(p).at(-1)!]).toBe(0);
+    expect(suma(p)).toBe(100);
+
+    const nuevo = Object.keys(p).at(-1)!;
+    const campos = el.querySelectorAll<HTMLInputElement>('.me-chip input[type="number"]');
+    const campo = campos[campos.length - 1]!;
+    campo.value = '40';
+    campo.dispatchEvent(new Event('change'));
+    await listo();
+    expect(store.alternativas().propuesta[nuevo]).toBe(40);
     expect(suma(store.alternativas().propuesta)).toBe(100);
 
-    const campo = el.querySelector<HTMLInputElement>('.cd-lista input[type="number"]')!;
-    campo.value = '40';
-    campo.dispatchEvent(new Event('input'));
-    f.detectChanges();
-    await f.whenStable();
-    expect(store.alternativas().propuesta[ids[0]!]).toBe(40);
-    expect(el.querySelector('.cd-suma')?.textContent).toContain('faltan');
+    boton(el, 'Repartir por igual')!.click();
+    await listo();
+    const iguales = Object.values(store.alternativas().propuesta);
+    expect(Math.max(...iguales) - Math.min(...iguales)).toBeLessThanOrEqual(1);
 
-    boton(el, 'Repartir en partes iguales')!.click();
-    f.detectChanges();
-    await f.whenStable();
-    expect(Object.values(store.alternativas().propuesta)).toEqual([50, 50]);
-
-    el.querySelector<HTMLButtonElement>('.cd-quitar')!.click();
-    f.detectChanges();
-    await f.whenStable();
-    expect(Object.keys(store.alternativas().propuesta)).toEqual([ids[1]]);
+    el.querySelectorAll<HTMLButtonElement>('.me-x')[0]!.click();
+    await listo();
+    expect(Object.keys(store.alternativas().propuesta).length).toBe(deHoy);
+    expect(suma(store.alternativas().propuesta)).toBe(100);
   });
 
-  it('el nombre de un portafolio abre su detalle', async () => {
+  it('el monitor cambia de periodo y muestra la tabla con las cifras del paso 2', async () => {
     store.cambiarAlternativas({ ...store.alternativas(), gestion: 'total', propuesta: {} });
     const f = await pintar();
-    radios(f.nativeElement as HTMLElement, 'Tipo de gestión')[0]!.click();
+    const el = f.nativeElement as HTMLElement;
+    radios(el, 'Tipo de gestión')[0]!.click();
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
-    const detalle = (f.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      '.cd-lista nc-es-boton-detalle button',
-    )!;
-    const nombre = detalle.getAttribute('aria-label')!.replace('Ver el detalle de ', '');
-    detalle.click();
+    const periodo = radios(el, 'Periodo del monitor');
+    expect(periodo.map((b) => limpio(b))).toEqual(['1 mes', '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años', 'Todo']);
+    expect(periodo[4]!.getAttribute('aria-checked')).toBe('true');
+    periodo[3]!.click();
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
-    const dialogo = document.querySelector('[role="dialog"]')!;
-    expect(dialogo.querySelector('h2')?.textContent).toContain(nombre);
+    expect(radios(el, 'Periodo del monitor')[3]!.getAttribute('aria-checked')).toBe('true');
+    const cols = [...el.querySelectorAll('.me-tabla thead th')].map((t) => limpio(t));
+    expect(cols).toEqual(['Portafolio', 'Valor de la unidad', 'Saldo', 'Aportes', 'Retiros', 'Ganancia', 'TIR']);
+    expect(el.querySelectorAll('.me-tabla tbody tr').length).toBeGreaterThan(0);
   });
 
   it('en solo lectura no se puede cambiar el tipo ni la lista', async () => {
@@ -169,10 +183,8 @@ describe('CaminoAutogestion', () => {
     });
     const el = (await pintar()).nativeElement as HTMLElement;
     expect(radios(el, 'Tipo de gestión').every((b) => b.disabled)).toBe(true);
-    expect(el.querySelector<HTMLInputElement>('.cd-lista input[type="number"]')!.disabled).toBe(
-      true,
-    );
-    expect(el.querySelector('.cd-agregar')).toBeNull();
-    expect(boton(el, 'Calibrar')).toBeUndefined();
+    expect(el.querySelector<HTMLInputElement>('.me-chip input[type="number"]')!.disabled).toBe(true);
+    expect(el.querySelector('.me-agregar')).toBeNull();
+    expect(el.querySelector('.me-x')).toBeNull();
   });
 });

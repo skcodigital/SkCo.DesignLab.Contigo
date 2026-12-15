@@ -52,6 +52,7 @@ import {
   DatosHistoricos,
   fechasHistoricos,
   historicosDe,
+  historicosEntre,
   idsHistoricos,
 } from '../logica/estrategia/historicos';
 import { SeleccionContratos, seleccionContratosDe } from '../logica/estrategia/seleccion';
@@ -227,6 +228,12 @@ export class DatosEstrategia {
       ids.length ? this.seriesFondos(ids, desde, hasta) : null,
       this.hoy,
     );
+  }
+
+  /** Las líneas simuladas entre dos fechas (el monitor de la estrategia, con periodos y rango libre) */
+  historicosEntre(lineas: readonly LineaPesos[], desde: string, hasta: string): DatosHistoricos {
+    const ids = idsHistoricos(lineas);
+    return historicosEntre(lineas, desde, hasta, ids.length ? this.seriesFondos(ids, desde, hasta) : null);
   }
 
   /** Los indicadores, mercados, CDTs y mezclas con que se compara (useMercado) */

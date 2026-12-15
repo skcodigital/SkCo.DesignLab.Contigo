@@ -1,0 +1,83 @@
+// Monitor de la estrategia: cabecera con periodo, gráfica base 100 y tabla de desempeño
+:host{display:flex;flex-direction:column;gap:12px;min-width:0}
+p{margin:0}
+.me-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px}
+.me-t{margin:0;font-family:var(--sk-font-heading);font-size:16px;font-weight:600;line-height:24px;color:var(--foreground)}
+.me-ayuda{max-width:60ch;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+nc-es-grafica-desempeno{margin-bottom:0}
+.me-tabla{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-top:1px solid var(--border)}
+thead th{border-top:0;font-weight:500;color:var(--muted-foreground)}
+tbody th{font-weight:400;color:var(--foreground)}
+td{color:var(--foreground)}
+.izq{text-align:left}
+td.neg{color:var(--sk-color-error,#e03430)}
+.me-resumen th,.me-resumen td{font-weight:600}
+.me-ultima th,.me-ultima td{border-bottom:2px solid var(--border)}
+.me-n{display:inline-flex;align-items:center;gap:8px;max-width:320px}
+.me-nombre{overflow:hidden;text-overflow:ellipsis}
+.me-n i{flex:none;width:10px;height:10px;border-radius:9999px;border:0 solid}
+.me-n i.punteada{background:transparent;border:2px dashed}
+.me-tag{flex:none;padding:0 6px;border-radius:9999px;font-size:11px;font-weight:600;line-height:16px}
+.me-entra{background:#f6fcf2;color:#3f6b00}
+.me-sale{background:var(--sk-color-error-light,#fff5f4);color:#b3261e}
+.me-sin{text-align:center;color:var(--muted-foreground)}
+.me-acc{width:1%;padding:4px 8px}
+.me-quitar:hover{background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--foreground)}
+.me-quitar:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.me-quitar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+// Editor: comparar con, fichas con %, periodos y fechas (como el comparador del Monitor)
+.me-panel{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--border);border-radius:16px}
+.me-lab{display:block;margin-bottom:4px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.me-agregar{display:flex;align-items:flex-end;gap:8px}
+.me-campo{display:flex;flex-direction:column;min-width:0}
+.me-agregar .me-campo{flex:1}
+select,input[type=date]{height:40px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);font:inherit;font-size:14px;color:var(--foreground);color-scheme:dark}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.me-btn{height:40px;padding:0 16px;border:1px solid var(--primary);border-radius:9999px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--primary);cursor:pointer}
+.me-btn:disabled{opacity:.45;cursor:default}
+.me-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.me-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:4px 8px 4px 12px;border:1.5px solid;border-radius:12px;font-size:13px;line-height:18px;color:var(--foreground)}
+.me-chip i{flex:none;width:8px;height:8px;border-radius:9999px}
+.me-chip-n{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-chip-pct{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.me-chip-pct input{width:52px;height:30px;padding:0 6px;border:1px solid var(--border);border-radius:8px;background:var(--card);font:inherit;text-align:right;color:var(--foreground)}
+.me-x{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:9999px;background:none;font-size:16px;line-height:1;color:var(--muted-foreground);cursor:pointer}
+.me-x:hover{color:var(--foreground);background:color-mix(in srgb,var(--foreground) 8%,transparent)}
+.me-ayuda-pct{font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.me-suma{margin-left:4px;font-weight:600;color:var(--sk-color-error,#e03430)}
+.me-suma.ok{color:var(--muted-foreground)}
+.me-link{margin-left:8px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--lk,var(--primary));text-decoration:underline;cursor:pointer}
+.me-periodos{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.me-pills{display:flex;flex-wrap:wrap;gap:6px}
+.me-pills button{padding:4px 12px;border:1px solid var(--border);border-radius:9999px;background:none;font:inherit;font-size:12px;line-height:18px;color:var(--foreground);cursor:pointer}
+.me-pills button:hover{border-color:var(--muted-foreground)}
+.me-pills button.on{border-color:var(--primary);background:var(--primary);color:var(--primary-foreground)}
+.me-fechas{display:flex;gap:8px}
+@media (max-width:640px){.me-agregar{flex-direction:column;align-items:stretch}.me-fechas{width:100%}.me-fechas .me-campo{flex:1}}
+
+// Tabla con las cifras del paso 2
+td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
+.me-unidad{display:inline-flex;align-items:center;gap:8px}
+.me-vu,.me-saldo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px}
+.me-vu{align-items:flex-start}
+.me-var,.me-parte{font-size:11px;color:var(--muted-foreground)}
+.me-mut{color:var(--muted-foreground)}
+.me-regla{margin-top:-4px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+
+// Rótulo de las fichas, nota de «igual a la actual», leyenda fija e interruptor de portafolios
+.me-lab-nueva{margin:4px 0 -4px;font-weight:600;color:var(--foreground)}
+.me-igual{margin:0;padding:8px 12px;border-radius:8px;background:var(--muted);font-size:12px;line-height:18px;color:var(--foreground)}
+.me-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:12px;line-height:16px;color:var(--foreground)}
+.me-ley{display:inline-flex;align-items:center;gap:8px}
+.me-ley i{display:inline-block;width:24px;height:0;border-top:2px dashed var(--muted-foreground)}
+.me-ley .me-ley-nue{border-top:4px solid var(--primary);border-radius:2px}
+.me-sw{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.me-sw-pista{position:relative;width:32px;height:18px;border-radius:9999px;background:var(--input);transition:background .15s}
+.me-sw-bola{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.me-sw[aria-checked=true] .me-sw-pista{background:var(--primary)}
+.me-sw[aria-checked=true] .me-sw-bola{transform:translateX(14px)}
+.me-sw:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}

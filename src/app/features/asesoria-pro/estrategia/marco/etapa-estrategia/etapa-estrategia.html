@@ -35,7 +35,10 @@
       }
       @if (p.siguiente; as siguiente) {
         <!-- En Situación el botón dice a dónde lleva -->
-        <button type="button" class="jw-btn" (click)="ir.emit(siguiente)">{{ actual() === 'situacion' ? 'Continuar a composición y desempeño' : textos.continuar }}<svg ncIcono="flecha"></svg></button>
+        @if (faltanResultados()) {
+          <span id="es-pend-res" class="es-pend-res">{{ pendienteResultados }}</span>
+        }
+        <button type="button" class="jw-btn" [disabled]="faltanResultados()" [attr.aria-describedby]="faltanResultados() ? 'es-pend-res' : null" (click)="ir.emit(siguiente)">{{ actual() === 'situacion' ? 'Continuar a composición y desempeño' : textos.continuar }}<svg ncIcono="flecha"></svg></button>
       }
     </div>
   }

@@ -1,3 +1,4 @@
+import { PENDIENTE_RESULTADOS } from '../wrapped-portafolio/diapositivas-estrategia';
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { Icono } from '../../../components/icono/icono';
 import { MotivoMision, MOTIVOS_MISION, ParteId, PARTES_ESTRATEGIA, PREGUNTA_MOTIVO, TEXTOS_ESTRATEGIA } from '../../constants/textos';
@@ -43,6 +44,11 @@ export class EtapaEstrategia {
   protected readonly preguntaMotivo = PREGUNTA_MOTIVO;
   protected readonly motivo = computed(() => this.store.motivo());
   protected readonly soloLectura = this.store.soloLectura;
+  /** En el paso 3, «Continuar» espera a que se vean los resultados de la nueva estrategia */
+  protected readonly faltanResultados = computed(
+    () => this.actual() === 'alternativas' && !this.store.resultadosVistos(),
+  );
+  protected readonly pendienteResultados = PENDIENTE_RESULTADOS;
   protected readonly parte = computed(
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
   );
