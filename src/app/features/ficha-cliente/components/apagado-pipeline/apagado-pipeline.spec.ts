@@ -25,7 +25,7 @@ describe('ApagadoPipeline antes del apagado', () => {
   it('dice por qué, cuándo y cuántos días faltan', () => {
     const f = crear(new Date(2026, 11, 4, 10, 30));
     expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline se despide');
-    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('A partir del 15 de enero de 2027Faltan 42 días');
+    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('A partir del martes 15 de diciembre de 2026Faltan 11 días');
     expect(texto(raiz(f).querySelector('#ap-desc'))).toContain('coyuntura global de ciberseguridad');
     expect(texto(raiz(f).querySelector('#ap-desc'))).toContain('todo lo que hacías allí ya está en Contigo');
   });
@@ -75,8 +75,6 @@ describe('ApagadoPipeline antes del apagado', () => {
     f.componentInstance.ir.subscribe((id) => elegidas.push(id));
     f.componentInstance.cerrar.subscribe(() => cierres++);
 
-    raiz(f).querySelector<HTMLButtonElement>('[data-funcion="aportes"]')?.click();
-    expect(elegidas).toEqual(['aportes']);
 
     raiz(f).querySelector('.ap-velo')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     raiz(f).querySelector<HTMLButtonElement>('.ap-x')?.click();
@@ -93,12 +91,64 @@ describe('ApagadoPipeline antes del apagado', () => {
   });
 });
 
-describe('ApagadoPipeline desde el 15 de enero', () => {
+describe('ApagadoPipeline desde el 15 de diciembre', () => {
   it('dice que ya no está disponible y no ofrece continuar', () => {
-    const f = crear(new Date(2027, 0, 15, 8, 0));
-    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline ya se despidió');
-    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Desde el 15 de enero de 2027');
+    const f = crear(new Date(2026, 11, 15, 8, 0));
+    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline ya no está disponible');
+    expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Desde el martes 15 de diciembre de 2026');
     expect(continuar(f)).toBeNull();
     expect(raiz(f).querySelectorAll('.ap-f').length).toBe(5);
+  });
+});
+
+describe('ApagadoPipeline · sala de ayuda en Teams', () => {
+  it('la semana del apagado invita a la reunión y dice si está disponible ahora', () => {
+    const f = crear(new Date(2026, 11, 16, 10, 0));
+    const ayuda = raiz(f).querySelector('.ap-ayuda');
+    expect(texto(ayuda?.querySelector('h3') ?? null)).toBe('¿No encuentras algo o tienes dudas? Te acompañamos');
+    expect(texto(ayuda?.querySelector('.ap-ayuda-estado') ?? null)).toBe('Disponible ahora');
+    const a = ayuda?.querySelector<HTMLAnchorElement>('a.ap-ayuda-btn');
+    expect(a?.target).toBe('_blank');
+    expect(a?.rel).toContain('noopener');
+  });
+
+  it('fuera del horario dice cuándo abre', () => {
+    expect(texto(raiz(crear(new Date(2026, 11, 16, 18, 0))).querySelector('.ap-ayuda-estado'))).toBe(
+      'Abre mañana a las 9:00 a. m.',
+    );
+    TestBed.resetTestingModule();
+    expect(texto(raiz(crear(new Date(2026, 11, 17, 7, 30))).querySelector('.ap-ayuda-estado'))).toBe(
+      'Abre hoy a las 9:00 a. m.',
+    );
+  });
+
+  it('el viernes después de las 5:00 p. m. ya no aparece', () => {
+    expect(raiz(crear(new Date(2026, 11, 18, 17, 30))).querySelector('.ap-ayuda')).toBeNull();
+  });
+
+  it('antes y después de esa semana no aparece', () => {
+    expect(raiz(crear(new Date(2026, 11, 4))).querySelector('.ap-ayuda')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(raiz(crear(new Date(2026, 11, 19, 10, 0))).querySelector('.ap-ayuda')).toBeNull();
+  });
+});
+
+describe('ApagadoPipeline · listado según dónde se abre', () => {
+  it('desde el contrato cada función es un botón que lleva a ella', () => {
+    const f = crear(new Date(2026, 11, 15, 10, 0));
+    const elegidas: FuncionPipelineId[] = [];
+    f.componentInstance.ir.subscribe((id) => elegidas.push(id));
+    raiz(f).querySelector<HTMLButtonElement>('button[data-funcion="aportes"]')?.click();
+    expect(elegidas).toEqual(['aportes']);
+    expect(raiz(f).querySelectorAll('.ap-f-ir').length).toBe(5);
+  });
+
+  it('desde la ficha del cliente el listado solo informa', () => {
+    const f = crear(new Date(2026, 11, 15, 10, 0));
+    f.componentRef.setInput('navegable', false);
+    f.detectChanges();
+    expect(raiz(f).querySelectorAll('button.ap-f').length).toBe(0);
+    expect(raiz(f).querySelectorAll('.ap-f--info').length).toBe(5);
+    expect(raiz(f).querySelectorAll('.ap-f-ir').length).toBe(0);
   });
 });

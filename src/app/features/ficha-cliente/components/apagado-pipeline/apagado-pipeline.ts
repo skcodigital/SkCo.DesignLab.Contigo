@@ -7,21 +7,24 @@ import {
   DOCUMENT,
   ElementRef,
   inject,
+  input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { UiStore } from '@core/state/ui.store';
 import {
   ESPERA_PIPELINE_S,
   FECHA_APAGADO_PIPELINE,
   FUNCIONES_EN_CONTIGO,
   HOY_PIPELINE,
+  REUNION_AYUDA_PIPELINE,
 } from '@features/ficha-cliente/constants/pipeline';
 import { TEXTOS_FICHA } from '@features/ficha-cliente/constants/textos';
 import { FuncionPipelineId } from '@features/ficha-cliente/interfaces/pipeline';
 import { formatoFechaLarga } from '@features/ficha-cliente/utils/fechas';
-import { diasParaApagado } from '@features/ficha-cliente/utils/pipeline';
+import { diasParaApagado, estadoReunion } from '@features/ficha-cliente/utils/pipeline';
 
 const TEXTOS = TEXTOS_FICHA.pipeline;
 const ENFOCABLES = 'button:not([disabled])';
@@ -34,6 +37,7 @@ const ENFOCABLES = 'button:not([disabled])';
  */
 @Component({
   selector: 'nc-apagado-pipeline',
+  imports: [NgTemplateOutlet],
   templateUrl: './apagado-pipeline.html',
   styleUrl: './apagado-pipeline.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,10 +53,20 @@ export class ApagadoPipeline {
   private readonly caja = viewChild.required<ElementRef<HTMLElement>>('caja');
   private readonly previo = inject(DOCUMENT).activeElement;
 
+  /** El listado de funciones que ya están en Contigo */
+  protected readonly conFunciones = true;
+  /** Desde la ficha del contrato cada función lleva a su sección; desde la del cliente el listado solo informa */
+  readonly navegable = input(true);
   protected readonly funciones = FUNCIONES_EN_CONTIGO;
   protected readonly espera = ESPERA_PIPELINE_S;
-  protected readonly fecha = formatoFechaLarga(FECHA_APAGADO_PIPELINE);
-  protected readonly dias = diasParaApagado(inject(HOY_PIPELINE)());
+  /** «martes 15 de diciembre de 2026» */
+  protected readonly fecha = `${FECHA_APAGADO_PIPELINE.toLocaleDateString('es-CO', { weekday: 'long' })} ${formatoFechaLarga(FECHA_APAGADO_PIPELINE)}`;
+  private readonly hoy = inject(HOY_PIPELINE)();
+  protected readonly dias = diasParaApagado(this.hoy);
+  /** La sala de ayuda en Teams: solo la semana del apagado */
+  protected readonly reunion = estadoReunion(this.hoy, REUNION_AYUDA_PIPELINE);
+  protected readonly enlaceReunion = REUNION_AYUDA_PIPELINE.enlace;
+  protected readonly textosReunion = TEXTOS.reunion;
   protected readonly apagado = this.dias <= 0;
   protected readonly faltan = TEXTOS.faltan(this.dias);
 

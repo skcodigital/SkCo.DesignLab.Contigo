@@ -21,3 +21,19 @@ export function esAporte(tipo: string): boolean {
 export function buscarFuncion(id: FuncionPipelineId): FuncionEnContigo {
   return FUNCIONES_EN_CONTIGO.find((f) => f.id === id) ?? FUNCIONES_EN_CONTIGO[0];
 }
+
+/**
+ * La sala de ayuda: «abierta» en el horario; «antes» si ese día aún no abre; «manana» si ya cerró y abre al día
+ * siguiente; null antes de esa semana o desde que cierra el último día (la tarjeta no se muestra).
+ */
+export function estadoReunion(
+  ahora: Date,
+  r: { desde: Date; hasta: Date; horaInicio: number; horaFin: number },
+): 'abierta' | 'antes' | 'manana' | null {
+  const dia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  if (dia < r.desde || dia > r.hasta) return null;
+  const h = ahora.getHours() + ahora.getMinutes() / 60;
+  if (h < r.horaInicio) return 'antes';
+  if (h < r.horaFin) return 'abierta';
+  return dia < r.hasta ? 'manana' : null;
+}

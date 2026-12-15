@@ -70,9 +70,12 @@
     font-weight: 700;
   }
 
+  // El texto descriptivo va alineado a la izquierda (el ícono, la fecha y el título siguen centrados)
   .ap-desc {
-    max-width: 520px;
+    align-self: stretch;
+    max-width: none;
     margin: 0;
+    text-align: left;
     font-size: 14px;
     line-height: 22px;
     text-wrap: pretty;
@@ -119,6 +122,101 @@
     padding-left: 8px;
     border-left: 1px solid rgba(64, 64, 64, 0.2);
     font-weight: 700;
+  }
+}
+
+// ── Sala de ayuda en Teams (fija sobre el pie, siempre a la vista) ──
+// Ícono a la izquierda; a la derecha el texto y, debajo, el botón (el botón es largo: no cabe al lado)
+.ap-ayuda {
+  display: grid;
+  flex: none;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 12px;
+  margin: 0 32px 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sk-color-primary) 8%, var(--sk-color-surface));
+
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+.ap-ayuda-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sk-color-primary);
+  color: var(--sk-color-surface);
+}
+.ap-ayuda-tx {
+  min-width: 0;
+}
+.ap-ayuda-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--sk-color-text-muted, #5f6b7a);
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  &.on {
+    color: var(--sk-color-primary-strong, #00873a);
+  }
+}
+.ap-ayuda-btn {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-primary-strong, #00873a);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: color-mix(in srgb, var(--sk-color-primary) 12%, var(--sk-color-surface));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 560px) {
+  .ap-ayuda {
+    margin: 0 16px 12px;
+  }
+  .ap-ayuda-btn {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: center;
   }
 }
 
@@ -171,6 +269,16 @@
   &:hover .ap-f-ir {
     background: var(--sk-color-primary);
     color: var(--sk-color-surface);
+  }
+}
+
+// En la ficha del cliente: solo informa, no lleva a ningún lado
+.ap-f--info {
+  cursor: default;
+
+  &:hover {
+    border-color: var(--sk-color-line);
+    background: var(--sk-color-surface);
   }
 }
 
@@ -400,3 +508,4 @@
     transition: none;
   }
 }
+

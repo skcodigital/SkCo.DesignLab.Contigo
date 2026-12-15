@@ -4,10 +4,10 @@ import { buscarFuncion, contratoDestino, diasParaApagado, esAporte } from './pip
 
 describe('apagado de Pipeline', () => {
   it('cuenta los días por fecha, sin importar la hora', () => {
-    expect(diasParaApagado(new Date(2026, 11, 4, 8, 0))).toBe(42);
-    expect(diasParaApagado(new Date(2026, 11, 4, 23, 59))).toBe(42);
-    expect(diasParaApagado(new Date(2027, 0, 14, 18, 0))).toBe(1);
-    expect(diasParaApagado(new Date(2027, 0, 15, 9, 0))).toBe(0);
+    expect(diasParaApagado(new Date(2026, 11, 4, 8, 0))).toBe(11);
+    expect(diasParaApagado(new Date(2026, 11, 4, 23, 59))).toBe(11);
+    expect(diasParaApagado(new Date(2026, 11, 14, 18, 0))).toBe(1);
+    expect(diasParaApagado(new Date(2026, 11, 15, 9, 0))).toBe(0);
     expect(diasParaApagado(new Date(2027, 1, 1))).toBeLessThan(0);
   });
 

@@ -18,10 +18,11 @@
           }
         </p>
         @if (apagado) {
-          <h2 id="ap-tit">Pipeline ya se despidió</h2>
+          <h2 id="ap-tit">Pipeline ya no está disponible</h2>
           <p id="ap-desc" class="ap-desc">
-            Con la coyuntura global de ciberseguridad que estamos viviendo, queremos cuidar aún más la información de tus
-            clientes. Por eso, Pipeline ya no está disponible. Todo lo que hacías allí lo encuentras en Contigo.
+            Te pedimos disculpas por lo repentino de este cambio, que hicimos para proteger la información de tus
+            clientes.
+            <b>Lo que hacías allí lo encuentras en Contigo, en la ficha de cada cliente y de cada contrato.</b>
           </p>
         } @else {
           <h2 id="ap-tit">Pipeline se despide</h2>
@@ -33,11 +34,71 @@
         }
       </div>
 
+      <!-- Listado de funciones (conFunciones). En la ficha del cliente solo informa; en la del contrato lleva a cada una -->
+      @if (conFunciones) {
       <div class="ap-fun">
         <ul>
           @for (f of funciones; track f.id) {
             <li>
-              <button type="button" class="ap-f" [attr.data-funcion]="f.id" (click)="ir.emit(f.id)">
+              @if (navegable()) {
+                <button type="button" class="ap-f" [attr.data-funcion]="f.id" (click)="ir.emit(f.id)">
+                  <ng-container *ngTemplateOutlet="contenidoFuncion; context: { $implicit: f }" />
+                </button>
+              } @else {
+                <div class="ap-f ap-f--info" [attr.data-funcion]="f.id">
+                  <ng-container *ngTemplateOutlet="contenidoFuncion; context: { $implicit: f }" />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+      }
+    </div>
+
+    @if (reunion; as estado) {
+      <!-- Sala de ayuda en Teams: la semana del apagado, de 9:00 a. m. a 5:00 p. m. -->
+      <section class="ap-ayuda" aria-labelledby="ap-ayuda-tit">
+        <span class="ap-ayuda-ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg>
+        </span>
+        <div class="ap-ayuda-tx">
+          <h3 id="ap-ayuda-tit">{{ textosReunion.titulo }}</h3>
+          <p>{{ textosReunion.texto }}</p>
+          <p class="ap-ayuda-estado" [class.on]="estado === 'abierta'">
+            <i aria-hidden="true"></i>{{ textosReunion[estado] }}
+          </p>
+        </div>
+        <a class="ap-ayuda-btn" [href]="enlaceReunion" target="_blank" rel="noopener noreferrer" [attr.aria-label]="textosReunion.aria">
+          {{ textosReunion.boton }}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+        </a>
+      </section>
+    }
+
+    <div class="ap-pie">
+      @if (!apagado) {
+        <button
+          type="button"
+          class="ap-pipeline"
+          [disabled]="restantes() > 0"
+          [style.--ap-espera]="espera + 's'"
+          (click)="continuar.emit()"
+        >
+          Continuar a Pipeline
+          @if (restantes() > 0) {
+            <span class="ap-cuenta" aria-hidden="true">{{ restantes() }}</span>
+          }
+        </button>
+      }
+      <button type="button" class="ap-ok" (click)="cerrar.emit()">Entendido</button>
+      <p class="sr" aria-live="polite">{{ anuncio() }}</p>
+    </div>
+  </div>
+</div>
+
+<ng-template #contenidoFuncion let-f>
+
                 <span class="ap-f-ico">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     @switch (f.id) {
@@ -72,33 +133,9 @@
                     }</span
                   >
                 </span>
+                @if (navegable()) {
                 <span class="ap-f-ir" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
                 </span>
-              </button>
-            </li>
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="ap-pie">
-      @if (!apagado) {
-        <button
-          type="button"
-          class="ap-pipeline"
-          [disabled]="restantes() > 0"
-          [style.--ap-espera]="espera + 's'"
-          (click)="continuar.emit()"
-        >
-          Continuar a Pipeline
-          @if (restantes() > 0) {
-            <span class="ap-cuenta" aria-hidden="true">{{ restantes() }}</span>
-          }
-        </button>
-      }
-      <button type="button" class="ap-ok" (click)="cerrar.emit()">¡Listo, sigo en Contigo!</button>
-      <p class="sr" aria-live="polite">{{ anuncio() }}</p>
-    </div>
-  </div>
-</div>
+                }
+</ng-template>

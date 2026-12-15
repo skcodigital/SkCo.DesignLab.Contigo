@@ -1,8 +1,21 @@
 import { InjectionToken } from '@angular/core';
 import { FuncionEnContigo } from '../interfaces/pipeline';
 
-/** Día en que Pipeline deja de estar disponible. */
-export const FECHA_APAGADO_PIPELINE = new Date(2027, 0, 15);
+/** Día en que Pipeline deja de estar disponible: se adelantó al 15 de diciembre de 2026 por la coyuntura de ciberseguridad. */
+export const FECHA_APAGADO_PIPELINE = new Date(2026, 11, 15);
+
+/**
+ * La sala de ayuda en Teams para las inquietudes del apagado: de lunes a viernes de esa semana, de 9:00 a. m. a 5:00 p. m.
+ * Enlace real de la reunión, por decisión de UX (15-dic-2026): los asesores deben poder entrar desde la modal.
+ */
+export const REUNION_AYUDA_PIPELINE = {
+  desde: new Date(2026, 11, 15),
+  hasta: new Date(2026, 11, 18),
+  horaInicio: 9,
+  horaFin: 17,
+  enlace:
+    'https://teams.microsoft.com/l/meetup-join/19%3ameeting_OWEzMDk1MGItMDRlMi00YTVjLTgwNTUtNDA0ZDAzNDU0ZTM5%40thread.v2/0?context=%7b%22Tid%22%3a%2208271f42-81ef-45d6-81ac-49776c4be615%22%2c%22Oid%22%3a%2242c050c5-f119-4612-bcf6-7e87e740fb9f%22%7d',
+} as const;
 
 /** Segundos que la modal pide leer antes de dejar seguir a Pipeline. */
 export const ESPERA_PIPELINE_S = 8;

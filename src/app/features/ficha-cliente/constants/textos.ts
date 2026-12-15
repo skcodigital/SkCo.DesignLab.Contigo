@@ -57,5 +57,15 @@ export const TEXTOS_FICHA = {
     listo: 'Ya puedes continuar a Pipeline.',
     /** Solo en el DesignLab: en Contigo el botón abre Pipeline en una pestaña nueva. */
     avisoLab: 'En Contigo, aquí se abre Pipeline en una pestaña nueva.',
+    reunion: {
+      titulo: '¿No encuentras algo o tienes dudas? Te acompañamos',
+      texto:
+        'Entra a nuestra sala de acompañamiento en Teams. Te atendemos del martes 15 al viernes 18 de diciembre, de 9:00 a. m. a 5:00 p. m.',
+      boton: 'Entrar a la sala de acompañamiento',
+      aria: 'Entrar a la sala de acompañamiento en Teams (se abre en una pestaña nueva)',
+      abierta: 'Disponible ahora',
+      antes: 'Abre hoy a las 9:00 a. m.',
+      manana: 'Abre mañana a las 9:00 a. m.',
+    },
   },
 } as const;
