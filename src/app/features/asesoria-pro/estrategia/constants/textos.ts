@@ -31,7 +31,7 @@ export const PARTES_ESTRATEGIA: readonly Parte[] = [
     pregunta: '¿Cómo quiere gestionar su inversión?',
   },
   { id: 'conversacion', nombre: 'Conversación', pregunta: '¿Qué llevar a la conversación?' },
-  { id: 'decision', nombre: 'Decisión', pregunta: '¿Qué decidió el cliente?' },
+  { id: 'decision', nombre: 'Cierre', pregunta: '¿Qué decidió el cliente?' },
 ];
 
 /** El motivo de la misión, como lo traería el motor transversal de misiones */

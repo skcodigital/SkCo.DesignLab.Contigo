@@ -62,6 +62,12 @@ export class EtapaEstrategia {
     return anterior || siguiente ? { anterior, siguiente } : null;
   });
 
+  /** «Continuar a composición y desempeño», «Continuar a armar estrategia»… */
+  protected textoContinuar(id: string): string {
+    const p = PARTES_ESTRATEGIA.find((x) => x.id === id);
+    return p ? `Continuar a ${p.nombre.toLowerCase()}` : this.textos.continuar;
+  }
+
   protected elegirMotivo(m: MotivoMision): void {
     this.store.cambiarMotivo(m);
   }

@@ -30,7 +30,7 @@ describe('Estrategia · marco del journey', () => {
       'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
     );
     const pasos = [...el.querySelectorAll('.jw-pt')].map((p) => p.textContent?.trim());
-    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Conversación', 'Decisión']);
+    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Conversación', 'Cierre']);
     expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Situación');
     expect(el.querySelector('.jw-etapa .jw-h')?.textContent?.trim()).toBe(
       '¿Sobre qué contrato vamos a armar la estrategia?',
