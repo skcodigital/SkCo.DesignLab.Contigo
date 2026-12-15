@@ -185,3 +185,8 @@
     outline-offset: 2px;
   }
 }
+
+// Página del menú: más aire entre el aviso, el buscador y el historial (se veían pegados)
+.cuerpo--menu {
+  gap: 24px;
+}

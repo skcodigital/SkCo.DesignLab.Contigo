@@ -15,6 +15,11 @@ export interface DatosDetalle {
   mezcla: string;
 }
 
+/** «Resultado» del detalle: el mismo texto del tag del historial */
+function textoResultado(d: ReturnType<typeof decisionHistorial>): string {
+  return etiquetaDecision(d).texto;
+}
+
 export function datosDetalle(r: RecomendacionRp, zona?: string): DatosDetalle {
   const { survey, categorization, selection } = r.respuestas;
   return {
@@ -22,7 +27,8 @@ export function datosDetalle(r: RecomendacionRp, zona?: string): DatosDetalle {
     folio: r.folio,
     esBorrador: r.estado === 'Borrador',
     fechaCreacion: fechaHistorial(r.creada, zona),
-    resultado: etiquetaDecision(decisionHistorial(r)).texto,
+    // El resultado se conoce cuando el asesor aprueba la recomendación: mientras está pendiente no se muestra
+    resultado: r.estado === 'PendienteAprobacion' ? '' : textoResultado(decisionHistorial(r)),
     perfil: survey?.riskProfile ?? '',
     categoria: categorization?.category ?? '',
     mezcla: selection?.assignedMix || '-',

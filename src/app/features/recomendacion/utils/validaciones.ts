@@ -32,6 +32,8 @@ export interface ErrorValidacion {
 export interface EntradaValidacion {
   /** La llena la operativa: su correo para la evidencia es obligatorio */
   operativa?: boolean;
+  /** Desde el menú: el documento es de un cliente que ya está en Skandia (su recomendación se crea en la ficha) */
+  clienteExistente?: boolean;
   esPJ: boolean;
   ruta: RutaRecomendacion | '';
   identificacion: IdentificacionRp;
@@ -97,6 +99,7 @@ function validarIdentificacion(
     if (texto(campo) && !/^\d+$/.test(texto(campo))) agregar(0, V.soloNumeros(etiqueta));
   });
   if (id.advisorAmvCertification === 'No Vigente') agregar(0, V.amvVigente);
+  if (e.clienteExistente) agregar(0, V.clienteExistente);
 }
 
 function validarDistribucion(

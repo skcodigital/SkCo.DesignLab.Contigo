@@ -81,6 +81,8 @@ export class AsistenteStore {
   private readonly _revision = signal(false);
   /** La operativa llena la recomendación y la asigna a un asesor de su agencia */
   private readonly _operativa = signal(false);
+  /** Desde el menú: documentos de clientes existentes, para los que no se crean recomendaciones aquí */
+  private readonly _documentosBloqueados = signal<ReadonlySet<string>>(new Set());
 
   // Paso 1 · Identificación
   private readonly _identificacion = signal<IdentificacionRp>({ ...IDENTIFICACION_VACIA });
@@ -113,6 +115,10 @@ export class AsistenteStore {
   readonly soloVer = this._soloVer.asReadonly();
   readonly revision = this._revision.asReadonly();
   readonly operativa = this._operativa.asReadonly();
+  /** El documento escrito es de un cliente existente (solo desde el menú) */
+  readonly clienteExistente = computed(() =>
+    this._documentosBloqueados().has(String(this._identificacion().clientDocNumber ?? '').trim()),
+  );
   readonly identificacion = this._identificacion.asReadonly();
   readonly soloLectura = this._soloLectura.asReadonly();
   readonly respuestas = this._respuestas.asReadonly();
@@ -161,6 +167,7 @@ export class AsistenteStore {
   readonly errores = computed(() =>
     validarAsistente({
       operativa: this._operativa(),
+      clienteExistente: this.clienteExistente(),
       esPJ: this.esPJ(),
       ruta: this._ruta(),
       identificacion: this._identificacion(),
@@ -307,6 +314,11 @@ export class AsistenteStore {
    * Lo que Contigo ya conoce con certeza (cliente de la ficha y asesor) queda precargado y de solo lectura, también
    * al precargar o editar: se llama después de `precargar`.
    */
+  /** Desde el menú, para una recomendación nueva o de un futuro cliente: no deja usar documentos de clientes existentes */
+  bloquearDocumentos(documentos: ReadonlySet<string>): void {
+    this._documentosBloqueados.set(documentos);
+  }
+
   precargarDesdeContigo({ cliente, asesor }: ContextoAsistente): void {
     const soloLectura = new Set<keyof IdentificacionRp>(['fillDate']);
     const sig: IdentificacionRp = { ...this._identificacion(), fillDate: hoyIso() };

@@ -5,10 +5,13 @@ describe('RecomendacionStore', () => {
   let store: RecomendacionStore;
   beforeEach(() => (store = TestBed.inject(RecomendacionStore)));
 
-  it('la ficha ve las del cliente y el menú las de futuros clientes', () => {
+  it('la ficha ve las del cliente; el menú, las de futuros clientes y también las de clientes existentes', () => {
     expect(store.historial('cliente').every((r) => r.clienteSkandia)).toBe(true);
     expect(store.historial('cliente').length).toBeGreaterThan(0);
-    expect(store.historial('asesor').every((r) => !r.clienteSkandia)).toBe(true);
+    expect(store.historial('asesor').some((r) => !r.clienteSkandia)).toBe(true);
+    expect(store.historial('asesor').some((r) => r.clienteSkandia)).toBe(true);
+    expect(store.historial('asesor').some((r) => r.estado === 'PendienteAprobacion')).toBe(true);
+    expect(store.documentosSkandia().has('111111111')).toBe(true);
   });
 
   it('crea un borrador, guarda sus pasos y lo finaliza', () => {

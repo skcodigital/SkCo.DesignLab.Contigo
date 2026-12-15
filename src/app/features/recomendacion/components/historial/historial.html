@@ -1,4 +1,4 @@
-<div class="cuerpo">
+<div class="cuerpo" [class.cuerpo--menu]="esAsesor()">
   @if (!esAsesor()) {
     <!-- Solo laboratorio: ver la pestaña como el asesor o como la operativa de la agencia -->
     <div class="ver-como" role="group" aria-label="Ver la pestaña como">
@@ -45,8 +45,8 @@
             En esta sección podrás realizar el proceso para CLIENTES NUEVOS.
           </p>
           <p class="aviso__texto">
-            Para tus clientes actuales por favor dirígete a: Ficha Cliente &gt; Recomendación
-            profesional
+            Las de tus clientes actuales se crean en: Ficha Cliente &gt; Recomendación profesional.
+            Aquí también las ves, incluidas las pendientes de aprobación.
           </p>
         </div>
       } @else {
@@ -86,6 +86,9 @@
       <div class="columnas">
         <nc-rp-lista
           [vista]="vista()"
+          [pestanas]="esAsesor() ? pestanas() : []"
+          [pestana]="pestana()"
+          (cambiarPestana)="cambiarPestana($event)"
           [items]="visibles()"
           [hayHistorial]="historial().length > 0"
           [periodo]="periodo()"

@@ -90,6 +90,7 @@ export const TEXTOS_ASISTENTE = {
     formatoCorreo: (campo: string) => `${campo}: formato de correo no válido`,
     soloNumeros: (campo: string) => `${campo}: solo se permiten números`,
     amvVigente: 'La certificación AMV debe estar vigente (Art. 2.40.1.1.1)',
+    clienteExistente: 'Este documento es de un cliente de Skandia: crea su recomendación desde la ficha del cliente',
     encuesta: 'La encuesta de perfil debe estar completa',
     ruta: 'Ruta de vinculación (recomendación profesional o simple masivo)',
     categoria: 'Categorización del inversionista',

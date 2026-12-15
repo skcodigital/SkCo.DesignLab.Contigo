@@ -163,9 +163,21 @@ describe('RpHistorial desde el menú', () => {
     expect(texto(raiz(f).querySelector('.aviso__titulo'))).toContain('CLIENTES NUEVOS');
     expect(raiz(f).querySelector('.buscador__campo')).not.toBeNull();
     expect(todos(f, '.tarjeta__titulo').map(texto)).toContain('Laura Marcela Torres Gil');
-    expect(texto(raiz(f).querySelector('nc-rp-detalle .titulo'))).toBe(
-      'Comercializadora Andina S.A.S.',
-    );
+    // Pestaña «Clientes nuevos»: solo futuros clientes
+    expect(todos(f, '.pestana').map(texto)[0]).toContain('Clientes nuevos');
+    expect(todos(f, '.etiqueta--ficha').length).toBe(0);
+  });
+
+  it('«Aprobaciones pendientes» muestra las pendientes, también las de clientes existentes', () => {
+    const f = crear('asesor');
+    (todos(f, '.pestana')[1] as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(todos(f, '.tarjeta__titulo').map(texto)).toContain('Óscar Camilo Hernández Ramírez');
+    expect(todos(f, '.etiqueta--ficha').length).toBeGreaterThan(0);
+    expect(texto(raiz(f).querySelector('nc-rp-detalle .revisar'))).toBe('Revisar y aprobar');
+    // Pendiente: el resultado (tag y campo) se ve cuando el asesor la aprueba
+    expect(todos(f, '.tarjeta.seleccionada .etiqueta').map(texto)).not.toContain('Rechazó recomendación');
+    expect(raiz(f).querySelector('nc-rp-detalle')?.textContent).not.toContain('Resultado');
   });
 
   it('busca y, sin resultados, «Regresar» limpia la búsqueda', () => {

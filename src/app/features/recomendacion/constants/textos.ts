@@ -13,8 +13,8 @@ export const TEXTOS = {
   estadoBorrador: 'En borrador',
   /** Decisión del cliente: sin decisión registrada es la ruta FastTrack */
   decisiones: {
-    Aceptada: 'Aceptada',
-    NoAceptada: 'Se aparta de la recomendación',
+    Aceptada: 'Aceptó recomendación',
+    NoAceptada: 'Rechazó recomendación',
     sinDecision: 'Fast Track',
   },
   avisos: {
