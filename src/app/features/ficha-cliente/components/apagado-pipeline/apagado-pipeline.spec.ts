@@ -94,42 +94,27 @@ describe('ApagadoPipeline antes del apagado', () => {
 describe('ApagadoPipeline desde el 15 de diciembre', () => {
   it('dice que ya no está disponible y no ofrece continuar', () => {
     const f = crear(new Date(2026, 11, 15, 8, 0));
-    expect(texto(raiz(f).querySelector('h2'))).toBe('Pipeline ya no está disponible');
+    expect(texto(raiz(f).querySelector('h2'))).toBe('Lo sentimos, Pipeline ya no está disponible');
     expect(texto(raiz(f).querySelector('.ap-fecha'))).toBe('Desde el martes 15 de diciembre de 2026');
     expect(continuar(f)).toBeNull();
     expect(raiz(f).querySelectorAll('.ap-f').length).toBe(5);
   });
 });
 
-describe('ApagadoPipeline · sala de ayuda en Teams', () => {
-  it('la semana del apagado invita a la reunión y dice si está disponible ahora', () => {
+describe('ApagadoPipeline · ayuda por WhatsApp', () => {
+  it('invita a escribir por WhatsApp, sin horario ni estado', () => {
     const f = crear(new Date(2026, 11, 16, 10, 0));
     const ayuda = raiz(f).querySelector('.ap-ayuda');
     expect(texto(ayuda?.querySelector('h3') ?? null)).toBe('¿No encuentras algo o tienes dudas? Te acompañamos');
-    expect(texto(ayuda?.querySelector('.ap-ayuda-estado') ?? null)).toBe('Disponible ahora');
+    expect(ayuda?.querySelector('.ap-ayuda-estado')).toBeNull();
+    expect(ayuda?.textContent).not.toContain('9:00 a. m.');
     const a = ayuda?.querySelector<HTMLAnchorElement>('a.ap-ayuda-btn');
     expect(a?.target).toBe('_blank');
     expect(a?.rel).toContain('noopener');
   });
 
-  it('fuera del horario dice cuándo abre', () => {
-    expect(texto(raiz(crear(new Date(2026, 11, 16, 18, 0))).querySelector('.ap-ayuda-estado'))).toBe(
-      'Abre mañana a las 9:00 a. m.',
-    );
-    TestBed.resetTestingModule();
-    expect(texto(raiz(crear(new Date(2026, 11, 17, 7, 30))).querySelector('.ap-ayuda-estado'))).toBe(
-      'Abre hoy a las 9:00 a. m.',
-    );
-  });
-
-  it('el viernes después de las 5:00 p. m. ya no aparece', () => {
-    expect(raiz(crear(new Date(2026, 11, 18, 17, 30))).querySelector('.ap-ayuda')).toBeNull();
-  });
-
-  it('antes y después de esa semana no aparece', () => {
-    expect(raiz(crear(new Date(2026, 11, 4))).querySelector('.ap-ayuda')).toBeNull();
-    TestBed.resetTestingModule();
-    expect(raiz(crear(new Date(2026, 11, 19, 10, 0))).querySelector('.ap-ayuda')).toBeNull();
+  it('aparece también fuera de la semana del apagado y del horario', () => {
+    expect(raiz(crear(new Date(2026, 11, 19, 20, 0))).querySelector('.ap-ayuda a.ap-ayuda-btn')).not.toBeNull();
   });
 });
 

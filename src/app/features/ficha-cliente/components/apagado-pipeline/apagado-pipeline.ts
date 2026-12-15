@@ -63,7 +63,7 @@ export class ApagadoPipeline {
   protected readonly fecha = `${FECHA_APAGADO_PIPELINE.toLocaleDateString('es-CO', { weekday: 'long' })} ${formatoFechaLarga(FECHA_APAGADO_PIPELINE)}`;
   private readonly hoy = inject(HOY_PIPELINE)();
   protected readonly dias = diasParaApagado(this.hoy);
-  /** La sala de ayuda en Teams: solo la semana del apagado */
+  /** La ayuda por WhatsApp: solo la semana del apagado */
   protected readonly reunion = estadoReunion(this.hoy, REUNION_AYUDA_PIPELINE);
   protected readonly enlaceReunion = REUNION_AYUDA_PIPELINE.enlace;
   protected readonly textosReunion = TEXTOS.reunion;

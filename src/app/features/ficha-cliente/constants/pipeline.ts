@@ -5,16 +5,15 @@ import { FuncionEnContigo } from '../interfaces/pipeline';
 export const FECHA_APAGADO_PIPELINE = new Date(2026, 11, 15);
 
 /**
- * La sala de ayuda en Teams para las inquietudes del apagado: de lunes a viernes de esa semana, de 9:00 a. m. a 5:00 p. m.
- * Enlace real de la reunión, por decisión de UX (15-dic-2026): los asesores deben poder entrar desde la modal.
+ * El canal de ayuda por WhatsApp para las inquietudes del apagado: de martes a viernes de esa semana, de 9:00 a. m. a 5:00 p. m.
+ * Enlace real, por decisión de UX (15-dic-2026): reemplaza la sala de Teams; los asesores deben poder escribir desde la modal.
  */
 export const REUNION_AYUDA_PIPELINE = {
   desde: new Date(2026, 11, 15),
   hasta: new Date(2026, 11, 18),
   horaInicio: 9,
   horaFin: 17,
-  enlace:
-    'https://teams.microsoft.com/l/meetup-join/19%3ameeting_OWEzMDk1MGItMDRlMi00YTVjLTgwNTUtNDA0ZDAzNDU0ZTM5%40thread.v2/0?context=%7b%22Tid%22%3a%2208271f42-81ef-45d6-81ac-49776c4be615%22%2c%22Oid%22%3a%2242c050c5-f119-4612-bcf6-7e87e740fb9f%22%7d',
+  enlace: 'https://api.whatsapp.com/send?phone=5716584102',
 } as const;
 
 /** Segundos que la modal pide leer antes de dejar seguir a Pipeline. */
