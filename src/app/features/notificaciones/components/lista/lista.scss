@@ -1,0 +1,105 @@
+:host {
+  display: block;
+}
+.nt-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nt-item {
+  box-sizing: border-box;
+  // El estilo global de los botones no deja partir líneas: aquí el texto sí se ajusta
+  white-space: normal;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 28px 12px 12px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  color: var(--sk-color-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.nt-item:hover {
+  border-color: var(--sk-color-primary);
+}
+.nt-item.nueva {
+  background: var(--sk-color-primary-tint);
+}
+.nt-item:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+.nt-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sk-color-primary-soft);
+  color: var(--sk-color-primary-dark);
+}
+.nt-cuerpo {
+  flex: 1;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-family: var(--sk-font-body);
+}
+.nt-tag {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+}
+.nt-t {
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.nt-d {
+  font-size: 13px;
+  line-height: 20px;
+}
+.nt-f {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--sk-color-text-2);
+}
+.nt-punto {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sk-color-primary);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-item {
+    transition: none;
+  }
+}

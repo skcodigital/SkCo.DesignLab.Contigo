@@ -56,15 +56,18 @@ describe('Estrategia · marco del journey', () => {
       'Revisión de estrategia de inversión · ',
     );
     expect(el.querySelector('.jw-intro')?.textContent).toContain(
-      'Prepara una conversación de inversión',
+      'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
     );
     const pasos = [...el.querySelectorAll('.jw-pt')].map((p) => p.textContent?.trim());
-    expect(pasos).toEqual(['Cliente', 'Portafolio', 'Alternativas', 'Conversación', 'Decisión']);
-    expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Cliente');
+    // «Conversación» está oculta (PARTES_OCULTAS)
+    expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Cierre']);
+    expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Situación');
     expect(el.querySelector('.jw-etapa .jw-h')?.textContent?.trim()).toBe(
-      '¿Qué tiene y qué sabemos de sus necesidades?',
+      '¿Sobre qué contrato vamos a armar la estrategia?',
     );
-    expect(store.completas().has('cliente')).toBe(true);
+    // Viene marcado el motivo de la misión
+    expect(el.querySelector('.jw-chips [aria-pressed="true"]')?.textContent?.trim()).toBe('Revisión periódica de la estrategia');
+    expect(store.completas().has('situacion')).toBe(true);
   });
 
   it('navegación libre: los pasos abren cualquier parte; «Atrás» y «Continuar» van a la vecina', () => {
@@ -74,20 +77,20 @@ describe('Estrategia · marco del journey', () => {
     botones(el, 'Continuar')[0].click();
     f.detectChanges();
     expect(store.actual()).toBe('portafolio');
-    // Salto directo a Conversación desde la barra de pasos
-    [...el.querySelectorAll<HTMLButtonElement>('.jw-p')][3].click();
-    f.detectChanges();
-    expect(store.actual()).toBe('conversacion');
-    botones(el, 'Atrás')[0].click();
+    // Salto directo a Armar estrategia desde la barra de pasos (Conversación está oculta)
+    [...el.querySelectorAll<HTMLButtonElement>('.jw-p')][2].click();
     f.detectChanges();
     expect(store.actual()).toBe('alternativas');
+    botones(el, 'Atrás')[0].click();
+    f.detectChanges();
+    expect(store.actual()).toBe('portafolio');
   });
 
-  it('Portafolio ofrece «Ver detalle», que abre el panel con la pestaña Mercado', () => {
+  it('Portafolio ofrece «Ver detalle del mercado», que abre el panel con la pestaña Mercado', () => {
     store.ir('portafolio');
     const f = pintar();
     const el = f.nativeElement as HTMLElement;
-    botones(el, 'Ver detalle')[0].click();
+    botones(el, 'Ver detalle del mercado')[0].click();
     f.detectChanges();
     expect(el.querySelector('.jw-det [role="tab"]')?.textContent?.trim()).toBe('Mercado');
   });
@@ -99,13 +102,36 @@ describe('Estrategia · marco del journey', () => {
       fechaSeguimiento: null,
       notas: null,
     });
-    store.ir('cliente');
+    store.ir('portafolio');
     const el = pintar().nativeElement as HTMLElement;
     expect(el.querySelector('.jw-cierre-aviso')?.textContent).toContain(
       'Cierre registrado. El journey queda en seguimiento hasta el',
     );
     expect(el.querySelector('.jw-estado-conv')?.textContent).toContain('Cerrado · en seguimiento');
     expect(botones(el, 'Continuar').length).toBe(0);
+  });
+
+  it('registrar el Cierre abre la modal de éxito; «Calificar experiencia» sale y pide la encuesta', () => {
+    const f = pintar();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('#pp-cierre-tit')).toBeNull();
+    store.registrarDecision({ codigoDecision: 'mantener-estrategia', codigosPasos: [], fechaSeguimiento: null, notas: null });
+    f.detectChanges();
+    expect(el.querySelector('#pp-cierre-tit')?.textContent).toContain('Gracias a tu acompañamiento');
+    let cerro = 0;
+    let califico = 0;
+    f.componentInstance.cerrar.subscribe(() => cerro++);
+    f.componentInstance.calificar.subscribe(() => califico++);
+    botones(el, 'Calificar experiencia').at(-1)!.click();
+    f.detectChanges();
+    expect(califico).toBe(1);
+    expect(cerro).toBe(1);
+  });
+
+  it('reabrir una conversación ya cerrada no vuelve a mostrar la modal de éxito', () => {
+    store.registrarDecision({ codigoDecision: 'mantener-estrategia', codigosPasos: [], fechaSeguimiento: null, notas: null });
+    const el = pintar().nativeElement as HTMLElement;
+    expect(el.querySelector('#pp-cierre-tit')).toBeNull();
   });
 
   it('«Salir» emite los segundos que estuvo abierto', () => {
@@ -130,7 +156,7 @@ describe('Estrategia · marco del journey', () => {
     const ultimo = store.mensajes().at(-1);
     expect(ultimo?.rol).toBe('sami');
     expect(ultimo?.texto).toBe(
-      '«Cliente» responde ¿Qué tiene y qué sabemos de sus necesidades? La misión, el patrimonio en Skandia, el perfil por contrato, la última Recomendación Profesional y lo que hay que confirmar con el cliente.',
+      '«Situación» responde ¿Sobre qué contrato vamos a armar la estrategia? El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
     );
     expect(el.querySelectorAll('.smp-b--sami').length).toBe(store.mensajes().length);
   });

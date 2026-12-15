@@ -38,6 +38,8 @@ import { normalizarPestana } from '@features/ficha-cliente/utils/pestanas';
 export class FichaPage implements OnInit {
   /** Query param `?tab=copiloto|productos|datos|…` (enlace directo o desde el dashboard). */
   readonly tab = input<string>();
+  /** Query param `?rp=` (con `tab=recomendacion`): abre esa recomendación, p. ej. desde una notificación. */
+  readonly rp = input<string>();
 
   protected readonly store = inject(FichaStore);
   protected readonly pipeline = inject(ApagadoPipelineStore);

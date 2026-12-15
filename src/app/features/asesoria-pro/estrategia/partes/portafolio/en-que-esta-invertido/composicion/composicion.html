@@ -33,6 +33,10 @@
             <span class="es-cmp-ct-n">
               <span class="es-cmp-ct-pt" [style.background]="x.color" aria-hidden="true"></span>
               <span class="es-cmp-trunc">{{ x.nombre }}</span>
+              <!-- Cuál está más y menos diversificado, y cuál tuvo mejor y menor desempeño en 12 meses -->
+              @for (t of x.etiquetas; track t.texto) {
+                <span class="es-cmp-tg" [class.es-cmp-tg--mas]="t.nivel === 'mas'" [class.es-cmp-tg--menos]="t.nivel === 'menos'" [title]="t.ayuda">{{ t.texto }}</span>
+              }
             </span>
             <span class="es-cmp-ct-v">{{ x.detalle }}</span>
           </div>

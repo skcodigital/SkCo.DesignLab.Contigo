@@ -53,10 +53,13 @@ import {
   DatosHistoricos,
   fechasHistoricos,
   historicosDe,
+  historicosEntre,
   idsHistoricos,
 } from '../logica/estrategia/historicos';
 import { SeleccionContratos, seleccionContratosDe } from '../logica/estrategia/seleccion';
 import { CasosEstrategia } from './casos-estrategia';
+import { voluntariosDe } from '../logica/estrategia/contratos';
+import { indiceDiversificacion, menosDiversificado, tirPonderada } from '../logica/estrategia/diversificacion';
 
 /**
  * Los datos del journey «Revisión de estrategia de inversión» en el DesignLab: lo que en el laboratorio de Lovable
@@ -106,7 +109,38 @@ export class DatosEstrategia {
     marcados: readonly string[] | undefined,
     contratosMision: readonly string[],
   ): SeleccionContratos {
-    return seleccionContratosDe(this.contratos(), marcados, contratosMision);
+    return seleccionContratosDe(this.contratos(), marcados, contratosMision, this.menosDiversificado());
+  }
+
+  /** Todos los contratos que se pueden elegir (pensión voluntaria y FIC): lo que muestra Situación */
+  voluntarios(): string[] {
+    const c = this.contratos();
+    return this.una('voluntarios', () => (c.estado === 'ok' ? voluntariosDe(c.datos) : []));
+  }
+
+  /** La diversificación de cada contrato que se puede elegir */
+  diversificacion(): { numero: string; indice: number | null }[] {
+    return this.una('diversificacion', () =>
+      this.voluntarios().map((numero) => ({
+        numero,
+        indice: indiceDiversificacion(this.diagnostico([numero]).clase),
+      })),
+    );
+  }
+
+  /** La TIR de los últimos 12 meses de cada contrato que se puede elegir (la de sus portafolios, ponderada por saldo) */
+  desempenoContratos(): { numero: string; tir: number | null }[] {
+    return this.una('desempeno-contratos', () =>
+      this.voluntarios().map((numero) => ({
+        numero,
+        tir: tirPonderada(this.desempeno([numero], '12m').filas),
+      })),
+    );
+  }
+
+  /** El contrato menos diversificado: el que se propone al abrir si la misión no trae uno */
+  private menosDiversificado(): string | null {
+    return menosDiversificado(this.diversificacion());
   }
 
   /** Las fichas guardadas de unos portafolios, leídas (useFichasDe) */
@@ -199,6 +233,12 @@ export class DatosEstrategia {
       ids.length ? this.seriesFondos(ids, desde, hasta) : null,
       this.hoy,
     );
+  }
+
+  /** Las líneas simuladas entre dos fechas (el monitor de la estrategia, con periodos y rango libre) */
+  historicosEntre(lineas: readonly LineaPesos[], desde: string, hasta: string): DatosHistoricos {
+    const ids = idsHistoricos(lineas);
+    return historicosEntre(lineas, desde, hasta, ids.length ? this.seriesFondos(ids, desde, hasta) : null);
   }
 
   /** Los indicadores, mercados, CDTs y mezclas con que se compara (useMercado) */

@@ -15,7 +15,7 @@ describe('EstrategiaStore', () => {
     expect(store.conversaciones()).toEqual([]);
   });
 
-  it('la misión de prueba es de laboratorio, vigente 30 días y abre en Cliente', () => {
+  it('la misión de prueba es de laboratorio, vigente 30 días y abre en Situación con su motivo', () => {
     store.crearMision('concentracion');
     const m = store.mision();
     expect(m?.origen).toBe('laboratorio');
@@ -23,17 +23,20 @@ describe('EstrategiaStore', () => {
     expect(m?.fecha).toBe('2026-11-16');
     expect(m?.vence).toBe('2026-12-16');
     expect(m?.contratos).toEqual([]);
-    expect(store.actual()).toBe('cliente');
+    expect(store.actual()).toBe('situacion');
+    expect(store.motivo()).toBe('concentracion');
+    store.cambiarMotivo('solicitud-cliente');
+    expect(store.motivo()).toBe('solicitud-cliente');
     expect(store.enCurso()).not.toBeNull();
   });
 
   it('navegación libre: cualquier parte se abre y verla la marca como revisada; la Decisión no', () => {
     store.crearMision('revision-periodica');
     store.visitarActual();
-    store.ir('conversacion');
+    store.ir('alternativas');
     store.ir('decision');
     expect(store.actual()).toBe('decision');
-    expect([...store.completas()].sort()).toEqual(['cliente', 'conversacion']);
+    expect([...store.completas()].sort()).toEqual(['alternativas', 'situacion']);
   });
 
   it('registrar la decisión cierra la conversación en seguimiento por 90 días y la deja en solo lectura', () => {
@@ -57,7 +60,7 @@ describe('EstrategiaStore', () => {
   it('una decisión que cambia la asignación queda pendiente de Recomendación Profesional o vinculada', () => {
     store.crearMision('revision-periodica');
     store.registrarDecision({
-      codigoDecision: 'considerar-rebalanceo',
+      codigoDecision: 'invested',
       codigosPasos: [],
       fechaSeguimiento: null,
       notas: null,
@@ -70,7 +73,7 @@ describe('EstrategiaStore', () => {
       rp: { id: 'rp-1', folio: 'RP-0001', fecha: '2026-11-16', estado: 'finalizada' },
     });
     store.registrarDecision({
-      codigoDecision: 'formalizar-recomendacion',
+      codigoDecision: 'invested',
       codigosPasos: ['programar-seguimiento'],
       fechaSeguimiento: '2027-04-01',
       notas: null,
@@ -135,14 +138,14 @@ describe('EstrategiaStore', () => {
       store.crearMision('revision-periodica');
       store.visitarActual();
       store.ir('portafolio');
-      store.ir('cliente');
+      store.ir('situacion');
       store.ir('portafolio');
       const m = store.mensajes();
       expect(m.map((x) => [x.rol, x.parte, x.naturaleza])).toEqual([
-        ['sami', 'cliente', 'dato'],
+        ['sami', 'situacion', 'dato'],
         ['sami', 'portafolio', 'interpretacion'],
       ]);
-      expect(m[0].texto).toContain('Empieza por lo que tiene en Skandia');
+      expect(m[0].texto).toContain('Empieza por el contrato');
       expect(m.map((x) => x.id)).toEqual([1, 2]);
     });
 

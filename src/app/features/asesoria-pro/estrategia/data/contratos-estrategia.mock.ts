@@ -18,6 +18,8 @@ export interface MovimientoContrato {
 
 export interface ContratoEstrategia {
   numero: string;
+  /** Asesor que tiene asignado el contrato: un cliente puede tener más de un asesor */
+  asesor: string;
   producto: string;
   plan: string | null;
   nombre: string | null;
@@ -37,6 +39,11 @@ export interface ContratoEstrategia {
   /** Aporte mensual programado, repartido igual */
   programado: { monto: number; dia: number; desde: string } | null;
 }
+
+/** El asesor que usa el laboratorio (Juan Alberto Rodríguez, como en el resto de Contigo) */
+export const ASESOR_DEL_LAB = 'Juan Alberto Rodríguez González';
+/** Otro asesor del mismo cliente (ficticio) */
+const OTRO_ASESOR = 'Camila Torres Restrepo';
 
 interface Complemento {
   plan: string;
@@ -149,6 +156,7 @@ const VOLUNTARIOS: readonly ContratoEstrategia[] = CONTRATOS.flatMap((c): Contra
   return [
     {
       numero: c.num,
+      asesor: ASESOR_DEL_LAB,
       producto: 'MFUND',
       plan: x.plan,
       nombre: c.nom || null,
@@ -187,6 +195,7 @@ const CONSIGNACIONES: readonly MovimientoContrato[] = Array.from({ length: 12 },
 const CONTEXTO: readonly ContratoEstrategia[] = [
   {
     numero: '100004318842',
+    asesor: ASESOR_DEL_LAB,
     producto: 'FPOB',
     plan: null,
     nombre: null,
@@ -203,6 +212,8 @@ const CONTEXTO: readonly ContratoEstrategia[] = [
   },
   {
     numero: '100003522907',
+    // Ejemplo de la regla: las cesantías las atiende otro asesor, así que este asesor no las ve
+    asesor: OTRO_ASESOR,
     producto: 'FCES',
     plan: null,
     nombre: null,
@@ -223,8 +234,14 @@ const CONTEXTO: readonly ContratoEstrategia[] = [
   },
 ];
 
-/** Todos los contratos de Óscar que ve el asesor, en el orden de Contigo */
-export const CONTRATOS_ESTRATEGIA: readonly ContratoEstrategia[] = [...VOLUNTARIOS, ...CONTEXTO];
+/** Todos los contratos de Óscar, de cualquier asesor, en el orden de Contigo */
+const TODOS: readonly ContratoEstrategia[] = [...VOLUNTARIOS, ...CONTEXTO];
+
+/**
+ * Regla (confirmada con back): el asesor solo ve la información de los productos que tiene asignados. Un cliente puede
+ * tener más de un asesor; los contratos de otro no llegan al journey (ni su saldo ni sus portafolios).
+ */
+export const CONTRATOS_ESTRATEGIA: readonly ContratoEstrategia[] = TODOS.filter((c) => c.asesor === ASESOR_DEL_LAB);
 
 export const contratoEstrategia = (numero: string): ContratoEstrategia | undefined =>
   CONTRATOS_ESTRATEGIA.find((c) => c.numero === numero);

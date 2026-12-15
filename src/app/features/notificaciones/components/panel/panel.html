@@ -1,0 +1,24 @@
+<section class="np" role="dialog" aria-labelledby="np-t">
+  <div class="np-cab">
+    <h2 id="np-t">{{ textos.panel.titulo }}</h2>
+    @if (store.sinLeer().length) {
+      <button type="button" class="np-marcar" (click)="store.marcarTodas()">{{ textos.panel.marcarTodas }}</button>
+    }
+  </div>
+  <div class="np-tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'sin-leer'" (click)="pestana.set('sin-leer')">
+      {{ textos.panel.sinLeer }} ({{ store.sinLeer().length }})
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'todas'" (click)="pestana.set('todas')">
+      {{ textos.panel.todas }} ({{ store.todas().length }})
+    </button>
+  </div>
+  <div class="np-cuerpo" role="tabpanel">
+    @if (visibles().length) {
+      <nc-notif-lista [notificaciones]="visibles()" (elegida)="cerrar.emit()" />
+    } @else {
+      <nc-notif-vacio />
+    }
+  </div>
+  <a class="np-ver" [routerLink]="rutaNotificaciones" (click)="cerrar.emit()">{{ textos.panel.verTodas }}</a>
+</section>

@@ -1,3 +1,4 @@
+import { GraficaDesempeno } from '../grafica-desempeno/grafica-desempeno';
 import { LocationStrategy } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RUTAS } from '@core/constants/rutas';
@@ -41,7 +42,17 @@ import { Minigrafica } from '../minigrafica/minigrafica';
  */
 @Component({
   selector: 'nc-es-como-le-fue',
-  imports: [Cargando, Seccion, Fuente, SinDato, ChipPeriodo, DetalleFondo, Minigrafica, Icono],
+  imports: [
+    Cargando,
+    Seccion,
+    Fuente,
+    SinDato,
+    ChipPeriodo,
+    DetalleFondo,
+    Minigrafica,
+    Icono,
+    GraficaDesempeno,
+  ],
   templateUrl: './como-le-fue.html',
   styleUrl: './como-le-fue.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

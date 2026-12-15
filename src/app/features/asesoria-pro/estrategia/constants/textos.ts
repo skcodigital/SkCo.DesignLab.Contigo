@@ -1,7 +1,16 @@
 // Textos del journey «Revisión de estrategia de inversión» (laboratorio de Lovable, 30 de noviembre de 2026). Todos son
 // NUEVOS: requieren revisión de Cumplimiento antes de llegar a producción.
 
-export type ParteId = 'cliente' | 'portafolio' | 'alternativas' | 'conversacion' | 'decision';
+export type ParteId = 'situacion' | 'portafolio' | 'alternativas' | 'conversacion' | 'decision';
+
+/** La pregunta de la composición del contrato elegido (paso Portafolio) */
+export const PREGUNTA_PORTAFOLIO = '¿Cuál es la composición actual de su contrato?';
+
+/** En Situación, primero: el contrato sobre el que va la estrategia (la pregunta del paso) */
+export const PREGUNTA_CONTRATO = '¿Sobre qué contrato vamos a armar la estrategia?';
+
+/** En Situación, después de elegir el contrato: el motivo de la revisión */
+export const PREGUNTA_MOTIVO = '¿Qué lo lleva a revisar su inversión?';
 
 export interface Parte {
   id: ParteId;
@@ -11,28 +20,30 @@ export interface Parte {
   descripcion: string;
 }
 
-/** Las cinco partes, en el orden de la barra de pasos; se recorren en cualquier orden */
-export const PARTES_ESTRATEGIA: readonly Parte[] = [
+/**
+ * Las partes, en el orden de la barra de pasos; se recorren en cualquier orden. «Situación» (motivo) homologa el paso 1
+ * de «Acompañamiento al retirar». Situación también elige el contrato (uno solo, con las fichas del retiro); «Portafolio» muestra la composición de ese contrato.
+ */
+const TODAS_LAS_PARTES: readonly Parte[] = [
   {
-    id: 'cliente',
-    nombre: 'Cliente',
-    pregunta: '¿Qué tiene y qué sabemos de sus necesidades?',
-    descripcion:
-      'La misión, el patrimonio en Skandia, el perfil por contrato, la última Recomendación Profesional y lo que hay que confirmar con el cliente.',
+    id: 'situacion',
+    nombre: 'Situación',
+    pregunta: PREGUNTA_CONTRATO,
+    descripcion: 'El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
   },
   {
     id: 'portafolio',
-    nombre: 'Portafolio',
-    pregunta: '¿Cómo está invertido y qué merece revisión?',
+    nombre: 'Composición y desempeño',
+    pregunta: PREGUNTA_PORTAFOLIO,
     descripcion:
-      'La composición por clase de activo, calidad, Colombia o exterior y moneda; las concentraciones; el desempeño; lo que falta para interpretarlo y el mercado que lo toca.',
+      'En qué está invertido el contrato, cómo le ha ido a cada portafolio en el periodo, con sus aportes y retiros, y el resumen de diversificación para mostrarle al cliente.',
   },
   {
     id: 'alternativas',
-    nombre: 'Alternativas',
-    pregunta: '¿Qué alternativas vale la pena analizar?',
+    nombre: 'Armar estrategia',
+    pregunta: '¿Cómo quiere gestionar su inversión?',
     descripcion:
-      'La Estrategia Invested de Skandia como referencia, el explorador de portafolios Skandia, el comparador con criterios homogéneos y el simulador de composición.',
+      'La Estrategia Invested de Skandia o la autogestión, armada en el monitor de la estrategia, y los resultados de la nueva estrategia frente a la actual.',
   },
   {
     id: 'conversacion',
@@ -43,12 +54,20 @@ export const PARTES_ESTRATEGIA: readonly Parte[] = [
   },
   {
     id: 'decision',
-    nombre: 'Decisión',
+    nombre: 'Cierre',
     pregunta: '¿Qué decidió el cliente?',
     descripcion:
-      'Lo que decidió el cliente (también mantener su estrategia), la Recomendación Profesional si aplica y el seguimiento.',
+      'Lo que decidió el cliente (también mantener su estrategia), el resumen para el cliente y la reunión de seguimiento.',
   },
 ];
+
+/**
+ * Partes ocultas mientras se define su contenido. «Conversación» (¿Qué llevar a la conversación?) se ocultó el
+ * 15-dic-2026: para volver a mostrarla, quítala de esta lista.
+ */
+export const PARTES_OCULTAS: readonly ParteId[] = ['conversacion'];
+
+export const PARTES_ESTRATEGIA: readonly Parte[] = TODAS_LAS_PARTES.filter((p) => !PARTES_OCULTAS.includes(p.id));
 
 /** El motivo de la misión, como lo traería el motor transversal de misiones */
 export const MOTIVOS_MISION = [
@@ -75,7 +94,11 @@ export interface AccionDecision {
 /** Una decisión del cierre */
 export interface OpcionDecision {
   code: string;
+  /** El nombre completo, el que queda en el resumen («Autogestión · Gestión total») */
   label: string;
+  /** El grupo donde se muestra en el Cierre y el nombre corto dentro de él («Gestión total») */
+  grupo?: string;
+  corto?: string;
   expectedOutcomes?: readonly string[];
   action?: AccionDecision;
 }
@@ -87,49 +110,45 @@ export const ACCION_RECOMENDACION_PROFESIONAL: AccionDecision = {
   label: 'Recomendación Profesional en Contigo',
 };
 
-/** Decisiones del cierre (ClosingOptions de la versión 1) */
+/**
+ * Decisiones del cierre: el camino que eligió el cliente (Invested o Autogestión, con su tipo de gestión) o mantener su
+ * estrategia actual. Desde el 15-dic-2026 reemplazan las diez de la versión 1 (rebalanceo, posponer, etc.).
+ */
 export const DECISIONES: readonly OpcionDecision[] = [
+  {
+    code: 'invested',
+    label: 'Estrategia Invested de Skandia',
+    grupo: 'Invested',
+    expectedOutcomes: ['cambio-portafolio'],
+    action: ACCION_RECOMENDACION_PROFESIONAL,
+  },
+  {
+    code: 'autogestion-total',
+    label: 'Autogestión · Gestión total',
+    grupo: 'Autogestión',
+    corto: 'Gestión total',
+    expectedOutcomes: ['cambio-portafolio'],
+  },
+  {
+    code: 'autogestion-parcial',
+    label: 'Autogestión · Gestión parcial',
+    grupo: 'Autogestión',
+    corto: 'Gestión parcial',
+    expectedOutcomes: ['cambio-portafolio'],
+  },
+  {
+    code: 'autogestion-aportes',
+    label: 'Autogestión · Gestión de aportes futuros',
+    grupo: 'Autogestión',
+    corto: 'Gestión de aportes futuros',
+    expectedOutcomes: ['cambio-aportes'],
+  },
   {
     code: 'mantener-estrategia',
     label: 'Mantener su estrategia actual',
+    grupo: 'Sin cambios',
     expectedOutcomes: ['sin-cambio-portafolio'],
   },
-  {
-    code: 'actualizar-perfil',
-    label: 'Actualizar su perfil u objetivos',
-    expectedOutcomes: ['perfil-actualizado'],
-    action: {
-      actionType: 'actualizar-perfil',
-      targetSystem: 'contigo-perfilamiento',
-      label: 'Actualizar el perfil en Contigo',
-    },
-  },
-  { code: 'evaluar-invested', label: 'Evaluar una Estrategia Invested de Skandia' },
-  { code: 'evaluar-alternativa', label: 'Evaluar otra alternativa elegible' },
-  {
-    code: 'considerar-rebalanceo',
-    label: 'Considerar un rebalanceo o cambio de asignación',
-    expectedOutcomes: ['cambio-portafolio'],
-    action: ACCION_RECOMENDACION_PROFESIONAL,
-  },
-  {
-    code: 'formalizar-recomendacion',
-    label: 'Formalizar una Recomendación Profesional',
-    expectedOutcomes: ['cambio-portafolio'],
-    action: ACCION_RECOMENDACION_PROFESIONAL,
-  },
-  {
-    code: 'iniciar-solicitud',
-    label: 'Iniciar una solicitud autorizada',
-    action: {
-      actionType: 'solicitud-autorizada',
-      targetSystem: 'contigo',
-      label: 'Solicitud en Contigo',
-    },
-  },
-  { code: 'posponer', label: 'Posponer la decisión' },
-  { code: 'sin-cambios', label: 'Cerrar sin cambios', expectedOutcomes: ['sin-cambio-portafolio'] },
-  { code: 'no-procede', label: 'Cerrar por información insuficiente o misión no procedente' },
 ];
 
 /** Próximos pasos del cierre */
@@ -142,7 +161,7 @@ export const PROXIMOS_PASOS = [
 export const TEXTOS_ESTRATEGIA = {
   titulo: 'Revisión de estrategia de inversión',
   intro:
-    'Prepara una conversación de inversión: cómo está invertido tu cliente, qué alternativas vale la pena analizar y qué decide',
+    'Acompaña a tu cliente a crear su estrategia de inversión en Multifund',
   laboratorio: 'Laboratorio',
   porDefinir: 'Por definir',
   pasoActual: '(actual)',
@@ -151,7 +170,7 @@ export const TEXTOS_ESTRATEGIA = {
   continuar: 'Continuar',
   atras: 'Atrás',
   verDetalle: 'Ver detalle',
-  enCurso: (vistas: number) => `En curso · ${vistas} de 5 partes revisadas`,
+  enCurso: (vistas: number) => `En curso · ${vistas} de ${PARTES_ESTRATEGIA.length} partes revisadas`,
   cierreSeguimiento: (hasta: string) =>
     `Cierre registrado. El journey queda en seguimiento hasta el ${hasta} para observar el resultado en la transaccionalidad.`,
   estadoCerrado: 'Cerrado · en seguimiento',

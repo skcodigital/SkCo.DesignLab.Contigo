@@ -28,12 +28,12 @@ export interface GuionParte {
  * fecha) y ninguno es una recomendación. Todos son nuevos: requieren revisión de Cumplimiento.
  */
 export const GUION_SAMI: Record<ParteId, GuionParte> = {
-  cliente: {
+  situacion: {
     intro: [
       {
         naturaleza: 'dato',
         texto:
-          'Empieza por lo que tiene en Skandia: marca los contratos sobre los que va la conversación. Si quieren, asocien la revisión a un objetivo y marca lo que confirmes con el cliente.',
+          'Empieza por el contrato: elige con el cliente el contrato de Multifund sobre el que van a armar la estrategia y luego el motivo de la revisión.',
       },
     ],
     respuestasRapidas: [
@@ -52,7 +52,7 @@ export const GUION_SAMI: Record<ParteId, GuionParte> = {
       {
         naturaleza: 'interpretacion',
         texto:
-          'Aquí ves cómo están invertidos los contratos que marcaste: en qué clases de activo, en qué moneda, si están concentrados y cómo les ha ido. Lo que no tenga ficha guardada queda aparte: no se reparte ni se adivina.',
+          'Aquí ves cómo está invertido el contrato que eligieron: en qué clases de activo, en qué moneda, cómo le ha ido a cada portafolio y cuándo hubo aportes y retiros. Lo que no tenga ficha guardada queda aparte: no se reparte ni se adivina.',
       },
     ],
     respuestasRapidas: [

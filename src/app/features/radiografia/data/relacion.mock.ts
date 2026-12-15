@@ -153,11 +153,10 @@ export const RELACION_FP: RelacionIntegral = {
   lineas: [
     lineaFp('Pensión obligatoria', '$96,3 M', 100, true),
     lineaFp('Pensión voluntaria', '$38,0 M', 39.5, true),
-    lineaFp('Cesantías', '$8,2 M', 8.5, false),
   ],
   hallazgo: [
-    { t: 'Mariana Quintero', b: true },
-    { t: ' solo tiene cesantías contigo. Ofrecerle pensión voluntaria es tu oportunidad más clara en esta empresa.' },
+    { t: 'Óscar Iván Pardo', b: true },
+    { t: ' ya tiene pensión obligatoria y voluntaria contigo. Sus cesantías pueden ser tu siguiente conversación en esta empresa.' },
   ],
 };
 

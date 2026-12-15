@@ -29,7 +29,7 @@ import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ObjetivoRevision as ObjetivoRevisionComp } from './objetivo-revision/objetivo-revision';
-import { SelectorContratos } from './selector-contratos/selector-contratos';
+import { FichasContrato } from './fichas-contrato/fichas-contrato';
 import { UltimaRecomendacion } from './ultima-recomendacion/ultima-recomendacion';
 
 /**
@@ -52,7 +52,7 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
     Fuente,
     ObjetivoRevisionComp,
     Seccion,
-    SelectorContratos,
+    FichasContrato,
     SinDato,
     UltimaRecomendacion,
   ],
@@ -61,6 +61,10 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParteCliente {
+  /** «Confirmar con el cliente» se omite por ahora */
+  protected readonly mostrarConfirmar = false;
+  /** «Objetivo de esta revisión» se omite por ahora */
+  protected readonly mostrarObjetivo = false;
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
   private readonly casos = inject(CasosEstrategia);
@@ -93,7 +97,15 @@ export class ParteCliente {
     const c = this.pos().contratos;
     return c?.estado === 'error' ? this.textos.textoErrorContratos(c.mensaje) : null;
   });
-  protected readonly filas = computed(() => filasContratos(this.pos(), this.perfil()));
+  private readonly todas = computed(() => filasContratos(this.pos(), this.perfil()));
+  /** Solo los contratos de Multifund (MFUND): las obligatorias y las cesantías no se muestran en Opciones */
+  protected readonly filas = computed(() =>
+    this.todas().filter((f) => /^MFUND/i.test(f.producto.trim())),
+  );
+  /** Sin contratos de Multifund: si Contigo entregó otros, lo dice así y no como si no hubiera ninguno */
+  protected readonly textoSinFilas = computed(() =>
+    this.todas().length ? this.textos.sinMultifund : this.textos.sinContratos,
+  );
   /** Pide marcar un contrato solo si hay alguno que el journey pueda trabajar */
   protected readonly pedirMarca = computed(
     () => !this.marcados().length && this.filas().some((f) => f.seleccionable),

@@ -64,13 +64,13 @@ export const OPORTUNIDAD_DUENO_ARIA =
 /** Vista del asesor (otro FP): sus 2 clientes en la empresa. */
 export const EVOLUCION_FP: readonly AnioEvolucion[] = [
   { anio: '2024', nuevos: 1, perdidos: 0 },
-  { anio: '2025', nuevos: 1, perdidos: 0 },
+  { anio: '2025', nuevos: 0, perdidos: 0 },
   { anio: '2026*', nuevos: 1, perdidos: 1 },
 ];
-export const PRODUCTOS_FP: readonly [number, number, number, number] = [1, 1, 0, 0];
-export const SEGMENTOS_FP: readonly [number, number, number, number] = [1, 1, 0, 0];
-export const EDAD_FP: readonly [number, number, number, number] = [0, 2, 0, 0];
-export const TOTAL_FP = 2;
+export const PRODUCTOS_FP: readonly [number, number, number, number] = [0, 1, 0, 0];
+export const SEGMENTOS_FP: readonly [number, number, number, number] = [0, 1, 0, 0];
+export const EDAD_FP: readonly [number, number, number, number] = [0, 1, 0, 0];
+export const TOTAL_FP = 1;
 
 /** Equipo asignado: clientes nuevos en la empresa por quién los vinculó (alturas del prototipo). */
 export const BARRAS_GESTION: readonly BarraGestion[] = [

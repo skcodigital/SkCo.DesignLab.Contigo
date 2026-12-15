@@ -95,11 +95,11 @@ const metricas = (periodo: MetricasEstrategia['periodo']) => ({
 
 describe('Cómo le fue: periodos de Monitor, minigráfica y detalle del portafolio', () => {
   it('el título dice el periodo elegido', () => {
-    expect(tituloComoLeFue('12m')).toBe('Cómo le fue en los últimos 12 meses');
+    expect(tituloComoLeFue('12m')).toBe('Desempeño de los portafolios de tu cliente en los últimos 12 meses');
     expect(PERIODOS.find((p) => p.corta === '3 m')?.id).toBe('3m');
-    expect(tituloComoLeFue('3m')).toBe('Cómo le fue en los últimos 3 meses');
+    expect(tituloComoLeFue('3m')).toBe('Desempeño de los portafolios de tu cliente en los últimos 3 meses');
     expect(PERIODOS.find((p) => p.corta === 'Inicio')?.id).toBe('inicio');
-    expect(tituloComoLeFue('inicio')).toBe('Cómo le fue desde el inicio');
+    expect(tituloComoLeFue('inicio')).toBe('Desempeño de los portafolios de tu cliente desde el inicio');
     expect(ventanaComoLeFue('12m', { desde: '2025-11-30', hasta: '2026-11-30' })?.texto).toBe(
       '12 meses',
     );

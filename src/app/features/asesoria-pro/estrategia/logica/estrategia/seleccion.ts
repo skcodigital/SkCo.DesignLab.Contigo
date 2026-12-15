@@ -21,9 +21,10 @@ export function seleccionContratosDe(
   contratos: Seccion<ContratoContigo[]> | null,
   marcados: readonly string[] | undefined,
   contratosMision: readonly string[],
+  preferido?: string | null,
 ): SeleccionContratos {
   const lista = contratos?.estado === 'ok' ? contratos.datos : null;
   if (!lista) return { contratos: null, inicial: !marcados };
   if (marcados) return { contratos: seleccionValida(marcados, lista), inicial: false };
-  return { contratos: seleccionInicial(contratosMision, lista), inicial: true };
+  return { contratos: seleccionInicial(contratosMision, lista, preferido), inicial: true };
 }

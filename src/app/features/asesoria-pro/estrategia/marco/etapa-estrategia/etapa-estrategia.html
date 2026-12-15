@@ -1,10 +1,11 @@
 <section class="jw-etapa" [attr.aria-label]="parte().nombre">
   <p class="jw-eb">{{ parte().nombre }}</p>
   <h3 class="jw-h">{{ parte().pregunta }}</h3>
+  <!-- Bajo la pregunta: «Ver detalle del mercado» (Composición) y «Pregúntale a SAMI» (solo para el asesor: no en modo presentación) -->
   @if (actual() === 'portafolio' || !presentando()) {
     <div class="es-accesos">
       @if (actual() === 'portafolio') {
-        <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>{{ textos.verDetalle }}</button>
+        <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>Ver detalle del mercado</button>
       }
       @if (!presentando()) {
         <button type="button" class="es-ver-detalle es-preguntale" (click)="preguntarSami()"><img src="assets/sami-cabeza.png" alt="" width="16" height="16" />{{ textosSami.preguntale }}</button>
@@ -12,8 +13,27 @@
     </div>
   }
   @switch (actual()) {
-    @case ('cliente') { <nc-parte-cliente /> }
-    @case ('portafolio') { <nc-parte-portafolio /> }
+    @case ('situacion') {
+      <!-- Primero el contrato (la pregunta del paso): las fichas comparan los contratos y se elige uno; luego el motivo -->
+      <nc-parte-cliente />
+      <h4 class="jw-qt es-sub">{{ preguntaMotivo }}</h4>
+      <div class="jw-chips" role="group" aria-label="Motivo">
+        @for (m of motivos; track m.id) {
+          <button type="button" [attr.aria-pressed]="motivo() === m.id" [disabled]="soloLectura()" (click)="elegirMotivo(m.id)">{{ m.label }}</button>
+        }
+      </div>
+    }
+    @case ('portafolio') {
+      <!-- CTA del resumen interactivo (wrapped) con los datos más relevantes del portafolio -->
+      <button #ctaWrapped type="button" class="es-wrapped" aria-haspopup="dialog" (click)="wrapped.abrir(ctaWrapped)">
+        <span class="es-wrapped-ico" aria-hidden="true">✦</span>
+        <span class="es-wrapped-txt"><b>Ver resumen de diversificación</b><small>Una presentación con los datos más relevantes para mostrarle a tu cliente</small></span>
+        <svg ncIcono="flecha"></svg>
+      </button>
+      <nc-wrapped-portafolio #wrapped [oscuroInicial]="true" />
+      <!-- «El mercado que lo toca» queda en «Ver detalle»; «Concentraciones» oculta por ahora -->
+      <nc-parte-portafolio [conMercado]="false" [conConcentraciones]="false" />
+    }
     @case ('alternativas') { <nc-parte-alternativas /> }
     @case ('conversacion') { <nc-parte-conversacion /> }
     @case ('decision') { <nc-parte-decision /> }
@@ -24,7 +44,11 @@
         <button type="button" class="jw-btn jw-btn--sec" (click)="ir.emit(anterior)"><svg ncIcono="flecha" class="jw-atras-ico"></svg>{{ textos.atras }}</button>
       }
       @if (p.siguiente; as siguiente) {
-        <button type="button" class="jw-btn" (click)="ir.emit(siguiente)">{{ textos.continuar }}<svg ncIcono="flecha"></svg></button>
+        <!-- El botón dice a dónde lleva: «Continuar a …» -->
+        @if (faltanResultados()) {
+          <span id="es-pend-res" class="es-pend-res">{{ pendienteResultados }}</span>
+        }
+        <button type="button" class="jw-btn" [disabled]="faltanResultados()" [attr.aria-describedby]="faltanResultados() ? 'es-pend-res' : null" (click)="ir.emit(siguiente)">{{ textoContinuar(siguiente) }}<svg ncIcono="flecha"></svg></button>
       }
     </div>
   }

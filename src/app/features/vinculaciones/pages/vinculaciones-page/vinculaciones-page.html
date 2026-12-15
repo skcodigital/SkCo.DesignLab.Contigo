@@ -27,8 +27,8 @@
     @for (v of vinculaciones(); track v.id) {
       <li>
         <article class="vin-card" [attr.aria-labelledby]="'vin-' + v.id">
+          <img class="vin-foto" [src]="v.foto" alt="" width="960" height="480" loading="lazy" />
           <span class="vin-linea">{{ nombreLinea[v.linea] }}</span>
-          <span class="vin-ilu" aria-hidden="true"><img [src]="v.ilustracion" alt="" /></span>
           <h2 class="vin-card-t" [id]="'vin-' + v.id">{{ v.titulo }}</h2>
           <p class="vin-card-d">{{ v.descripcion }}</p>
           <div class="vin-acciones">

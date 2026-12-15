@@ -42,7 +42,7 @@ export const CASOS_ESTRATEGIA: readonly CasoEstrategia[] = [
     id: 'sin-voluntario',
     titulo: 'Sin fondo voluntario',
     muestra:
-      'Solo pensión obligatoria y cesantías: se ven, pero no hay contratos para llevar a la conversación.',
+      'Solo pensión obligatoria y cesantías: no hay contratos de Multifund para armar la estrategia.',
   },
   {
     id: 'sin-respuesta',

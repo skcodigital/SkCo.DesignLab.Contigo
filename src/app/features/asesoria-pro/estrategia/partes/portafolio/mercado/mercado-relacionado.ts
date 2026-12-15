@@ -40,6 +40,8 @@ export class MercadoRelacionado {
   readonly exposicion = input.required<ExposicionCliente | null>();
   /** Todos los indicadores, no solo los relacionados (pestaña Mercado del panel) */
   readonly completo = input(false);
+  /** Solo los indicadores que no se relacionan con su exposición (debajo de «El mercado que lo toca», sin repetir) */
+  readonly soloOtros = input(false);
 
   protected readonly etiquetaRelacion = ETIQUETA_RELACION;
   protected readonly notaRelacion = NOTA_RELACION;
@@ -59,10 +61,14 @@ export class MercadoRelacionado {
     return m.estado === 'ok' ? m.datos : [];
   });
   protected readonly vista = computed(() =>
-    vistaMercado(this.todos(), this.exposicion(), this.completo()),
+    vistaMercado(this.todos(), this.exposicion(), this.completo() || this.soloOtros()),
   );
   protected readonly grupos = computed(() =>
     this.vista().grupos.map((g) => ({ ...g, medidor: medidorMercado(g.pct) })),
+  );
+  /** Los indicadores que no se relacionan con la exposición */
+  protected readonly otros = computed(() =>
+    this.todos().filter((c) => !esRelacionado(this.vista().relaciones, c)),
   );
   /** La serie del último año de cada indicador que se ve (solo las que llegaron) */
   private readonly series = computed(() => {

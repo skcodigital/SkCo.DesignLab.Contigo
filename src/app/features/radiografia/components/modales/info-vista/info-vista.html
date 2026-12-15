@@ -7,7 +7,7 @@
             @if (sinPac()) { Vista gerencial: la empresa completa y los asesores que la atienden } @else { Vista gerencial: la empresa completa y la gestión del FP Asignado }
           }
           @case ('dueno') { Eres el FP Asignado: ves la empresa completa }
-          @case ('fp') { Esta radiografía muestra solo tus 2 clientes en {{ sinPac() ? 'Empresa XYZ S.A.S.' : 'Empresa ABC S.A.' }} }
+          @case ('fp') { Esta radiografía muestra solo {{ sinPac() ? 'tus 2 clientes en Empresa XYZ S.A.S.' : 'tu cliente en Empresa ABC S.A.' }} }
         }
       </h2>
       <button class="modal-close" aria-label="Cerrar" (click)="cerrar.emit()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

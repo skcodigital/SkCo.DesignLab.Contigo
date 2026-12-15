@@ -38,13 +38,18 @@ export class EnQueEstaInvertido {
   readonly fichas = input.required<FichasDe>();
   /** Fecha del saldo con que se pondera */
   readonly saldoAl = input<string | null>(null);
+  /** Con un solo contrato: su objetivo o su número, para el título «En qué está invertido tu contrato X» */
+  readonly nombreContrato = input<string | null>(null);
 
-  protected readonly titulo = TITULO_EN_QUE_ESTA_INVERTIDO;
+  protected readonly titulo = computed(() => {
+    const n = this.nombreContrato();
+    return n ? `${TITULO_EN_QUE_ESTA_INVERTIDO} tu contrato ${n}` : TITULO_EN_QUE_ESTA_INVERTIDO;
+  });
   protected readonly dimensiones = DIMENSIONES;
   protected readonly tituloError = ERROR_EN_QUE_ESTA_INVERTIDO;
   protected readonly sinFichas = SIN_FICHAS_GUARDADAS;
 
-  protected readonly dimension = signal<DimensionComposicion>('clase');
+  protected readonly dimension = signal<DimensionComposicion>('portafolio');
   /** La parte bajo el cursor (en la torta, la lista o la barra de un contrato) */
   protected readonly activa = signal<string | null>(null);
 

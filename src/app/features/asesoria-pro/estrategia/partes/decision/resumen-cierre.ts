@@ -1,7 +1,7 @@
 // El resumen que queda registrado al cerrar (como en el laboratorio de Lovable): lo que aporta
 // cada parte en su orden (el `cierre` de cada bloque), las partes conversadas, la decisión, los próximos pasos, el
 // seguimiento y las notas. Sin la plantilla.
-import { DECISIONES, ParteId, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA } from '../../constants/textos';
+import { DECISIONES, MOTIVOS_MISION, ParteId, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA } from '../../constants/textos';
 import type { ObjetivoRevision } from '../../interfaces/valores';
 import { CONFIRMACIONES } from '../../logica/estrategia/claves';
 import { lineaAlternativas } from '../../logica/estrategia/parte-alternativas';
@@ -21,8 +21,8 @@ export interface SeccionCierre {
 
 /** El nombre de cada parte en el resumen: el de su etapa en la versión 1 del journey */
 export const ETAPAS_CIERRE: Record<ParteId, string> = {
-  cliente: 'Lo que tiene y lo que sabemos',
-  portafolio: 'Cómo está invertido',
+  situacion: 'Motivo de la revisión',
+  portafolio: 'Composición del contrato',
   alternativas: 'Alternativas para analizar',
   conversacion: 'Claves para la conversación',
   decision: 'Decisión y seguimiento',
@@ -49,7 +49,8 @@ export function seccionesCierre(
   st: Pick<
     EstadoEstrategia,
     'cliente' | 'alternativas' | 'conversacion' | 'decision' | 'visitadas'
-  >,
+  > &
+    Partial<Pick<EstadoEstrategia, 'motivo' | 'mision'>>,
   input: CierreInput,
 ): SeccionCierre[] {
   const { cliente: c, decision: v } = st;
@@ -66,7 +67,10 @@ export function seccionesCierre(
   );
   const linea = (label: string, value: string | null | undefined): SeccionCierre[] =>
     value ? [{ label, value }] : [];
+  const motivo = MOTIVOS_MISION.find((m) => m.id === (st.motivo ?? st.mision?.motivo))?.label;
   return [
+    // Situación
+    ...linea('Motivo de la revisión', motivo),
     // Cliente
     ...linea('Contratos de la conversación', c.contratos?.length ? c.contratos.join(', ') : null),
     ...linea('Objetivo', c.objetivo ? lineaObjetivo(c.objetivo) : null),

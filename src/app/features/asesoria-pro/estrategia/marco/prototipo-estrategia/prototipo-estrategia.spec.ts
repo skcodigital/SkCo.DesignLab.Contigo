@@ -57,7 +57,7 @@ describe('PrototipoEstrategia', () => {
     expect(store.conversaciones().length).toBe(1);
     expect(store.mision()!.id).not.toBe(antes);
     expect(store.mision()!.motivo).toBe('concentracion');
-    expect(store.actual()).toBe('cliente');
+    expect(store.actual()).toBe('situacion');
     // SAMI ya publicó lo suyo para Cliente
     expect(store.mensajes().length).toBeGreaterThan(0);
     const marcado = el.querySelector('.pr-caso[aria-pressed="true"]');

@@ -26,6 +26,8 @@ export const RUTAS = {
   vinculaciones: 'vinculaciones',
   /** Centro de novedades «Lo nuevo en Contigo»: desde el módulo de Inicio (`?id=` abre la guía de esa novedad). */
   novedades: 'novedades',
+  /** Notificaciones del asesor: desde «Ver todas las notificaciones» del panel de la campana. */
+  notificaciones: 'notificaciones',
 } as const;
 
 /** Vista que se reabre al volver a la app en la misma sesión (sessionStorage `nc-vista`). */

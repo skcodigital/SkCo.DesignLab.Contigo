@@ -1,0 +1,270 @@
+// Modal «Generar certificados», igual a Contigo. La lista y la fila de contratos vienen de la carta 4x1000 (c4-*).
+.cc-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.cc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 565px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 36px 18px 28px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(61, 75, 92, 0.15);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+  text-align: center;
+}
+
+.cc-x {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+
+.cc-ico {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #f1f8ee;
+  color: #3a3a3a;
+
+  &--ok {
+    background: #ecfbef;
+    color: var(--sk-color-primary);
+  }
+}
+
+.cc h2 {
+  margin: 22px 0 0;
+  font-family: var(--sk-font-heading);
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 700;
+  outline: none;
+}
+
+.cc-sub {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.cc-ok-txt {
+  margin: 26px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.cc-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin-top: 22px;
+  text-align: left;
+}
+
+// Campo desplegable: caja blanca con borde suave, etiqueta gris arriba y chevron verde
+.cc-campo {
+  position: relative;
+}
+
+.cc-btn-sel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  min-height: 66px;
+  box-sizing: border-box;
+  padding: 10px 44px 10px 22px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(68, 68, 68, 0.08);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--sk-color-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: #16d727;
+  }
+}
+
+.cc-flota {
+  font-size: 14px;
+  line-height: 20px;
+  color: #8a8a8a;
+}
+
+.cc-valor {
+  min-height: 24px;
+  padding-left: 11px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.cc-btn-sel .c4-fila {
+  padding-left: 11px;
+}
+
+.cc-chev {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  color: var(--sk-color-primary);
+}
+
+// Lista desplegable (pegada al campo)
+.cc-lista {
+  top: 100%;
+  margin-top: 0;
+}
+
+.cc-lista--simple {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 124px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid #e3e3e3;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  list-style: none;
+  outline: none;
+
+  li {
+    padding: 8px 17px;
+    font-size: 16px;
+    line-height: 24px;
+    cursor: pointer;
+  }
+
+  li.activa {
+    background: #f2f2f2;
+  }
+}
+
+// «Incluir Saldo»: franja gris con la casilla verde a la derecha
+.cc-saldo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  box-sizing: border-box;
+  padding: 0 28px;
+  border-radius: 12px;
+  background: #f7f7f7;
+  font-size: 17px;
+  line-height: 24px;
+  cursor: pointer;
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--sk-color-primary);
+    cursor: pointer;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid #16d727;
+    outline-offset: 2px;
+  }
+}
+
+// Regresar / Generar: dos botones pill del mismo ancho
+.cc-pie {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.cc-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &--sec {
+    border-color: var(--sk-color-primary);
+    background: #fff;
+    color: var(--sk-color-primary);
+  }
+  &--sec:hover {
+    background: #f6fcf2;
+  }
+  &--pri {
+    background: var(--sk-color-primary);
+    color: #fff;
+  }
+  &--pri:hover:not(:disabled) {
+    background: #03a835;
+  }
+  &--pri:disabled {
+    background: #e6e6e6;
+    color: #6b6b6b;
+    cursor: not-allowed;
+  }
+}
+
+.cc-x:focus-visible,
+.cc-btn:focus-visible {
+  outline: 2px solid #16d727;
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .cc-velo {
+    padding: 0;
+  }
+  .cc {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+}

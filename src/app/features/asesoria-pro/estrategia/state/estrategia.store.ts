@@ -74,6 +74,8 @@ export interface EstadoEstrategia {
   actual: ParteId;
   /** Partes vistas: en el espacio de trabajo libre, una parte vista cuenta como revisada */
   visitadas: ParteId[];
+  /** «¿Qué lo lleva a revisar su inversión?» (Situación); arranca con el de la misión */
+  motivo: MotivoMision | null;
   cliente: ValorCliente;
   alternativas: ValorAlternativas;
   conversacion: ValorConversacion;
@@ -124,8 +126,9 @@ const masDias = (base: Date, dias: number): string => iso(new Date(base.getTime(
 export function estadoInicial(): EstadoEstrategia {
   return {
     mision: null,
-    actual: 'cliente',
+    actual: 'situacion',
     visitadas: [],
+    motivo: null,
     cliente: { confirmados: [], notaCliente: '' },
     alternativas: {
       camino: null,
@@ -153,12 +156,23 @@ export function partesCompletas(st: EstadoEstrategia): Set<ParteId> {
   );
 }
 
+/** Lo guardado antes de quitar un paso (p. ej. «Portafolio», ahora dentro de Situación) vuelve a un paso que existe */
+function normalizar(c: Partial<EstadoEstrategia>): EstadoEstrategia {
+  const e = { ...estadoInicial(), ...c };
+  const existe = (id: string) => PARTES_ESTRATEGIA.some((p) => p.id === id);
+  return {
+    ...e,
+    actual: existe(e.actual) ? e.actual : 'situacion',
+    visitadas: e.visitadas.filter(existe),
+  };
+}
+
 function leer(): EstadoEstrategia[] {
   const crudo = leerLocal(CLAVE);
   if (!crudo) return [];
   try {
     const lista = JSON.parse(crudo) as Partial<EstadoEstrategia>[];
-    return Array.isArray(lista) ? lista.map((c) => ({ ...estadoInicial(), ...c })) : [];
+    return Array.isArray(lista) ? lista.map(normalizar) : [];
   } catch {
     return [];
   }
@@ -187,6 +201,8 @@ export class EstrategiaStore {
   readonly mision = computed(() => this.st().mision);
   readonly actual = computed(() => this.st().actual);
   readonly visitadas = computed(() => this.st().visitadas);
+  /** Motivo de la revisión: el elegido en Situación o, si no, el de la misión */
+  readonly motivo = computed(() => this.st().motivo ?? this.st().mision?.motivo ?? null);
   readonly registrada = computed(() => this.st().registrada);
   /** Con la decisión registrada, la conversación queda en solo lectura */
   readonly soloLectura = computed(() => this.st().registrada !== null);
@@ -199,6 +215,22 @@ export class EstrategiaStore {
   readonly completas = computed(() => partesCompletas(this.st()));
   readonly mensajes = computed(() => this.st().mensajes);
 
+  // Resultados de la nueva estrategia (paso 3): «Continuar» se activa al verlos. Solo en la sesión, sin guardar
+  private readonly _huellaResultados = signal<string | null>(null);
+  private readonly _resultadosVistos = signal<string | null>(null);
+  /** Ya se vieron los resultados de la estrategia que se muestra (si cambia la estrategia, hay que verlos de nuevo) */
+  readonly resultadosVistos = computed(
+    () => this._huellaResultados() !== null && this._huellaResultados() === this._resultadosVistos(),
+  );
+  /** La estrategia que se muestra en el resultado; null si no hay resultado en pantalla */
+  marcarHuellaResultados(h: string | null): void {
+    this._huellaResultados.set(h);
+  }
+  /** Se abrió la presentación de resultados de esa estrategia */
+  marcarResultadosVistos(h: string): void {
+    this._resultadosVistos.set(h);
+  }
+
   /** La conversación en curso (misión de prueba sin decisión registrada), si hay */
   readonly enCurso = computed(() => {
     const c = this._lista()[0];
@@ -210,6 +242,7 @@ export class EstrategiaStore {
     const fecha = iso(HOY);
     const nueva: EstadoEstrategia = {
       ...estadoInicial(),
+      motivo,
       mision: {
         id: `lab-${Date.now().toString(36)}`,
         motivo,
@@ -256,6 +289,10 @@ export class EstrategiaStore {
     const lista = this._lista();
     if (!lista[i]?.registrada) return;
     this.guardarLista(lista.map((c, j) => (j === i ? { ...c, calificada: true } : c)));
+  }
+
+  cambiarMotivo(motivo: MotivoMision): void {
+    this.siAbierta((st) => ({ ...st, motivo }));
   }
 
   cambiarCliente(v: ValorCliente): void {

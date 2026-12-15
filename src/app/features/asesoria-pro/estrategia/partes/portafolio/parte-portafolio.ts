@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   AYUDA_MERCADO_PORTAFOLIO,
   avisoPortafolio,
@@ -44,12 +44,17 @@ import { MercadoRelacionado } from './mercado/mercado-relacionado';
         [contratos]="invertidos()"
         [fichas]="fichas()"
         [saldoAl]="hasta()"
+        [nombreContrato]="nombreContrato()"
       />
-      <nc-es-concentraciones [c]="d().concentracion" [hasta]="hasta()" />
+      @if (conConcentraciones()) {
+        <nc-es-concentraciones [c]="d().concentracion" [hasta]="hasta()" />
+      }
       <nc-es-como-le-fue [contratos]="contratos()" />
-      <nc-es-seccion [titulo]="tituloMercado" [ayuda]="ayudaMercado">
-        <nc-es-mercado-relacionado [exposicion]="d().exposicion" />
-      </nc-es-seccion>
+      @if (conMercado()) {
+        <nc-es-seccion [titulo]="tituloMercado" [ayuda]="ayudaMercado">
+          <nc-es-mercado-relacionado [exposicion]="d().exposicion" />
+        </nc-es-seccion>
+      }
     }
   `,
   styles: `
@@ -63,9 +68,14 @@ import { MercadoRelacionado } from './mercado/mercado-relacionado';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PartePortafolio {
-  private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
   private readonly casos = inject(CasosEstrategia);
+  private readonly store = inject(EstrategiaStore);
+
+  /** «El mercado que lo toca» en la página; en Situación va en «Ver detalle» */
+  readonly conMercado = input(true);
+  /** «Concentraciones»; en Situación se oculta por ahora */
+  readonly conConcentraciones = input(true);
 
   protected readonly consultandoTexto = CONSULTANDO_PORTAFOLIOS;
   /** Con las demoras del prototipo: la lista de contratos y, después, los puntos de cada uno */
@@ -75,13 +85,20 @@ export class PartePortafolio {
   protected readonly tituloMercado = TITULO_MERCADO_PORTAFOLIO;
   protected readonly ayudaMercado = AYUDA_MERCADO_PORTAFOLIO;
 
-  /** Los contratos sobre los que va la conversación (los marcados en Cliente o los de la misión) */
+  /** El contrato elegido en Situación */
   protected readonly contratos = computed(
     () =>
-      this.datos.seleccion(this.store.cliente().contratos, this.store.mision()?.contratos ?? [])
-        .contratos ?? [],
+      this.datos.seleccion(this.store.cliente().contratos, this.store.mision()?.contratos ?? []).contratos ?? [],
   );
   protected readonly d = computed(() => this.datos.diagnostico(this.contratos()));
+  /** El contrato elegido como en las fichas: su objetivo o, sin él, su número (null si no hay uno solo) */
+  protected readonly nombreContrato = computed(() => {
+    const [n, ...resto] = this.contratos();
+    if (!n || resto.length) return null;
+    const lista = this.datos.contratos();
+    const c = lista.estado === 'ok' ? lista.datos.find((x) => x.numero === n) : undefined;
+    return c?.nombre?.trim() || n;
+  });
   protected readonly hasta = computed(() => this.d().pos.hasta);
   protected readonly aviso = computed(() =>
     avisoPortafolio(this.contratos(), this.d().pos.posiciones),

@@ -32,14 +32,24 @@ export interface ContratoLista {
   producto: string;
 }
 
-/** Los marcados al abrir: los de la misión que se pueden marcar; si no hay ninguno, todos los voluntarios */
+/** Todos los contratos que se pueden elegir (pensión voluntaria y FIC) */
+export const voluntariosDe = (contratos: readonly ContratoLista[]) =>
+  contratos.filter((c) => seleccionable(c.producto)).map((c) => c.numero);
+
+/**
+ * El contrato elegido al abrir (uno solo, como en el acompañamiento en el retiro): el primero de la misión que se pueda
+ * elegir; si no hay, el `preferido` (el menos diversificado); si no, el primero que se pueda elegir
+ */
 export function seleccionInicial(
   contratosMision: readonly string[],
   contratos: readonly ContratoLista[],
+  preferido?: string | null,
 ): string[] {
-  const marcables = contratos.filter((c) => seleccionable(c.producto)).map((c) => c.numero);
-  const deLaMision = marcables.filter((n) => contratosMision.includes(n));
-  return deLaMision.length ? deLaMision : marcables;
+  const marcables = voluntariosDe(contratos);
+  const elegido =
+    marcables.find((n) => contratosMision.includes(n)) ??
+    (preferido && marcables.includes(preferido) ? preferido : marcables[0]);
+  return elegido ? [elegido] : [];
 }
 
 /** Lo marcado, sin los contratos que ya no están o no se pueden marcar */
@@ -50,7 +60,8 @@ export function seleccionValida(
   const marcables = new Set(
     contratos.filter((c) => seleccionable(c.producto)).map((c) => c.numero),
   );
-  return [...new Set(marcados)].filter((n) => marcables.has(n));
+  // Uno solo: lo guardado cuando se podían marcar varios se queda con el primero
+  return [...new Set(marcados)].filter((n) => marcables.has(n)).slice(0, 1);
 }
 
 /** Las posiciones de los contratos marcados */

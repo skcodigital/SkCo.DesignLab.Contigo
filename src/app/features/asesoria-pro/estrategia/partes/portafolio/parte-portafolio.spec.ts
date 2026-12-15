@@ -50,9 +50,9 @@ describe('PartePortafolio · cómo está invertido y qué merece revisión', () 
   it('las cuatro secciones, en el orden de WN, con los contratos de la misión', async () => {
     const el = (await pintar()).nativeElement as HTMLElement;
     expect(titulos(el)).toEqual([
-      'En qué está invertido',
+      'En qué está invertido tu contrato Mi ahorro',
       'Concentraciones',
-      'Cómo le fue en los últimos 12 meses',
+      'Desempeño de los portafolios de tu cliente en los últimos 12 meses',
       'El mercado que lo toca',
     ]);
     expect(texto(el)).toContain('Portafolio más grande:');
@@ -65,14 +65,15 @@ describe('PartePortafolio · cómo está invertido y qué merece revisión', () 
   it('la vista de la composición y el periodo de «Cómo le fue» cambian lo que se ve', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    expect(radio(el, 'Clase de activo').getAttribute('aria-checked')).toBe('true');
-    radio(el, 'Por portafolio').click();
-    f.detectChanges();
+    // «Por portafolio» va primero y abre por defecto
     expect(radio(el, 'Por portafolio').getAttribute('aria-checked')).toBe('true');
     expect(texto(el)).toContain('El saldo de cada portafolio, sumado en los contratos elegidos.');
+    radio(el, 'Clase de activo').click();
+    f.detectChanges();
+    expect(radio(el, 'Clase de activo').getAttribute('aria-checked')).toBe('true');
     radio(el, '3 m').click();
     f.detectChanges();
-    expect(titulos(el)).toContain('Cómo le fue en los últimos 3 meses');
+    expect(titulos(el)).toContain('Desempeño de los portafolios de tu cliente en los últimos 3 meses');
   });
 
   it('tocar un portafolio de «Cómo le fue» abre su detalle en el mismo periodo', async () => {
@@ -88,10 +89,10 @@ describe('PartePortafolio · cómo está invertido y qué merece revisión', () 
     expect(detalle.abierto()?.periodo).toBe('12m');
   });
 
-  it('sigue los contratos marcados en Cliente: sin ninguno, lo dice', async () => {
+  it('muestra el contrato elegido en Situación: sin ninguno, lo dice', async () => {
     store.cambiarCliente({ ...store.cliente(), contratos: [] });
     const el = (await pintar()).nativeElement as HTMLElement;
-    expect(texto(el)).toContain('No hay contratos marcados.');
+    expect(texto(el)).toContain('No hay un contrato elegido.');
     expect(el.querySelectorAll('h2')).toHaveLength(0);
   });
 });

@@ -1,12 +1,14 @@
+import { PENDIENTE_RESULTADOS } from '../wrapped-portafolio/diapositivas-estrategia';
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { Icono } from '../../../components/icono/icono';
 import { explicacionDeParte, TEXTOS_SAMI } from '../../constants/sami';
-import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from '../../constants/textos';
+import { MotivoMision, MOTIVOS_MISION, ParteId, PARTES_ESTRATEGIA, PREGUNTA_MOTIVO, TEXTOS_ESTRATEGIA } from '../../constants/textos';
 import { ParteAlternativas } from '../../partes/alternativas/parte-alternativas';
 import { ParteCliente } from '../../partes/cliente/parte-cliente';
 import { ParteConversacion } from '../../partes/conversacion/parte-conversacion';
 import { ParteDecision } from '../../partes/decision/parte-decision';
 import { PartePortafolio } from '../../partes/portafolio/parte-portafolio';
+import { WrappedPortafolio } from '../wrapped-portafolio/wrapped-portafolio';
 import { EstrategiaUiStore } from '../../state/estrategia-ui.store';
 import { EstrategiaStore } from '../../state/estrategia.store';
 
@@ -25,6 +27,7 @@ import { EstrategiaStore } from '../../state/estrategia.store';
     ParteAlternativas,
     ParteConversacion,
     ParteDecision,
+    WrappedPortafolio,
   ],
   templateUrl: './etapa-estrategia.html',
   styleUrl: './etapa-estrategia.scss',
@@ -41,6 +44,15 @@ export class EtapaEstrategia {
   protected readonly textosSami = TEXTOS_SAMI;
   protected readonly actual = this.store.actual;
   protected readonly presentando = this.ui.presentando;
+  protected readonly motivos = MOTIVOS_MISION;
+  protected readonly preguntaMotivo = PREGUNTA_MOTIVO;
+  protected readonly motivo = computed(() => this.store.motivo());
+  protected readonly soloLectura = this.store.soloLectura;
+  /** En el paso 3, «Continuar» espera a que se vean los resultados de la nueva estrategia */
+  protected readonly faltanResultados = computed(
+    () => this.actual() === 'alternativas' && !this.store.resultadosVistos(),
+  );
+  protected readonly pendienteResultados = PENDIENTE_RESULTADOS;
   protected readonly parte = computed(
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
   );
@@ -53,6 +65,16 @@ export class EtapaEstrategia {
     const siguiente = this.store.soloLectura() ? null : (PARTES_ESTRATEGIA[i + 1]?.id ?? null);
     return anterior || siguiente ? { anterior, siguiente } : null;
   });
+
+  /** «Continuar a composición y desempeño», «Continuar a armar estrategia»… */
+  protected textoContinuar(id: string): string {
+    const p = PARTES_ESTRATEGIA.find((x) => x.id === id);
+    return p ? `Continuar a ${p.nombre.toLowerCase()}` : this.textos.continuar;
+  }
+
+  protected elegirMotivo(m: MotivoMision): void {
+    this.store.cambiarMotivo(m);
+  }
 
   protected abrirDetalle(): void {
     this.ui.abrirDetalle('mercado');

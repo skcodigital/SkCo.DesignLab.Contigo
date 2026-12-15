@@ -1,17 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Aviso } from '../../piezas/aviso/aviso';
 import { Cargando } from '../../piezas/cargando/cargando';
-import { Seccion } from '../../piezas/seccion/seccion';
 import type { ValorAlternativas } from '../../interfaces/valores';
 import {
-  AYUDA_CAMINO,
   avisoAlternativas,
   CAMINOS,
   CONSULTANDO_ALTERNATIVAS,
   nombresAlternativas,
   ponerAlternativas,
   saldoVoluntario,
-  textoBotonCamino,
   textoContexto,
   textoObjetivoContexto,
   TITULO_CAMINO,
@@ -35,7 +32,7 @@ import { resaltar } from './resaltar';
  */
 @Component({
   selector: 'nc-parte-alternativas',
-  imports: [Aviso, Cargando, CaminoAutogestion, CaminoInvested, Seccion],
+  imports: [Aviso, Cargando, CaminoAutogestion, CaminoInvested],
   templateUrl: './parte-alternativas.html',
   styleUrl: './parte-alternativas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,9 +51,13 @@ export class ParteAlternativas {
       this.casos.consultando('alternativas'),
   );
   protected readonly tituloCamino = TITULO_CAMINO;
-  protected readonly ayudaCamino = AYUDA_CAMINO;
+  /** Línea «Sobre $X voluntarios en N contratos» omitida por ahora. */
+  protected readonly mostrarContexto = false;
   protected readonly caminos = CAMINOS;
-  protected readonly textoBoton = textoBotonCamino;
+  /** La descripción del camino elegido, en una línea bajo el selector */
+  protected readonly textoCamino = computed(
+    () => this.caminos.find((c) => c.id === this.camino())?.texto ?? null,
+  );
 
   protected readonly valor = this.store.alternativas;
   protected readonly soloLectura = this.store.soloLectura;

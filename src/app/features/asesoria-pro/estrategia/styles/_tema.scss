@@ -39,36 +39,36 @@
   --success: #00c73d;
   --warning: #f0b54a;
   --info: #7cc7f0;
-  // Gráficas
-  --chart-1: #00c73d;
-  --chart-2: #0099de;
-  --chart-3: #8fe000;
-  --chart-4: #f0b54a;
-  --chart-5: #a3a8ac;
-  --inflacion: #b9a4ff;
-  --portafolio-solo: #a3a8ac;
-  --comparar-1: #fde68a;
-  --comparar-2: #93c5fd;
-  --comparar-3: #fdba74;
-  --comparar-4: #a7f3d0;
-  --comparar-5: #f0abfc;
-  --comparar-6: #e3e5e7;
-  --contrato-3: #2dd4bf;
-  --contrato-4: #ff9ecb;
+  // Gráficas: paleta de gráficas de la librería (--sk-charts-c01…c08); el hex es solo respaldo
+  --chart-1: var(--sk-charts-c01, #00c73d);
+  --chart-2: var(--sk-charts-c02, #0099de);
+  --chart-3: var(--sk-charts-c03, #8fe000);
+  --chart-4: var(--sk-charts-c04, #f0b54a);
+  --chart-5: var(--sk-charts-c08, #a3a8ac);
+  --inflacion: var(--sk-charts-c08, #b9a4ff);
+  --portafolio-solo: var(--sk-charts-c08, #a3a8ac);
+  --comparar-1: var(--sk-charts-c01, #fde68a);
+  --comparar-2: var(--sk-charts-c02, #93c5fd);
+  --comparar-3: var(--sk-charts-c03, #fdba74);
+  --comparar-4: var(--sk-charts-c04, #a7f3d0);
+  --comparar-5: var(--sk-charts-c05, #f0abfc);
+  --comparar-6: var(--sk-charts-c07, #e3e5e7);
+  --contrato-3: var(--sk-charts-c05, #2dd4bf);
+  --contrato-4: var(--sk-charts-c06, #ff9ecb);
   // Grupos de clases de activo de la ficha técnica
-  --clase-rf-publica: #3d9df2;
-  --clase-rf-privada: #33c27f;
-  --clase-rf-internacional: #a9d4ff;
-  --clase-rv-local: #f29f3d;
-  --clase-rv-internacional: #f06a8c;
-  --clase-alternativos: #b38cf5;
-  --clase-liquidez: #c7ccd1;
-  --clase-otros: #8d969e;
+  --clase-rf-publica: var(--sk-charts-c02, #3d9df2);
+  --clase-rf-privada: var(--sk-charts-c03, #33c27f);
+  --clase-rf-internacional: var(--sk-charts-c05, #a9d4ff);
+  --clase-rv-local: var(--sk-charts-c04, #f29f3d);
+  --clase-rv-internacional: var(--sk-charts-c06, #f06a8c);
+  --clase-alternativos: var(--sk-charts-c08, #b38cf5);
+  --clase-liquidez: var(--sk-charts-c01, #c7ccd1);
+  --clase-otros: var(--sk-charts-c07, #8d969e);
   // «En qué está invertido» por portafolio: seis colores en orden fijo
-  --portafolio-1: #338ced;
-  --portafolio-2: #e76624;
-  --portafolio-3: #9887ef;
-  --portafolio-4: #00a888;
-  --portafolio-5: #d28e05;
-  --portafolio-6: #e24d8b;
+  --portafolio-1: var(--sk-charts-c01, #338ced);
+  --portafolio-2: var(--sk-charts-c02, #e76624);
+  --portafolio-3: var(--sk-charts-c03, #9887ef);
+  --portafolio-4: var(--sk-charts-c04, #00a888);
+  --portafolio-5: var(--sk-charts-c05, #d28e05);
+  --portafolio-6: var(--sk-charts-c06, #e24d8b);
 }

@@ -27,22 +27,18 @@ describe('ParteAlternativas', () => {
     store.ir('alternativas');
   });
 
-  it('pinta el contexto (saldo voluntario y contratos) y los dos caminos sin elegir', async () => {
+  it('omite la línea de contexto y pinta los dos caminos sin elegir', async () => {
     const el = (await pintar()).nativeElement as HTMLElement;
-    const ctx = el.querySelector('.pa-ctx')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    expect(ctx).toMatch(/^Sobre \$[\d.,]+ M voluntarios en \d+ contratos? marcados?$/);
-    expect(el.querySelector('.pa-ctx b')?.textContent).toMatch(/^\$[\d.,]+ M$/);
-    expect(el.textContent).toContain('¿Cómo quiere gestionar su inversión?');
+    expect(el.querySelector('.pa-ctx')).toBeNull();
     const caminos = radios(el, 'Camino');
     expect(caminos.map((b) => b.querySelector('.pa-camino-t')?.textContent?.trim())).toEqual([
       'Estrategia Invested de Skandia',
       'Autogestión',
     ]);
     expect(caminos.every((b) => b.getAttribute('aria-checked') === 'false')).toBe(true);
-    expect(caminos.map((b) => b.querySelector('.pa-camino-b')?.textContent?.trim())).toEqual([
-      'Elegir',
-      'Elegir',
-    ]);
+    // Minimalista: sin botón ni descripción hasta elegir
+    expect(el.querySelector('.pa-camino-b')).toBeNull();
+    expect(el.querySelector('.pa-camino-tx')).toBeNull();
   });
 
   it('elegir Invested lo guarda en el store, deja elegida la mezcla de su última RP y la compara con hoy', async () => {
@@ -63,15 +59,15 @@ describe('ParteAlternativas', () => {
       (b) => b.getAttribute('aria-checked') === 'true',
     );
     expect(mezcla?.textContent).toContain(v.nombres?.[v.mezcla!]);
-    // El resultado: aviso de simulación, composición, qué sale y qué entra, riesgo con el periodo
-    expect(el.textContent).toContain('Simulación para la conversación, no una recomendación');
-    expect(el.textContent).toContain('Composición por clase de activo');
-    expect(el.textContent).toContain('Qué saldría y qué entraría');
-    expect(el.textContent).toContain('Riesgo y comportamiento con datos pasados');
+    // El resultado: aviso de simulación y el resumen de la estrategia; el detalle está oculto (conDetalle = false)
+    expect(el.textContent).not.toContain('Simulación para la conversación, no una recomendación');
+    expect(el.textContent).toContain('Ver los resultados de la nueva estrategia');
+    expect(el.textContent).not.toContain('Riesgo y comportamiento con datos pasados');
     expect(el.textContent).toContain('Ver los portafolios de');
   });
 
-  it('el periodo de la simulación se guarda en el store', async () => {
+  // El selector de periodo está en el bloque de riesgo, oculto (conDetalle = false en resultado-propuesta)
+  it.skip('el periodo de la simulación se guarda en el store', async () => {
     store.cambiarAlternativas({ ...store.alternativas(), camino: 'invested' });
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
@@ -91,7 +87,7 @@ describe('ParteAlternativas', () => {
     f.detectChanges();
     expect(store.alternativas().camino).toBe('autogestion');
     expect(store.alternativas().nombres).toEqual({ X: 'Otro' });
-    expect(radios(f.nativeElement as HTMLElement, 'Camino')[1]!.textContent).toContain('Elegido');
+    expect(radios(f.nativeElement as HTMLElement, 'Camino')[1]!.getAttribute('aria-checked')).toBe('true');
   });
 
   it('en solo lectura los caminos y las mezclas quedan deshabilitados', async () => {

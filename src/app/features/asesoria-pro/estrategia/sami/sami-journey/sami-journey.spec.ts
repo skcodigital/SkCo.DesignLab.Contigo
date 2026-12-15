@@ -46,9 +46,7 @@ describe('SamiJourney · SAMI en el journey', () => {
     expect(el.querySelector('.smr-avatar')?.getAttribute('aria-label')).toBe(
       'Mostrar a SAMI: 1 mensajes nuevos',
     );
-    expect(el.querySelector('.smr-asomo-texto')?.textContent).toContain(
-      'Empieza por lo que tiene en Skandia',
-    );
+    expect(el.querySelector('.smr-asomo-texto')?.textContent).toContain('Empieza por el contrato');
     expect(el.querySelector('.smr-ver')?.textContent?.trim()).toBe('Ver en SAMI');
     vi.advanceTimersByTime(ASOMO_MS);
     f.detectChanges();

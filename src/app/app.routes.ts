@@ -78,6 +78,14 @@ export const routes: Routes = [
           import('@features/vinculaciones/pages/vinculaciones-page/vinculaciones-page').then((m) => m.VinculacionesPage),
       },
       {
+        path: RUTAS.notificaciones,
+        title: 'Notificaciones · Portal Contigo',
+        loadComponent: () =>
+          import('@features/notificaciones/pages/notificaciones-page/notificaciones-page').then(
+            (m) => m.NotificacionesPage,
+          ),
+      },
+      {
         path: RUTAS.novedades,
         title: 'Centro de novedades · Portal Contigo',
         loadComponent: () =>

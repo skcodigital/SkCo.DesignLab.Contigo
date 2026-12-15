@@ -1,7 +1,6 @@
 // Lo que la tarjeta «Resumen» muestra de cada parte (las `filas` de cada bloque del journey en el laboratorio de Lovable)
-import { DECISIONES, ParteId } from '../../constants/textos';
+import { DECISIONES, MOTIVOS_MISION, ParteId } from '../../constants/textos';
 import { ValorAlternativas, ValorCliente, ValorConversacion } from '../../interfaces/valores';
-import { CONFIRMACIONES } from '../../logica/estrategia/claves';
 import { TIPOS_GESTION } from '../../logica/estrategia/propuesta';
 import { DecisionRegistrada, EstadoEstrategia } from '../../state/estrategia.store';
 
@@ -43,11 +42,8 @@ export const etiquetaDecision = (code: string): string =>
 export function filasCliente(v: ValorCliente): FilaResumen[] {
   return [
     { etiqueta: 'Contratos', valor: v.contratos?.length ? v.contratos.join(', ') : null },
-    { etiqueta: 'Objetivo', valor: v.objetivo?.nombre ?? null },
-    {
-      etiqueta: 'Confirmado con el cliente',
-      valor: `${(v.confirmados ?? []).length} de ${CONFIRMACIONES.length}`,
-    },
+    // «Objetivo» se omite por ahora, como su sección
+    // «Confirmado con el cliente» se omite por ahora, como su sección
   ];
 }
 
@@ -68,12 +64,13 @@ export function filasDecision(d: DecisionRegistrada | null): FilaResumen[] {
 /** Las filas de una parte con el estado del journey */
 export function filasDe(id: ParteId, st: EstadoEstrategia): FilaResumen[] {
   switch (id) {
-    case 'cliente':
-      return filasCliente(st.cliente);
-    case 'portafolio':
+    case 'situacion':
       return [
-        { etiqueta: 'Portafolio', valor: st.visitadas.includes('portafolio') ? 'Revisado' : null },
+        { etiqueta: 'Motivo', valor: MOTIVOS_MISION.find((m) => m.id === (st.motivo ?? st.mision?.motivo))?.label ?? null },
+        ...filasCliente(st.cliente),
       ];
+    case 'portafolio':
+      return [{ etiqueta: 'Composición', valor: st.visitadas.includes('portafolio') ? 'Revisada' : null }];
     case 'alternativas':
       return [{ etiqueta: 'Alternativa', valor: resumenAlternativas(st.alternativas) }];
     case 'conversacion':

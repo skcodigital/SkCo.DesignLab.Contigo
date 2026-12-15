@@ -1,8 +1,20 @@
 import { InjectionToken } from '@angular/core';
 import { FuncionEnContigo } from '../interfaces/pipeline';
 
-/** Día en que Pipeline deja de estar disponible. */
-export const FECHA_APAGADO_PIPELINE = new Date(2027, 0, 15);
+/** Día en que Pipeline deja de estar disponible: se adelantó al 15 de diciembre de 2026 por la coyuntura de ciberseguridad. */
+export const FECHA_APAGADO_PIPELINE = new Date(2026, 11, 15);
+
+/**
+ * El canal de ayuda por WhatsApp para las inquietudes del apagado: de martes a viernes de esa semana, de 9:00 a. m. a 5:00 p. m.
+ * Enlace real, por decisión de UX (15-dic-2026): reemplaza la sala de Teams; los asesores deben poder escribir desde la modal.
+ */
+export const REUNION_AYUDA_PIPELINE = {
+  desde: new Date(2026, 11, 15),
+  hasta: new Date(2026, 11, 18),
+  horaInicio: 9,
+  horaFin: 17,
+  enlace: 'https://api.whatsapp.com/send?phone=5716584102',
+} as const;
 
 /** Segundos que la modal pide leer antes de dejar seguir a Pipeline. */
 export const ESPERA_PIPELINE_S = 8;

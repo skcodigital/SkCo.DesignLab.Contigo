@@ -13,5 +13,23 @@ $v: ':host-context(#jm-velo)';
 #{$v} .es-ver-detalle{color:var(--lk)}
 .es-preguntale img{width:16px;height:16px;object-fit:contain}
 
+// Situación: subtítulo de lo que viene de Portafolio, separado de los chips del motivo
+.es-sub{margin:16px 0 0}
+.es-sub + .es-ver-detalle{margin-top:-8px}
+
+// CTA del resumen interactivo del portafolio (wrapped)
+.es-wrapped{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--sk-color-primary);border-radius:16px;background:linear-gradient(120deg,rgba(0,199,61,.14),rgba(161,221,112,.10));font-family:var(--sk-font-body);text-align:left;color:var(--sk-color-text);cursor:pointer}
+.es-wrapped:hover{background:linear-gradient(120deg,rgba(0,199,61,.22),rgba(161,221,112,.16))}
+.es-wrapped:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.es-wrapped-ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sk-color-primary);font-size:18px;color:#fff}
+.es-wrapped-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.es-wrapped-txt b{font-family:var(--sk-font-heading);font-size:14px;line-height:22px}
+.es-wrapped-txt small{font-size:12px;line-height:16px;opacity:.8}
+.es-wrapped svg{flex:none;width:18px;height:18px;color:var(--sk-color-primary)}
+#{$v} .es-wrapped{color:var(--tx)}
+
 // Solo «Atrás» (la conversación cerrada no ofrece «Continuar»): a la izquierda
 .es-pie--solo-atras{justify-content:flex-start}
+
+.es-pend-res{margin-left:auto;align-self:center;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.jw-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}

@@ -13,18 +13,41 @@
     <button type="button" class="dc-enviar" (click)="enviarResumen()">{{ t.enviar }}</button>
   </nc-es-seccion>
 } @else {
-  <nc-es-seccion [titulo]="t.queDecidio" [ayuda]="t.ayudaQueDecidio">
-    <div class="dc-opciones">
-      @for (o of opciones; track o.code) {
+  <!-- La pregunta ya es el encabezado del paso («¿Qué decidió el cliente?»): aquí van directo las opciones, como en los demás pasos -->
+  <div class="dc-decide">
+    <!-- Como el Cierre de retiro: una tarjeta por decisión con su detalle; llega marcada la que se armó en el paso anterior -->
+    <div class="dc-opciones" role="group" [attr.aria-label]="t.queDecidio">
+      @for (o of tarjetas(); track o.code) {
         <button type="button" class="dc-op" [class.dc-op--on]="valor().decision === o.code" [disabled]="soloLectura()" [attr.aria-pressed]="valor().decision === o.code" (click)="elegir(o.code)">
-          {{ o.label }}
-          @if (o.conRp) {
+          @if (o.delPaso) {
+            <span class="dc-op-tg">La que armaron</span>
+          }
+          <span class="dc-op-g">{{ o.grupo }}</span>
+          <b>{{ o.label }}</b>
+          @if (conDetalle && o.detalle) {
+            <span class="dc-op-det">{{ o.detalle }}</span>
+          }
+          @if (conDetalle && o.conRp) {
             <span class="dc-op-sub">{{ t.conRecomendacion }}</span>
           }
         </button>
       }
     </div>
-  </nc-es-seccion>
+    <!-- Oculto: «Mantener su estrategia… también es una decisión válida» (t.ayudaQueDecidio) -->
+    @if (destacada(); as d) {
+      <div class="dc-dest">
+        <span class="dc-dest-t">{{ d.titulo }}</span>
+        <b>{{ d.valor }}</b>
+        @if (d.filas.length) {
+          <ul class="dc-dest-filas">
+            @for (f of d.filas; track f.n) {
+              <li><span>{{ f.n }}</span><span class="dc-dest-p">{{ f.p }} %</span></li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
 
   <nc-es-seccion [titulo]="t.recomendacion" [ayuda]="t.ayudaRecomendacion">
     @if (conRp() && !valor().rp) {
@@ -56,6 +79,32 @@
     <nc-es-fuente [texto]="t.fuenteRecomendaciones" />
   </nc-es-seccion>
 
+  <!-- Próximos pasos como en «Acompañamiento al retirar»: resumen al cliente, reunión de seguimiento con fecha y hora, y notas -->
+  <nc-es-seccion [titulo]="t.proximos">
+    <div class="dc-prox">
+      <label class="dc-paso"><input type="checkbox" [checked]="valor().pasos.includes('enviar-resumen')" [disabled]="soloLectura()" (change)="alternarPaso('enviar-resumen')" />Enviar resumen de la conversación al cliente</label>
+      <div class="dc-agenda" role="group" aria-labelledby="dc-agenda-t">
+        <p class="dc-agenda-t" id="dc-agenda-t">Agendar reunión de seguimiento</p>
+        <div class="dc-agenda-campos">
+          <label class="dc-campo">Fecha<input #agFecha type="date" [min]="hoy" [value]="valor().fechaSeguimiento" [disabled]="soloLectura()" (input)="fijarFecha(agFecha.value)" /></label>
+          <label class="dc-campo">Hora<input #agHora type="time" [value]="hora()" [disabled]="soloLectura()" (input)="hora.set(agHora.value || horaDefecto)" /></label>
+        </div>
+        @if (agendaLista()) {
+          <p class="dc-agenda-p">Agéndala en:</p>
+        } @else {
+          <p class="dc-agenda-p dc-agenda-p--suave">Elige la fecha para agendarla en tu calendario.</p>
+        }
+        <div class="dc-agenda-ops" [class.dc-agenda-ops--off]="!agendaLista()">
+          <a class="dc-agenda-op" [attr.href]="agendaLista() ? urlGoogle() : null" [attr.aria-disabled]="!agendaLista()" target="_blank" rel="noopener noreferrer"><svg class="dc-agenda-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6 6h12v12H6z"/><path fill="#1967D2" d="M2 6v-1.6A2.4 2.4 0 0 1 4.4 2H6v4z"/><path fill="#4285F4" d="M6 2h12v4H6zM2 6h4v12H2z"/><path fill="#FBBC04" d="M18 6h4v12h-4z"/><path fill="#34A853" d="M6 18h12v4H6z"/><path fill="#188038" d="M2 18h4v4H4.4A2.4 2.4 0 0 1 2 19.6z"/><path fill="#1967D2" d="M18 2h1.6A2.4 2.4 0 0 1 22 4.4V6h-4z"/><path fill="#EA4335" d="M18 18h4l-4 4z"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8" font-weight="700" fill="#4285F4">31</text></svg>Google Calendar</a>
+          <a class="dc-agenda-op" [attr.href]="agendaLista() ? urlTeams() : null" [attr.aria-disabled]="!agendaLista()" target="_blank" rel="noopener noreferrer"><svg class="dc-agenda-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="6.5" r="2.5" fill="#5059C9"/><path fill="#5059C9" d="M15.5 10H22a1 1 0 0 1 1 1v5.2a3.6 3.6 0 0 1-3.6 3.6h0a3.6 3.6 0 0 1-3.9-3.6z"/><circle cx="13" cy="5" r="3.2" fill="#7B83EB"/><path fill="#7B83EB" d="M8 10h10a1 1 0 0 1 1 1v6a5.5 5.5 0 0 1-11 0z"/><rect x="1" y="6" width="12" height="12" rx="1.5" fill="#4B53BC"/><path fill="#fff" d="M10.2 9.4H3.8v1.4h2.4v5.6h1.6v-5.6h2.4z"/></svg>Microsoft Teams</a>
+        </div>
+      </div>
+      <label class="dc-campo dc-notas">Notas del Financial Planner<textarea #campoNotas2 rows="2" [attr.maxlength]="maxNotas" placeholder="Lo más importante que dijo el cliente…" [value]="valor().notas" [disabled]="soloLectura()" (input)="cambiarNotas(campoNotas2.value)"></textarea></label>
+    </div>
+  </nc-es-seccion>
+
+  <!-- Oculto: los próximos pasos de antes (tres casillas, fecha y notas); conPasosAntes = true para recuperarlos -->
+  @if (conPasosAntes) {
   <nc-es-seccion [titulo]="t.proximos">
     <ul class="dc-pasos">
       @for (n of pasos; track n.code) {
@@ -69,21 +118,25 @@
       <label class="dc-campo">{{ t.notas }}<input #campoNotas [value]="valor().notas" [disabled]="soloLectura()" (input)="cambiarNotas(campoNotas.value)" /></label>
     </div>
   </nc-es-seccion>
-
-  @if (valor().decision) {
-    <div class="dc-resumen">
-      <button type="button" class="dc-ver" [attr.aria-expanded]="verResumen()" (click)="verResumen.set(!verResumen())">{{ textoVerResumen(verResumen()) }}</button>
-      @if (verResumen()) {
-        <pre class="dc-pre">{{ resumen() }}</pre>
-      }
-    </div>
   }
+
+  <!-- Como en «Acompañamiento al retirar»: el resumen para el cliente, desplegable y con «Copiar» -->
+  <details class="dc-resc">
+    <summary>Ver resumen para el cliente</summary>
+    <pre class="dc-pre">{{ resumen() }}</pre>
+    <button type="button" class="jw-link dc-copiar" (click)="copiarResumen()"><svg ncIcono="copiar"></svg><span>{{ copiar() }}</span></button>
+  </details>
   @if (!listo() && valor().decision && pideFecha()) {
     <nc-es-aviso [nota]="true" [titulo]="t.faltaFecha.titulo" [texto]="t.faltaFecha.texto" />
   }
 }
 
-<!-- El botón propio de la Decisión (WN: sin «Atrás»; registrada, la parte muestra «Decisión registrada») -->
-@if (!registrada()) {
-  <button type="button" class="dc-registrar" [disabled]="soloLectura() || !listo()" (click)="registrar()">{{ t.registrar }}</button>
-}
+<!-- Pie como en los demás pasos: «Atrás» a la izquierda y «Registrar la decisión» a la derecha -->
+<div class="jw-pie jw-pie--nav dc-pie">
+  @if (anterior; as a) {
+    <button type="button" class="jw-btn jw-btn--sec" (click)="atras(a)"><svg ncIcono="flecha" class="jw-atras-ico"></svg>Atrás</button>
+  }
+  @if (!registrada()) {
+    <button type="button" class="jw-btn dc-registrar" [disabled]="soloLectura() || !listo()" (click)="registrar()">{{ t.registrar }}</button>
+  }
+</div>

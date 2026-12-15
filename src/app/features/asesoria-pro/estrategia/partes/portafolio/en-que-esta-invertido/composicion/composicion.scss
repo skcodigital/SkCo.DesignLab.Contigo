@@ -42,3 +42,9 @@
 
 .es-cmp-nota{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
 .es-cmp-nota p{margin:0}
+
+// Etiquetas por contrato (como las de las fichas de Opciones y del retiro): verde para «más/mejor», ámbar para «menos/menor»
+.es-cmp-ct-n{flex-wrap:wrap}
+.es-cmp-tg{flex:none;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.06);font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--muted-foreground);cursor:default}
+.es-cmp-tg--mas{background:rgba(0,199,61,.16);color:var(--sk-color-lime,#a1dd70)}
+.es-cmp-tg--menos{background:rgba(232,155,0,.16);color:var(--sk-color-warning,#e89b00)}

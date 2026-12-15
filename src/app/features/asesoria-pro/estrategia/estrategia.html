@@ -47,6 +47,7 @@
       </div>
     </div>
   </div>
+  <nc-cierre-exitoso-modal [abierta]="exito()" (abiertaChange)="cambioExito($event)" (calificar)="calificarDesdeExito()" [alCliente]="alCliente()" />
   <!-- Control del prototipo (no es parte del diseño): no tapa el chat de SAMI a pantalla completa -->
   @if (ui.escritorio() || !ui.chatAbierto()) {
     <nc-prototipo-estrategia />

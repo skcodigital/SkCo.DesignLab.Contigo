@@ -26,10 +26,12 @@ describe('contratos de la conversación', () => {
     expect(seleccionValida(['1', '3', '4', '9'], contratos)).toEqual(['1']);
   });
 
-  it('al abrir: los de la misión; sin ninguno marcable en la misión, todos los voluntarios', () => {
+  it('al abrir, uno solo: el de la misión; si no, el preferido (menos diversificado); si no, el primero', () => {
     expect(seleccionInicial(['2'], contratos)).toEqual(['2']);
-    expect(seleccionInicial(['3'], contratos)).toEqual(['1', '2']);
-    expect(seleccionInicial([], contratos)).toEqual(['1', '2']);
+    expect(seleccionInicial(['3'], contratos)).toEqual(['1']);
+    expect(seleccionInicial([], contratos, '2')).toEqual(['2']);
+    expect(seleccionInicial([], contratos, '3')).toEqual(['1']);
+    expect(seleccionValida(['2', '1'], contratos)).toEqual(['2']);
   });
 
   it('filtra las posiciones por los contratos marcados', () => {

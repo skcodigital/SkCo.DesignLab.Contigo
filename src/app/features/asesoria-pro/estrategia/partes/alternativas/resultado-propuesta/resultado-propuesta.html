@@ -1,4 +1,15 @@
-<nc-es-aviso-simulacion />
+<!-- Presentación para el cliente: la estrategia nueva frente a la actual, una idea por pantalla -->
+<button #ctaResumen type="button" class="rp-wrapped" aria-haspopup="dialog" (click)="verResultados(resumen, ctaResumen)">
+  <span class="rp-wrapped-ico" aria-hidden="true">✦</span>
+  <span class="rp-wrapped-txt"><b>{{ tituloResumen }}</b><small>{{ ayudaResumen }}</small></span>
+  <svg ncIcono="flecha"></svg>
+</button>
+<nc-wrapped-portafolio #resumen [propias]="diapositivas()" [vacio]="sinDatos" [leyenda]="leyendaResumen" [oscuroInicial]="true" />
+
+<!-- Aviso de simulación oculto (conAviso = false); sigue en el resumen de la estrategia. Para volver a verlo, conAviso = true -->
+@if (conAviso) {
+  <nc-es-aviso-simulacion />
+}
 @if (alertaPerfil()) {
   <nc-es-alerta-perfil
     [lectura]="vista().lectura"
@@ -7,6 +18,8 @@
   />
 }
 
+<!-- Detalle oculto (conDetalle = false): el resumen de la estrategia lo presenta. Para volver a verlo, conDetalle = true -->
+@if (conDetalle) {
 <nc-es-bloque
   [titulo]="bloqueComposicion.titulo"
   [ayuda]="bloqueComposicion.ayuda"
@@ -58,3 +71,4 @@
 </nc-es-bloque>
 
 <nc-es-fuente [texto]="fuente" [fecha]="saldoAl()" [prefijo]="prefijoFuente" />
+}

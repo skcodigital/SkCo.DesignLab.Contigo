@@ -14,7 +14,7 @@ const portafolios = (periodo: PeriodoId, contratos: string[]) => {
 };
 
 describe('contratos de Óscar', () => {
-  it('son los del acompañamiento al retirar, con su saldo, más la obligatoria y las cesantías', () => {
+  it('son los del acompañamiento al retirar, con su saldo, más la obligatoria; las cesantías son de otro asesor y no llegan', () => {
     const r = contratosFicticios();
     if (r.estado !== 'ok') throw new Error('contratos');
     for (const c of CONTRATOS) {
@@ -25,14 +25,9 @@ describe('contratos de Óscar', () => {
       expect(x?.perfil).toBeTruthy();
       expect(x?.desdeApertura?.ganancia).toBe(c.rendSaldo);
     }
-    expect(r.datos.filter((d) => d.producto !== 'MFUND').map((d) => d.producto)).toEqual([
-      'FPOB',
-      'FCES',
-    ]);
-    // Suman los «Pensiones y Cesantías» de la ficha del cliente
-    expect(
-      r.datos.filter((d) => d.producto !== 'MFUND').reduce((t, d) => t + (d.saldo ?? 0), 0),
-    ).toBe(293_743_152);
+    // Solo los productos del asesor: las cesantías (de otro asesor del cliente) no llegan
+    expect(r.datos.filter((d) => d.producto !== 'MFUND').map((d) => d.producto)).toEqual(['FPOB']);
+    expect(r.datos.some((d) => d.numero === '100003522907')).toBe(false);
   });
 });
 
@@ -44,7 +39,7 @@ describe('puntosFicticios', () => {
     const ahorro = portafolios('12m', ['100007012618']);
     expect(ahorro.map((p) => [p.id, p.saldoInicial, p.tirPct])).toEqual([
       ['OMACTE', 80_354_871, 13.28],
-      ['SKAUSA', 37_999_766, 12.67],
+      ['SKAUSA', 45_289_251, -5.35],
       ['SKPRO2', 38_425_529, 10.98],
       ['SKTEMP', 27_356_982, 6.54],
     ]);

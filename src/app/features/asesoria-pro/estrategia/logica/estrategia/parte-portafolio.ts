@@ -19,8 +19,8 @@ export function avisoPortafolio(
 ): { titulo: string; texto: string } | null {
   if (!contratos.length)
     return {
-      titulo: 'No hay contratos marcados',
-      texto: 'Marca en la parte Cliente los contratos sobre los que va la conversación.',
+      titulo: 'No hay un contrato elegido',
+      texto: 'Elige en Situación el contrato sobre el que vas a armar la estrategia.',
     };
   if (!posiciones.length)
     return {

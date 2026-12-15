@@ -276,7 +276,8 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     inicio: '2013-06-03',
     valorHoy: 24318.9,
     rentabilidad: -0.015,
-    ultimoAnio: 12.56,
+    // Ejemplo de caída: Acciones USA baja en el último año (está en Mi ahorro y en Pensión y seguro)
+    ultimoAnio: -5.4,
     cargas: { G: 1, FX: 1 },
     propia: 0.03,
     documento: 'ficha_tecnica',
@@ -395,6 +396,8 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     inicio: '2014-04-01',
     valorHoy: 14318.908716,
     rentabilidad: 0.08,
+    // Ejemplo de rendimiento negativo: el inmobiliario cae en el último año (Proyecto finca tiene el 75 % aquí)
+    ultimoAnio: -9,
     cargas: { I: 1 },
     propia: 0.006,
     documento: 'informe_mensual',

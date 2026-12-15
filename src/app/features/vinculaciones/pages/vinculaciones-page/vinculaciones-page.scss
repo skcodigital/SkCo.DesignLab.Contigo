@@ -122,7 +122,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 24px;
+  padding: 12px 12px 24px;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
@@ -132,34 +132,32 @@
 .vin-card:hover {
   box-shadow: 0 0 8px 0 rgba(0, 200, 60, 0.3);
 }
-// Línea de producto (la pestaña de Contigo), arriba a la derecha como el «¡Nuevo!» de Simuladores
+// Foto a todo el ancho, como en la tarjeta de Contigo
+.vin-foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
+  object-fit: cover;
+}
+// Línea de producto (la pestaña de Contigo), sobre la foto
 .vin-linea {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 20px;
+  left: 20px;
   padding: 4px 8px;
   border-radius: 8px;
-  background: var(--sk-color-primary-tint);
+  background: #fff;
+  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
   font-family: var(--sk-font-body);
   font-size: 12px;
   line-height: 20px;
   font-weight: 700;
   color: var(--sk-color-primary-dark);
 }
-// Ilustración pequeña, del mismo alto que en Simuladores
-.vin-ilu {
-  display: grid;
-  place-items: center;
-  height: 66px;
-  margin-top: 12px;
-}
-.vin-ilu img {
-  display: block;
-  height: 65px;
-  width: auto;
-}
 .vin-card-t {
-  margin: 0;
+  margin: 8px 12px 0;
   font-family: var(--sk-font-heading);
   font-size: 18px;
   line-height: 26px;
@@ -168,7 +166,7 @@
 }
 .vin-card-d {
   flex: 1;
-  margin: 0;
+  margin: 0 12px;
   max-width: 420px;
   font-family: var(--sk-font-body);
   font-size: 14px;
