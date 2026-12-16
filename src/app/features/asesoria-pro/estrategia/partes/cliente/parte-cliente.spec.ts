@@ -102,9 +102,12 @@ describe('ParteCliente', () => {
   });
 
   describe('con el panel «Prototipo»', () => {
+    // El caso del prototipo se guarda en localStorage: se deja el completo para las pruebas que corren después
     afterEach(() => {
       vi.useRealTimers();
+      TestBed.inject(CasosEstrategia).elegir('completo');
       sessionStorage.clear();
+      localStorage.clear();
     });
 
     it('con demoras dice qué está consultando y pinta cada sección cuando llega', async () => {
