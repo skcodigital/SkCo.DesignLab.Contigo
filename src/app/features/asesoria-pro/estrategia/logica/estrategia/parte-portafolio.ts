@@ -26,7 +26,7 @@ export function avisoPortafolio(
     return {
       titulo: 'Sin portafolios con saldo',
       texto:
-        'Contigo no entregó portafolios con saldo en los contratos marcados en los últimos 12 meses.',
+        'Contigo no entregó portafolios con saldo en el contrato elegido en los últimos 12 meses.',
     };
   return null;
 }
@@ -83,4 +83,4 @@ export function filasConcentracion(c: Concentracion): FilaConcentracion[] {
 
 export const TITULO_MERCADO_PORTAFOLIO = 'El mercado que lo toca';
 export const AYUDA_MERCADO_PORTAFOLIO =
-  'Indicadores relacionados con la exposición de los contratos marcados (desde el 5 % de una clase de activo o moneda), con su variación a 1, 3, 6 y 12 meses. Todos los indicadores están en «Ver detalle», pestaña Mercado.';
+  'Indicadores relacionados con la exposición del contrato elegido (desde el 5 % de una clase de activo o moneda), con su variación a 1, 3, 6 y 12 meses. Todos los indicadores están en «Ver detalle», pestaña Mercado.';

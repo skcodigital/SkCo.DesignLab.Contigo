@@ -166,8 +166,10 @@ export function clavesDe(e: EntradaClaves): Clave[] {
     }
 
   // ---- Riesgos y restricciones
+  // Sin saldo en lo marcado no hay composición que analizar: el «sin el dato» no aplica
+  const conSaldo = !e.concentracion || e.concentracion.total > 0;
   const sinDato = e.clase?.sinDato ?? 100;
-  if (sinDato >= UMBRALES_CLAVES.sinDato)
+  if (conSaldo && sinDato >= UMBRALES_CLAVES.sinDato)
     agregar({
       id: 'sin-dato',
       tipo: 'riesgo',

@@ -21,7 +21,9 @@ import { deIso, fCorta } from '../utils/formato';
 import { ParteId, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from './constants/textos';
 import { EtapaEstrategia } from './marco/etapa-estrategia/etapa-estrategia';
 import { PanelDetalleEstrategia } from './marco/panel-detalle/panel-detalle';
+import { PrototipoEstrategia } from './marco/prototipo-estrategia/prototipo-estrategia';
 import { ResumenEstrategia } from './marco/resumen-estrategia/resumen-estrategia';
+import { SamiJourney } from './sami/sami-journey/sami-journey';
 import { EstrategiaUiStore } from './state/estrategia-ui.store';
 import { EstrategiaStore } from './state/estrategia.store';
 
@@ -29,11 +31,21 @@ import { EstrategiaStore } from './state/estrategia.store';
  * Journey «Revisión de estrategia de inversión» (laboratorio) a pantalla del área de contenido, con el mismo marco que
  * «Acompañamiento al retirar»: encabezado «Salir · journey · cliente», título, pasos, tarjeta Resumen y una parte a la
  * vez. Es un espacio de trabajo libre: las cinco partes se abren en cualquier orden y nada avanza solo; una parte vista
- * cuenta como revisada y la Decisión se completa al registrarla. Al cerrar emite los segundos que estuvo abierto.
+ * cuenta como revisada y la Decisión se completa al registrarla. A la izquierda va SAMI (acoplado o recogido en el
+ * riel), que publica lo suyo la primera vez que se abre cada parte. Abajo a la derecha va el panel «Prototipo» (casos y
+ * demoras; no es parte del diseño). Al cerrar emite los segundos que estuvo abierto.
  */
 @Component({
   selector: 'nc-estrategia',
-  imports: [Icono, ResumenEstrategia, EtapaEstrategia, PanelDetalleEstrategia, CierreExitosoModal],
+  imports: [
+    Icono,
+    ResumenEstrategia,
+    EtapaEstrategia,
+    PanelDetalleEstrategia,
+    CierreExitosoModal,
+    PrototipoEstrategia,
+    SamiJourney,
+  ],
   templateUrl: './estrategia.html',
   styleUrl: './estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,14 +138,13 @@ export class Estrategia {
   protected readonly top = signal<string | null>(null);
 
   private readonly velo = viewChild.required<ElementRef<HTMLElement>>('velo');
-  private readonly modal = viewChild.required<ElementRef<HTMLElement>>('modal');
+  /** Lo que hace scroll: el journey (SAMI queda quieto a su izquierda) */
+  private readonly journey = viewChild.required<ElementRef<HTMLElement>>('journey');
   private readonly scroll = viewChild.required<ElementRef<HTMLElement>>('scroll');
   private readonly salir = viewChild.required<ElementRef<HTMLButtonElement>>('salir');
   private readonly abiertoDesde = Date.now();
 
   constructor() {
-    // Reabrir el journey cuenta como ver la parte donde quedó
-    this.store.visitarActual();
     this.uiPagina.set('jw-abierto', true);
     const body = this.doc.body;
     body.style.overflow = 'hidden';
@@ -144,6 +155,9 @@ export class Estrategia {
     afterNextRender(() => {
       this.encajar();
       this.salir().nativeElement.focus();
+      // Reabrir el journey cuenta como ver la parte donde quedó. Ya pintado, como en Lovable: si es la primera vez,
+      // lo que SAMI publica llega como mensaje nuevo
+      this.store.visitarActual();
     });
     // Registrar el Cierre en esta sesión abre la modal de éxito (no al reabrir una conversación ya cerrada)
     let yaRegistrada = this.store.registrada() !== null;
@@ -156,12 +170,12 @@ export class Estrategia {
     afterRenderEffect(() => {
       this.actual();
       this.scroll().nativeElement.scrollTop = 0;
-      this.modal().nativeElement.scrollTop = 0;
+      this.journey().nativeElement.scrollTop = 0;
     });
   }
 
   protected ir(p: ParteId): void {
-    if (p === this.actual()) this.modal().nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+    if (p === this.actual()) this.journey().nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
     else this.store.ir(p);
   }
 

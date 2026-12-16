@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { Cargando } from '../../../piezas/cargando/cargando';
 import { Fuente } from '../../../piezas/fuente/fuente';
 import { DatosAlternativas } from '../../../logica/estrategia/alternativas';
 import { VentanaHistorico } from '../../../logica/estrategia/historico';
+import { idsHistoricos } from '../../../logica/estrategia/historicos';
 import { Pesos } from '../../../logica/estrategia/propuesta';
 import {
   BLOQUE_COMPOSICION,
   BLOQUE_MOVIMIENTOS,
   BLOQUE_RIESGO,
+  CALCULANDO_RIESGO,
   FUENTE_RESULTADO,
   lineasResultado,
   PREFIJO_FUENTE_RESULTADO,
@@ -15,6 +18,7 @@ import {
   vistaResultado,
   type LineaResultado,
 } from '../../../logica/estrategia/resultado-propuesta';
+import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
 import { EstrategiaStore } from '../../../state/estrategia.store';
 import { textoVentana } from '../../../logica/estrategia/comparacion';
@@ -54,6 +58,7 @@ const mismasLineas = (a: readonly LineaResultado[], b: readonly LineaResultado[]
     AlertaPerfil,
     AvisoSimulacion,
     Bloque,
+    Cargando,
     ComposicionComparada,
     Fuente,
     GraficaHistorica,
@@ -122,6 +127,7 @@ export class ResultadoPropuesta {
   readonly cambiarVentana = output<VentanaHistorico>();
 
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
   private readonly store = inject(EstrategiaStore);
 
   /** Identifica la estrategia que se muestra: verla en la presentación activa «Continuar» */
@@ -140,6 +146,7 @@ export class ResultadoPropuesta {
     resumen.abrir(origen);
   }
 
+  protected readonly calculandoRiesgo = CALCULANDO_RIESGO;
   protected readonly bloqueComposicion = BLOQUE_COMPOSICION;
   protected readonly bloqueMovimientos = BLOQUE_MOVIMIENTOS;
   protected readonly bloqueRiesgo = BLOQUE_RIESGO;
@@ -150,6 +157,10 @@ export class ResultadoPropuesta {
   protected readonly lineas = computed(
     () => lineasResultado(this.hoy(), this.propuesta(), this.tituloHoy(), this.titulo()),
     { equal: mismasLineas },
+  );
+  /** Con las demoras del prototipo: cada ventana y cada distribución piden el valor de unidad de sus portafolios */
+  protected readonly consultando = computed(() =>
+    this.casos.consultando('fondos', `${this.ventana()}:${idsHistoricos(this.lineas()).join(',')}`),
   );
   protected readonly h = computed(() => {
     const r = this.rango();

@@ -1,0 +1,12 @@
+@use '../../journey/styles/controles';
+$v: ':host-context(#jm-velo)';
+
+// «En el correo, trata al cliente de: Usted · Tú»: las pastillas del journey (.jw-chips), marcada la elegida
+:host{display:block}
+.tc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tc-t{font-family:var(--sk-font-body);font-size:13px;line-height:18px;color:var(--sk-color-text-2)}
+.tc-ops{gap:6px}
+.tc-ops button[aria-checked="true"]{background:var(--sk-color-graphite-2);border-color:var(--sk-color-graphite-2);color:#fff}
+#{$v} .tc-t{color:var(--sk-color-mission-text)}
+#{$v} .tc-ops button[aria-checked="true"]{background:var(--sk-color-primary);border-color:var(--sk-color-primary);color:var(--sk-color-mission-bg)}
+@media (hover:none){#{$v} .tc-ops button[aria-checked="true"]:hover{border-color:var(--sk-color-primary)}}

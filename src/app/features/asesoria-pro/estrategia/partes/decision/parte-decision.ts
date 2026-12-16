@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
 import { AvisoStore } from '@core/state/aviso.store';
-import { DECISIONES, PARTES_ESTRATEGIA, PROXIMOS_PASOS, type ParteId } from '../../constants/textos';
+import { DECISIONES, PARTES_ESTRATEGIA, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA, type ParteId } from '../../constants/textos';
 import type { RecomendacionResumen } from '../../interfaces/estrategia';
-import type { ValorAlternativas, ValorDecision } from '../../interfaces/valores';
+import type { ValorDecision } from '../../interfaces/valores';
+import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
+import { TratoCorreoStore } from '../../../state/trato-correo.store';
+import { textoCorreo } from '../../../utils/correo-cliente';
+import { bloquesCorreoCierre, decisionDelPaso, detalleOpcion, estrategiaDestacada } from '../../logica/estrategia/correo-cierre';
 import {
   ABRE_RECOMENDACION,
   alternarPaso,
+  CONSULTANDO_RECOMENDACIONES_DECISION,
   alternarRp,
   AYUDA_DECISION_REGISTRADA,
   AYUDA_QUE_DECIDIO,
@@ -40,12 +45,14 @@ import {
 } from '../../logica/estrategia/parte-decision';
 import { urlGoogle, urlTeams } from '../../../utils/agenda';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import { Fuente } from '../../piezas/fuente/fuente';
 import { Seccion } from '../../piezas/seccion/seccion';
 import { SinDato } from '../../piezas/sin-dato/sin-dato';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
-import { RESUMEN_ENVIADO, seccionesCierre, textoCierre } from './resumen-cierre';
+import { RESUMEN_ENVIADO } from './resumen-cierre';
 
 /**
  * Parte «Decisión» (ParteDecision de WN): lo que decidió el cliente (también mantener su estrategia o no hacer cambios),
@@ -60,7 +67,7 @@ const HORA_SEGUIMIENTO = '10:00';
 
 @Component({
   selector: 'nc-parte-decision',
-  imports: [Seccion, Aviso, Fuente, SinDato, Icono],
+  imports: [Seccion, Aviso, Cargando, Fuente, SinDato, Icono, TratoCorreo],
   templateUrl: './parte-decision.html',
   styleUrl: './parte-decision.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,7 +75,10 @@ const HORA_SEGUIMIENTO = '10:00';
 export class ParteDecision {
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
   private readonly avisos = inject(AvisoStore);
+  /** De usted o de tú en el correo al cliente (lo elige el asesor bajo «Enviar resumen…») */
+  protected readonly trato = inject(TratoCorreoStore).trato;
 
   protected readonly t = {
     queDecidio: TITULO_QUE_DECIDIO,
@@ -79,6 +89,7 @@ export class ParteDecision {
     pendienteRp: TEXTO_PENDIENTE_RP,
     abreRecomendacion: ABRE_RECOMENDACION,
     sinRecomendaciones: SIN_RECOMENDACIONES,
+    consultandoRecomendaciones: CONSULTANDO_RECOMENDACIONES_DECISION,
     fuenteRecomendaciones: FUENTE_RECOMENDACIONES,
     proximos: TITULO_PROXIMOS_PASOS,
     notas: ETIQUETA_NOTAS_DECISION,
@@ -138,22 +149,7 @@ export class ParteDecision {
     this.opciones.map((o) => ({ ...o, detalle: detalleOpcion(o.code, this.alt()), delPaso: o.code === this.delPaso() })),
   );
   /** Tras elegir: la estrategia que queda (mezcla o portafolios con su peso), si coincide con lo que se armó */
-  protected readonly destacada = computed(() => {
-    const d = this.valor().decision;
-    if (!d || d !== this.delPaso()) return null;
-    const a = this.alt();
-    const nom = (id: string) => a.nombres?.[id] ?? id;
-    if (a.camino === 'invested' && a.mezcla) return { titulo: 'Mezcla elegida', valor: nom(a.mezcla), filas: [] as { n: string; p: number }[] };
-    if (a.camino === 'autogestion') {
-      const filas = Object.entries(a.propuesta)
-        .filter(([, p]) => p > 0)
-        .sort((x, y) => y[1] - x[1])
-        .map(([id, p]) => ({ n: nom(id), p: Math.round(p) }));
-      if (!filas.length) return null;
-      return { titulo: 'Nueva estrategia', valor: filas.length === 1 ? '1 portafolio' : filas.length + ' portafolios', filas };
-    }
-    return null;
-  });
+  protected readonly destacada = computed(() => estrategiaDestacada(this.valor().decision, this.alt()));
 
   protected readonly soloLectura = this.store.soloLectura;
   protected readonly valor = this.store.decision;
@@ -166,6 +162,9 @@ export class ParteDecision {
   protected readonly pideFecha = computed(() => pideFecha(this.valor()));
   protected readonly listo = computed(() => listoParaRegistrar(this.valor()));
   protected readonly etiquetaFecha = computed(() => etiquetaFechaSeguimiento(this.pideFecha()));
+
+  /** Con las demoras del prototipo, mientras llegan las Recomendaciones Profesionales */
+  protected readonly consultandoRp = computed(() => this.casos.consultando('perfil'));
 
   /** Las Recomendaciones Profesionales del cliente para vincular, o por qué no se ven */
   protected readonly recomendaciones = computed(() => {
@@ -188,14 +187,27 @@ export class ParteDecision {
     return { saldosAl: dg.pos.hasta, cortes: dg.cortes };
   });
 
-  /** El resumen que queda registrado, con lo elegido hasta ahora */
+  /**
+   * «Ver resumen para el cliente»: el correo al cliente (como el que sale del Outlook del asesor en el laboratorio de
+   * Lovable), con lo elegido hasta ahora y de usted o de tú
+   */
   protected readonly resumen = computed(() => {
-    const st = this.store.st();
-    const decision = this.conFuentes() ?? st.decision;
-    return textoCierre(
-      this.datos.cliente.nombre,
-      seccionesCierre({ ...st, decision }, entradaCierre(decision)),
-    );
+    const v = this.valor();
+    return textoCorreo({
+      nombreCliente: this.datos.cliente.nombre,
+      journey: TEXTOS_ESTRATEGIA.titulo,
+      tratamiento: this.trato(),
+      bloques: bloquesCorreoCierre(
+        {
+          decision: v.decision,
+          alternativas: this.alt(),
+          pasos: v.pasos,
+          seguimiento: v.fechaSeguimiento ? { fecha: v.fechaSeguimiento, hora: this.hora() } : null,
+          rp: v.rp,
+        },
+        this.trato(),
+      ),
+    });
   });
 
   // --- Decisión registrada ---
@@ -285,32 +297,5 @@ export class ParteDecision {
       cortes,
     );
     return f ? { ...v, fuentes: f } : null;
-  }
-}
-
-/** La decisión que corresponde a lo que se armó en «Armar la estrategia» */
-export function decisionDelPaso(a: ValorAlternativas): string | null {
-  if (a.camino === 'invested') return 'invested';
-  if (a.camino === 'autogestion' && a.gestion) return 'autogestion-' + a.gestion;
-  return null;
-}
-
-/** La línea de detalle de cada opción; con lo armado en el paso anterior cuando aplica */
-export function detalleOpcion(code: string, a: ValorAlternativas): string {
-  const n = Object.values(a.propuesta ?? {}).filter((p) => p > 0).length;
-  const armada = code === decisionDelPaso(a);
-  switch (code) {
-    case 'invested':
-      return armada && a.mezcla ? 'Mezcla ' + (a.nombres?.[a.mezcla] ?? a.mezcla) : 'Skandia gestiona la estrategia';
-    case 'autogestion-total':
-      return armada && n ? 'Cambia toda la estrategia a ' + n + (n === 1 ? ' portafolio' : ' portafolios') : 'Cambia toda la estrategia';
-    case 'autogestion-parcial':
-      return armada && a.parcial ? 'Rebalancea ' + (a.nombres?.[a.parcial] ?? a.parcial) : 'Rebalancea un portafolio';
-    case 'autogestion-aportes':
-      return armada && n ? 'Sus próximos aportes van a ' + n + (n === 1 ? ' portafolio' : ' portafolios') : 'Solo cambian los aportes futuros';
-    case 'mantener-estrategia':
-      return 'Sigue con su estrategia de hoy';
-    default:
-      return '';
   }
 }

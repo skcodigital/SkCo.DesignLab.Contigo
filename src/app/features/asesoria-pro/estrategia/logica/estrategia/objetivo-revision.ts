@@ -148,4 +148,4 @@ export function vistaAvance(objetivo: ObjetivoRevision, saldo: number, hoy: stri
 
 /** «Hoy tiene $X en los contratos marcados: el Y % de la meta de $Z. Le faltan $W.» (en texto plano) */
 export const textoAvanceMeta = (m: NonNullable<VistaAvance['meta']>) =>
-  `Hoy tiene ${m.saldo} en los contratos marcados: el ${m.pct} de la meta de ${m.meta}.${m.resto}`;
+  `Hoy tiene ${m.saldo} en el contrato elegido: el ${m.pct} de la meta de ${m.meta}.${m.resto}`;

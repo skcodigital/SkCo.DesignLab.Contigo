@@ -11,3 +11,16 @@
 .es-cierre p{margin:0}
 .es-calificar{align-self:flex-end;padding:0;border:0;background:none;font-family:var(--sk-font-heading);font-size:12px;line-height:18px;font-weight:700;color:var(--sk-color-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .es-calificar:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+
+// SAMI a la izquierda del journey (la columna de JourneyChat en Lovable): 68 px recogido en el riel, 24rem acoplado. En
+// pantallas angostas el riel queda al lado de la parte y, al abrirlo, el chat ocupa todo hasta que se recoge
+// El journey hace scroll en su columna (con el fondo y la barra del marco oscuro); el modal ya no
+#jm-velo .jy-modal.es-modal{display:flex;flex-direction:row;overflow:hidden}
+.es-journey{flex:1;min-width:0;height:100%;overflow-y:auto;background:radial-gradient(90% 60% at 85% 0%,var(--sk-color-graphite) 0%,rgba(56,56,56,0) 60%) no-repeat;background-attachment:local;scrollbar-color:#5a5a5a transparent;scrollbar-width:thin}
+.es-sami{position:relative;z-index:20;flex-shrink:0;width:68px;overflow:visible;border-right:1px solid var(--border);background:linear-gradient(to bottom,var(--brand-soft),var(--background),color-mix(in srgb,var(--brand-soft) 60%,transparent));box-shadow:0 1px 2px 0 rgb(0 0 0 / .05);transition:width .3s}
+.es-sami--abierto{z-index:auto;width:384px;overflow:hidden}
+@media (max-width:1023.98px){
+  .es-sami--abierto{width:100%;border-right:0}
+  .es-journey--oculto{display:none}
+}
+@media (prefers-reduced-motion:reduce){.es-sami{transition:none}}

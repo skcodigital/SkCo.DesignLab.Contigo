@@ -1,0 +1,43 @@
+// SamiRail del laboratorio de Lovable (tema oscuro): las variables de color vienen del :host de `nc-estrategia`
+:host{display:block;height:100%}
+.smr{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:12px;height:100%;padding:12px 0;background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+
+// El avatar con su anillo: gira cuando SAMI tiene algo nuevo o está escribiendo
+.smr-avatar{position:relative;width:48px;height:48px;padding:0;border:0;border-radius:9999px;background:none;cursor:pointer}
+.smr-avatar:focus{outline:none}
+.smr-avatar:focus-visible{box-shadow:0 0 0 2px var(--primary)}
+.smr-anillo{position:absolute;inset:-3px;border-radius:9999px;background:conic-gradient(from 0deg,rgba(0,200,60,.35),rgba(0,200,60,.1),rgba(0,200,60,.35));transition:transform .3s}
+.smr-avatar.activo .smr-anillo{background:conic-gradient(from 0deg,#00c83c,#b8f5cb,#1f6fb2,#00c83c);animation:srGira 2.4s linear infinite}
+@keyframes srGira{to{transform:rotate(360deg)}}
+.smr-cara{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:9999px;background:var(--card);transition:transform .15s}
+.smr-cara img{width:36px;height:36px;object-fit:contain}
+.smr-avatar:hover .smr-cara{transform:scale(1.05)}
+.smr-insignia{position:absolute;top:-4px;right:-4px;display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:9999px;background:var(--primary);font-size:10px;font-weight:700;line-height:1;color:var(--primary-foreground);box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);animation:srAparece .2s ease-out both}
+@keyframes srAparece{from{transform:scale(0)}to{transform:scale(1)}}
+
+// «SAMI te acompaña» en vertical
+.smr-acompana{display:flex;align-items:center;gap:6px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:600;line-height:16px;text-transform:uppercase;letter-spacing:.2em;color:var(--resalte)}
+.smr-punto{width:6px;height:6px;border-radius:9999px;background:var(--primary);opacity:.5}
+.smr-punto.activo{opacity:1;animation:srPulso 2s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes srPulso{50%{opacity:.5}}
+.smr-espacio{flex:1}
+.smr-abrir{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:0;border-radius:var(--radius);background:none;font:inherit;font-size:10px;color:var(--muted-foreground);cursor:pointer;transition:color .15s,background-color .15s}
+.smr-abrir svg{width:16px;height:16px}
+.smr-abrir:hover{background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--resalte)}
+.smr-abrir:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.smr-abrir kbd{padding:0 4px;border:1px solid var(--border);border-radius:4px;background:var(--card);font-family:inherit;font-size:9px;line-height:13.5px;color:var(--muted-foreground)}
+
+// El mensaje nuevo se asoma junto al riel
+.smr-asomo{position:absolute;top:8px;left:100%;z-index:30;width:288px;margin-left:8px;padding:10px;border:1px solid color-mix(in srgb,var(--primary) 20%,transparent);border-radius:calc(var(--radius) + 4px);border-top-left-radius:calc(var(--radius) - 4px);background:var(--card);box-shadow:0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -4px rgb(0 0 0 / .1);animation:srAsoma .3s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes srAsoma{from{opacity:0;transform:translateX(-12px) scale(.96)}to{opacity:1;transform:none}}
+.smr-asomo-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.smr-descartar{display:inline-flex;padding:0;border:0;background:none;color:var(--muted-foreground);cursor:pointer}
+.smr-descartar svg{width:14px;height:14px}
+.smr-descartar:hover{color:var(--foreground)}
+.smr-asomo-texto{display:-webkit-box;margin:0;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:12px;line-height:1.375;color:var(--foreground)}
+.smr-ver{margin-top:6px;padding:0;border:0;background:none;font:inherit;font-size:11px;font-weight:500;line-height:16px;color:var(--primary);cursor:pointer}
+.smr-ver:hover{text-decoration:underline}
+.smr-tag{display:inline-flex;align-items:center;padding:0 6px;border:1px solid;border-radius:9999px;font-size:8.5px;line-height:14px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.smr-tag--dato{background:color-mix(in srgb,var(--info) 10%,transparent);color:var(--info);border-color:color-mix(in srgb,var(--info) 20%,transparent)}
+.smr-tag--interp{background:color-mix(in srgb,var(--warning) 10%,transparent);color:var(--warning);border-color:color-mix(in srgb,var(--warning) 20%,transparent)}
+@media (prefers-reduced-motion:reduce){.smr-avatar.activo .smr-anillo,.smr-punto.activo,.smr-asomo,.smr-insignia{animation:none}}

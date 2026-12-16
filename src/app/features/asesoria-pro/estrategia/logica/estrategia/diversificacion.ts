@@ -128,15 +128,7 @@ export const ETIQUETA_DESEMPENO: Record<NivelDiversificacion, string> = {
   menos: 'Menor desempeño',
 };
 
-export const AYUDA_DESEMPENO =
-  'TIR de los últimos 12 meses del contrato: la de sus portafolios, ponderada por su saldo. La rentabilidad pasada no garantiza rentabilidades futuras.';
-
-/** La TIR del contrato: la de sus portafolios ponderada por saldo; null si ninguno la trae */
-export function tirPonderada(filas: readonly { saldo: number; tirPct: number | null }[]): number | null {
-  const con = filas.filter((f) => f.tirPct !== null && f.saldo > 0);
-  const total = con.reduce((s, f) => s + f.saldo, 0);
-  return total > 0 ? con.reduce((s, f) => s + (f.tirPct as number) * f.saldo, 0) / total : null;
-}
+// La TIR de cada contrato sale de tir-contrato.ts, con la regla de Monitor (nunca un promedio ponderado de sus portafolios)
 
 /** El contrato con mejor desempeño y el de menor, entre los que tienen TIR (diferencia de al menos 0,1 puntos) */
 export const nivelesDesempeno = (contratos: readonly { numero: string; tir: number | null }[]) =>

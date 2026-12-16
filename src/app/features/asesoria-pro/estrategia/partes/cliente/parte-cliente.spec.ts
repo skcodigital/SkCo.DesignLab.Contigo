@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { CasosEstrategia, DEMORAS_MS } from '../../state/casos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ParteCliente } from './parte-cliente';
 
@@ -98,5 +99,50 @@ describe('ParteCliente', () => {
     const { el } = await pintar();
     expect(checks(el).every((c) => c.disabled)).toBe(true);
     expect(boton(el, 'Marcar todos') ?? boton(el, 'Desmarcar todos')).toBeUndefined();
+  });
+
+  describe('con el panel «Prototipo»', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      sessionStorage.clear();
+    });
+
+    it('con demoras dice qué está consultando y pinta cada sección cuando llega', async () => {
+      vi.useFakeTimers();
+      TestBed.inject(CasosEstrategia).cambiarDemoras(true);
+      const f = TestBed.createComponent(ParteCliente);
+      f.detectChanges();
+      const el = f.nativeElement as HTMLElement;
+      expect(el.textContent).toContain('Consultando sus contratos en Contigo…');
+      expect(el.textContent).toContain('Consultando sus Recomendaciones Profesionales…');
+      expect(checks(el).length).toBe(0);
+      vi.advanceTimersByTime(DEMORAS_MS.contratos);
+      f.detectChanges();
+      expect(el.textContent).not.toContain('Consultando sus contratos');
+      expect(checks(el).length).toBeGreaterThan(0);
+      expect(el.textContent).toContain('Consultando sus Recomendaciones Profesionales…');
+      vi.advanceTimersByTime(DEMORAS_MS.perfil);
+      f.detectChanges();
+      expect(el.querySelector('[role="status"]')).toBeNull();
+      expect(el.textContent).toContain('La última fue el');
+    });
+
+    it('si un servicio no respondió, dice qué falta y de dónde', async () => {
+      TestBed.inject(CasosEstrategia).elegir('sin-respuesta');
+      const { el } = await pintar();
+      expect(el.textContent).toContain(
+        'No disponible · Contigo no respondió a tiempo (Recomendaciones Profesionales).',
+      );
+    });
+
+    it('sin fondo voluntario, dice que no hay contratos de Multifund y no hay nada que marcar', async () => {
+      TestBed.inject(CasosEstrategia).elegir('sin-voluntario');
+      const { el } = await pintar();
+      expect(checks(el).length).toBe(0);
+      expect(el.textContent).toContain('No tiene contratos de Multifund para armar la estrategia.');
+      expect(el.textContent).not.toContain('Contigo no entregó contratos');
+      // No pide marcar lo que no se puede marcar
+      expect(el.querySelector('.pc-marca')).toBeNull();
+    });
   });
 });

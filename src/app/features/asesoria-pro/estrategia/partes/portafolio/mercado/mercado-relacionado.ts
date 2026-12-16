@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { Comparable, SerieComparable } from '../../../interfaces/contigo';
 import {
+  CONSULTANDO_MERCADO,
   esRelacionado,
   ETIQUETA_RELACION,
   fechasMercado,
@@ -12,9 +13,11 @@ import {
   vistaMercado,
 } from '../../../logica/estrategia/mercado';
 import type { ExposicionCliente } from '../../../logica/estrategia/relacion-mercado';
+import { Cargando } from '../../../piezas/cargando/cargando';
 import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
 import { Fuente } from '../../../piezas/fuente/fuente';
 import { SinDato } from '../../../piezas/sin-dato/sin-dato';
+import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
 import { IndicadorMercado } from './indicador-mercado';
 
@@ -25,13 +28,14 @@ import { IndicadorMercado } from './indicador-mercado';
  */
 @Component({
   selector: 'nc-es-mercado-relacionado',
-  imports: [IndicadorMercado, Etiqueta, Fuente, SinDato],
+  imports: [Cargando, IndicadorMercado, Etiqueta, Fuente, SinDato],
   templateUrl: './mercado-relacionado.html',
   styleUrl: './mercado-relacionado.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MercadoRelacionado {
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
   readonly exposicion = input.required<ExposicionCliente | null>();
   /** Todos los indicadores, no solo los relacionados (pestaña Mercado del panel) */
@@ -43,6 +47,9 @@ export class MercadoRelacionado {
   protected readonly notaRelacion = NOTA_RELACION;
   protected readonly fuente = FUENTE_MERCADO;
   protected readonly sinRelacion = textoSinRelacion();
+  protected readonly consultandoTexto = CONSULTANDO_MERCADO;
+  /** Con las demoras del prototipo, mientras llegan los indicadores de Monitor */
+  protected readonly consultando = computed(() => this.casos.consultando('mercado'));
 
   private readonly mercados = computed(() => this.datos.comparables().mercados);
   /** Por qué no se ven los indicadores; null si llegaron */

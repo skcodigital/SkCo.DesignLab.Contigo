@@ -13,7 +13,6 @@ import {
 import { DecimalPipe } from '@angular/common';
 import { Icono } from '../../../../components/icono/icono';
 import {
-  AYUDA_DESEMPENO,
   AYUDA_DIVERSIFICACION,
   clasesConPeso,
   ETIQUETA_DIVERSIFICACION,
@@ -23,9 +22,16 @@ import {
   segmentosFamilia,
 } from '../../../logica/estrategia/diversificacion';
 import type { FilaContrato } from '../../../logica/estrategia/parte-cliente';
+import { AYUDA_TIR_CONTRATO } from '../../../logica/estrategia/tir-contrato';
 import { fmtP0 } from '../../../logica/portafolios/analisis-ficha';
 import { fmtPesosCorto } from '../../../logica/portafolios/formato';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
+
+/** La TIR de la ficha y su ayuda; sin dato, la ayuda de la de Contigo */
+const tirDe = (t: { tir: number | null; fuente: 'contigo' | 'calculada' | null } | undefined) => ({
+  tir: t?.tir ?? null,
+  ayudaTir: AYUDA_TIR_CONTRATO[t?.fuente ?? 'contigo'],
+});
 
 /** Una ficha lista para pintar */
 interface Ficha {
@@ -42,8 +48,10 @@ interface Ficha {
   portafolios: number;
   clases: number;
   mayor: Segmento | null;
-  /** TIR de los últimos 12 meses (% EA, ponderada por saldo); null si Contigo no la entregó */
+  /** TIR de los últimos 12 meses (% EA, con la regla de Monitor); null si no se puede saber */
   tir: number | null;
+  /** De dónde sale la TIR: la de Contigo o la calculada con los flujos del contrato */
+  ayudaTir: string;
   /** Más o menos diversificado; mejor o menor desempeño en 12 meses */
   etiquetas: { texto: string; nivel: NivelDiversificacion; ayuda: string }[];
 }
@@ -73,7 +81,6 @@ export class FichasContrato {
 
   /** La distribución se abre en todas las fichas a la vez, para comparar */
   protected readonly verDist = signal(false);
-  protected readonly ayudaRentabilidad = AYUDA_DESEMPENO;
 
   private readonly pista = viewChild<ElementRef<HTMLElement>>('pista');
   protected readonly puedeIzq = signal(false);
@@ -121,7 +128,7 @@ export class FichasContrato {
           clases: d ? clasesConPeso(d.clase) : 0,
           mayor,
           etiquetas: etiquetas(f.numero),
-          tir: tirs.find((t) => t.numero === f.numero)?.tir ?? null,
+          ...tirDe(tirs.find((t) => t.numero === f.numero)),
         };
       });
   });

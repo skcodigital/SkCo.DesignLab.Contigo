@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import type { ValorAlternativas } from '../../interfaces/valores';
 import {
   avisoAlternativas,
   CAMINOS,
+  CONSULTANDO_ALTERNATIVAS,
   nombresAlternativas,
   ponerAlternativas,
   saldoVoluntario,
@@ -15,6 +17,7 @@ import {
 } from '../../logica/estrategia/parte-alternativas';
 import type { Camino } from '../../logica/estrategia/propuesta';
 import { fmtPesosCorto } from '../../logica/portafolios/formato';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { CaminoAutogestion } from './autogestion/camino-autogestion';
@@ -29,7 +32,7 @@ import { resaltar } from './resaltar';
  */
 @Component({
   selector: 'nc-parte-alternativas',
-  imports: [Aviso, CaminoAutogestion, CaminoInvested],
+  imports: [Aviso, Cargando, CaminoAutogestion, CaminoInvested],
   templateUrl: './parte-alternativas.html',
   styleUrl: './parte-alternativas.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +40,16 @@ import { resaltar } from './resaltar';
 export class ParteAlternativas {
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
+  protected readonly consultandoTexto = CONSULTANDO_ALTERNATIVAS;
+  /** Con las demoras del prototipo: los contratos, sus posiciones y el catálogo de alternativas de Monitor */
+  protected readonly consultando = computed(
+    () =>
+      this.casos.consultando('contratos') ||
+      this.casos.consultando('posiciones') ||
+      this.casos.consultando('alternativas'),
+  );
   protected readonly tituloCamino = TITULO_CAMINO;
   /** Línea «Sobre $X voluntarios en N contratos» omitida por ahora. */
   protected readonly mostrarContexto = false;

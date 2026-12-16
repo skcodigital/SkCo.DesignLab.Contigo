@@ -1,0 +1,17 @@
+@if (recogido()) {
+  <nc-sami-riel [nuevos]="nuevos()" [asomo]="asomo()" [escribiendo]="escribiendo()" (desplegar)="ui.alternarSami()" (descartar)="asomoId.set(null)" />
+} @else {
+  <nc-sami-panel
+    [journey]="journey"
+    [cliente]="cliente"
+    [documento]="documento"
+    [mensajes]="mensajes()"
+    [respuestasRapidas]="respuestasRapidas()"
+    [escribiendo]="escribiendo()"
+    [soloLectura]="soloLectura()"
+    [etiquetaRecoger]="etiquetaRecoger()"
+    (enviar)="enviar($event)"
+    (rapida)="rapida($event)"
+    (recoger)="ui.alternarSami()"
+  />
+}

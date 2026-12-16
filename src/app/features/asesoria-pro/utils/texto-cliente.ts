@@ -6,6 +6,7 @@ import { Contrato } from '../interfaces/contrato';
 import { EstadoConversacion } from '../interfaces/conversacion';
 import { saleDe } from './acuerdo';
 import { agendada, cuandoAgenda } from './agenda';
+import { textoCorreo, textosCorreo, type Tratamiento } from './correo-cliente';
 import { Celda, crearXlsx } from './xlsx';
 import {
   aniosDe,
@@ -54,7 +55,7 @@ export function regla(st: St, v: Cajas, cr: Credito): string | null {
 
 /** Resumen de la conversación para el cliente (texto plano, una línea por dato). */
 export function textoCliente(st: St): string {
-  const L = ['Acompañamiento al retirar · ' + CLIENTE.nombre];
+  const L = [JOURNEY_RETIRO + ' · ' + CLIENTE.nombre];
   const add = (l: string, x: string): void => {
     L.push(l + ': ' + x);
   };
@@ -123,6 +124,19 @@ export function textoCliente(st: St): string {
   if (agendada(st.agenda)) add('Reunión de seguimiento', cuandoAgenda(st.agenda));
   if (st.notas.trim()) add('Notas', st.notas.trim());
   return L.join('\n');
+}
+
+/** El nombre del journey en el correo al cliente. */
+export const JOURNEY_RETIRO = 'Acompañamiento al retirar';
+
+/**
+ * «Ver resumen para el cliente»: el correo al cliente, de usted o de tú (como en el laboratorio de Lovable: las líneas del
+ * resumen de la conversación, entre el saludo y el cierre).
+ */
+export function correoCliente(st: St, tratamiento: Tratamiento = 'usted'): string {
+  const x = textosCorreo(tratamiento);
+  const lineas = textoCliente(st).split('\n').slice(1);
+  return textoCorreo({ nombreCliente: CLIENTE.nombre, journey: JOURNEY_RETIRO, tratamiento, bloques: [{ titulo: x.resumen, puntos: lineas }] });
 }
 
 /** Detalle de aportes para el contador, como hoja de Excel (.xlsx). Por defecto, del contrato elegido. */

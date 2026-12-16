@@ -51,3 +51,6 @@ $v: ':host-context(#jm-velo)';
 @media (max-width:900px){.jw-juego{grid-template-columns:1fr 1fr}.jw-juego>div:nth-child(3){border-left:0}.jw-juego>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.10)}}
 
 @include controles.solo-lectura;
+
+// «En el correo, trata al cliente de»: bajo la casilla, alineado con su texto
+.jw-trato{margin:-4px 0 4px 28px}

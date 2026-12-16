@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   alternativasFicticias,
   CLIENTE_ESTRATEGIA,
@@ -12,6 +12,7 @@ import {
   perfilFicticio,
   puntosFicticios,
 } from '../data';
+import { CasoId, comparablesDeCaso, contratosDeCaso, perfilDeCaso } from '../data/casos';
 import {
   CatalogoComparables,
   ContratoContigo,
@@ -56,14 +57,18 @@ import {
   idsHistoricos,
 } from '../logica/estrategia/historicos';
 import { SeleccionContratos, seleccionContratosDe } from '../logica/estrategia/seleccion';
+import { CasosEstrategia } from './casos-estrategia';
 import { voluntariosDe } from '../logica/estrategia/contratos';
-import { indiceDiversificacion, menosDiversificado, tirPonderada } from '../logica/estrategia/diversificacion';
+import { indiceDiversificacion, menosDiversificado } from '../logica/estrategia/diversificacion';
+import { TirContrato, tirDeContrato } from '../logica/estrategia/tir-contrato';
 
 /**
  * Los datos del journey «Revisión de estrategia de inversión» en el DesignLab: lo que en el laboratorio de Lovable
  * hacen los hooks (usePosiciones, useDiagnostico, useDesempeno, useAlternativas, useHistoricos…) con las consultas a
  * Contigo, aquí con los datos ficticios de Óscar (`data/`) y la misma lógica pura (`logica/`). Sin HTTP: todo es
- * síncrono y determinista, y se memoriza por argumentos para que los `computed` de las partes sean estables.
+ * síncrono y determinista, y se memoriza por caso y argumentos para que los `computed` de las partes sean estables. El
+ * caso del panel «Prototipo» (`data/casos.ts`) cambia lo que entrega Contigo (contratos, perfil, mercados); lo que
+ * todavía está en camino con las demoras lo dice cada parte con `CasosEstrategia.consultando`.
  */
 @Injectable({ providedIn: 'root' })
 export class DatosEstrategia {
@@ -72,11 +77,12 @@ export class DatosEstrategia {
   /** El cliente (documento ficticio) */
   readonly cliente = CLIENTE_ESTRATEGIA;
 
+  private readonly casos = inject(CasosEstrategia);
   private readonly memo = new Map<string, unknown>();
 
   /** La lista de contratos de Contigo (contratosNavegador) */
   contratos(): Seccion<ContratoContigo[]> {
-    return this.una('contratos', () => contratosFicticios());
+    return this.una('contratos', (caso) => contratosDeCaso(caso, contratosFicticios()));
   }
 
   /** Los puntos de unos contratos en un periodo (puntosNavegador) */
@@ -123,13 +129,16 @@ export class DatosEstrategia {
     );
   }
 
-  /** La TIR de los últimos 12 meses de cada contrato que se puede elegir (la de sus portafolios, ponderada por saldo) */
-  desempenoContratos(): { numero: string; tir: number | null }[] {
+  /**
+   * La TIR de los últimos 12 meses de cada contrato que se puede elegir, con la regla de Monitor (tirDeContrato): la de
+   * Contigo con un portafolio, la calculada con los flujos del contrato con varios. Nunca un promedio de sus TIR.
+   */
+  desempenoContratos(): ({ numero: string } & TirContrato)[] {
     return this.una('desempeno-contratos', () =>
-      this.voluntarios().map((numero) => ({
-        numero,
-        tir: tirPonderada(this.desempeno([numero], '12m').filas),
-      })),
+      this.voluntarios().map((numero) => {
+        const p = this.puntos('12m', [numero]).portafolios;
+        return { numero, ...tirDeContrato(p.estado === 'ok' ? p.datos : []) };
+      }),
     );
   }
 
@@ -176,7 +185,7 @@ export class DatosEstrategia {
 
   /** El perfil de cada contrato y las Recomendaciones Profesionales del cliente (usePerfilEstrategia) */
   perfil(): PerfilEstrategia {
-    return this.una('perfil', () => perfilFicticio());
+    return this.una('perfil', (caso) => perfilDeCaso(caso, perfilFicticio(), this.contratos()));
   }
 
   /** El catálogo de portafolios Skandia y las mezclas Invested (useAlternativasEstrategia) */
@@ -238,7 +247,7 @@ export class DatosEstrategia {
 
   /** Los indicadores, mercados, CDTs y mezclas con que se compara (useMercado) */
   comparables(): CatalogoComparables {
-    return this.una('comparables', () => comparablesFicticios());
+    return this.una('comparables', (caso) => comparablesDeCaso(caso, comparablesFicticios()));
   }
 
   /** La serie de un indicador de mercado (useSeriesMercado) */
@@ -258,8 +267,11 @@ export class DatosEstrategia {
     return contratos ? [...contratos].sort().join(',') : '*';
   }
 
-  private una<T>(clave: string, f: () => T): T {
-    if (!this.memo.has(clave)) this.memo.set(clave, f());
-    return this.memo.get(clave) as T;
+  /** Memoriza por caso: leer el caso aquí hace que los `computed` que piden datos se recalculen al cambiarlo */
+  private una<T>(clave: string, f: (caso: CasoId) => T): T {
+    const caso = this.casos.caso();
+    const k = `${caso}|${clave}`;
+    if (!this.memo.has(k)) this.memo.set(k, f(caso));
+    return this.memo.get(k) as T;
   }
 }

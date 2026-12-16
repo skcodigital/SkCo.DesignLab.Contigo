@@ -1,6 +1,17 @@
 <section class="jw-etapa" [attr.aria-label]="parte().nombre">
   <p class="jw-eb">{{ parte().nombre }}</p>
   <h3 class="jw-h">{{ parte().pregunta }}</h3>
+  <!-- Bajo la pregunta: «Ver detalle del mercado» (Composición) y «Pregúntale a SAMI» (solo para el asesor: no en modo presentación) -->
+  @if (actual() === 'portafolio' || !presentando()) {
+    <div class="es-accesos">
+      @if (actual() === 'portafolio') {
+        <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>Ver detalle del mercado</button>
+      }
+      @if (!presentando()) {
+        <button type="button" class="es-ver-detalle es-preguntale" (click)="preguntarSami()"><img src="assets/sami-cabeza.png" alt="" width="16" height="16" />{{ textosSami.preguntale }}</button>
+      }
+    </div>
+  }
   @switch (actual()) {
     @case ('situacion') {
       <!-- Primero el contrato (la pregunta del paso): las fichas comparan los contratos y se elige uno; luego el motivo -->
@@ -13,7 +24,6 @@
       </div>
     }
     @case ('portafolio') {
-      <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>Ver detalle del mercado</button>
       <!-- CTA del resumen interactivo (wrapped) con los datos más relevantes del portafolio -->
       <button #ctaWrapped type="button" class="es-wrapped" aria-haspopup="dialog" (click)="wrapped.abrir(ctaWrapped)">
         <span class="es-wrapped-ico" aria-hidden="true">✦</span>

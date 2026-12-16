@@ -1,4 +1,6 @@
-@if (aviso(); as a) {
+@if (consultando()) {
+  <nc-es-cargando [texto]="consultandoTexto" />
+} @else if (aviso(); as a) {
   <nc-es-aviso [titulo]="a.titulo" [texto]="a.texto" />
 } @else {
   @if (mostrarContexto) {

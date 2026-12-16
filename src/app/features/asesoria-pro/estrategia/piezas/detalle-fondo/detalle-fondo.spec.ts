@@ -80,7 +80,7 @@ describe('DetalleFondo', () => {
     expect(document.activeElement).toBe(pestanas[0]);
     // La línea del cliente lleva al Monitor (no al navegador)
     expect(limpio(d.querySelector('.df-cliente span'))).toBe(
-      'En los contratos marcados tiene $131,2 M (23 % de lo marcado).',
+      'En el contrato elegido tiene $131,2 M (23 % del contrato).',
     );
     const enlace = d.querySelector<HTMLAnchorElement>('a[href="/ficha/monitor"]');
     expect(limpio(enlace)).toBe('Sus aportes y su precio promedio en el Monitor');

@@ -312,7 +312,7 @@ describe('comparador', () => {
     );
     expect(filas.map((f) => f.tipo)).toEqual(['cliente', 'portafolio', 'mezcla']);
     expect(filas[0]!.metricas).toBeNull();
-    expect(filas[0]!.sinMetricas).toMatch(/TIR está en Portafolio/);
+    expect(filas[0]!.sinMetricas).toMatch(/TIR está en Composición y desempeño/);
     expect(filas[1]!.metricas?.tea).toBe(9.1);
     expect(filas[1]!.horizonte).toBe(plazo.horizonte);
     expect(filas[2]!.sinMetricas).toMatch(/no tiene métricas/);
@@ -379,5 +379,27 @@ describe('claves para la conversación', () => {
       true,
     );
     expect(UMBRALES_CLAVES.portafolioMayor).toBe(50);
+  });
+
+  it('sin saldo marcado no dice que el 100 % no tiene ficha; con saldo sin fichas, sí', () => {
+    const base = {
+      fechaSaldos: '2026-11-29',
+      clase: { partes: {}, sinDato: 100 },
+      zona: null,
+      moneda: null,
+      cortes: null,
+      perfiles: [],
+      horizonte: null,
+      referencia: [],
+      evaluadas: [],
+      confirmados: [],
+    };
+    const sinSaldo = clavesDe({ ...base, concentracion: concentracionDe([], new Map()) });
+    expect(sinSaldo.map((k) => k.id)).not.toContain('sin-dato');
+    const conSaldo = clavesDe({
+      ...base,
+      concentracion: concentracionDe([pos('1', 'MIX', 800)], new Map()),
+    });
+    expect(conSaldo.find((k) => k.id === 'sin-dato')?.texto).toMatch(/^El 100 % del saldo/);
   });
 });

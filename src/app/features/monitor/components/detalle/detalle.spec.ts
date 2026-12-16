@@ -83,6 +83,11 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
+// El matchMedia de arriba queda en el entorno de pruebas: que no deje a los siguientes archivos en modo celular
+afterAll(() => {
+  movil = false;
+});
+
 beforeEach(() => {
   movil = false;
   for (const c of [GraficaLineas, GraficaLineasCompacta, GraficaTortaCompacta, GraficaTendencia, GraficaRiesgoRetorno]) {

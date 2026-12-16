@@ -4,7 +4,13 @@
 // saldo final de cualquier periodo es exactamente ese y la unidad es la misma de la gráfica histórica. Cada periodo es
 // un tramo de esa historia; con varios contratos, cada portafolio va una sola vez con los contratos juntos (así lo
 // consolida Contigo) y su TIR sale de los flujos de todos.
-import { PeriodoId, PortafolioContigo, PuntoSerie, PuntosContigo } from '../interfaces/contigo';
+import {
+  MovimientoPortafolio,
+  PeriodoId,
+  PortafolioContigo,
+  PuntoSerie,
+  PuntosContigo,
+} from '../interfaces/contigo';
 import { redondear } from './azar';
 import {
   ULTIMO_DIA_HABIL,
@@ -32,6 +38,29 @@ interface HistoriaPosicion {
   flujos: ReadonlyMap<number, number>;
 }
 
+/**
+ * Reparte un monto en pesos enteros según unos pesos, sin que se pierda ni sobre un peso: lo que queda del redondeo va
+ * a las partes con más decimales (así lo que compró cada portafolio suma el aporte del contrato).
+ */
+export function repartir(monto: number, pesos: readonly number[]): number[] {
+  const total = pesos.reduce((s, x) => s + x, 0);
+  if (!(total > 0)) return pesos.map(() => 0);
+  const signo = monto < 0 ? -1 : 1;
+  const abs = Math.abs(Math.round(monto));
+  const exactas = pesos.map((x) => (abs * x) / total);
+  const partes = exactas.map(Math.floor);
+  let falta = abs - partes.reduce((s, x) => s + x, 0);
+  const orden = exactas
+    .map((x, i) => ({ i, resto: x - Math.floor(x) }))
+    .sort((a, b) => b.resto - a.resto || a.i - b.i);
+  for (const { i } of orden) {
+    if (falta <= 0) break;
+    partes[i]! += 1;
+    falta -= 1;
+  }
+  return partes.map((x) => signo * x);
+}
+
 /** Cuánto del flujo del contrato le toca a cada portafolio que ya tenía: su peso en el saldo de hoy */
 function flujosCrudos(c: ContratoEstrategia, fondo: string, inicio: number): Map<number, number> {
   const ultimo = calendarioHistoria().length - 1;
@@ -41,15 +70,18 @@ function flujosCrudos(c: ContratoEstrategia, fondo: string, inicio: number): Map
       Math.max(indiceDesde(x.primeraCompra), serieFondo(x.fondo)?.inicio ?? 0),
     ]),
   );
-  const propio = c.posiciones.find((x) => x.fondo === fondo)?.saldo ?? 0;
   const crudos = new Map<number, number>();
   const sumar = (fecha: string, monto: number) => {
     const i = indiceDesde(fecha);
     if (i <= inicio || i > ultimo) return;
     const vivos = c.posiciones.filter((x) => (iniciosDe.get(x.fondo) ?? Infinity) < i);
-    const total = vivos.reduce((s, x) => s + x.saldo, 0);
-    if (!(total > 0)) return;
-    crudos.set(i, (crudos.get(i) ?? 0) + Math.round((monto * propio) / total));
+    const k = vivos.findIndex((x) => x.fondo === fondo);
+    if (k < 0) return;
+    const parte = repartir(
+      monto,
+      vivos.map((x) => x.saldo),
+    )[k];
+    if (parte) crudos.set(i, (crudos.get(i) ?? 0) + parte);
   };
   for (const m of c.movimientos) sumar(m.fecha, m.monto);
   if (c.programado) {
@@ -117,6 +149,8 @@ interface Tramo {
   portafolio: PortafolioContigo;
   primerDia: number;
   flujosTir: FlujoTir[];
+  /** El contrato de la historia */
+  contrato: string;
 }
 
 /** El tramo de una historia entre dos índices del calendario (null si el portafolio no tiene días ahí) */
@@ -138,12 +172,15 @@ function tramoDe(h: HistoriaPosicion, desde: number | null, hasta: number): Tram
   let aportes = 0;
   let retiros = 0;
   const flujosTir: FlujoTir[] = [];
+  const movimientos: MovimientoPortafolio[] = [];
   for (const [i, m] of h.flujos) {
     if (i <= a || i > hasta) continue;
     if (m > 0) aportes += m;
     else retiros -= m;
     flujosTir.push({ fecha: calendario[i], monto: -m });
+    movimientos.push(movimientoDe(h, i, m));
   }
+  movimientos.sort((x, y) => x.fecha.localeCompare(y.fecha));
   const saldoInicial = serie[0].saldo ?? 0;
   const saldoFinal = serie[serie.length - 1].saldo ?? 0;
   flujosTir.push({ fecha: calendario[a], monto: -saldoInicial });
@@ -151,6 +188,7 @@ function tramoDe(h: HistoriaPosicion, desde: number | null, hasta: number): Tram
   return {
     primerDia: a,
     flujosTir,
+    contrato: h.contrato.numero,
     portafolio: {
       id: h.fondo,
       nombre: h.nombre,
@@ -164,7 +202,22 @@ function tramoDe(h: HistoriaPosicion, desde: number | null, hasta: number): Tram
       tirPct: tirAnual(flujosTir),
       primeraCompra: calendario[h.inicio],
       fechaCorte: calendario[hasta],
+      movimientos,
     },
+  };
+}
+
+/** El aporte (+) o retiro (−) de un día de la historia, con las unidades al valor de unidad de ese día */
+function movimientoDe(h: HistoriaPosicion, i: number, monto: number): MovimientoPortafolio {
+  const v = valorEnIndice(h.serie, i) ?? null;
+  const pesos = Math.abs(monto);
+  return {
+    fecha: calendarioHistoria()[i],
+    tipo: monto > 0 ? 'aporte' : 'retiro',
+    monto: pesos,
+    valorUnidad: v === null ? null : redondear(v, 2),
+    unidades: v ? redondear(pesos / v, 6) : null,
+    contrato: h.contrato.numero,
   };
 }
 
@@ -193,9 +246,27 @@ function consolidar(grupo: readonly Tramo[]): PortafolioContigo {
   const suma = (f: (p: PortafolioContigo) => number | null) =>
     grupo.reduce((s, t) => s + (f(t.portafolio) ?? 0), 0);
   // Lo que entra después del primer día (un contrato que compró el portafolio dentro del periodo) es un aporte
-  const tardios = grupo
-    .filter((t) => t.primerDia > a)
-    .reduce((s, t) => s + (t.portafolio.saldoInicial ?? 0), 0);
+  const compras = grupo.filter((t) => t.primerDia > a);
+  const tardios = compras.reduce((s, t) => s + (t.portafolio.saldoInicial ?? 0), 0);
+  const movimientos = [
+    ...grupo.flatMap((t) => t.portafolio.movimientos ?? []),
+    ...compras.flatMap((t): MovimientoPortafolio[] => {
+      const p = t.portafolio.serie[0];
+      const monto = t.portafolio.saldoInicial ?? 0;
+      if (!p || !(monto > 0)) return [];
+      const v = p.valorUnidad;
+      return [
+        {
+          fecha: p.fecha,
+          tipo: 'aporte',
+          monto,
+          valorUnidad: v === null ? null : redondear(v, 2),
+          unidades: v ? redondear(monto / v, 6) : null,
+          contrato: t.contrato,
+        },
+      ];
+    }),
+  ].sort((x, y) => x.fecha.localeCompare(y.fecha));
   return {
     ...primero.portafolio,
     serie,
@@ -206,6 +277,7 @@ function consolidar(grupo: readonly Tramo[]): PortafolioContigo {
     ganancia: suma((p) => p.ganancia),
     tirPct: tirAnual(grupo.flatMap((t) => t.flujosTir)),
     primeraCompra: grupo.map((t) => t.portafolio.primeraCompra ?? '').sort()[0] || null,
+    movimientos,
   };
 }
 

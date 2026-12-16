@@ -38,7 +38,7 @@ export class PestanaMercado {
 
   protected readonly titulo = TITULO_MERCADO_PORTAFOLIO;
   protected readonly ayuda =
-    'Indicadores relacionados con la exposición de los contratos marcados (desde el 5 % de una clase de activo o moneda), con su variación a 1, 3, 6 y 12 meses.';
+    'Indicadores relacionados con la exposición del contrato elegido (desde el 5 % de una clase de activo o moneda), con su variación a 1, 3, 6 y 12 meses.';
   protected readonly tituloTodos = 'Otros indicadores del mercado';
   protected readonly ayudaTodos =
     'Los indicadores que no se relacionan con su portafolio, como referencia, con su variación a 1, 3, 6 y 12 meses.';

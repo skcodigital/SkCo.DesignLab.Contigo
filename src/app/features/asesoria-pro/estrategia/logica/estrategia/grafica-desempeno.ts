@@ -2,6 +2,7 @@
 // una línea por portafolio con su valor de unidad en base 100 (100 = el primer día del periodo), para comparar de un
 // vistazo cómo se movió cada uno. Lógica pura, sin I/O.
 import type { FilaHistorica } from './grafica-historica';
+import type { MovimientoPortafolio } from '../../interfaces/contigo';
 import type { PuntoUnidad } from './desempeno';
 
 export interface LineaDesempeno {
@@ -22,6 +23,8 @@ export interface SerieGrafica {
   color?: string;
   destacada?: boolean;
   punteada?: boolean;
+  /** Sus aportes y retiros del periodo: van como marcas sobre la línea */
+  movimientos?: readonly MovimientoPortafolio[];
 }
 
 /** Colores de los portafolios en orden fijo (tema → paleta de gráficas de la librería); del séptimo en adelante, gris */

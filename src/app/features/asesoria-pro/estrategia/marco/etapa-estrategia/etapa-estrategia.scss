@@ -4,12 +4,14 @@
 
 $v: ':host-context(#jm-velo)';
 
-// «Ver detalle»: el acceso al panel (nivel 3), bajo la pregunta
-.es-ver-detalle{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:-14px;padding:2px 0;border:0;background:none;font-family:var(--sk-font-body);font-size:12px;font-weight:500;color:var(--sk-color-primary-strong-2);cursor:pointer}
+// Los accesos bajo la pregunta: «Ver detalle» (el panel, nivel 3) y «Pregúntale a SAMI»
+.es-accesos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;align-self:flex-start;margin-top:-14px}
+.es-ver-detalle{display:inline-flex;align-items:center;gap:4px;padding:2px 0;border:0;background:none;font-family:var(--sk-font-body);font-size:12px;font-weight:500;color:var(--sk-color-primary-strong-2);cursor:pointer}
 .es-ver-detalle:hover{text-decoration:underline;text-underline-offset:2px}
 .es-ver-detalle:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
 .es-ver-detalle svg{width:14px;height:14px}
 #{$v} .es-ver-detalle{color:var(--lk)}
+.es-preguntale img{width:16px;height:16px;object-fit:contain}
 
 // Situación: subtítulo de lo que viene de Portafolio, separado de los chips del motivo
 .es-sub{margin:16px 0 0}

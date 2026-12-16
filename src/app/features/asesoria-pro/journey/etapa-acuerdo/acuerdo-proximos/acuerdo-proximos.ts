@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
+import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
+import { TratoCorreoStore } from '../../../state/trato-correo.store';
 import { AGENDA_NOM, TEXTOS } from '../../../constants/textos';
 import { HerramientaAgenda, ProximoPaso } from '../../../interfaces/conversacion';
 import { ConversacionesStore } from '../../../state/conversaciones.store';
 import { HOY } from '../../../data/conversaciones.mock';
 import { cuandoAgenda, detalleAgenda, icsSeguimiento, tituloAgenda, urlGoogle, urlTeams } from '../../../utils/agenda';
 import { iso } from '../../../utils/formato';
-import { textoCliente } from '../../../utils/texto-cliente';
+import { correoCliente } from '../../../utils/texto-cliente';
 import { soloLectura } from '../../../utils/validaciones';
 import { descargarBlob } from '../../../utils/xlsx';
 
@@ -14,10 +16,10 @@ const COPIADO_MS = 1500;
 /** Hora por defecto de la reunión de seguimiento. */
 const HORA_DEFECTO = '10:00';
 
-/** Próximos pasos y el resumen para el cliente (Decisiones). */
+/** Próximos pasos y el resumen para el cliente (Decisiones), con el trato del correo (usted o tú). */
 @Component({
   selector: 'nc-acuerdo-proximos',
-  imports: [Icono],
+  imports: [Icono, TratoCorreo],
   templateUrl: './acuerdo-proximos.html',
   styleUrl: './acuerdo-proximos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,7 +29,10 @@ export class AcuerdoProximos {
 
   protected readonly st = this.store.st;
   protected readonly ro = computed(() => soloLectura(this.st()));
-  protected readonly resumen = computed(() => textoCliente(this.st()));
+  /** De usted o de tú en el correo al cliente (lo elige el asesor bajo «Enviar resumen…») */
+  private readonly trato = inject(TratoCorreoStore).trato;
+  /** «Ver resumen para el cliente»: el correo al cliente, de usted o de tú */
+  protected readonly resumen = computed(() => correoCliente(this.st(), this.trato()));
   protected readonly copiar = signal<string>(TEXTOS.copiar);
 
   private timer?: ReturnType<typeof setTimeout>;

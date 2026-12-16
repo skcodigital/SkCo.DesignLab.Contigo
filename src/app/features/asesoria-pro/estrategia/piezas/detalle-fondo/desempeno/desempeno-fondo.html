@@ -36,7 +36,7 @@
 
 <div class="df-cifras">
   <div class="df-kpis">
-    @for (k of d().kpis; track k.e) {
+    @for (k of kpis(); track k.e) {
       <div class="df-kpi">
         <p class="df-kpi-e">{{ k.e }}</p>
         <p class="df-kpi-v" [class.mal]="k.mal">{{ k.v }}</p>
@@ -52,20 +52,24 @@
 </div>
 
 <div class="df-grafica">
-  @if (d().serie.length < 2) {
+  @if (consultando()) {
+    <p class="df-sin-serie">{{ textos.consultando }}</p>
+  } @else if (d().serie.length < 2) {
     <p class="df-sin-serie">{{ sinSerie() }}</p>
   } @else {
     <nc-mon-grafica [opciones]="opciones()" />
   }
 </div>
 
-@if (tabla(); as t) {
-  <nc-es-tabla-comparativa
-    [titulo]="t.titulo"
-    [que]="t.que"
-    [ventana]="t.ventana"
-    [filas]="t.filas"
-  />
+@if (!consultando()) {
+  @if (tabla(); as t) {
+    <nc-es-tabla-comparativa
+      [titulo]="t.titulo"
+      [que]="t.que"
+      [ventana]="t.ventana"
+      [filas]="t.filas"
+    />
+  }
 }
 
 <p class="df-nota">{{ textos.nota }}</p>

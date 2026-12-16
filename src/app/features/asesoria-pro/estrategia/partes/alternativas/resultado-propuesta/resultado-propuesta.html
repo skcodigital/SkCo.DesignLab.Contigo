@@ -46,7 +46,9 @@
   <nc-es-selector-ventana extra [ventana]="ventana()" (cambiar)="cambiarVentana.emit($event)" />
   <div class="rp-riesgo">
     <!-- Si a un portafolio le falta la serie, la gráfica dice por qué -->
-    @if (vista().armada) {
+    @if (consultando()) {
+      <nc-es-cargando [texto]="calculandoRiesgo" />
+    } @else if (vista().armada) {
       <div>
         <p class="rp-vt">{{ tituloVolatilidad }}</p>
         <nc-es-volatilidad-perfil
@@ -59,7 +61,12 @@
       </div>
       <nc-es-metricas-comparadas [lineas]="lineas()" [metricas]="h().metricas" />
     }
-    <nc-es-grafica-historica [lineas]="lineas()" [h]="h()" [nombres]="nombres()" />
+    <nc-es-grafica-historica
+      [lineas]="lineas()"
+      [h]="h()"
+      [nombres]="nombres()"
+      [consultando]="consultando()"
+    />
   </div>
 </nc-es-bloque>
 

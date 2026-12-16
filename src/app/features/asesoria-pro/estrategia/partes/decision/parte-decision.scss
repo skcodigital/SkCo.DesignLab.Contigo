@@ -59,6 +59,9 @@ p{margin:0}
 .dc-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:600px){.dc-pie{flex-direction:column-reverse;align-items:stretch}.dc-pie .jw-btn{justify-content:center;margin-left:0}}
 .dc-prox{display:flex;flex-direction:column;gap:14px}
+// «En el correo, trata al cliente de»: bajo la casilla, alineado con su texto
+.dc-trato{margin:-6px 0 0 21px}
+.dc-trato-reg{margin-top:12px}
 .dc-agenda{display:flex;flex-direction:column;gap:8px}
 .dc-agenda-t{font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
 .dc-agenda-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}

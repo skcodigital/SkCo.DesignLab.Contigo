@@ -2,6 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { Estrategia } from './estrategia';
 import { EstrategiaStore } from './state/estrategia.store';
 
+/** El ancho de la pantalla para EstrategiaUiStore (otras pruebas dejan un matchMedia de celular en el entorno) */
+const pantalla = (escritorio: boolean) =>
+  ((q: string) => ({
+    matches: escritorio,
+    media: q,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+
 describe('Estrategia · marco del journey', () => {
   let store: EstrategiaStore;
 
@@ -17,8 +26,28 @@ describe('Estrategia · marco del journey', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    vi.stubGlobal('matchMedia', pantalla(true));
     store = TestBed.inject(EstrategiaStore);
     store.crearMision('revision-periodica');
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lleva el panel «Prototipo»; en celular no tapa el chat de SAMI a pantalla completa', () => {
+    let el = pintar().nativeElement as HTMLElement;
+    expect(el.querySelector('nc-prototipo-estrategia .pr-boton')).not.toBeNull();
+
+    TestBed.resetTestingModule();
+    vi.stubGlobal('matchMedia', pantalla(false));
+    localStorage.clear();
+    TestBed.inject(EstrategiaStore).crearMision('revision-periodica');
+    const f = pintar();
+    el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.pr-boton')).not.toBeNull();
+    el.querySelector<HTMLButtonElement>('.smr-abrir')!.click();
+    f.detectChanges();
+    expect(el.querySelector('.es-sami--abierto')).not.toBeNull();
+    expect(el.querySelector('.pr-boton')).toBeNull();
   });
 
   it('encabezado con el journey y el cliente, el título y los cinco pasos; abre en Cliente y la marca como vista', () => {
@@ -111,5 +140,24 @@ describe('Estrategia · marco del journey', () => {
     f.componentInstance.cerrar.subscribe((s) => (segundos = s));
     botones(f.nativeElement as HTMLElement, 'Salir')[0].click();
     expect(segundos).toBe(0);
+  });
+
+  it('SAMI recogido es el modo presentación: sin «Pregúntale a SAMI»; acoplado, lo ofrece y explica la parte', () => {
+    let el = pintar().nativeElement as HTMLElement;
+    expect(el.querySelector('.es-sami nc-sami-riel')).not.toBeNull();
+    expect(botones(el, 'Pregúntale a SAMI').length).toBe(0);
+
+    localStorage.setItem('nc-estrategia-sami', 'acoplado');
+    const f = pintar();
+    el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.es-sami.es-sami--abierto nc-sami-panel')).not.toBeNull();
+    botones(el, 'Pregúntale a SAMI')[0].click();
+    f.detectChanges();
+    const ultimo = store.mensajes().at(-1);
+    expect(ultimo?.rol).toBe('sami');
+    expect(ultimo?.texto).toBe(
+      '«Situación» responde ¿Sobre qué contrato vamos a armar la estrategia? El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
+    );
+    expect(el.querySelectorAll('.smp-b--sami').length).toBe(store.mensajes().length);
   });
 });

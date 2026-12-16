@@ -16,6 +16,8 @@ export interface Parte {
   id: ParteId;
   nombre: string;
   pregunta: string;
+  /** Qué cubre la parte (descripción de la etapa en la definición del journey); la explica «Pregúntale a SAMI» */
+  descripcion: string;
 }
 
 /**
@@ -23,15 +25,40 @@ export interface Parte {
  * de «Acompañamiento al retirar». Situación también elige el contrato (uno solo, con las fichas del retiro); «Portafolio» muestra la composición de ese contrato.
  */
 const TODAS_LAS_PARTES: readonly Parte[] = [
-  { id: 'situacion', nombre: 'Situación', pregunta: PREGUNTA_CONTRATO },
-  { id: 'portafolio', nombre: 'Composición y desempeño', pregunta: PREGUNTA_PORTAFOLIO },
+  {
+    id: 'situacion',
+    nombre: 'Situación',
+    pregunta: PREGUNTA_CONTRATO,
+    descripcion: 'El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
+  },
+  {
+    id: 'portafolio',
+    nombre: 'Composición y desempeño',
+    pregunta: PREGUNTA_PORTAFOLIO,
+    descripcion:
+      'En qué está invertido el contrato, cómo le ha ido a cada portafolio en el periodo, con sus aportes y retiros, y el resumen de diversificación para mostrarle al cliente.',
+  },
   {
     id: 'alternativas',
     nombre: 'Armar estrategia',
     pregunta: '¿Cómo quiere gestionar su inversión?',
+    descripcion:
+      'La Estrategia Invested de Skandia o la autogestión, armada en el monitor de la estrategia, y los resultados de la nueva estrategia frente a la actual.',
   },
-  { id: 'conversacion', nombre: 'Conversación', pregunta: '¿Qué llevar a la conversación?' },
-  { id: 'decision', nombre: 'Cierre', pregunta: '¿Qué decidió el cliente?' },
+  {
+    id: 'conversacion',
+    nombre: 'Conversación',
+    pregunta: '¿Qué llevar a la conversación?',
+    descripcion:
+      'Hallazgos, diferencias con la referencia, riesgos y restricciones, preguntas para validar y lo que hay que confirmar, cada uno con su fuente y su fecha.',
+  },
+  {
+    id: 'decision',
+    nombre: 'Cierre',
+    pregunta: '¿Qué decidió el cliente?',
+    descripcion:
+      'Lo que decidió el cliente (también mantener su estrategia), el resumen para el cliente y la reunión de seguimiento.',
+  },
 ];
 
 /**

@@ -23,6 +23,12 @@
   --secondary-foreground: #e3e5e7;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.18);
+  // Radio base de Lovable (rounded-lg); rounded-md es 2px menos y rounded-xl 4px más
+  --radius: 0.75rem;
+  // Fondo suave de marca (SAMI), barras de desplazamiento y botón deshabilitado
+  --brand-soft: rgba(0, 199, 61, 0.12);
+  --barra: #5a5a5a;
+  --boton-deshabilitado: #4a4a4a;
   // Interacción y estados
   --primary: #00c73d;
   --primary-foreground: #1b1b1b;
@@ -49,6 +55,9 @@
   --comparar-6: var(--sk-charts-c07, #e3e5e7);
   --contrato-3: var(--sk-charts-c05, #2dd4bf);
   --contrato-4: var(--sk-charts-c06, #ff9ecb);
+  // Marcas de aportes y retiros sobre las gráficas (las del Monitor del laboratorio de Lovable)
+  --mov-aporte: var(--sk-color-lime, #8fe000);
+  --mov-retiro: var(--sk-color-warning, #f0b54a);
   // Grupos de clases de activo de la ficha técnica
   --clase-rf-publica: var(--sk-charts-c02, #3d9df2);
   --clase-rf-privada: var(--sk-charts-c03, #33c27f);

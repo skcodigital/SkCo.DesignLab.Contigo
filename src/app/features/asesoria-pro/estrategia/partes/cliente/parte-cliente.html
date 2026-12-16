@@ -1,9 +1,11 @@
 <!-- Sin título ni ayuda, como las fichas de contrato del retiro -->
 <div class="pc-fichas">
-  @if (errorContratos(); as error) {
+  @if (consultandoContratos()) {
+    <nc-es-cargando [texto]="textos.consultandoContratos" />
+  } @else if (errorContratos(); as error) {
     <nc-es-aviso [titulo]="textos.errorContratos" [texto]="error" />
   } @else if (!filas().length) {
-    <nc-es-sin-dato [texto]="textos.sinContratos" />
+    <nc-es-sin-dato [texto]="textoSinFilas()" />
   } @else {
     <!-- Fichas homologadas con el retiro: se elige un solo contrato -->
     <nc-es-fichas-contrato
@@ -12,14 +14,18 @@
       [soloLectura]="soloLectura()"
       (elegir)="cambiarContratos([$event])"
     />
-    @if (!marcados().length) {
+    @if (pedirMarca()) {
       <p class="pc-marca">{{ textos.marcaUno }}</p>
     }
     <nc-es-fuente [texto]="textos.fuenteContratos" [fecha]="hasta()" [prefijo]="textos.prefijoFuente" />
   }
 </div>
 
-<nc-es-ultima-recomendacion [perfil]="perfil()" />
+@if (consultandoPerfil()) {
+  <nc-es-cargando [texto]="consultandoRecomendaciones" />
+} @else {
+  <nc-es-ultima-recomendacion [perfil]="perfil()" />
+}
 
 <!-- «Objetivo de esta revisión» se omite por ahora -->
 @if (mostrarObjetivo) {

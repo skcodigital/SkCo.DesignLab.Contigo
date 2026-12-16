@@ -10,6 +10,8 @@
     @if (r.fechaSeguimiento; as f) {
       <p class="dc-seg">{{ textoSeguimiento(f) }}</p>
     }
+    <!-- De usted o de tú en el correo al cliente, como en el laboratorio de Lovable -->
+    <nc-trato-correo class="dc-trato-reg" />
     <button type="button" class="dc-enviar" (click)="enviarResumen()">{{ t.enviar }}</button>
   </nc-es-seccion>
 } @else {
@@ -58,7 +60,9 @@
     <p class="dc-abre">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>{{ t.abreRecomendacion }}
     </p>
-    @if (recomendaciones().filas; as filas) {
+    @if (consultandoRp()) {
+      <nc-es-cargando [texto]="t.consultandoRecomendaciones" />
+    } @else if (recomendaciones().filas; as filas) {
       <ul class="dc-rps">
         @for (f of filas; track f.r.id) {
           <li class="dc-rp">
@@ -81,6 +85,10 @@
   <nc-es-seccion [titulo]="t.proximos">
     <div class="dc-prox">
       <label class="dc-paso"><input type="checkbox" [checked]="valor().pasos.includes('enviar-resumen')" [disabled]="soloLectura()" (change)="alternarPaso('enviar-resumen')" />Enviar resumen de la conversación al cliente</label>
+      @if (valor().pasos.includes('enviar-resumen')) {
+        <!-- De usted o de tú en el correo al cliente: cambia el texto de «Ver resumen para el cliente» -->
+        <nc-trato-correo class="dc-trato" [deshabilitado]="soloLectura()" />
+      }
       <div class="dc-agenda" role="group" aria-labelledby="dc-agenda-t">
         <p class="dc-agenda-t" id="dc-agenda-t">Agendar reunión de seguimiento</p>
         <div class="dc-agenda-campos">

@@ -52,7 +52,7 @@ import { TEXTOS_OBJETIVO, vistaAvance } from '../../../../logica/estrategia/obje
             </div>
           }
           <p class="av-txt av-txt--meta">
-            Hoy tiene <b>{{ m.saldo }}</b> en los contratos marcados: el <b>{{ m.pct }}</b> de la
+            Hoy tiene <b>{{ m.saldo }}</b> en el contrato elegido: el <b>{{ m.pct }}</b> de la
             meta de {{ m.meta }}.{{ m.resto }}
           </p>
         </div>

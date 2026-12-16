@@ -115,7 +115,7 @@ export function avisoAlternativas(
     return { titulo: 'No se pudieron consultar las alternativas', texto: 'Contigo no respondió.' };
   if (!vol.length)
     return {
-      titulo: 'Sin saldo voluntario en los contratos marcados',
+      titulo: 'Sin saldo voluntario en el contrato elegido',
       texto: 'Las alternativas se exploran en pensión voluntaria y FIC.',
     };
   return null;
@@ -123,7 +123,7 @@ export function avisoAlternativas(
 
 /** «Sobre $223,1 M voluntarios en 2 contratos marcados» */
 export const textoContexto = (saldo: number, contratos: number) =>
-  `Sobre ${fmtPesosCorto(saldo)} voluntarios en ${contratos} ${contratos === 1 ? 'contrato marcado' : 'contratos marcados'}`;
+  `Sobre ${fmtPesosCorto(saldo)} voluntarios en ${contratos === 1 ? 'el contrato elegido' : `${contratos} contratos elegidos`}`;
 
 /** «Objetivo: Casa · en 3 años (mediano plazo)»; null sin objetivo. `hoy`: yyyy-mm-dd */
 export function textoObjetivoContexto(
@@ -180,7 +180,7 @@ export function pesosDeMezcla(m: MezclaInvested | undefined): { pesos: Pesos; si
 
 export const TITULO_INVESTED = `${ETIQUETA_INVESTED} según su perfil`;
 export const AYUDA_INVESTED =
-  'La mezcla de su última Recomendación Profesional; sin ella, las que Monitor asocia al perfil registrado en los contratos marcados (correspondencia pendiente de validar con Inversiones). Se asigna con una Recomendación Profesional en Contigo: ve a la parte Decisión.';
+  'La mezcla de su última Recomendación Profesional; sin ella, las que Monitor asocia al perfil registrado en el contrato elegido (correspondencia pendiente de validar con Inversiones). Se asigna con una Recomendación Profesional en Contigo: ve a la parte Cierre.';
 export const ETIQUETA_INVEST_ED = 'Invest-Ed';
 export const SU_ULTIMA_RP = 'Su última RP';
 export const SIN_PESOS_MEZCLA = 'Monitor no entregó los pesos de esta mezcla.';
@@ -216,10 +216,10 @@ export function textoReferencia(r: ReferenciaInvested | null): string {
   return r?.modo === 'recomendacion'
     ? `La mezcla de su última Recomendación Profesional${r.fecha ? `, del ${fmtFecha(r.fecha.slice(0, 10))}` : ''}${perfiles.length ? ` (perfil ${perfiles[0]})` : ''}.`
     : r?.modo === 'perfil'
-      ? `No tiene una Recomendación Profesional finalizada: estas son las mezclas del perfil ${perfiles[0]} registrado en los contratos marcados. Elige con el cliente cuál evaluar.`
+      ? `No tiene una Recomendación Profesional finalizada: estas son las mezclas del perfil ${perfiles[0]} registrado en el contrato elegido. Elige con el cliente cuál evaluar.`
       : r?.modo === 'varios-perfiles'
-        ? `Los contratos marcados tienen perfiles distintos (${perfiles.join(' y ')}): estas son las mezclas de cada uno.`
-        : 'Los contratos marcados no traen un perfil registrado: elige con el cliente la mezcla que van a evaluar, o actualicen su perfil.';
+        ? `Los contratos elegidos tienen perfiles distintos (${perfiles.join(' y ')}): estas son las mezclas de cada uno.`
+        : 'El contrato elegido no trae un perfil registrado: elige con el cliente la mezcla que van a evaluar, o actualicen su perfil.';
 }
 
 /** La composición por clase de una mezcla, para su barra; null si Monitor no entregó sus pesos */

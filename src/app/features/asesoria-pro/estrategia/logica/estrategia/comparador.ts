@@ -89,7 +89,7 @@ export function filasComparador(
         : null,
       sinMetricas:
         tipo === 'cliente'
-          ? 'Su rentabilidad depende de sus aportes y retiros: su TIR está en Portafolio.'
+          ? 'Su rentabilidad depende de sus aportes y retiros: su TIR está en Composición y desempeño.'
           : m
             ? null
             : 'Monitor no tiene métricas de esta alternativa en el periodo.',

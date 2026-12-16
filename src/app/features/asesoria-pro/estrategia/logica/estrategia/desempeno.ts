@@ -3,7 +3,7 @@
 // contrato); un portafolio que está en varios contratos usa las cifras que Contigo consolida con todos ellos (la misma
 // consulta de Monitor), y su TIR solo sale de ahí: nunca se promedia aquí. La serie del valor de unidad es la de Contigo
 // (la unidad es la del fondo, igual en todos los contratos) y alimenta la minigráfica. Sin dependencias de la interfaz.
-import type { PortafolioContigo } from '../../interfaces/contigo';
+import type { MovimientoPortafolio, PortafolioContigo } from '../../interfaces/contigo';
 
 export interface PuntoUnidad {
   fecha: string;
@@ -31,6 +31,8 @@ export interface FilaDesempeno {
   variacion: number | null;
   /** Valor de la unidad en pesos al final del periodo (el real, no el normalizado); null si Contigo no lo entregó */
   valorUnidad?: number | null;
+  /** Los aportes y retiros del periodo en este portafolio (todos los contratos marcados), en orden de fecha */
+  movimientos?: MovimientoPortafolio[];
 }
 
 /** El último valor de unidad real (en pesos) de la serie de Contigo */
@@ -98,9 +100,20 @@ export function filasDesempeno(
         serie,
         variacion: variacionDe(serie),
         valorUnidad: ultimoValorUnidad(primero.p),
+        movimientos: movimientosDe(cons, grupo),
       };
     })
     .sort((a, b) => b.saldo - a.saldo);
+}
+
+/** Los movimientos del portafolio: los de la consulta consolidada o, si no llegó, los de cada contrato */
+function movimientosDe(
+  cons: PortafolioContigo | null,
+  grupo: readonly { p: PortafolioContigo }[],
+): MovimientoPortafolio[] | undefined {
+  if (cons?.movimientos) return cons.movimientos;
+  if (!grupo.some((x) => x.p.movimientos)) return undefined;
+  return grupo.flatMap((x) => x.p.movimientos ?? []).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
 /** Algún portafolio está en más de un contrato marcado: hace falta la consulta consolidada */

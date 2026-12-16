@@ -41,6 +41,21 @@ export interface PuntoSerie {
   saldo: number | null;
 }
 
+/** Un aporte o un retiro de un portafolio en el periodo, como lo muestra el Monitor */
+export interface MovimientoPortafolio {
+  /** yyyy-mm-dd */
+  fecha: string;
+  tipo: 'aporte' | 'retiro';
+  /** En pesos, siempre positivo */
+  monto: number;
+  /** Unidades que compró o vendió; null si Contigo no las entregó */
+  unidades: number | null;
+  /** Valor de la unidad en pesos ese día; null si Contigo no lo entregó */
+  valorUnidad: number | null;
+  /** El contrato donde se hizo */
+  contrato: string;
+}
+
 /** Un portafolio de un contrato en un periodo: serie del periodo y métricas de Contigo */
 export interface PortafolioContigo {
   id: string;
@@ -56,6 +71,8 @@ export interface PortafolioContigo {
   tirPct: number | null;
   primeraCompra: string | null;
   fechaCorte: string | null;
+  /** Los aportes y retiros del periodo, en orden de fecha; ausente si Contigo no los entregó */
+  movimientos?: MovimientoPortafolio[];
 }
 
 export interface PuntosContigo {

@@ -14,15 +14,18 @@ import {
 } from '../../logica/estrategia/objetivo-revision';
 import {
   alternarConfirmado,
+  CONSULTANDO_RECOMENDACIONES,
   filasContratos,
   MAX_NOTA_CLIENTE,
   saldoMarcado,
   TEXTOS_PARTE_CLIENTE,
 } from '../../logica/estrategia/parte-cliente';
 import { Aviso } from '../../piezas/aviso/aviso';
+import { Cargando } from '../../piezas/cargando/cargando';
 import { Fuente } from '../../piezas/fuente/fuente';
 import { Seccion } from '../../piezas/seccion/seccion';
 import { SinDato } from '../../piezas/sin-dato/sin-dato';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ObjetivoRevision as ObjetivoRevisionComp } from './objetivo-revision/objetivo-revision';
@@ -45,6 +48,7 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
   selector: 'nc-parte-cliente',
   imports: [
     Aviso,
+    Cargando,
     Fuente,
     ObjetivoRevisionComp,
     Seccion,
@@ -63,8 +67,10 @@ export class ParteCliente {
   protected readonly mostrarObjetivo = false;
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
+  private readonly casos = inject(CasosEstrategia);
 
   protected readonly textos = TEXTOS_PARTE_CLIENTE;
+  protected readonly consultandoRecomendaciones = CONSULTANDO_RECOMENDACIONES;
   protected readonly confirmaciones = CONFIRMACIONES;
   protected readonly maxNota = MAX_NOTA_CLIENTE;
   protected readonly hoy = this.datos.hoy;
@@ -74,7 +80,12 @@ export class ParteCliente {
   protected readonly valor = this.store.cliente;
 
   private readonly pos = computed(() => this.datos.posiciones());
-  protected readonly perfil = computed(() => this.datos.perfil());
+  /** Con las demoras del prototipo: los contratos y el perfil se consultan a la vez y llegan cada uno a su tiempo */
+  protected readonly consultandoContratos = computed(() => this.casos.consultando('contratos'));
+  protected readonly consultandoPerfil = computed(() => this.casos.consultando('perfil'));
+  protected readonly perfil = computed(() =>
+    this.consultandoPerfil() ? null : this.datos.perfil(),
+  );
   private readonly seleccion = computed(() =>
     this.datos.seleccion(this.valor().contratos, this.store.mision()?.contratos ?? []),
   );
@@ -86,9 +97,18 @@ export class ParteCliente {
     const c = this.pos().contratos;
     return c?.estado === 'error' ? this.textos.textoErrorContratos(c.mensaje) : null;
   });
+  private readonly todas = computed(() => filasContratos(this.pos(), this.perfil()));
   /** Solo los contratos de Multifund (MFUND): las obligatorias y las cesantías no se muestran en Opciones */
   protected readonly filas = computed(() =>
-    filasContratos(this.pos(), this.perfil()).filter((f) => /^MFUND/i.test(f.producto.trim())),
+    this.todas().filter((f) => /^MFUND/i.test(f.producto.trim())),
+  );
+  /** Sin contratos de Multifund: si Contigo entregó otros, lo dice así y no como si no hubiera ninguno */
+  protected readonly textoSinFilas = computed(() =>
+    this.todas().length ? this.textos.sinMultifund : this.textos.sinContratos,
+  );
+  /** Pide marcar un contrato solo si hay alguno que el journey pueda trabajar */
+  protected readonly pedirMarca = computed(
+    () => !this.marcados().length && this.filas().some((f) => f.seleccionable),
   );
   protected readonly hasta = computed(() => this.pos().hasta);
   /** Saldo de los contratos marcados, para el avance del objetivo */
