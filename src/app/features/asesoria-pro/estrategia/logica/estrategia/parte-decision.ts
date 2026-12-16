@@ -51,7 +51,8 @@ export function textoDecisionCliente(
 ): string | null {
   const d = (decision ?? '').trim();
   if (!d || !rpAprobada(estado)) return null;
-  if (/^(no[\s_-]*acept|not[\s_-]*accept|rechaz|reject|se aparta|aparta)/i.test(d)) return TEXTOS_DECISION_CLIENTE.seAparta;
+  if (/^(no[\s_-]*acept|not[\s_-]*accept|rechaz|reject|se aparta|aparta)/i.test(d))
+    return TEXTOS_DECISION_CLIENTE.seAparta;
   if (/^(acept|accept)/i.test(d)) return TEXTOS_DECISION_CLIENTE.acepta;
   return d.toLowerCase();
 }
@@ -61,9 +62,7 @@ export function textoDecisionCliente(
  * respalda la decisión de hoy)
  */
 export const rpVinculable = (r: { estado: string | null; fecha: string | null }, desde: string) =>
-  rpAprobada(r.estado) &&
-  !!r.fecha &&
-  r.fecha.slice(0, 10) >= desde.slice(0, 10);
+  rpAprobada(r.estado) && !!r.fecha && r.fecha.slice(0, 10) >= desde.slice(0, 10);
 
 export const TEXTO_PENDIENTE_RP =
   'Queda pendiente de Recomendación Profesional: haz la recomendación en Contigo y vincúlala aquí antes de cualquier cambio de asignación.';
