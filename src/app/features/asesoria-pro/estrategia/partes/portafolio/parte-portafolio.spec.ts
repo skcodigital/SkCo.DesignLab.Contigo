@@ -1,20 +1,10 @@
-import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { Grafica } from '@features/monitor/components/comunes/grafica/grafica';
-import { DesempenoFondo } from '../../piezas/detalle-fondo/desempeno/desempeno-fondo';
+import { sinGraficaEnDesempeno } from '../../piezas/detalle-fondo/desempeno/sin-grafica.testing';
 import { DetalleFondo } from '../../piezas/detalle-fondo/detalle-fondo';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { PartePortafolio } from './parte-portafolio';
-
-/** ECharts necesita canvas: la gráfica del detalle del portafolio se reemplaza por una vacía con las mismas entradas */
-@Component({ selector: 'nc-mon-grafica', template: '' })
-class GraficaFalsa {
-  readonly opciones = input<unknown>();
-  readonly reemplazar = input(true);
-  readonly lista = output<unknown>();
-}
 
 describe('PartePortafolio · cómo está invertido y qué merece revisión', () => {
   let store: EstrategiaStore;
@@ -37,10 +27,7 @@ describe('PartePortafolio · cómo está invertido y qué merece revisión', () 
     localStorage.clear();
     // El detalle del fondo enlaza al Monitor con routerLink
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.overrideComponent(DesempenoFondo, {
-      remove: { imports: [Grafica] },
-      add: { imports: [GraficaFalsa] },
-    });
+    sinGraficaEnDesempeno(PartePortafolio);
     store = TestBed.inject(EstrategiaStore);
     store.reiniciar();
     store.crearMision('revision-periodica');

@@ -1,18 +1,9 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Grafica } from '@features/monitor/components/comunes/grafica/grafica';
 import type { FondoAbierto } from '../../logica/estrategia/detalle-fondo';
-import { DesempenoFondo } from './desempeno/desempeno-fondo';
+import { sinGraficaEnDesempeno } from './desempeno/sin-grafica.testing';
 import { DetalleFondo } from './detalle-fondo';
-
-/** ECharts necesita canvas: la gráfica se reemplaza por una vacía con las mismas entradas */
-@Component({ selector: 'nc-mon-grafica', template: '' })
-class GraficaFalsa {
-  readonly opciones = input<unknown>();
-  readonly reemplazar = input(true);
-  readonly lista = output<unknown>();
-}
 
 const PRO: FondoAbierto = {
   id: 'SKPRO2',
@@ -41,10 +32,7 @@ class Anfitrion {
 describe('DetalleFondo', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [Anfitrion], providers: [provideRouter([])] });
-    TestBed.overrideComponent(DesempenoFondo, {
-      remove: { imports: [Grafica] },
-      add: { imports: [GraficaFalsa] },
-    });
+    sinGraficaEnDesempeno(Anfitrion);
   });
   afterEach(() => document.querySelectorAll('.dfo-velo').forEach((v) => v.remove()));
 

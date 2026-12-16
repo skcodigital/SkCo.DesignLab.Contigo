@@ -104,6 +104,7 @@ describe('ParteCliente', () => {
   describe('con el panel «Prototipo»', () => {
     afterEach(() => {
       vi.useRealTimers();
+      localStorage.clear();
       sessionStorage.clear();
     });
 
