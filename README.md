@@ -60,7 +60,7 @@ src/app/
     login/         login y restablecer contraseña
     dashboard/     Planeación Pro (semana) y Logros del mes
     ficha-cliente/ ficha del cliente, productos, ficha del producto, retiros en curso
-    asesoria-pro/  pestaña Planeación Pro en modo misión + journey «Acompañamiento al retirar»
+    asesoria-pro/  pestaña Planeación Pro en modo misión + journeys «Acompañamiento al retirar» y «Revisión de estrategia de inversión»
     radiografia/   radiografía de empresa (con y sin plan de ahorro corporativo)
     monitor/       Monitor Contigo del cliente y exterior, convertidos de producción (ver docs/MONITOR.md)
 src/styles/    _tokens.scss (tokens --sk-*) y _base.scss (reset, utilidades, modo misión)
