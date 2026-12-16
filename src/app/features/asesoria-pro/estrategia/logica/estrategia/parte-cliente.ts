@@ -13,6 +13,7 @@ import type { ValorCliente } from '../../interfaces/valores';
 import { fmtFecha } from '../portafolios/formato';
 import { deLosContratos, seleccionable } from './contratos';
 import type { PosicionesCliente } from './datos';
+import { textoDecisionCliente } from './parte-decision';
 import { totalDe } from './posiciones';
 
 export type { ValorCliente };
@@ -213,7 +214,10 @@ export function ultimaRecomendacion(
     demas: demas.map((r) => ({
       id: r.id,
       texto: `${r.folio ?? 'Sin folio'} · ${fechaRecomendacion(r.fecha)}`,
-      estado: [r.estado, r.decisionCliente?.toLowerCase()].filter(Boolean).join(' · ') || '—',
+      // La decisión del cliente solo con la recomendación aprobada, con los textos de Legal
+      estado:
+        [r.estado, textoDecisionCliente(r.estado, r.decisionCliente)].filter(Boolean).join(' · ') ||
+        '—',
     })),
   };
 }
