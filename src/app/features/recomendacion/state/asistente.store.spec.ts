@@ -52,6 +52,15 @@ describe('AsistenteStore', () => {
     expect(s.soloLectura().has('clientDocNumber')).toBe(false);
   });
 
+  it('desde el menú no deja crear la recomendación de un cliente existente', () => {
+    s.bloquearDocumentos(new Set(['111111111']));
+    s.cambiarIdentificacion('clientDocNumber', '222222222');
+    expect(s.clienteExistente()).toBe(false);
+    s.cambiarIdentificacion('clientDocNumber', '111111111');
+    expect(s.clienteExistente()).toBe(true);
+    expect(s.errores().some((e) => e.mensaje.includes('crea su recomendación desde la ficha del cliente'))).toBe(true);
+  });
+
   it('calcula el perfil al responder toda la encuesta y cambia de encuesta con el NIT', () => {
     responderTodo(s, RESPUESTAS_EJEMPLO_PN.Observador);
     expect(s.encuestaCompleta()).toBe(true);

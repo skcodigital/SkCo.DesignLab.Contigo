@@ -132,10 +132,10 @@ describe('estado y decisión', () => {
   });
 
   it('etiqueta y color de cada decisión (vacía es «Fast Track», como producción)', () => {
-    expect(etiquetaDecision('Aceptada')).toEqual({ color: 'success', texto: 'Aceptada' });
+    expect(etiquetaDecision('Aceptada')).toEqual({ color: 'success', texto: 'Aceptó recomendación' });
     expect(etiquetaDecision('NoAceptada')).toEqual({
       color: 'warning',
-      texto: 'Se aparta de la recomendación',
+      texto: 'Rechazó recomendación',
     });
     expect(etiquetaDecision('')).toEqual({ color: 'danger', texto: 'Fast Track' });
   });
@@ -149,7 +149,7 @@ describe('filas del historial', () => {
       titulo: '9 de septiembre de 2026 • 10:48 a. m.',
       folio: 'RP-2026-000412',
       estado: { color: 'teal', texto: 'Finalizada' },
-      decision: { color: 'success', texto: 'Aceptada' },
+      decision: { color: 'success', texto: 'Aceptó recomendación' },
     });
   });
 

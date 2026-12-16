@@ -38,8 +38,22 @@ export class RecomendacionStore {
     ),
   );
 
-  /** Las del asesor sin ficha de cliente (página del menú) */
-  readonly delAsesor = computed(() => this._registros().filter((r) => !r.clienteSkandia));
+  /**
+   * Página del menú (Afiliaciones): las de futuros clientes que crea ahí y también las de clientes existentes creadas
+   * desde la ficha (solo para consultarlas o aprobarlas: desde el menú no se crean para clientes existentes)
+   */
+  readonly delAsesor = computed(() => this._registros());
+
+  /** Documentos de los clientes de Skandia (los de la ficha): desde el menú no se crean recomendaciones para ellos */
+  readonly documentosSkandia = computed(
+    () =>
+      new Set(
+        this._registros()
+          .filter((r) => r.clienteSkandia)
+          .map((r) => r.respuestas.identification?.clientDocNumber ?? '')
+          .filter(Boolean),
+      ),
+  );
 
   historial(vista: VistaRecomendacion): readonly RecomendacionRp[] {
     return vista === 'cliente' ? this.delCliente() : this.delAsesor();

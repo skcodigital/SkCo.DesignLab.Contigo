@@ -161,6 +161,10 @@ export class RpAsistente implements OnInit {
         ? { nombre: '', documento: '', correo: '' }
         : { nombre: ASESOR_RP.nombre, documento: ASESOR_RP.documento, correo: ASESOR_RP.correo },
     });
+    // Desde el menú no se crean recomendaciones de clientes existentes (las de ellos se crean en la ficha)
+    if (this.vista() === 'asesor' && !guardada?.clienteSkandia) {
+      this.estado.bloquearDocumentos(new Set([CLIENTE_FICHA_RP.numeroDoc, ...this.recomendaciones.documentosSkandia()]));
+    }
     // La operativa recibe también la evidencia: su correo viene por defecto
     if (this.operativa()) this.estado.cambiarIdentificacion('operativeEmail', OPERATIVA_RP.correo);
     if (this.estado.revision()) this.inicialRevision = JSON.stringify(respuestasDelAsistente(this.estado));

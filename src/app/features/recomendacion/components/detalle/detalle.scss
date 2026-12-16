@@ -142,3 +142,14 @@
     outline-offset: 2px;
   }
 }
+
+// En el menú: borrador de un cliente existente (se continúa desde su ficha)
+.nota-ficha {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--sk-color-info-light);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--sk-color-text);
+}

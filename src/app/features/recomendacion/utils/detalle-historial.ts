@@ -126,7 +126,8 @@ export interface FilaHistorial {
   titulo: string;
   folio: string;
   estado: Etiqueta;
-  decision: Etiqueta;
+  /** null mientras está pendiente de aprobación: el resultado se ve cuando el asesor la aprueba */
+  decision: Etiqueta | null;
 }
 
 export function filaHistorial(
@@ -139,6 +140,6 @@ export function filaHistorial(
     titulo: vista === 'asesor' ? nombreClienteDe(r).trim() : fechaHistorial(r.modificada, zona),
     folio: r.folio,
     estado: etiquetaEstado(r.estado),
-    decision: etiquetaDecision(decisionHistorial(r)),
+    decision: r.estado === 'PendienteAprobacion' ? null : etiquetaDecision(decisionHistorial(r)),
   };
 }

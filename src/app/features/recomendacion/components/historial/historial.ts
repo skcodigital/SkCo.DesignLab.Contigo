@@ -43,6 +43,9 @@ const ESPERA_MS = 800;
  *
  * Como producción, al entrar, al cerrar el asistente y al eliminar se selecciona la más reciente del periodo.
  */
+export type PestanaRp = 'nuevos' | 'pendientes';
+const esPendiente = (r: RecomendacionRp) => r.estado === 'PendienteAprobacion';
+
 @Component({
   selector: 'nc-rp-historial',
   imports: [RpAsistente, RpDetalle, RpIcono, RpLista, RpModalAviso, RpPortada, RpVacio, SinDatos],
@@ -69,6 +72,8 @@ export class RpHistorial implements OnInit {
   ];
 
   protected readonly periodo = signal<FiltroPeriodo>('all');
+  /** Menú: pestaña del historial (clientes nuevos o aprobaciones pendientes) */
+  protected readonly pestana = signal<PestanaRp>('nuevos');
   protected readonly termino = signal('');
   protected readonly seleccionadaId = signal<string | null>(null);
   protected readonly apertura = signal<AperturaAsistente | null>(null);
@@ -81,8 +86,22 @@ export class RpHistorial implements OnInit {
   protected readonly esOperativa = computed(() => !this.esAsesor() && this.rolStore.rol() === 'operativa');
   /** Todo el historial de la vista, sin filtros */
   protected readonly historial = computed(() => this.store.historial(this.vista()));
+  /** Menú: cuántas hay en cada pestaña */
+  protected readonly pestanas = computed(() => {
+    const h = this.historial();
+    return [
+      { id: 'nuevos' as const, etiqueta: 'Clientes nuevos', n: h.filter((r) => !r.clienteSkandia).length },
+      { id: 'pendientes' as const, etiqueta: 'Aprobaciones pendientes', n: h.filter(esPendiente).length },
+    ];
+  });
+  /** Menú: lo de la pestaña elegida; en la ficha, todo */
+  private readonly dePestana = computed(() => {
+    const h = this.historial();
+    if (!this.esAsesor()) return h;
+    return this.pestana() === 'pendientes' ? h.filter(esPendiente) : h.filter((r) => !r.clienteSkandia);
+  });
   private readonly enPeriodo = computed(() =>
-    filtrarPorPeriodo(this.historial(), this.periodo(), Date.now()),
+    filtrarPorPeriodo(this.dePestana(), this.periodo(), Date.now()),
   );
   /** Lo que muestra la lista: el periodo y, desde el menú, el buscador */
   protected readonly visibles = computed(() =>
@@ -102,6 +121,9 @@ export class RpHistorial implements OnInit {
         if (!this.historial().some((r) => r.id === id)) return;
         this.apertura.set(null);
         this.rolStore.cambiar('asesor');
+        const r = this.historial().find((x) => x.id === id);
+        if (r && esPendiente(r)) this.pestana.set('pendientes');
+        else if (r && !r.clienteSkandia) this.pestana.set('nuevos');
         this.periodo.set('all');
         this.termino.set('');
         this.seleccionadaId.set(id);
@@ -122,6 +144,12 @@ export class RpHistorial implements OnInit {
     if (this.rolStore.rol() === rol) return;
     this.apertura.set(null);
     this.rolStore.cambiar(rol);
+    this.seleccionarMasReciente();
+  }
+
+  protected cambiarPestana(p: PestanaRp): void {
+    if (p === this.pestana()) return;
+    this.pestana.set(p);
     this.seleccionarMasReciente();
   }
 

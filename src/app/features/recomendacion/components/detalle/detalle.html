@@ -2,6 +2,9 @@
 @if (vista() === 'asesor' && d.nombreCliente) {
   <p class="titulo">{{ d.nombreCliente }}</p>
 }
+@if (deFicha() && d.esBorrador) {
+  <p class="nota-ficha">Es de un cliente de Skandia: para continuarla, ve a la ficha del cliente.</p>
+}
 <div class="cabecera">
   <p class="titulo">Detalles</p>
   <div class="acciones">
@@ -19,7 +22,7 @@
         <nc-rp-icono nombre="ojo" />
       </button>
     }
-    @if (d.esBorrador) {
+    @if (d.esBorrador && !deFicha()) {
       <button
         type="button"
         class="boton-icono"
@@ -48,10 +51,12 @@
     <p class="campo__etiqueta">Fecha de creación</p>
     <p class="campo__valor">{{ d.fechaCreacion }}</p>
   </div>
-  <div>
-    <p class="campo__etiqueta">Resultado</p>
-    <p class="campo__valor">{{ d.resultado }}</p>
-  </div>
+  @if (d.resultado) {
+    <div>
+      <p class="campo__etiqueta">Resultado</p>
+      <p class="campo__valor">{{ d.resultado }}</p>
+    </div>
+  }
   <div>
     <p class="campo__etiqueta">Perfil de inversionista</p>
     <p class="campo__valor">{{ d.perfil }}</p>

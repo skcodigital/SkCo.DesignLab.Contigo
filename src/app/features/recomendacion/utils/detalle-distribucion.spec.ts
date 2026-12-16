@@ -144,7 +144,7 @@ describe('datos del detalle', () => {
       folio: 'RP-2026-000412',
       esBorrador: false,
       fechaCreacion: '9 de septiembre de 2026 • 10:12 a. m.',
-      resultado: 'Aceptada',
+      resultado: 'Aceptó recomendación',
       perfil: 'Observador',
       categoria: 'Cliente inversionista',
       mezcla: 'PACIENTE',

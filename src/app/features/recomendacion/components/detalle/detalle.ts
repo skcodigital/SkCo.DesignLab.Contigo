@@ -35,6 +35,8 @@ export class RpDetalle {
   /** La operativa (solo en la ficha) ve las pendientes, pero no las aprueba */
   protected readonly operativa = computed(() => this.vista() === 'cliente' && this.rol.rol() === 'operativa');
   protected readonly pendiente = computed(() => this.recomendacion().estado === 'PendienteAprobacion');
+  /** En el menú, una de cliente existente (creada en la ficha): se consulta o se aprueba, pero no se edita aquí */
+  protected readonly deFicha = computed(() => this.vista() === 'asesor' && this.recomendacion().clienteSkandia);
 
   protected readonly datos = computed(() => datosDetalle(this.recomendacion()));
 }

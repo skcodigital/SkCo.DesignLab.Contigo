@@ -208,13 +208,13 @@ export const RECOMENDACIONES_MOCK: readonly RecomendacionRp[] = [
     },
   },
   {
-    // Radicada: el cliente se apartó de la recomendación (FVP y FIC, con productos fuera de catálogo)
+    // Finalizada: el cliente rechazó la recomendación (FVP y FIC, con productos fuera de catálogo)
     ...base,
     id: 'rp-0002',
     folio: 'RP-2025-000188',
     creada: '2025-11-20T20:30:00',
     modificada: '2025-11-21T14:05:00',
-    estado: 'Radicada',
+    estado: 'Finalizada',
     clienteSkandia: true,
     respuestas: {
       identification: identificacion(OSCAR, '2025-11-20'),
@@ -392,13 +392,13 @@ export const RECOMENDACIONES_MOCK: readonly RecomendacionRp[] = [
     },
   },
   {
-    // Radicada, el cliente se apartó: la mitad en un producto fuera de catálogo
+    // Finalizada, el cliente rechazó: la mitad en un producto fuera de catálogo
     ...base,
     id: 'rp-0104',
     folio: 'RP-2026-000455',
     creada: '2026-09-22T13:10:00',
     modificada: '2026-09-23T16:45:00',
-    estado: 'Radicada',
+    estado: 'Finalizada',
     clienteSkandia: false,
     respuestas: {
       identification: identificacion(ANDRES, '2026-09-22'),

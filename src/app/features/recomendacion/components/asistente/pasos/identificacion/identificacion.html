@@ -179,7 +179,9 @@
           [readOnly]="soloLectura('clientDocNumber')"
           (input)="cambiarDocumento('clientDocNumber', documento)"
         />
-        @if (invalido('clientDocNumber')) {
+        @if (estado.clienteExistente()) {
+          <div class="error" role="alert">Ya es cliente de Skandia. Crea su recomendación desde la ficha del cliente.</div>
+        } @else if (invalido('clientDocNumber')) {
           <div class="error">{{ textos.obligatorio }}</div>
         }
       </div>

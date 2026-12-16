@@ -27,6 +27,10 @@ export class RpLista {
   readonly termino = input('');
   readonly seleccionadaId = input<string | null>(null);
 
+  /** Menú: pestañas bajo el título (clientes nuevos / aprobaciones pendientes); vacío en la ficha */
+  readonly pestanas = input<readonly { id: 'nuevos' | 'pendientes'; etiqueta: string; n: number }[]>([]);
+  readonly pestana = input<'nuevos' | 'pendientes'>('nuevos');
+  readonly cambiarPestana = output<'nuevos' | 'pendientes'>();
   readonly cambiarPeriodo = output<FiltroPeriodo>();
   readonly seleccionar = output<string>();
   readonly limpiarBusqueda = output<void>();
@@ -34,7 +38,11 @@ export class RpLista {
 
   protected readonly opciones = OPCIONES_PERIODO;
   protected readonly filas = computed(() =>
-    this.items().map((r) => filaHistorial(r, this.vista())),
+    this.items().map((r) => ({
+      ...filaHistorial(r, this.vista()),
+      // En el menú: las de clientes existentes vienen de la ficha del cliente
+      deFicha: this.vista() === 'asesor' && r.clienteSkandia,
+    })),
   );
   protected readonly tituloSinResultados = computed(() => TEXTOS.sinResultados(this.termino()));
 

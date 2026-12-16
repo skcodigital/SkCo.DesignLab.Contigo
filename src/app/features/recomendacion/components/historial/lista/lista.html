@@ -16,6 +16,16 @@
   }
 </div>
 
+@if (pestanas().length) {
+  <div class="pestanas" role="tablist" aria-label="Ver recomendaciones de">
+    @for (p of pestanas(); track p.id) {
+      <button type="button" role="tab" class="pestana" [class.pestana--on]="p.id === pestana()" [attr.aria-selected]="p.id === pestana()" (click)="cambiarPestana.emit(p.id)">
+        {{ p.etiqueta }}<span class="pestana__n">{{ p.n }}</span>
+      </button>
+    }
+  </div>
+}
+
 <div class="tarjetas">
   @for (f of filas(); track f.id) {
     <div
@@ -34,9 +44,12 @@
         <p class="tarjeta__folio">Folio {{ f.folio }}</p>
         <div class="tarjeta__etiquetas">
           <span class="etiqueta" [class]="'etiqueta--' + f.estado.color">{{ f.estado.texto }}</span>
-          <span class="etiqueta" [class]="'etiqueta--' + f.decision.color">{{
-            f.decision.texto
-          }}</span>
+          @if (f.decision; as dec) {
+            <span class="etiqueta" [class]="'etiqueta--' + dec.color">{{ dec.texto }}</span>
+          }
+          @if (f.deFicha) {
+            <span class="etiqueta etiqueta--ficha">Cliente Skandia</span>
+          }
         </div>
       </div>
       <nc-rp-icono class="tarjeta__chevron" nombre="chevron-derecha" />
@@ -59,3 +72,4 @@
     Nueva recomendación
   </button>
 }
+
