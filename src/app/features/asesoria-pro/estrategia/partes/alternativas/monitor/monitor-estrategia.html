@@ -7,10 +7,14 @@
     <div class="me-agregar">
       <label class="me-campo">
         <span class="me-lab">Agregar portafolio</span>
-        <select [value]="elegido()" (change)="elegir($event)">
+        <select [value]="elegido()" [class.me-invita-sel]="vacia()" (change)="elegir($event)">
           <option value="">Elige un portafolio</option>
-          @for (c of candidatos(); track c.id) {
-            <option [value]="c.id">{{ c.nombre }} · {{ c.perfil }}</option>
+          @for (g of gruposCandidatos(); track g.titulo) {
+            <optgroup [label]="g.titulo">
+              @for (c of g.items; track c.id) {
+                <option [value]="c.id" [disabled]="c.cerrado">{{ c.nombre }} · {{ c.cerrado ? 'cerrado, no se puede elegir' : c.perfil }}{{ !c.cerrado && c.fuera ? ' · por encima de su perfil' : '' }}</option>
+              }
+            </optgroup>
           }
         </select>
       </label>
@@ -20,6 +24,9 @@
   }
 
   <span class="me-lab me-lab-nueva">Estrategia nueva</span>
+  @if (vacia() && !soloLectura()) {
+    <p class="me-invita" role="status">Quitaste el portafolio. Agrega arriba el portafolio por el que lo vas a cambiar: entra con el 100 %.</p>
+  }
   <ul class="me-chips" aria-label="Portafolios de la estrategia nueva">
     @for (c of chips(); track c.id) {
       <li class="me-chip" [style.border-color]="c.color">
@@ -32,13 +39,15 @@
             max="100"
             step="1"
             [value]="c.valor"
-            [disabled]="soloLectura()"
+            [disabled]="soloLectura() || c.cerrado"
             [attr.aria-label]="'Porcentaje de ' + c.nombre"
             (change)="poner(c.id, $event)"
             (keydown.enter)="$any($event.target).blur()"
           />%
         </span>
-        @if (!soloLectura()) {
+        @if (c.cerrado) {
+          <span class="me-cerrado" title="Cerrado hasta su vencimiento: no se puede ajustar ni quitar">Cerrado</span>
+        } @else if (!soloLectura()) {
           <button type="button" class="me-x" [attr.aria-label]="'Quitar ' + c.nombre" (click)="quitar(c.id)">×</button>
         }
       </li>
@@ -59,14 +68,17 @@
   <div class="me-periodos">
     <div>
       <span class="me-lab">Periodo</span>
+      <!-- Los mismos periodos de la gráfica de portafolios actuales (paso 2) -->
       <div class="me-pills" role="radiogroup" aria-label="Periodo del monitor">
         @for (p of periodos; track p.id) {
-          <button type="button" role="radio" [class.on]="periodo() === p.id" [attr.aria-checked]="periodo() === p.id" (click)="elegirPeriodo(p.id)">
-            {{ p.etiqueta }}
+          <button type="button" role="radio" [class.on]="!personalizado() && periodo() === p.id" [attr.aria-checked]="!personalizado() && periodo() === p.id" [title]="p.etiqueta" (click)="elegirPeriodo(p.id)">
+            {{ p.corta }}
           </button>
         }
+        <button type="button" role="radio" [class.on]="personalizado()" [attr.aria-checked]="personalizado()" title="Elegir fechas" (click)="elegirPersonalizado()">Personalizado</button>
       </div>
     </div>
+    @if (personalizado()) {
     <div class="me-fechas">
       <label class="me-campo">
         <span class="me-lab">Desde</span>
@@ -77,6 +89,7 @@
         <input type="date" [value]="fechas().hasta" [max]="maxFecha" (change)="ponerFecha('hasta', $event)" />
       </label>
     </div>
+    }
   </div>
 </div>
 

@@ -26,6 +26,7 @@ import { ResumenEstrategia } from './marco/resumen-estrategia/resumen-estrategia
 import { SamiJourney } from './sami/sami-journey/sami-journey';
 import { EstrategiaUiStore } from './state/estrategia-ui.store';
 import { EstrategiaStore } from './state/estrategia.store';
+import { AvanceEstrategia } from './state/avance-estrategia';
 
 /**
  * Journey «Revisión de estrategia de inversión» (laboratorio) a pantalla del área de contenido, con el mismo marco que
@@ -66,6 +67,8 @@ export class Estrategia {
   /** «Calificar experiencia» en el aviso de cierre: Planeación Pro abre la encuesta de esa conversación al salir */
   readonly calificar = output<number>();
 
+  /** SAMI (el riel y su panel) en el journey: oculto (16-dic-2026); true lo devuelve */
+  protected readonly conSami = false;
   protected readonly textos = TEXTOS_ESTRATEGIA;
   protected readonly titulo = `${TEXTOS_ESTRATEGIA.titulo} · ${CLIENTE.nombre}`;
   protected readonly ro = this.store.soloLectura;
@@ -74,8 +77,11 @@ export class Estrategia {
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
   );
 
+  private readonly avance = inject(AvanceEstrategia);
   protected readonly pasos = computed(() => {
     const actual = this.actual();
+    // Sin contrato de Multifund solo se puede estar en el paso 1
+    const bloqueado = this.avance.sinContrato();
     const completas = this.store.completas();
     return PARTES_ESTRATEGIA.map((p) => {
       const on = p.id === actual;
@@ -85,6 +91,7 @@ export class Estrategia {
         nombre: p.nombre,
         on,
         ok,
+        bloqueado: bloqueado && p.id !== 'situacion',
         sr: on
           ? TEXTOS_ESTRATEGIA.pasoActual
           : ok

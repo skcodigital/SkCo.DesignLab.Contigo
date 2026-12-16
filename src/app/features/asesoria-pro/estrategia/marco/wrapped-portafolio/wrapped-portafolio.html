@@ -18,6 +18,10 @@
             </li>
           }
         </ol>
+        <!-- Descargar en PDF: todas las diapositivas, una por página -->
+        <button type="button" class="wr-icono" aria-label="Descargar en PDF" title="Descargar en PDF" [disabled]="!diapositivas().length" (click)="descargarPdf()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+        </button>
         <button type="button" class="wr-icono" [attr.aria-label]="oscuro() ? 'Ver en modo claro' : 'Ver en modo oscuro'" [attr.aria-pressed]="oscuro()" (click)="oscuro.set(!oscuro())">
           @if (oscuro()) {
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -41,206 +45,7 @@
         <div class="wr-diap" [class]="'wr-diap wr-diap--' + d.id" (click)="tocar($event)" aria-live="polite">
           <!-- Una por vez: el @for con track recrea la diapositiva y repite la entrada animada -->
           @for (x of [d.id]; track x) {
-            <div class="wr-texto">
-              <p class="wr-eb">{{ d.antetitulo }}</p>
-              @if (d.cifra) {
-                <p class="wr-cifra">{{ d.cifra }}</p>
-              }
-              <h2 id="wr-tit" class="wr-tit" [class.wr-tit--grande]="!d.cifra">{{ d.titulo }}</h2>
-              <p class="wr-txt">{{ d.texto }}</p>
-              @if (d.alerta) {
-                <p class="wr-alerta" role="note">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" /></svg>
-                  <span><b>Atención:</b> {{ d.alerta }}</span>
-                </p>
-              }
-              @if (d.nota) {
-                <p class="wr-nota">{{ d.nota }}</p>
-              }
-            </div>
-
-            @if (d.grafica; as g) {
-              <div class="wr-visual">
-                @switch (g.tipo) {
-                  @case ('kpis') {
-                    <ul class="wr-kpis" [class.wr-kpis--muchos]="g.kpis.length > 2">
-                      @for (k of g.kpis; track k.etiqueta) {
-                        <li><b>{{ k.valor }}</b><span>{{ k.etiqueta }}</span></li>
-                      }
-                    </ul>
-                  }
-                  @case ('dona') {
-                    <figure class="wr-dona">
-                      <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="resumenDona(g.segmentos)">
-                        <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-pista" />
-                        @for (a of arcos(g.segmentos); track a.etiqueta) {
-                          <circle
-                            cx="100"
-                            cy="100"
-                            [attr.r]="R"
-                            class="wr-dona-arco"
-                            [style.stroke]="a.color"
-                            [attr.stroke-dasharray]="a.dash"
-                            [attr.stroke-dashoffset]="a.offset"
-                          ><title>{{ a.etiqueta }}: {{ a.pct | number: '1.0-0' }} %</title></circle>
-                        }
-                      </svg>
-                      <figcaption>
-                        <ul class="wr-leyenda">
-                          @for (s of g.segmentos; track s.etiqueta) {
-                            <li><i [style.background]="s.color"></i><span>{{ s.etiqueta }}</span><b>{{ s.pct | number: '1.0-0' }} %</b></li>
-                          }
-                        </ul>
-                      </figcaption>
-                    </figure>
-                  }
-                  @case ('puntos') {
-                    <figure class="wr-puntos">
-                      <svg viewBox="0 0 220 220" role="img" [attr.aria-label]="(g.pct | number: '1.0-0') + ' de 100 puntos en liquidez'">
-                        @for (c of celdas; track c) {
-                          <rect
-                            [attr.x]="(c % 10) * 22 + 2"
-                            [attr.y]="floor(c / 10) * 22 + 2"
-                            width="18"
-                            height="18"
-                            rx="5"
-                            [class.wr-punto--on]="c < redondo(g.pct)"
-                            class="wr-punto"
-                            [style.animation-delay.ms]="c * 6"
-                          />
-                        }
-                      </svg>
-                      <figcaption>
-                        <span class="wr-leyenda-punto"><i class="wr-i-on"></i>Liquidez</span>
-                        <span class="wr-leyenda-punto"><i class="wr-i-off"></i>Resto de su saldo</span>
-                        <small>{{ g.etiqueta }}</small>
-                      </figcaption>
-                    </figure>
-                  }
-                  @case ('barras') {
-                    <figure class="wr-barras">
-                      @if (g.leyenda) {
-                        <figcaption>{{ g.leyenda }}</figcaption>
-                      }
-                      <ul>
-                        @for (b of g.barras; track b.etiqueta; let n = $index) {
-                          <li [class.wr-b--dest]="b.destacada" [class.wr-b--sale]="b.direccion === 'sale'" [class.wr-b--entra]="b.direccion === 'entra'" [title]="b.etiqueta + ': ' + b.valor">
-                            <span class="wr-b-et">{{ b.etiqueta }}</span>
-                            <span class="wr-b-fila">
-                              <span class="wr-b-pista"><span class="wr-b-val" [style.width.%]="b.largo" [style.animation-delay.ms]="n * 90"></span></span>
-                              <b class="wr-b-num">{{ b.valor }}</b>
-                            </span>
-                          </li>
-                        }
-                      </ul>
-                    </figure>
-                  }
-                  @case ('donas') {
-                    <figure class="wr-donas">
-                      <div class="wr-donas-fila">
-                        @for (dn of g.donas; track dn.titulo) {
-                          <div class="wr-dn">
-                            <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="dn.titulo + ': ' + resumenDona(dn.segmentos)">
-                              <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-pista" />
-                              @for (a of arcos(dn.segmentos); track a.etiqueta) {
-                                <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-arco" [style.stroke]="a.color" [attr.stroke-dasharray]="a.dash" [attr.stroke-dashoffset]="a.offset"><title>{{ a.etiqueta }}: {{ a.pct | number: '1.0-0' }} %</title></circle>
-                              }
-                            </svg>
-                            <p class="wr-dn-t"><b>{{ dn.titulo }}</b><span>{{ dn.detalle }}</span></p>
-                          </div>
-                        }
-                      </div>
-                      <figcaption>
-                        <table class="wr-dn-ley">
-                          <thead><tr><th scope="col"><span class="wr-sr">Portafolio</span></th><th scope="col">Actual</th><th scope="col">Nueva</th></tr></thead>
-                          <tbody>
-                            @for (l of g.leyenda; track l.etiqueta) {
-                              <tr>
-                                <th scope="row"><i [style.background]="l.color" aria-hidden="true"></i>{{ l.etiqueta }}</th>
-                                <td>{{ l.a > 0 ? (l.a | number: '1.0-0') + ' %' : '—' }}</td>
-                                <td><b>{{ l.b > 0 ? (l.b | number: '1.0-0') + ' %' : '—' }}</b></td>
-                              </tr>
-                            }
-                          </tbody>
-                        </table>
-                      </figcaption>
-                    </figure>
-                  }
-                  @case ('bandas') {
-                    <figure class="wr-bandas">
-                      <div class="wr-bd-marcas">
-                        @for (m of g.marcas; track m.nombre) {
-                          <span class="wr-bd-marca" [style.left.%]="m.pos" [style.--c]="m.color">
-                            <b>{{ m.valor }}</b><small>{{ m.nombre }}</small>
-                          </span>
-                        }
-                      </div>
-                      <div class="wr-bd-pista" role="img" [attr.aria-label]="'Volatilidad: ' + g.marcas[0].nombre + ' ' + g.marcas[0].valor + ', ' + g.marcas[1].nombre + ' ' + g.marcas[1].valor">
-                        @for (b of g.bandas; track b.etiqueta; let n = $index) {
-                          <span [class]="'wr-bd-banda wr-bd-' + n + (b.cliente ? ' wr-bd-cli' : '')" [style.left.%]="b.desde" [style.width.%]="b.hasta - b.desde"></span>
-                        }
-                        @for (m of g.marcas; track m.nombre) {
-                          <span class="wr-bd-pin" [style.left.%]="m.pos" [style.background]="m.color"></span>
-                        }
-                      </div>
-                      <div class="wr-bd-etq">
-                        @for (b of g.bandas; track b.etiqueta) {
-                          <span [style.left.%]="b.desde" [style.width.%]="b.hasta - b.desde" [class.wr-bd-cli-t]="b.cliente">{{ b.etiqueta }}@if (b.cliente) { · su perfil }</span>
-                        }
-                      </div>
-                      @if (g.notaCliente) {
-                        <figcaption>{{ g.notaCliente }}</figcaption>
-                      }
-                    </figure>
-                  }
-                  @case ('pares') {
-                    <figure class="wr-pares">
-                      <figcaption>
-                        <span class="wr-leyenda-punto"><i class="wr-i-a"></i>{{ g.leyendaA }}</span>
-                        <span class="wr-leyenda-punto"><i class="wr-i-b"></i>{{ g.leyendaB }}</span>
-                      </figcaption>
-                      <ul>
-                        @for (f of g.filas; track f.etiqueta; let n = $index) {
-                          <li [title]="f.etiqueta + ': ' + (f.a | number: '1.0-0') + ' % → ' + (f.b | number: '1.0-0') + ' %'">
-                            <span class="wr-b-et">{{ f.etiqueta }}</span>
-                            <span class="wr-b-fila">
-                              <span class="wr-b-pista wr-p-a"><span class="wr-b-val" [style.width.%]="(f.a / maxPares(g.filas)) * 100" [style.animation-delay.ms]="n * 90"></span></span>
-                              <b class="wr-b-num wr-p-num">{{ f.a | number: '1.0-0' }} %</b>
-                            </span>
-                            <span class="wr-b-fila">
-                              <span class="wr-b-pista wr-p-b"><span class="wr-b-val" [style.width.%]="(f.b / maxPares(g.filas)) * 100" [style.animation-delay.ms]="n * 90 + 60"></span></span>
-                              <b class="wr-b-num">{{ f.b | number: '1.0-0' }} %</b>
-                            </span>
-                          </li>
-                        }
-                      </ul>
-                    </figure>
-                  }
-                  @case ('lineas') {
-                    <figure class="wr-lineas">
-                      <svg viewBox="0 0 320 160" preserveAspectRatio="none" role="img" [attr.aria-label]="'Valor en base 100 de ' + g.series[0].nombre + ' y ' + g.series[1].nombre">
-                        @for (s of g.series; track s.nombre) {
-                          <path [attr.d]="trazo(s.valores, g.series)" [style.stroke]="s.color" [class.wr-l-punt]="s.punteada" class="wr-l" vector-effect="non-scaling-stroke" />
-                        }
-                      </svg>
-                      <figcaption>
-                        @for (s of g.series; track s.nombre) {
-                          <span class="wr-leyenda-punto"><i [class.wr-i-punt]="s.punteada" [style.background]="s.punteada ? null : s.color" [style.border-color]="s.color"></i>{{ s.nombre }}</span>
-                        }
-                      </figcaption>
-                      <table class="wr-tabla">
-                        <thead><tr><th scope="col"><span class="wr-sr">Cifra</span></th><th scope="col">Actual</th><th scope="col">Nueva</th></tr></thead>
-                        <tbody>
-                          @for (k of g.kpis; track k.etiqueta) {
-                            <tr><th scope="row">{{ k.etiqueta }}</th><td>{{ k.a }}</td><td><b>{{ k.b }}</b></td></tr>
-                          }
-                        </tbody>
-                      </table>
-                    </figure>
-                  }
-                }
-              </div>
-            }
+            <ng-container *ngTemplateOutlet="diapo; context: { $implicit: d }" />
           }
         </div>
       } @else {
@@ -268,5 +73,223 @@
         }
       </div>
     </div>
+  </div>
+}
+
+<!-- El contenido de una diapositiva: en la presentación (una por vez) y en el PDF (todas) -->
+<ng-template #diapo let-d>
+        <div class="wr-texto">
+          <p class="wr-eb">{{ d.antetitulo }}</p>
+          @if (d.cifra) {
+            <p class="wr-cifra">{{ d.cifra }}</p>
+          }
+          <h2 id="wr-tit" class="wr-tit" [class.wr-tit--grande]="!d.cifra">{{ d.titulo }}</h2>
+          <p class="wr-txt">{{ d.texto }}</p>
+          @if (d.alerta) {
+            <p class="wr-alerta" role="note">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" /></svg>
+              <span><b>Atención:</b> {{ d.alerta }}</span>
+            </p>
+          }
+          @if (d.nota) {
+            <p class="wr-nota">{{ d.nota }}</p>
+          }
+        </div>
+
+        @if (d.grafica; as g) {
+          <div class="wr-visual">
+            @switch (g.tipo) {
+              @case ('kpis') {
+                <ul class="wr-kpis" [class.wr-kpis--muchos]="g.kpis.length > 2">
+                  @for (k of g.kpis; track k.etiqueta) {
+                    <li [class.wr-kpi--texto]="k.texto"><b>{{ k.valor }}</b><span>{{ k.etiqueta }}</span>@if (k.detalle) {<small>{{ k.detalle }}</small>}</li>
+                  }
+                </ul>
+              }
+              @case ('dona') {
+                <figure class="wr-dona">
+                  <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="resumenDona(g.segmentos)">
+                    <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-pista" />
+                    @for (a of arcos(g.segmentos); track a.etiqueta) {
+                      <circle
+                        cx="100"
+                        cy="100"
+                        [attr.r]="R"
+                        class="wr-dona-arco"
+                        [style.stroke]="a.color"
+                        [attr.stroke-dasharray]="a.dash"
+                        [attr.stroke-dashoffset]="a.offset"
+                      ><title>{{ a.etiqueta }}: {{ a.pct | number: '1.0-0' }} %</title></circle>
+                    }
+                  </svg>
+                  <figcaption>
+                    <ul class="wr-leyenda">
+                      @for (s of g.segmentos; track s.etiqueta) {
+                        <li><i [style.background]="s.color"></i><span>{{ s.etiqueta }}</span><b>{{ s.pct | number: '1.0-0' }} %</b></li>
+                      }
+                    </ul>
+                  </figcaption>
+                </figure>
+              }
+              @case ('puntos') {
+                <figure class="wr-puntos">
+                  <svg viewBox="0 0 220 220" role="img" [attr.aria-label]="(g.pct | number: '1.0-0') + ' de 100 puntos en liquidez'">
+                    @for (c of celdas; track c) {
+                      <rect
+                        [attr.x]="(c % 10) * 22 + 2"
+                        [attr.y]="floor(c / 10) * 22 + 2"
+                        width="18"
+                        height="18"
+                        rx="5"
+                        [class.wr-punto--on]="c < redondo(g.pct)"
+                        class="wr-punto"
+                        [style.animation-delay.ms]="c * 6"
+                      />
+                    }
+                  </svg>
+                  <figcaption>
+                    <span class="wr-leyenda-punto"><i class="wr-i-on"></i>Liquidez</span>
+                    <span class="wr-leyenda-punto"><i class="wr-i-off"></i>Resto de su saldo</span>
+                    <small>{{ g.etiqueta }}</small>
+                  </figcaption>
+                </figure>
+              }
+              @case ('barras') {
+                <figure class="wr-barras">
+                  @if (g.leyenda) {
+                    <figcaption>{{ g.leyenda }}</figcaption>
+                  }
+                  <ul>
+                    @for (b of g.barras; track b.etiqueta; let n = $index) {
+                      <li [class.wr-b--dest]="b.destacada" [class.wr-b--sale]="b.direccion === 'sale'" [class.wr-b--entra]="b.direccion === 'entra'" [title]="b.etiqueta + ': ' + b.valor">
+                        <span class="wr-b-et">{{ b.etiqueta }}</span>
+                        <span class="wr-b-fila">
+                          <span class="wr-b-pista"><span class="wr-b-val" [style.width.%]="b.largo" [style.animation-delay.ms]="n * 90"></span></span>
+                          <b class="wr-b-num">{{ b.valor }}</b>
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </figure>
+              }
+              @case ('donas') {
+                <figure class="wr-donas">
+                  <div class="wr-donas-fila">
+                    @for (dn of g.donas; track dn.titulo) {
+                      <div class="wr-dn">
+                        <svg viewBox="0 0 200 200" role="img" [attr.aria-label]="dn.titulo + ': ' + resumenDona(dn.segmentos)">
+                          <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-pista" />
+                          @for (a of arcos(dn.segmentos); track a.etiqueta) {
+                            <circle cx="100" cy="100" [attr.r]="R" class="wr-dona-arco" [style.stroke]="a.color" [attr.stroke-dasharray]="a.dash" [attr.stroke-dashoffset]="a.offset"><title>{{ a.etiqueta }}: {{ a.pct | number: '1.0-0' }} %</title></circle>
+                          }
+                        </svg>
+                        <p class="wr-dn-t"><b>{{ dn.titulo }}</b><span>{{ dn.detalle }}</span></p>
+                      </div>
+                    }
+                  </div>
+                  <figcaption>
+                    <table class="wr-dn-ley">
+                      <thead><tr><th scope="col"><span class="wr-sr">Portafolio</span></th><th scope="col">Actual</th><th scope="col">Nueva</th></tr></thead>
+                      <tbody>
+                        @for (l of g.leyenda; track l.etiqueta) {
+                          <tr>
+                            <th scope="row"><i [style.background]="l.color" aria-hidden="true"></i>{{ l.etiqueta }}</th>
+                            <td>{{ l.a > 0 ? (l.a | number: '1.0-0') + ' %' : '—' }}</td>
+                            <td><b>{{ l.b > 0 ? (l.b | number: '1.0-0') + ' %' : '—' }}</b></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </figcaption>
+                </figure>
+              }
+              @case ('bandas') {
+                <figure class="wr-bandas">
+                  <div class="wr-bd-marcas">
+                    @for (m of g.marcas; track m.nombre) {
+                      <span class="wr-bd-marca" [style.left.%]="m.pos" [style.--c]="m.color">
+                        <b>{{ m.valor }}</b><small>{{ m.nombre }}</small>
+                      </span>
+                    }
+                  </div>
+                  <div class="wr-bd-pista" role="img" [attr.aria-label]="'Volatilidad: ' + g.marcas[0].nombre + ' ' + g.marcas[0].valor + ', ' + g.marcas[1].nombre + ' ' + g.marcas[1].valor">
+                    @for (b of g.bandas; track b.etiqueta; let n = $index) {
+                      <span [class]="'wr-bd-banda wr-bd-' + n + (b.cliente ? ' wr-bd-cli' : '')" [style.left.%]="b.desde" [style.width.%]="b.hasta - b.desde"></span>
+                    }
+                    @for (m of g.marcas; track m.nombre) {
+                      <span class="wr-bd-pin" [style.left.%]="m.pos" [style.background]="m.color"></span>
+                    }
+                  </div>
+                  <div class="wr-bd-etq">
+                    @for (b of g.bandas; track b.etiqueta) {
+                      <span [style.left.%]="b.desde" [style.width.%]="b.hasta - b.desde" [class.wr-bd-cli-t]="b.cliente">{{ b.etiqueta }}@if (b.cliente) { · su perfil }</span>
+                    }
+                  </div>
+                  @if (g.notaCliente) {
+                    <figcaption>{{ g.notaCliente }}</figcaption>
+                  }
+                </figure>
+              }
+              @case ('pares') {
+                <figure class="wr-pares">
+                  <figcaption>
+                    <span class="wr-leyenda-punto"><i class="wr-i-a"></i>{{ g.leyendaA }}</span>
+                    <span class="wr-leyenda-punto"><i class="wr-i-b"></i>{{ g.leyendaB }}</span>
+                  </figcaption>
+                  <ul>
+                    @for (f of g.filas; track f.etiqueta; let n = $index) {
+                      <li [title]="f.etiqueta + ': ' + (f.a | number: '1.0-0') + ' % → ' + (f.b | number: '1.0-0') + ' %'">
+                        <span class="wr-b-et">{{ f.etiqueta }}</span>
+                        <span class="wr-b-fila">
+                          <span class="wr-b-pista wr-p-a"><span class="wr-b-val" [style.width.%]="(f.a / maxPares(g.filas)) * 100" [style.animation-delay.ms]="n * 90"></span></span>
+                          <b class="wr-b-num wr-p-num">{{ f.a | number: '1.0-0' }} %</b>
+                        </span>
+                        <span class="wr-b-fila">
+                          <span class="wr-b-pista wr-p-b"><span class="wr-b-val" [style.width.%]="(f.b / maxPares(g.filas)) * 100" [style.animation-delay.ms]="n * 90 + 60"></span></span>
+                          <b class="wr-b-num">{{ f.b | number: '1.0-0' }} %</b>
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </figure>
+              }
+              @case ('lineas') {
+                <figure class="wr-lineas">
+                  <svg viewBox="0 0 320 160" preserveAspectRatio="none" role="img" [attr.aria-label]="'Valor en base 100 de ' + g.series[0].nombre + ' y ' + g.series[1].nombre">
+                    @for (s of g.series; track s.nombre) {
+                      <path [attr.d]="trazo(s.valores, g.series)" [style.stroke]="s.color" [class.wr-l-punt]="s.punteada" class="wr-l" vector-effect="non-scaling-stroke" />
+                    }
+                  </svg>
+                  <figcaption>
+                    @for (s of g.series; track s.nombre) {
+                      <span class="wr-leyenda-punto"><i [class.wr-i-punt]="s.punteada" [style.background]="s.punteada ? null : s.color" [style.border-color]="s.color"></i>{{ s.nombre }}</span>
+                    }
+                  </figcaption>
+                  <table class="wr-tabla">
+                    <thead><tr><th scope="col"><span class="wr-sr">Cifra</span></th><th scope="col">Actual</th><th scope="col">Nueva</th></tr></thead>
+                    <tbody>
+                      @for (k of g.kpis; track k.etiqueta) {
+                        <tr><th scope="row">{{ k.etiqueta }}</th><td>{{ k.a }}</td><td><b>{{ k.b }}</b></td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </figure>
+              }
+            }
+          </div>
+        }
+</ng-template>
+
+<!-- «Descargar en PDF»: todas las diapositivas, una por página, para «Guardar como PDF» en la impresión del navegador -->
+@if (imprimiendo()) {
+  <div class="wr-pdf">
+    @for (d of diapositivas(); track d.id) {
+      <section [class]="'wr-diap wr-diap--' + d.id">
+        <ng-container *ngTemplateOutlet="diapo; context: { $implicit: d }" />
+      </section>
+    }
+    @if (leyenda()) {
+      <p class="wr-legal">{{ leyenda() }}</p>
+    }
   </div>
 }

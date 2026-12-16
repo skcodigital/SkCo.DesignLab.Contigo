@@ -7,7 +7,7 @@ export type ParteId = 'situacion' | 'portafolio' | 'alternativas' | 'conversacio
 export const PREGUNTA_PORTAFOLIO = '¿Cuál es la composición actual de su contrato?';
 
 /** En Situación, primero: el contrato sobre el que va la estrategia (la pregunta del paso) */
-export const PREGUNTA_CONTRATO = '¿Sobre qué contrato vamos a armar la estrategia?';
+export const PREGUNTA_CONTRATO = '¿Sobre qué contrato vamos a revisar la estrategia?';
 
 /** En Situación, después de elegir el contrato: el motivo de la revisión */
 export const PREGUNTA_MOTIVO = '¿Qué lo lleva a revisar su inversión?';
@@ -36,7 +36,7 @@ const TODAS_LAS_PARTES: readonly Parte[] = [
     nombre: 'Composición y desempeño',
     pregunta: PREGUNTA_PORTAFOLIO,
     descripcion:
-      'En qué está invertido el contrato, cómo le ha ido a cada portafolio en el periodo, con sus aportes y retiros, y el resumen de diversificación para mostrarle al cliente.',
+      'En qué está invertido el contrato, cómo le ha ido a cada portafolio en el periodo, con sus aportes y retiros, y el resumen de composición actual de portafolios para mostrarle al cliente.',
   },
   {
     id: 'alternativas',
@@ -123,17 +123,17 @@ export const DECISIONES: readonly OpcionDecision[] = [
     action: ACCION_RECOMENDACION_PROFESIONAL,
   },
   {
-    code: 'autogestion-total',
-    label: 'Autogestión · Gestión total',
-    grupo: 'Autogestión',
-    corto: 'Gestión total',
-    expectedOutcomes: ['cambio-portafolio'],
-  },
-  {
     code: 'autogestion-parcial',
     label: 'Autogestión · Gestión parcial',
     grupo: 'Autogestión',
     corto: 'Gestión parcial',
+    expectedOutcomes: ['cambio-portafolio'],
+  },
+  {
+    code: 'autogestion-total',
+    label: 'Autogestión · Gestión total',
+    grupo: 'Autogestión',
+    corto: 'Gestión total',
     expectedOutcomes: ['cambio-portafolio'],
   },
   {

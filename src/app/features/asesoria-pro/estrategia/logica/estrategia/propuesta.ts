@@ -11,16 +11,17 @@ export type Camino = 'invested' | 'autogestion';
 export type TipoGestion = 'total' | 'parcial' | 'aportes';
 
 export const TIPOS_GESTION: readonly { id: TipoGestion; nombre: string; texto: string }[] = [
+  // Parcial primero: es la que más usan los asesores (testeos 15 y 16-dic-2026)
+  {
+    id: 'parcial',
+    nombre: 'Gestión parcial',
+    texto: 'Rebalancea uno de sus portafolios sin cambiar los demás.',
+  },
   {
     id: 'total',
     nombre: 'Gestión total',
     texto:
       'Cambia la distribución de todo lo que tiene en el contrato elegido: un rebalanceo de todos sus portafolios.',
-  },
-  {
-    id: 'parcial',
-    nombre: 'Gestión parcial',
-    texto: 'Rebalancea uno de sus portafolios sin cambiar los demás.',
   },
   {
     id: 'aportes',

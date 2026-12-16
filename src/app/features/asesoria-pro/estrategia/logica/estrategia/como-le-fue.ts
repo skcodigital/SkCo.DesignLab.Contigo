@@ -6,25 +6,32 @@
 // consolida Contigo, como en Monitor. Sin la plantilla.
 import { fmtP0, fmtP2 } from '../portafolios/analisis-ficha';
 import { PERIODOS, type PeriodoFijo } from '../portafolios/calculos';
-import { fmtPctSigno, fmtPesosCorto, fmtValorUnidad } from '../portafolios/formato';
+import { fmtFecha, fmtPctSigno, fmtPesosCorto, fmtValorUnidad } from '../portafolios/formato';
+import type { PeriodoRango } from '../../interfaces/contigo';
 import { rangoFechas, type Ventana } from '../portafolios/ventana';
 import type { DesempenoPortafolios } from './datos';
 import type { FilaDesempeno } from './desempeno';
 import type { FondoAbierto } from './detalle-fondo';
 
-export type PeriodoComoLeFue = PeriodoFijo;
+/** Un periodo del selector o uno personalizado («rango:desde:hasta») */
+export type PeriodoComoLeFue = PeriodoFijo | PeriodoRango;
+
+const rangoDe = (p: PeriodoComoLeFue) => /^rango:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/.exec(p);
 export { PERIODOS };
 export const PERIODO_INICIAL_COMO_LE_FUE: PeriodoComoLeFue = '12m';
 
 /** «en los últimos 12 meses», «en el año corrido» o «desde el inicio»: va en el título y en las frases */
-export const enElPeriodo = (p: PeriodoComoLeFue) =>
-  p === 'inicio'
+export const enElPeriodo = (p: PeriodoComoLeFue): string => {
+  const r = rangoDe(p);
+  if (r) return `del ${fmtFecha(r[1]!)} al ${fmtFecha(r[2]!)}`;
+  return p === 'inicio'
     ? 'desde el inicio'
     : p === 'ytd'
       ? 'en el año corrido'
       : `en los ${(PERIODOS.find((x) => x.id === p)?.etiqueta ?? '').toLowerCase()}`;
+};
 
-export const NOMBRE_PERIODO_COMO_LE_FUE: Record<PeriodoComoLeFue, string> = {
+export const NOMBRE_PERIODO_COMO_LE_FUE: Record<PeriodoFijo, string> = {
   '3m': '3 meses',
   '6m': '6 meses',
   ytd: 'Año corrido',
@@ -49,7 +56,7 @@ export function ventanaComoLeFue(
 ): Ventana | null {
   return d.hasta
     ? {
-        texto: NOMBRE_PERIODO_COMO_LE_FUE[periodo],
+        texto: rangoDe(periodo) ? 'Personalizado' : NOMBRE_PERIODO_COMO_LE_FUE[periodo as PeriodoFijo],
         fechas: rangoFechas(d.desde, d.hasta),
         otra: false,
         ayuda: `El periodo elegido en esta sección: ${rangoFechas(d.desde, d.hasta)}.`,
@@ -66,7 +73,8 @@ export const fondoDeFila = (
   id: f.id,
   nombre: f.nombre,
   producto: f.producto,
-  periodo: periodo === 'inicio' ? undefined : periodo,
+  // El detalle tiene sus propios periodos: desde el inicio o un rango personalizado abren en 12 meses
+  periodo: periodo === 'inicio' || rangoDe(periodo) ? undefined : (periodo as Exclude<PeriodoFijo, 'inicio'>),
   delCliente: {
     saldo: f.saldo,
     pct: total > 0 ? (f.saldo / total) * 100 : null,

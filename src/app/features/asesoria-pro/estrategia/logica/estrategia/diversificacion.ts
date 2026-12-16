@@ -27,7 +27,7 @@ export interface Segmento {
   color: string;
 }
 
-const ORDEN: readonly Familia[] = [
+export const ORDEN: readonly Familia[] = [
   'Renta fija',
   'Renta variable',
   'Liquidez',
@@ -38,7 +38,7 @@ const ORDEN: readonly Familia[] = [
 ];
 
 /** Como familiaCliente de composicion-cliente: rf-* y rv-* juntos; liquidez, alternativos y cripto aparte; lo demás en otras */
-const familiaDe = (id: string): Familia =>
+export const familiaDe = (id: string): Familia =>
   id.startsWith('rf-')
     ? 'Renta fija'
     : id.startsWith('rv-')

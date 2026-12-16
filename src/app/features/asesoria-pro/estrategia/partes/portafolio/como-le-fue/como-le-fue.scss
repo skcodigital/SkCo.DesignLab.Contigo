@@ -7,6 +7,11 @@
 
 // Los periodos de Monitor y el chip con las fechas
 .es-clf-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.es-clf-fechas{display:flex;flex-wrap:wrap;gap:8px 12px}
+.es-clf-fechas label{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.es-clf-fechas input{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground);font:inherit;font-size:13px;color-scheme:dark}
+.es-clf-fechas input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.es-clf-aviso{flex-basis:100%;margin:0;font-size:12px;line-height:16px;color:#ff6b66}
 .es-clf-rg{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--border);border-radius:20px;background:var(--background)}
 .es-clf-rg button{padding:4px 10px;border:0;border-radius:9999px;background:transparent;white-space:nowrap;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color 150ms cubic-bezier(.4,0,.2,1),background-color 150ms cubic-bezier(.4,0,.2,1)}
 .es-clf-rg button:hover{color:var(--foreground)}

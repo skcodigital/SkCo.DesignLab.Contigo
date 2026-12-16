@@ -52,10 +52,12 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid 
 .me-suma.ok{color:var(--muted-foreground)}
 .me-link{margin-left:8px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--lk,var(--primary));text-decoration:underline;cursor:pointer}
 .me-periodos{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
-.me-pills{display:flex;flex-wrap:wrap;gap:6px}
-.me-pills button{padding:4px 12px;border:1px solid var(--border);border-radius:9999px;background:none;font:inherit;font-size:12px;line-height:18px;color:var(--foreground);cursor:pointer}
-.me-pills button:hover{border-color:var(--muted-foreground)}
-.me-pills button.on{border-color:var(--primary);background:var(--primary);color:var(--primary-foreground)}
+.me-pills{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--border);border-radius:20px;background:var(--background)}
+.me-pills button{padding:4px 10px;border:0;border-radius:9999px;background:transparent;white-space:nowrap;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color 150ms cubic-bezier(.4,0,.2,1),background-color 150ms cubic-bezier(.4,0,.2,1)}
+.me-pills button:hover{color:var(--foreground)}
+.me-pills button.on{background:var(--primary);color:var(--primary-foreground)}
+.me-pills button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (min-width:640px){.me-pills button{padding:4px 12px}}
 .me-fechas{display:flex;gap:8px}
 @media (max-width:640px){.me-agregar{flex-direction:column;align-items:stretch}.me-fechas{width:100%}.me-fechas .me-campo{flex:1}}
 
@@ -70,6 +72,9 @@ td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
 
 // Rótulo de las fichas, nota de «igual a la actual», leyenda fija e interruptor de portafolios
 .me-lab-nueva{margin:4px 0 -4px;font-weight:600;color:var(--foreground)}
+.me-invita{margin:0;padding:8px 12px;border:1px dashed var(--primary);border-radius:8px;font-size:12px;line-height:18px;color:var(--foreground)}
+.me-invita-sel{border-color:var(--primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 30%,transparent)}
+.me-cerrado{padding:2px 8px;border:1px solid var(--border);border-radius:9999px;font-size:11px;line-height:16px;color:var(--muted-foreground)}
 .me-igual{margin:0;padding:8px 12px;border-radius:8px;background:var(--muted);font-size:12px;line-height:18px;color:var(--foreground)}
 .me-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:12px;line-height:16px;color:var(--foreground)}
 .me-ley{display:inline-flex;align-items:center;gap:8px}
@@ -81,3 +86,18 @@ td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
 .me-sw[aria-checked=true] .me-sw-pista{background:var(--primary)}
 .me-sw[aria-checked=true] .me-sw-bola{transform:translateX(14px)}
 .me-sw:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+
+// «Agregar portafolio»: la lista como el selector de Portal Contigo (Figma 36364:31650): panel blanco, opciones de
+// 14 px y la elegida o señalada en verde suave. Con el select personalizable de Chrome/Edge; el campo y su ancho no cambian
+.me-campo select{appearance:base-select;display:flex;align-items:center;gap:8px;min-width:0}
+.me-campo select::picker-icon{color:var(--muted-foreground)}
+.me-campo select::picker(select){appearance:base-select;width:anchor-size(width);max-height:280px;margin-top:4px;padding:8px 6px 8px 8px;border:0;border-radius:8px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.28);color-scheme:light;scrollbar-width:thin;scrollbar-color:#c5c5c5 #f7f7f7}
+.me-campo option{display:block;padding:10px;border-radius:2px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:#404040;white-space:normal;cursor:pointer}
+.me-campo option::checkmark{display:none}
+.me-campo option:hover,.me-campo option:focus-visible,.me-campo option:checked{background:#caf9cb;outline:0}
+.me-campo option[value='']:checked:not(:hover):not(:focus-visible){background:none}
+.me-campo option:disabled{color:#9e9e9e;background:none;cursor:not-allowed}
+.me-campo optgroup{display:block;padding:0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:12px;font-weight:600;line-height:16px;color:#6b6b6b}
+.me-campo optgroup > option{font-weight:400}
+.me-campo optgroup::label{display:block;padding:10px 10px 4px;font-size:12px;font-weight:600;line-height:16px;color:#6b6b6b}
+.me-campo optgroup + optgroup{margin-top:4px;border-top:1px solid #eee}

@@ -13,7 +13,7 @@ import {
   NOTA_MONITOR,
   PERIODOS_MONITOR,
   ponerYRepartir,
-  repartir,
+  repartirLibres,
   seriesMonitor,
   TITULO_GRAFICA_MONITOR,
   TITULO_MONITOR,
@@ -21,6 +21,7 @@ import {
   type PeriodoMonitor,
 } from '../../../logica/estrategia/monitor-estrategia';
 import { sumaPesos, type Pesos } from '../../../logica/estrategia/propuesta';
+import { esCerrado } from '../../../logica/estrategia/calibrador';
 import {
   celdasComoLeFue,
   COLUMNAS_COMO_LE_FUE,
@@ -61,6 +62,11 @@ export class MonitorEstrategia {
   readonly nueva = input.required<Pesos>();
   readonly nombres = input.required<(id: string) => string>();
   readonly soloLectura = input(false);
+  /**
+   * La lista puede quedar vacía (gestión parcial): al quitar el portafolio no se vuelve a la distribución de hoy, se
+   * invita a agregar el portafolio por el que se cambia
+   */
+  readonly permitirVacia = input(false);
   readonly cambiar = output<CambioMonitor>();
   /** El periodo que se ve (Desde / Hasta): el resumen de la estrategia usa el mismo */
   readonly cambiarFechas = output<{ desde: string; hasta: string }>();
@@ -75,7 +81,7 @@ export class MonitorEstrategia {
   protected readonly periodos = PERIODOS_MONITOR;
   protected readonly columnas = COLUMNAS_COMO_LE_FUE;
 
-  protected readonly periodo = signal<PeriodoMonitor | null>('3a');
+  protected readonly periodo = signal<PeriodoMonitor | null>('12m');
   /** Rango libre (Desde / Hasta); manda sobre el periodo */
   protected readonly rango = signal<{ desde: string; hasta: string } | null>(null);
   protected readonly elegido = signal('');
@@ -85,12 +91,19 @@ export class MonitorEstrategia {
   }
 
   protected readonly fechas = computed(
-    () => this.rango() ?? fechasPeriodo(this.periodo() ?? '3a', this.datos.hoy),
+    () => this.rango() ?? fechasPeriodo(this.periodo() ?? '12m', this.datos.hoy),
   );
   protected readonly maxFecha = this.datos.hoy.slice(0, 10);
 
   /** La lista del editor: la propuesta, o la de hoy si todavía no hay */
-  protected readonly editable = computed(() => listaInicial(this.hoy(), this.lista()));
+  protected readonly editable = computed(() =>
+    this.permitirVacia() && !Object.keys(this.lista()).length ? {} : listaInicial(this.hoy(), this.lista()),
+  );
+  /** Los cerrados hasta su vencimiento (CAT, Inmobiliario CPA, Renta Fija 2030…): no se ajustan ni se quitan */
+  protected readonly fijos = computed(
+    () => new Set(Object.keys(this.editable()).filter((id) => esCerrado(this.nombres()(id)))),
+  );
+  protected readonly vacia = computed(() => !Object.keys(this.editable()).length);
   private readonly simNueva = computed(() => (Object.keys(this.nueva()).length ? this.nueva() : this.editable()));
   private readonly ids = computed(() =>
     idsMonitor(this.hoy(), { ...this.editable(), ...this.simNueva() }),
@@ -169,6 +182,7 @@ export class MonitorEstrategia {
       id,
       nombre: this.nombres()(id),
       valor: p[id] ?? 0,
+      cerrado: this.fijos().has(id),
       color: colorPortafolio(Math.max(0, ids.indexOf(id.toUpperCase()))),
     }));
   });
@@ -180,15 +194,32 @@ export class MonitorEstrategia {
     return (c.estado === 'ok' ? c.datos.find((x) => x.numero === n)?.perfil : null) ?? null;
   });
   protected readonly reglaPerfil = computed(() => textoReglaPerfil(this.perfilCliente()));
-  /** Solo los acordes a su perfil (regla), que no estén ya en la lista */
+  /**
+   * Todos los portafolios Multifund y FIC que no estén ya en la lista (antes solo los acordes a su perfil, ver
+   * acordeAlPerfil). Los que están por encima de su perfil se marcan: el asesor los puede proponer, con la advertencia.
+   */
   protected readonly candidatos = computed(() => {
     const ya = new Set(Object.keys(this.editable()).map((k) => k.toUpperCase()));
     const perfil = this.perfilCliente();
     return this.d()
-      .fondos.map((f) => ({ id: f.id.toUpperCase(), nombre: f.nombre, perfil: f.perfil }))
-      .filter((f) => !ya.has(f.id) && acordeAlPerfil(f.perfil, perfil))
+      .fondos.map((f) => ({
+        id: f.id.toUpperCase(),
+        nombre: f.nombre,
+        perfil: f.perfil,
+        fic: /^FIC/i.test(f.clasificacion ?? ''),
+        fuera: !!perfil && !acordeAlPerfil(f.perfil, perfil),
+        // Se ven en la lista pero no se pueden elegir: cerrados hasta su vencimiento
+        cerrado: esCerrado(f.nombre),
+      }))
+      .filter((f) => !ya.has(f.id))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   });
+  protected readonly gruposCandidatos = computed(() =>
+    [
+      { titulo: 'Multifund', items: this.candidatos().filter((c) => !c.fic) },
+      { titulo: 'Fondos de inversión colectiva (FIC)', items: this.candidatos().filter((c) => c.fic) },
+    ].filter((g) => g.items.length),
+  );
 
   /** Un portafolio que el cliente no tiene: su valor de unidad en el periodo, sin cifras del cliente */
   private filaSinCliente(id: string, nombre: string, desde: string, hasta: string): FilaDesempeno {
@@ -211,9 +242,17 @@ export class MonitorEstrategia {
     };
   }
 
+  /** Personalizado: muestra Desde / Hasta y arranca con las fechas que se estaban viendo */
+  protected readonly personalizado = signal(false);
+
   protected elegirPeriodo(p: PeriodoMonitor): void {
     this.periodo.set(p);
     this.rango.set(null);
+    this.personalizado.set(false);
+  }
+
+  protected elegirPersonalizado(): void {
+    this.personalizado.set(true);
   }
 
   protected ponerFecha(cual: 'desde' | 'hasta', e: Event): void {
@@ -233,29 +272,30 @@ export class MonitorEstrategia {
   protected agregar(): void {
     const id = this.elegido();
     const f = this.candidatos().find((c) => c.id === id);
-    if (!f) return;
-    this.emitir({ ...this.editable(), [id]: 0 }, { [id]: f.nombre });
+    if (!f || f.cerrado) return;
+    // En una lista vacía entra con el 100 %; si no, en 0 % para compararlo
+    this.emitir({ ...this.editable(), [id]: this.vacia() ? 100 : 0 }, { [id]: f.nombre });
     this.elegido.set('');
   }
 
   protected poner(id: string, e: Event): void {
     const campo = e.target as HTMLInputElement;
-    const p = ponerYRepartir(this.editable(), id, Number(campo.value));
+    if (this.fijos().has(id)) return;
+    const p = ponerYRepartir(this.editable(), id, Number(campo.value), this.fijos());
     campo.value = String(p[id] ?? 0);
     this.emitir(p);
   }
 
   protected quitar(id: string): void {
+    if (this.fijos().has(id)) return;
     const p = { ...this.editable() };
     delete p[id];
-    // Lo que tenía se reparte entre los demás, en proporción
-    const ids = Object.keys(p);
-    this.emitir(ids.length ? repartir(ids, p, 100) : {});
+    // Lo que tenía se reparte entre los demás, en proporción (los cerrados no cambian); en gestión parcial queda vacía
+    this.emitir(Object.keys(p).length ? repartirLibres(p, this.fijos()) : {});
   }
 
   protected repartirIgual(): void {
-    const ids = Object.keys(this.editable());
-    this.emitir(repartir(ids, {}, 100));
+    this.emitir(repartirLibres(this.editable(), this.fijos(), true));
   }
 
   private emitir(p: Pesos, extra: Record<string, string> = {}): void {

@@ -10,6 +10,9 @@ import { fmtFecha, fmtPesosCorto } from '../../logica/portafolios/formato';
 export { COLOR_FAMILIA, type Familia, type Segmento } from '../../logica/estrategia/diversificacion';
 
 /** La nota legal de la última diapositiva de las dos presentaciones (la del portafolio y la de la estrategia) */
+/** Diapositiva de Liquidez: oculta por decisión de UX (16-dic-2026); para mostrarla, cambiar a true */
+export const CON_LIQUIDEZ = false;
+
 export const NOTA_LEGAL_PRESENTACION =
   'Contenido informativo, no es asesoría ni recomendación de Skandia; el cliente asume sus decisiones (Decreto 1239 de 2024 y Circular Externa 014 de 2025). Obligaciones de medio, no de resultado. Vigilado Superintendencia Financiera de Colombia.';
 
@@ -33,6 +36,10 @@ export interface SegmentoLibre {
 export interface Kpi {
   etiqueta: string;
   valor: string;
+  /** Contexto debajo: el nombre del portafolio, la clase o lo que explica la cifra */
+  detalle?: string;
+  /** El valor es texto (no una cifra): va más pequeño */
+  texto?: boolean;
 }
 
 export type Grafica =
@@ -133,41 +140,22 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
     },
   ];
 
-  // En qué está invertido: renta fija, renta variable, liquidez y otros
-  const partes = Object.entries(d.clase.partes).filter(([, v]) => v > 0);
-  if (partes.length) {
-    const segmentos = segmentosFamilia(d.clase);
-    const mayor = [...segmentos].filter((s) => s.etiqueta !== 'Sin dato').sort((a, b) => b.pct - a.pct)[0];
-    r.push({
-      id: 'composicion',
-      antetitulo: 'En qué está invertido',
-      cifra: mayor ? pct(mayor.pct) : null,
-      titulo: mayor ? `de su saldo está en ${mayor.etiqueta.toLowerCase()}` : 'Así se reparte su saldo',
-      texto: 'Así se reparte su saldo según las fichas técnicas de sus portafolios.',
-      grafica: { tipo: 'dona', segmentos },
-    });
+  // Lo que el cierre resume, una cifra por diapositiva y en el mismo orden
+  const resumen: {
+    mayor?: { nombre: string; cifra: string };
+    clase?: { etiqueta: string; cifra: string };
+    resultado?: { ganancia: number; explica: string | null };
+    mercado?: string;
+  } = {};
 
-    const liquidez = d.clase.partes['liquidez'] ?? 0;
-    r.push({
-      id: 'liquidez',
-      antetitulo: 'Liquidez',
-      cifra: pct(liquidez),
-      titulo: 'de su saldo está en liquidez',
-      texto:
-        liquidez >= 1
-          ? `De cada $100 que tiene invertidos, unos $${entero.format(liquidez)} están en liquidez. Revisemos juntos si esta proporción va con sus objetivos y con el tiempo que tiene para invertir.`
-          : 'Casi nada de su saldo está en liquidez.',
-      grafica: { tipo: 'puntos', pct: liquidez, etiqueta: 'Cada punto es el 1 % de su saldo' },
-    });
-  }
-
-  // Concentración: cuánto pesa cada portafolio (los 4 mayores y el resto)
+  // Concentración (segunda, para entender de una vez la composición actual): cuánto pesa cada portafolio (los 4 mayores y el resto)
   if (portafolios.length) {
     const top = portafolios.slice(0, 4);
     const resto = portafolios.slice(4).reduce((s, p) => s + p.saldo, 0);
     const filas = [...top.map((p) => ({ nombre: p.nombre, saldo: p.saldo })), ...(resto > 0 ? [{ nombre: `Otros ${portafolios.length - 4}`, saldo: resto }] : [])];
     const max = Math.max(...filas.map((f) => f.saldo));
     const pctMayor = (top[0].saldo / total) * 100;
+    resumen.mayor = { nombre: top[0].nombre, cifra: pct(pctMayor) };
     r.push({
       id: 'concentracion',
       antetitulo: 'Concentración',
@@ -190,6 +178,35 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
     });
   }
 
+  // En qué está invertido: renta fija, renta variable, liquidez y otros
+  const partes = Object.entries(d.clase.partes).filter(([, v]) => v > 0);
+  if (partes.length) {
+    const segmentos = segmentosFamilia(d.clase);
+    const mayor = [...segmentos].filter((s) => s.etiqueta !== 'Sin dato').sort((a, b) => b.pct - a.pct)[0];
+    if (mayor) resumen.clase = { etiqueta: mayor.etiqueta.toLowerCase(), cifra: pct(mayor.pct) };
+    r.push({
+      id: 'composicion',
+      antetitulo: 'En qué está invertido',
+      cifra: mayor ? pct(mayor.pct) : null,
+      titulo: mayor ? `de su saldo está en ${mayor.etiqueta.toLowerCase()}` : 'Así se reparte su saldo',
+      texto: 'Así se reparte su saldo según las fichas técnicas de sus portafolios.',
+      grafica: { tipo: 'dona', segmentos },
+    });
+
+    const liquidez = d.clase.partes['liquidez'] ?? 0;
+    if (CON_LIQUIDEZ) r.push({
+      id: 'liquidez',
+      antetitulo: 'Liquidez',
+      cifra: pct(liquidez),
+      titulo: 'de su saldo está en liquidez',
+      texto:
+        liquidez >= 1
+          ? `De cada $100 que tiene invertidos, unos $${entero.format(liquidez)} están en liquidez. Revisemos juntos si esta proporción va con sus objetivos y con el tiempo que tiene para invertir.`
+          : 'Casi nada de su saldo está en liquidez.',
+      grafica: { tipo: 'puntos', pct: liquidez, etiqueta: 'Cada punto es el 1 % de su saldo' },
+    });
+  }
+
   // Cómo le fue en los últimos 12 meses: ganancia por portafolio
   const conGanancia = e.desempeno.filter((f) => f.ganancia !== null);
   if (conGanancia.length) {
@@ -197,6 +214,17 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
     const mejor = [...e.desempeno].filter((f) => f.tirPct !== null).sort((a, b) => (b.tirPct ?? 0) - (a.tirPct ?? 0))[0];
     const filas = [...conGanancia].sort((a, b) => (b.ganancia ?? 0) - (a.ganancia ?? 0)).slice(0, 5);
     const max = Math.max(...filas.map((f) => Math.abs(f.ganancia ?? 0)), 1);
+    // Lo que explica el resultado: con pérdida, el portafolio que más perdió; con ganancia, el más rentable
+    const peor = [...conGanancia].sort((a, b) => (a.ganancia ?? 0) - (b.ganancia ?? 0))[0];
+    resumen.resultado = {
+      ganancia,
+      explica:
+        ganancia < 0 && peor && (peor.ganancia ?? 0) < 0
+          ? `La mayor parte en ${sinCodigo(peor.nombre)}`
+          : mejor
+            ? `Más rentable: ${sinCodigo(mejor.nombre)}`
+            : null,
+    };
     r.push({
       id: 'desempeno',
       antetitulo: 'Cómo le fue · últimos 12 meses',
@@ -225,6 +253,7 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
   if (x && relaciones.length) {
     const top = [...relaciones].sort((a, b) => b.pct - a.pct)[0];
     const mismos = relaciones.filter((y) => y.razon === top.razon).map((y) => NOMBRE_MERCADO[y.indicador]);
+    resumen.mercado = mismos.join(' y ');
     const filas = [
       { etiqueta: 'En el exterior', v: x.exterior },
       { etiqueta: 'Renta variable internacional', v: x.rentaVariableInternacional },
@@ -247,14 +276,28 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
     });
   }
 
-  // Cierre: los datos clave en una sola pantalla
-  const kpis: Kpi[] = [{ etiqueta: 'Saldo en Multifund', valor: fmtPesosCorto(total) }];
-  const liq = r.find((s) => s.id === 'liquidez');
-  if (liq?.cifra) kpis.push({ etiqueta: 'En liquidez', valor: liq.cifra });
-  const conc = r.find((s) => s.id === 'concentracion');
-  if (conc?.cifra) kpis.push({ etiqueta: 'En su portafolio mayor', valor: conc.cifra });
-  const des = r.find((s) => s.id === 'desempeno');
-  if (des?.cifra) kpis.push({ etiqueta: 'Ganancia en 12 meses', valor: des.cifra });
+  // Cierre: la historia de la presentación en una pantalla, una cifra por diapositiva y con su contexto
+  const kpis: Kpi[] = [
+    {
+      etiqueta: 'Saldo en Multifund',
+      valor: fmtPesosCorto(total),
+      detalle: `${contratos} ${contratos === 1 ? 'contrato' : 'contratos'} · ${portafolios.length} ${portafolios.length === 1 ? 'portafolio' : 'portafolios'}`,
+    },
+  ];
+  if (resumen.mayor)
+    kpis.push({ etiqueta: 'En su portafolio mayor', valor: resumen.mayor.cifra, detalle: resumen.mayor.nombre });
+  if (resumen.clase)
+    // Igual que la diapositiva de composición: «62 % de su saldo está en renta variable»
+    kpis.push({ etiqueta: 'En qué está invertido', valor: resumen.clase.cifra, detalle: `de su saldo está en ${resumen.clase.etiqueta}` });
+  if (resumen.resultado) {
+    const g = resumen.resultado.ganancia;
+    kpis.push({
+      etiqueta: g < 0 ? 'Pérdida en 12 meses' : 'Ganancia en 12 meses',
+      valor: fmtPesosCorto(Math.abs(g)),
+      ...(resumen.resultado.explica ? { detalle: resumen.resultado.explica } : {}),
+    });
+  }
+  if (resumen.mercado) kpis.push({ etiqueta: 'El mercado que más lo toca', valor: resumen.mercado, texto: true });
   r.push({
     id: 'cierre',
     antetitulo: 'En resumen',

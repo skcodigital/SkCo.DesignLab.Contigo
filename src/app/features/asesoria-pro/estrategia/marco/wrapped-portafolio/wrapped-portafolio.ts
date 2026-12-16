@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { diapositivasDe, type Diapositiva, Segmento } from './diapositivas';
@@ -24,7 +24,7 @@ import { diapositivasDe, type Diapositiva, Segmento } from './diapositivas';
  */
 @Component({
   selector: 'nc-wrapped-portafolio',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, NgTemplateOutlet],
   templateUrl: './wrapped-portafolio.html',
   styleUrl: './wrapped-portafolio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,6 +135,34 @@ export class WrappedPortafolio {
       document.removeEventListener('fullscreenchange', alCambiar);
       this.host.nativeElement.remove();
     });
+  }
+
+  // ---- Descargar en PDF ----
+  protected readonly imprimiendo = signal(false);
+
+  /**
+   * Todas las diapositivas, una por página, en la impresión del navegador («Guardar como PDF»). `archivo`: el nombre
+   * que sugiere el navegador (el título de la página mientras se imprime)
+   */
+  descargarPdf(archivo?: string): void {
+    if (!this.diapositivas().length) return;
+    archivo ??=
+      (this.propias() ? 'Estrategia actual vs nueva' : 'Resumen del portafolio') + ` - ${this.datos.cliente.nombre}`;
+    const titulo = document.title;
+    const raiz = document.documentElement;
+    this.imprimiendo.set(true);
+    raiz.classList.add('nc-imprimiendo');
+    const fin = () => {
+      raiz.classList.remove('nc-imprimiendo');
+      document.title = titulo;
+      this.imprimiendo.set(false);
+      window.removeEventListener('afterprint', fin);
+    };
+    window.addEventListener('afterprint', fin);
+    setTimeout(() => {
+      document.title = archivo ?? document.title;
+      window.print();
+    }, 50);
   }
 
   /** Abre desde el CTA: vuelve a la primera y deja el foco en la tarjeta */

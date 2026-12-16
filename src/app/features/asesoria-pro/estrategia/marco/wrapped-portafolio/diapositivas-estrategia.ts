@@ -14,6 +14,8 @@ import {
 import type { LecturaPerfil } from '../../logica/estrategia/perfil-volatilidad';
 import { BANDAS_PERFIL, perfilDeVolatilidad } from '../../logica/portafolios/volatilidad';
 import { fmtFecha, fmtPesosCorto } from '../../logica/portafolios/formato';
+import { COLOR_FAMILIA, familiaDe, ORDEN, type Familia } from '../../logica/estrategia/diversificacion';
+import { SIN_FICHA } from '../../logica/portafolios/composicion-cliente';
 import { NOTA_LEGAL_PRESENTACION, type Barra, type Diapositiva, type Grafica } from './diapositivas';
 import type { Pesos } from '../../logica/estrategia/propuesta';
 
@@ -112,27 +114,47 @@ export function diapositivasEstrategia(e: EntradaEstrategia): Diapositiva[] {
     ),
   });
 
-  // Composición por clase de activo
-  const clases = filasClaseComparada(e.compHoy, e.compPropuesta);
-  if (clases.length) {
-    const mayor = [...clases].sort((a, b) => Math.abs(b.despues - b.hoy) - Math.abs(a.despues - a.hoy))[0];
-    const cambia = Math.abs(mayor.despues - mayor.hoy) >= 0.005;
+  // En qué quedaría invertido: por grandes grupos (renta fija, renta variable, liquidez…), sencilla como la diapositiva
+  // de composición de la presentación del portafolio («62 % de su saldo está en renta variable»)
+  const porFamilia = new Map<Familia, { hoy: number; despues: number }>();
+  for (const c of filasClaseComparada(e.compHoy, e.compPropuesta)) {
+    const f: Familia = c.id === SIN_FICHA ? 'Sin dato' : familiaDe(c.id);
+    const v = porFamilia.get(f) ?? { hoy: 0, despues: 0 };
+    porFamilia.set(f, { hoy: v.hoy + c.hoy, despues: v.despues + c.despues });
+  }
+  const familias = ORDEN.filter((f) => {
+    const v = porFamilia.get(f);
+    return !!v && (v.hoy >= 0.005 || v.despues >= 0.005);
+  }).map((f) => ({ nombre: f, ...porFamilia.get(f)! }));
+  if (familias.length) {
+    const mayor = [...familias].filter((f) => f.nombre !== 'Sin dato').sort((a, b) => b.despues - a.despues)[0];
+    const nueva = aportes ? 'sus próximos aportes' : 'la estrategia nueva';
     out.push({
       id: 'composicion',
-      antetitulo: 'Composición por clase de activo',
-      cifra: null,
-      titulo: cambia
-        ? `${mayor.nombre} pasaría de ${pctEntero(mayor.hoy * 100)} a ${pctEntero(mayor.despues * 100)}`
-        : 'La mezcla de clases de activo quedaría casi igual',
-      texto:
-        'El saldo de cada portafolio repartido según su ficha técnica: cuánto quedaría en cada clase de activo con la estrategia nueva frente a la actual.',
+      antetitulo: 'En qué quedaría invertido',
+      cifra: mayor ? pctEntero(mayor.despues * 100) : null,
+      titulo: mayor
+        ? `${aportes ? 'de sus próximos aportes iría' : 'de su saldo quedaría'} en ${mayor.nombre.toLowerCase()}`
+        : 'Así se repartiría su saldo',
+      texto: mayor
+        ? `Hoy tiene ${pctEntero(mayor.hoy * 100)} en ${mayor.nombre.toLowerCase()}. Así se repartiría con ${nueva} frente a ${aportes ? 'lo que tiene hoy' : 'la actual'}.`
+        : `Así se repartiría con ${nueva} frente a ${aportes ? 'lo que tiene hoy' : 'la actual'}.`,
+      // Dos donas como la de composición (actual y nueva), con los colores de los grandes grupos
       grafica: {
-        tipo: 'pares',
-        leyendaA: e.tituloHoy === 'Hoy' ? 'Estrategia actual' : e.tituloHoy,
-        leyendaB: 'Estrategia nueva',
-        filas: clases.map((c) => ({ etiqueta: c.nombre, a: c.hoy * 100, b: c.despues * 100 })),
+        tipo: 'donas',
+        donas: (['hoy', 'despues'] as const).map((lado) => {
+          const top = [...familias].filter((f) => f.nombre !== 'Sin dato').sort((a, b) => b[lado] - a[lado])[0];
+          return {
+            titulo: lado === 'hoy' ? (aportes ? 'Lo que tiene hoy' : 'Estrategia actual') : aportes ? 'Sus próximos aportes' : 'Estrategia nueva',
+            detalle: top ? `${pctEntero(top[lado] * 100)} en ${top.nombre.toLowerCase()}` : '',
+            segmentos: familias
+              .filter((f) => f[lado] > 0)
+              .map((f) => ({ etiqueta: f.nombre, pct: f[lado] * 100, color: COLOR_FAMILIA[f.nombre] })),
+          };
+        }),
+        leyenda: familias.map((f) => ({ etiqueta: f.nombre, color: COLOR_FAMILIA[f.nombre], a: f.hoy * 100, b: f.despues * 100 })),
       },
-      nota: 'Con las fichas técnicas e informes guardados; lo que no tiene ficha queda como «sin ficha o sin el dato».',
+      nota: 'Según las fichas técnicas de los portafolios.',
     });
   }
 

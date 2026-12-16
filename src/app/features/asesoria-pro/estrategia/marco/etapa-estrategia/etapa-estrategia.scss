@@ -18,6 +18,7 @@ $v: ':host-context(#jm-velo)';
 .es-sub + .es-ver-detalle{margin-top:-8px}
 
 // CTA del resumen interactivo del portafolio (wrapped)
+.es-reporte{margin-top:12px}
 .es-wrapped{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--sk-color-primary);border-radius:16px;background:linear-gradient(120deg,rgba(0,199,61,.14),rgba(161,221,112,.10));font-family:var(--sk-font-body);text-align:left;color:var(--sk-color-text);cursor:pointer}
 .es-wrapped:hover{background:linear-gradient(120deg,rgba(0,199,61,.22),rgba(161,221,112,.16))}
 .es-wrapped:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}

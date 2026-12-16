@@ -7,7 +7,8 @@
       @if (actual() === 'portafolio') {
         <button type="button" class="es-ver-detalle" aria-haspopup="dialog" (click)="abrirDetalle()"><svg ncIcono="panel"></svg>Ver detalle del mercado</button>
       }
-      @if (!presentando()) {
+      <!-- «Pregúntale a SAMI» oculto con SAMI (16-dic-2026): quitar «false &&» lo devuelve -->
+      @if (false && !presentando()) {
         <button type="button" class="es-ver-detalle es-preguntale" (click)="preguntarSami()"><img src="assets/sami-cabeza.png" alt="" width="16" height="16" />{{ textosSami.preguntale }}</button>
       }
     </div>
@@ -24,15 +25,17 @@
       </div>
     }
     @case ('portafolio') {
-      <!-- CTA del resumen interactivo (wrapped) con los datos más relevantes del portafolio -->
+      <!-- «El mercado que lo toca» queda en «Ver detalle»; «Concentraciones» oculta por ahora -->
+      <nc-parte-portafolio [conMercado]="false" [conConcentraciones]="false" />
+      <!-- CTA del resumen interactivo (wrapped) con los datos más relevantes del portafolio, al final de la etapa -->
       <button #ctaWrapped type="button" class="es-wrapped" aria-haspopup="dialog" (click)="wrapped.abrir(ctaWrapped)">
         <span class="es-wrapped-ico" aria-hidden="true">✦</span>
-        <span class="es-wrapped-txt"><b>Ver resumen de diversificación</b><small>Una presentación con los datos más relevantes para mostrarle a tu cliente</small></span>
+        <span class="es-wrapped-txt"><b>Ver resumen de composición actual de portafolios</b><small>Una presentación con los datos más relevantes para mostrarle a tu cliente</small></span>
         <svg ncIcono="flecha"></svg>
       </button>
       <nc-wrapped-portafolio #wrapped [oscuroInicial]="true" />
-      <!-- «El mercado que lo toca» queda en «Ver detalle»; «Concentraciones» oculta por ahora -->
-      <nc-parte-portafolio [conMercado]="false" [conConcentraciones]="false" />
+      <!-- El reporte de revisión del portafolio en PDF (componente de documentos de Portal Contigo) -->
+      <nc-reporte-portafolio class="es-reporte" />
     }
     @case ('alternativas') { <nc-parte-alternativas /> }
     @case ('conversacion') { <nc-parte-conversacion /> }
@@ -48,7 +51,10 @@
         @if (faltanResultados()) {
           <span id="es-pend-res" class="es-pend-res">{{ pendienteResultados }}</span>
         }
-        <button type="button" class="jw-btn" [disabled]="faltanResultados()" [attr.aria-describedby]="faltanResultados() ? 'es-pend-res' : null" (click)="ir.emit(siguiente)">{{ textoContinuar(siguiente) }}<svg ncIcono="flecha"></svg></button>
+        @if (sinContrato()) {
+          <span id="es-pend-res" class="es-pend-res" role="status">{{ bloqueoSinContrato }}</span>
+        }
+        <button type="button" class="jw-btn" [disabled]="faltanResultados() || sinContrato()" [attr.aria-describedby]="faltanResultados() || sinContrato() ? 'es-pend-res' : null" (click)="ir.emit(siguiente)">{{ textoContinuar(siguiente) }}<svg ncIcono="flecha"></svg></button>
       }
     </div>
   }

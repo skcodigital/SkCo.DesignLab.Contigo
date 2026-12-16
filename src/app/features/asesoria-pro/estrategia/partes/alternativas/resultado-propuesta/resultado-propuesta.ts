@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output } from '@angular/core';
 import { Cargando } from '../../../piezas/cargando/cargando';
+import { PresentacionEstrategia } from '../../../state/presentacion-estrategia';
 import { Fuente } from '../../../piezas/fuente/fuente';
 import { DatosAlternativas } from '../../../logica/estrategia/alternativas';
 import { VentanaHistorico } from '../../../logica/estrategia/historico';
@@ -91,6 +92,10 @@ const mismasLineas = (a: readonly LineaResultado[], b: readonly LineaResultado[]
     }
 .rp-wrapped{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--sk-color-primary);border-radius:16px;background:linear-gradient(120deg,rgba(0,199,61,.14),rgba(161,221,112,.10));font-family:var(--sk-font-body);text-align:left;color:inherit;cursor:pointer}
     .rp-wrapped:hover{background:linear-gradient(120deg,rgba(0,199,61,.22),rgba(161,221,112,.16))}
+    .rp-wrapped:disabled{border-color:var(--border);background:none;cursor:not-allowed;opacity:.55}
+    .rp-wrapped:disabled .rp-wrapped-ico{background:var(--muted-foreground)}
+    .rp-wrapped:disabled svg{color:var(--muted-foreground)}
+    .rp-sin-cambios{margin:-8px 0 0;font-size:12px;line-height:16px;color:var(--muted-foreground)}
     .rp-wrapped:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
     .rp-wrapped-ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sk-color-primary);font-size:18px;color:#fff}
     .rp-wrapped-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
@@ -118,6 +123,9 @@ export class ResultadoPropuesta {
   readonly nombres = input.required<(id: string) => string>();
   /** Comparar con lo invertido hoy (qué saldría y qué entraría) */
   readonly conCambios = input(true);
+  /** La estrategia nueva es igual a la de hoy: no hay resultados que presentar y la presentación queda bloqueada */
+  readonly sinCambios = input(false);
+  protected readonly avisoSinCambios = 'Haz un cambio en la estrategia actual para ver sus resultados.';
   readonly alertaPerfil = input(true);
   /** El periodo del monitor (Desde / Hasta); sin él, la ventana */
   readonly rango = input<{ desde: string; hasta: string } | null>(null);
@@ -137,6 +145,9 @@ export class ResultadoPropuesta {
 
   constructor() {
     effect(() => this.store.marcarHuellaResultados(this.huella()));
+    // La presentación del versus queda para «Descargar en PDF» en el Cierre
+    const presentacion = inject(PresentacionEstrategia);
+    effect(() => presentacion.diapositivas.set(this.diapositivas()));
     inject(DestroyRef).onDestroy(() => this.store.marcarHuellaResultados(null));
   }
 

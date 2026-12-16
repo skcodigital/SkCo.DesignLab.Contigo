@@ -1,6 +1,7 @@
 import {
   acordeAlPerfil,
   textoReglaPerfil,
+  repartirLibres,
   ponerYRepartir,
   repartir,
   fechasPeriodo,
@@ -67,8 +68,16 @@ describe('monitor de la estrategia', () => {
     expect(acordeAlPerfil(null, 'MODERADO')).toBe(false);
     expect(acordeAlPerfil('Conservador', null)).toBe(false);
     expect(textoReglaPerfil('MODERADO')).toBe(
-      'Solo se pueden agregar portafolios acordes a su perfil Moderado (perfil conservador y moderado).',
+      'Puedes agregar cualquier portafolio Multifund o FIC. Los que están por encima de su perfil Moderado se marcan: si los propones, explícale al cliente que se sale de su perfil.',
     );
+  });
+
+  it('los cerrados (fijos) conservan su porcentaje al escribir, quitar o repartir', () => {
+    const fijos = new Set(['CAT']);
+    expect(ponerYRepartir({ A: 50, B: 30, CAT: 20 }, 'A', 60, fijos)).toEqual({ A: 60, B: 20, CAT: 20 });
+    expect(ponerYRepartir({ A: 50, B: 30, CAT: 20 }, 'A', 95, fijos)).toEqual({ A: 80, B: 0, CAT: 20 });
+    expect(repartirLibres({ A: 50, CAT: 20 }, fijos)).toEqual({ A: 80, CAT: 20 });
+    expect(repartirLibres({ A: 70, B: 10, CAT: 20 }, fijos, true)).toEqual({ A: 40, B: 40, CAT: 20 });
   });
 
   it('al escribir un porcentaje reparte el resto en proporción, en enteros que suman 100', () => {
@@ -78,6 +87,6 @@ describe('monitor de la estrategia', () => {
 
   it('calcula las fechas de cada periodo', () => {
     expect(fechasPeriodo('3m', '2026-12-14')).toEqual({ desde: '2026-09-14', hasta: '2026-12-14' });
-    expect(fechasPeriodo('todo', '2026-12-14').desde).toBe('2000-01-01');
+    expect(fechasPeriodo('inicio', '2026-12-14').desde).toBe('2000-01-01');
   });
 });

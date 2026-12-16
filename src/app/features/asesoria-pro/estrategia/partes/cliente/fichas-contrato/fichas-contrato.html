@@ -1,3 +1,24 @@
+<!-- Periodo de la rentabilidad EA de las fichas: el asesor lo ajusta al horizonte del cliente (testeos 15 y 16-dic-2026) -->
+@if (conRentabilidad) {
+<div class="fc-per">
+  <span class="fc-per-tit" id="fc-per-tit">Rentabilidad EA</span>
+  <div class="fc-per-rg" role="radiogroup" aria-labelledby="fc-per-tit">
+    @for (p of periodos; track p.id) {
+      <button type="button" role="radio" [class.on]="periodo() === p.id" [attr.aria-checked]="periodo() === p.id" [title]="p.etiqueta" (click)="elegirPeriodo(p.id)">{{ p.corta }}</button>
+    }
+  </div>
+  @if (periodo() === 'personalizado') {
+    <div class="fc-per-fechas">
+      <label>Desde <input type="date" [min]="minFecha" [max]="maxFecha" [value]="desde()" (change)="fijarFecha('desde', $any($event.target).value)" /></label>
+      <label>Hasta <input type="date" [min]="minFecha" [max]="maxFecha" [value]="hasta()" (change)="fijarFecha('hasta', $any($event.target).value)" /></label>
+    </div>
+    @if (rangoInvalido()) {
+      <p class="fc-per-aviso" role="alert">La fecha «Desde» debe ser anterior a «Hasta». Mientras tanto, ves los últimos 12 meses.</p>
+    }
+  }
+</div>
+}
+
 <!-- Carrusel como en el retiro: flechas y contador solo si hay más fichas de las que caben -->
 @if (hayMas()) {
   <div class="fc-nav">
@@ -31,13 +52,13 @@
         <p class="fc-saldo"><span>Saldo</span><b>{{ f.saldo }}</b>@if (f.pct; as pct) {<small>{{ pct }} del total</small>}</p>
         <span class="fc-tags">
           <!-- Rentabilidad de 12 meses con su flecha (sube en verde, baja en rojo), junto a los tags -->
-          @if (f.tir !== null) {
-            <span class="fc-rent" [title]="f.ayudaTir">
+          @if (conRentabilidad && f.tir !== null) {
+            <span class="fc-rent" [class.fc-rent--sube]="f.tir >= 0" [class.fc-rent--baja]="f.tir < 0" [title]="f.ayudaTir">
               {{ f.tir | number: '1.1-1' }} % EA
               @if (f.tir >= 0) {
-                <span class="fc-trend fc-trend--sube" role="img" aria-label="Rentabilidad de 12 meses positiva"><img src="assets/iconos/tendencia-sube.svg" alt="" width="15" height="9" /></span>
+                <span class="fc-trend fc-trend--sube" role="img" [attr.aria-label]="'Rentabilidad positiva ' + frasePeriodo()"></span>
               } @else {
-                <span class="fc-trend fc-trend--baja" role="img" aria-label="Rentabilidad de 12 meses negativa"><img class="fc-trend-giro" src="assets/iconos/tendencia-baja.svg" alt="" width="15" height="8.87" /></span>
+                <span class="fc-trend fc-trend--baja" role="img" [attr.aria-label]="'Rentabilidad negativa ' + frasePeriodo()"></span>
               }
             </span>
           }
@@ -61,19 +82,29 @@
 
       @if (f.seleccionable) {
         @if (f.segmentos.length) {
+          <!-- Contenedor homologado con «Saldo total» del retiro: título, barra y distribución plegable -->
           <div class="fc-dist">
-            <span class="fc-barra" aria-hidden="true">
+            <p class="fc-dist-h">Composición por clase de activo</p>
+            <!-- Hover (o tap en móvil) sobre la barra: abre la distribución y resalta en la leyenda el segmento señalado -->
+            <span class="fc-barra" aria-hidden="true" (mouseenter)="verDist.set(true)" (mouseleave)="activa.set(null)" (click)="abrirDist($event)">
               @for (s of f.segmentos; track s.etiqueta) {
-                <i [style.width.%]="s.pct" [class.fc-barra-cero]="s.pct < 0.5" [style.background]="s.color" [title]="s.etiqueta + ': ' + (s.pct | number: '1.0-0') + ' %'"></i>
+                <i
+                  [style.width.%]="s.pct"
+                  [class.fc-barra-cero]="s.pct < 0.5"
+                  [class.fc-barra-on]="activa() === f.numero + s.etiqueta"
+                  [style.background]="s.color"
+                  (mouseenter)="activa.set(f.numero + s.etiqueta)"
+                  (click)="activa.set(f.numero + s.etiqueta)"
+                ></i>
               }
             </span>
             <button type="button" class="fc-dist-btn" [class.abierta]="verDist()" [attr.aria-expanded]="verDist()" [attr.aria-controls]="'fc-ley-' + f.numero" (click)="alternarDist($event)">
               {{ verDist() ? 'Ocultar distribución' : 'Ver distribución' }}<svg ncIcono="chev"></svg>
             </button>
             @if (verDist()) {
-              <ul class="fc-ley" [id]="'fc-ley-' + f.numero">
+              <ul class="fc-ley" [class.fc-ley--foco]="activa()?.startsWith(f.numero)" [id]="'fc-ley-' + f.numero">
                 @for (s of f.segmentos; track s.etiqueta) {
-                  <li><span class="fc-cuad" [style.background]="s.color"></span>{{ s.etiqueta }} <b>{{ s.pct | number: '1.0-0' }} %</b></li>
+                  <li [class.on]="activa() === f.numero + s.etiqueta"><span class="fc-cuad" [style.background]="s.color"></span>{{ s.etiqueta }} <b>{{ s.pct | number: '1.0-0' }} %</b></li>
                 }
               </ul>
             }
@@ -81,8 +112,8 @@
         }
         <dl class="fc-res">
           <div><dt>Portafolios</dt><dd>{{ f.portafolios }}</dd></div>
-          <div><dt>Clases de activo</dt><dd>{{ f.clases }}</dd></div>
-          <div class="fc-res-tot">
+          <!-- «Clases de activo» oculta (16-dic-2026): en su lugar va «Mayor peso» -->
+          <div>
             <dt>Mayor peso</dt>
             <dd>@if (f.mayor; as m) { {{ m.etiqueta }} · {{ m.pct | number: '1.0-0' }} % } @else { — }</dd>
           </div>

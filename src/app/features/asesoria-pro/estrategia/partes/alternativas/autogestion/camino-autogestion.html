@@ -52,10 +52,13 @@
     [nueva]="nuevaMonitor()"
     [nombres]="nombres()"
     [soloLectura]="soloLectura()"
+    [permitirVacia]="gestion() === 'parcial'"
     (cambiar)="cambiarLista($event)"
     (cambiarFechas)="fechasMonitor.set($event)"
   />
-  @if (resultado(); as r) {
+}
+<!-- El resultado y su presentación en todas las gestiones (en la parcial, aun sin elegir portafolio) -->
+@if (resultado(); as r) {
     <div class="ag-resultado">
       <nc-resultado-propuesta
         [d]="d()"
@@ -66,11 +69,11 @@
         [titulo]="r.titulo"
         [tituloHoy]="r.tituloHoy"
         [conCambios]="r.conCambios"
+        [sinCambios]="sinCambios()"
         [ventana]="ventana()"
         [nombres]="nombres()"
         [rango]="fechasMonitor()"
         (cambiarVentana)="cambiar.emit({ ventana: $event })"
       />
     </div>
-  }
 }

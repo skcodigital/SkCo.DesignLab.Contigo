@@ -137,3 +137,12 @@ describe('Cómo le fue: periodos de Monitor, minigráfica y detalle del portafol
     expect(PESTANAS_DETALLE.map((p) => p.etiqueta)).toContain('En qué invierte');
   });
 });
+
+describe('Cómo le fue · periodo personalizado', () => {
+  it('el título y el chip dicen el rango de fechas', () => {
+    const p = 'rango:2024-01-01:2025-06-30' as const;
+    expect(tituloComoLeFue(p)).toContain('del ');
+    expect(tituloComoLeFue(p)).toContain('2024');
+    expect(ventanaComoLeFue(p, { desde: '2024-01-01', hasta: '2025-06-30' })?.texto).toBe('Personalizado');
+  });
+});

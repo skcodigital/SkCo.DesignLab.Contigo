@@ -133,10 +133,10 @@ export class DatosEstrategia {
    * La TIR de los últimos 12 meses de cada contrato que se puede elegir, con la regla de Monitor (tirDeContrato): la de
    * Contigo con un portafolio, la calculada con los flujos del contrato con varios. Nunca un promedio de sus TIR.
    */
-  desempenoContratos(): ({ numero: string } & TirContrato)[] {
-    return this.una('desempeno-contratos', () =>
+  desempenoContratos(periodo: PeriodoId = '12m'): ({ numero: string } & TirContrato)[] {
+    return this.una(`desempeno-contratos:${periodo}`, () =>
       this.voluntarios().map((numero) => {
-        const p = this.puntos('12m', [numero]).portafolios;
+        const p = this.puntos(periodo, [numero]).portafolios;
         return { numero, ...tirDeContrato(p.estado === 'ok' ? p.datos : []) };
       }),
     );

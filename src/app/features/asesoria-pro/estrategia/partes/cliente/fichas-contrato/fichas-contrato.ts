@@ -23,14 +23,31 @@ import {
 } from '../../../logica/estrategia/diversificacion';
 import type { FilaContrato } from '../../../logica/estrategia/parte-cliente';
 import { AYUDA_TIR_CONTRATO } from '../../../logica/estrategia/tir-contrato';
+import { PERIODOS, type PeriodoFijo } from '../../../logica/portafolios/calculos';
+import { AYER_ESTRATEGIA, INICIO_HISTORIA } from '../../../data/calendario';
+import type { PeriodoId } from '../../../interfaces/contigo';
+import { fmtFecha } from '../../../logica/portafolios/formato';
 import { fmtP0 } from '../../../logica/portafolios/analisis-ficha';
 import { fmtPesosCorto } from '../../../logica/portafolios/formato';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
 
 /** La TIR de la ficha y su ayuda; sin dato, la ayuda de la de Contigo */
-const tirDe = (t: { tir: number | null; fuente: 'contigo' | 'calculada' | null } | undefined) => ({
+/** Periodo de la rentabilidad EA de las fichas: los del Monitor o un rango de fechas */
+export type PeriodoFicha = PeriodoFijo | 'personalizado';
+
+/** «en los últimos 3 meses», «en el año corrido», «desde el inicio» o «del 1 ene. 2025 al 15 nov. 2026» */
+const FRASE_PERIODO: Record<PeriodoFijo, string> = {
+  '3m': 'en los últimos 3 meses',
+  '6m': 'en los últimos 6 meses',
+  ytd: 'en el año corrido',
+  '12m': 'en los últimos 12 meses',
+  '24m': 'en los últimos 24 meses',
+  inicio: 'desde el inicio',
+};
+
+const tirDe = (t: { tir: number | null; fuente: 'contigo' | 'calculada' | null } | undefined, frase: string) => ({
   tir: t?.tir ?? null,
-  ayudaTir: AYUDA_TIR_CONTRATO[t?.fuente ?? 'contigo'],
+  ayudaTir: AYUDA_TIR_CONTRATO[t?.fuente ?? 'contigo'].replace('TIR de los últimos 12 meses del contrato', `TIR del contrato ${frase}`),
 });
 
 /** Una ficha lista para pintar */
@@ -81,6 +98,39 @@ export class FichasContrato {
 
   /** La distribución se abre en todas las fichas a la vez, para comparar */
   protected readonly verDist = signal(false);
+  /** Rentabilidad EA y su selector de periodo: ocultos por decisión de UX (16-dic-2026); para mostrarlos, true */
+  protected readonly conRentabilidad = false;
+
+  // Periodo de la rentabilidad EA (por defecto 12 meses); «Personalizado» abre las fechas desde y hasta
+  protected readonly periodos = [...PERIODOS, { id: 'personalizado', etiqueta: 'Elegir fechas', corta: 'Personalizado' }] as const;
+  protected readonly periodo = signal<PeriodoFicha>('12m');
+  protected readonly minFecha = INICIO_HISTORIA;
+  protected readonly maxFecha = AYER_ESTRATEGIA;
+  protected readonly desde = signal(`${Number(AYER_ESTRATEGIA.slice(0, 4)) - 1}${AYER_ESTRATEGIA.slice(4)}`);
+  protected readonly hasta = signal(AYER_ESTRATEGIA);
+  /** El rango solo vale si «desde» es anterior a «hasta»; si no, se sigue con 12 meses */
+  protected readonly rangoInvalido = computed(() => this.periodo() === 'personalizado' && !(this.desde() < this.hasta()));
+  private readonly periodoId = computed<PeriodoId>(() => {
+    const p = this.periodo();
+    if (p !== 'personalizado') return p;
+    return this.rangoInvalido() ? '12m' : `rango:${this.desde()}:${this.hasta()}`;
+  });
+  protected readonly frasePeriodo = computed(() => {
+    const p = this.periodo();
+    if (p !== 'personalizado') return FRASE_PERIODO[p];
+    return this.rangoInvalido() ? FRASE_PERIODO['12m'] : `del ${fmtFecha(this.desde())} al ${fmtFecha(this.hasta())}`;
+  });
+
+  protected elegirPeriodo(id: PeriodoFicha): void {
+    this.periodo.set(id);
+  }
+
+  protected fijarFecha(cual: 'desde' | 'hasta', valor: string): void {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return;
+    (cual === 'desde' ? this.desde : this.hasta).set(valor);
+  }
+  /** Segmento señalado en la barra (número de contrato + clase): se resalta en la leyenda */
+  protected readonly activa = signal<string | null>(null);
 
   private readonly pista = viewChild<ElementRef<HTMLElement>>('pista');
   protected readonly puedeIzq = signal(false);
@@ -92,7 +142,8 @@ export class FichasContrato {
   protected readonly fichas = computed<Ficha[]>(() => {
     const total = this.total();
     const div = nivelesDiversificacion(this.datos.diversificacion());
-    const tirs = this.datos.desempenoContratos();
+    const tirs = this.datos.desempenoContratos(this.periodoId());
+    const frase = this.frasePeriodo();
     const etiquetas = (n: string): Ficha['etiquetas'] => {
       const r: Ficha['etiquetas'] = [];
       const d = div.get(n);
@@ -128,7 +179,7 @@ export class FichasContrato {
           clases: d ? clasesConPeso(d.clase) : 0,
           mayor,
           etiquetas: etiquetas(f.numero),
-          ...tirDe(tirs.find((t) => t.numero === f.numero)),
+          ...tirDe(tirs.find((t) => t.numero === f.numero), frase),
         };
       });
   });
@@ -139,6 +190,12 @@ export class FichasContrato {
 
   protected marcar(numero: string): void {
     if (!this.soloLectura()) this.elegir.emit(numero);
+  }
+
+  /** Tap o clic en la barra: abre la distribución sin marcar la ficha */
+  protected abrirDist(e: Event): void {
+    e.preventDefault();
+    this.verDist.set(true);
   }
 
   protected alternarDist(e: Event): void {
