@@ -1,0 +1,8 @@
+<div class="tc" role="radiogroup" [attr.aria-labelledby]="id" [attr.aria-disabled]="deshabilitado() || null" (keydown)="mover($event)">
+  <span class="tc-t" [id]="id">{{ etiqueta }}</span>
+  <div class="jw-chips tc-ops">
+    @for (o of opciones; track o.id) {
+      <button type="button" role="radio" [attr.aria-checked]="trato() === o.id" [attr.tabindex]="trato() === o.id ? 0 : -1" [disabled]="deshabilitado()" (click)="elegir(o.id)">{{ o.label }}</button>
+    }
+  </div>
+</div>

@@ -1,6 +1,10 @@
 <div class="jw-bloque5">
   <p class="jw-qt">Próximos pasos</p>
   <label class="jw-check"><input type="checkbox" [checked]="st().np.resumen" [disabled]="ro()" (change)="marcar('resumen', $event)" /> Enviar resumen de la conversación al cliente</label>
+  @if (st().np.resumen) {
+    <!-- De usted o de tú en el correo al cliente: cambia el texto de «Ver resumen para el cliente» -->
+    <nc-trato-correo class="jw-trato" [deshabilitado]="ro()" />
+  }
   <!-- Agendar: primero la fecha y la hora; luego la herramienta, que abre con esa misma fecha y hora -->
   <div class="jw-agenda" role="group" aria-labelledby="jw-agenda-t">
     <p class="jw-agenda-t" id="jw-agenda-t">Agendar reunión de seguimiento</p>

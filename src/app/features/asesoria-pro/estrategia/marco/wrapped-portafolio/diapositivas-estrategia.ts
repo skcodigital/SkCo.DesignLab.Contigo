@@ -14,7 +14,7 @@ import {
 import type { LecturaPerfil } from '../../logica/estrategia/perfil-volatilidad';
 import { BANDAS_PERFIL, perfilDeVolatilidad } from '../../logica/portafolios/volatilidad';
 import { fmtFecha, fmtPesosCorto } from '../../logica/portafolios/formato';
-import type { Barra, Diapositiva, Grafica } from './diapositivas';
+import { NOTA_LEGAL_PRESENTACION, type Barra, type Diapositiva, type Grafica } from './diapositivas';
 import type { Pesos } from '../../logica/estrategia/propuesta';
 
 export interface EntradaEstrategia {
@@ -53,8 +53,8 @@ export const CIERRE_CAMINO = {
   invested: 'La Estrategia Invested se asigna con una Recomendación Profesional de Skandia.',
 } as const;
 
-export const NOTA_LEGAL_RESUMEN =
-  'Contenido informativo, no es asesoría ni recomendación de Skandia; el cliente asume sus decisiones (Decreto 1239 de 2024 y Circular Externa 014 de 2025). Obligaciones de medio, no de resultado. Vigilado Superintendencia Financiera de Colombia.';
+/** La nota legal del cierre: la misma de la presentación del portafolio */
+export const NOTA_LEGAL_RESUMEN = NOTA_LEGAL_PRESENTACION;
 
 export const ALERTA_DESVIACION =
   'Esta estrategia no corresponde a su perfil de inversionista. Revísenla juntos: si el cliente decide seguir con ella, lo hace por decisión expresa y queda registrado.';

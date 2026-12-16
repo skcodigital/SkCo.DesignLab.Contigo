@@ -73,7 +73,7 @@ describe('ParteDecision', () => {
     expect(boton(el, 'Registrar la decisión').disabled).toBe(false);
   });
 
-  it('el resumen que queda registrado se ve antes de registrar', async () => {
+  it('el resumen para el cliente se ve antes de registrar: el correo, de usted por defecto', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
     boton(el, 'Mantener su estrategia actual').click();
@@ -82,9 +82,39 @@ describe('ParteDecision', () => {
     f.detectChanges();
     expect(el.querySelector('.dc-resc summary')?.textContent).toBe('Ver resumen para el cliente');
     const pre = el.querySelector('pre')?.textContent ?? '';
-    expect(pre).toContain('Revisión de estrategia de inversión · ');
-    expect(pre).toContain('Datos del análisis: saldos de Contigo al');
-    expect(pre).toContain('Decisión del cliente: Mantener su estrategia actual');
+    expect(pre).toMatch(/^Hola, \S+:/);
+    expect(pre).toContain('Gracias por su tiempo hoy. Le comparto el resumen de nuestra conversación sobre «Revisión de estrategia de inversión».');
+    expect(pre).toContain('Lo que decidimos\n- Mantener su estrategia actual');
+    // Sin estrategia armada no hay avisos de la simulación ni del camino
+    expect(pre).not.toContain('Avisos importantes');
+    expect(pre.endsWith('Quedo a su disposición para cualquier pregunta.')).toBe(true);
+  });
+
+  it('con «Enviar resumen…» marcado, el asesor elige tratar al cliente de tú o de usted en el correo', async () => {
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
+    boton(el, 'Mantener su estrategia actual').click();
+    f.detectChanges();
+    // Solo con la casilla marcada
+    expect(el.querySelector('nc-trato-correo')).toBeNull();
+    el.querySelector<HTMLInputElement>('.dc-prox input[type=checkbox]')!.click();
+    f.detectChanges();
+    const grupo = el.querySelector('nc-trato-correo [role=radiogroup]')!;
+    expect(grupo.textContent).toContain('En el correo, trata al cliente de');
+    const radios = [...grupo.querySelectorAll<HTMLButtonElement>('[role=radio]')];
+    expect(radios.map((r) => r.textContent?.trim())).toEqual(['Usted', 'Tú']);
+    expect(radios[0].getAttribute('aria-checked')).toBe('true');
+
+    radios[1].click();
+    f.detectChanges();
+    expect(radios[1].getAttribute('aria-checked')).toBe('true');
+    const pre = el.querySelector('pre')?.textContent ?? '';
+    expect(pre).toContain('Gracias por tu tiempo hoy. Te comparto el resumen');
+    expect(pre).toContain('- Mantener tu estrategia actual');
+    expect(pre).toContain('Quedo a tu disposición para cualquier pregunta.');
+    expect(pre).not.toContain('Enviar el resumen al cliente');
+    // Se recuerda para la próxima vez
+    expect(localStorage.getItem('nc.planeacion.correoTrato')).toBe('tu');
   });
 
   it('registrar deja la decisión con sus fuentes y muestra «Decisión registrada»', async () => {
@@ -109,6 +139,8 @@ describe('ParteDecision', () => {
     );
     expect(el.querySelector('.dc-seg')?.textContent).toMatch(/^Seguimiento el .*2026\.$/);
     expect(boton(el, 'Registrar la decisión')).toBeUndefined();
+    // Registrada, el trato del correo se elige junto a «Enviar el resumen al cliente»
+    expect(el.querySelectorAll('nc-trato-correo [role=radio]').length).toBe(2);
     const avisos = TestBed.inject(AvisoStore);
     boton(el, 'Enviar el resumen al cliente').click();
     expect(avisos.actual()?.texto).toContain('Resumen enviado al cliente');

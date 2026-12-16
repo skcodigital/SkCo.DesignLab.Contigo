@@ -9,6 +9,10 @@ import { fmtFecha, fmtPesosCorto } from '../../logica/portafolios/formato';
 
 export { COLOR_FAMILIA, type Familia, type Segmento } from '../../logica/estrategia/diversificacion';
 
+/** La nota legal de la última diapositiva de las dos presentaciones (la del portafolio y la de la estrategia) */
+export const NOTA_LEGAL_PRESENTACION =
+  'Contenido informativo, no es asesoría ni recomendación de Skandia; el cliente asume sus decisiones (Decreto 1239 de 2024 y Circular Externa 014 de 2025). Obligaciones de medio, no de resultado. Vigilado Superintendencia Financiera de Colombia.';
+
 export interface Barra {
   etiqueta: string;
   /** 0–100: largo relativo de la barra */
@@ -258,6 +262,7 @@ export function diapositivasDe(e: EntradaDiapositivas): Diapositiva[] {
     titulo: 'Con esto en mente, hablemos de su estrategia',
     texto: `Incluye solo ${contratos === 1 ? 'su contrato' : 'sus contratos'} de Multifund. Información para orientar la conversación: no es una recomendación personalizada ni una orden.`,
     grafica: { tipo: 'kpis', kpis },
+    nota: NOTA_LEGAL_PRESENTACION,
   });
   return r;
 }
