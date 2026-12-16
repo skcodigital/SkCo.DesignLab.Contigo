@@ -43,6 +43,8 @@ export interface LoginSlide {
   titulo: TituloResaltado;
   texto: string;
   chips: readonly ChipSlide[];
+  /** Ayuda por WhatsApp (como en la modal de Pipeline) */
+  ayuda?: { titulo: string; boton: string; aria: string; enlace: string };
 }
 
 /** Novedad del banner móvil. */

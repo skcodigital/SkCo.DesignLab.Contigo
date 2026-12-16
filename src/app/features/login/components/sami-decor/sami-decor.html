@@ -1,6 +1,17 @@
 <div class="lg-sami-fig">
   @if (variante() === 'pipeline') {
-    <!-- Pipeline: calendario grande con el 15 (de enero), protagonista a la izquierda -->
+    <!-- Pipeline: un mundo (la coyuntura global de ciberseguridad), protagonista a la izquierda -->
+    <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
+      <g transform="rotate(-12 -24 40)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="-24" cy="40" r="24" fill="rgba(255,255,255,.14)" stroke-width="2.6" />
+        <path d="M-24 16 a11 24 0 0 0 0 48 a11 24 0 0 0 0 -48 Z" stroke-width="2.2" />
+        <line x1="-48" y1="40" x2="0" y2="40" stroke-width="2.2" />
+        <path d="M-45 28 H-3 M-45 52 H-3" stroke-width="2.2" />
+        <ellipse cx="-24" cy="40" rx="36" ry="9" stroke="var(--sk-color-lime, #8fe000)" stroke-width="2.8" />
+      </g>
+    </svg>
+    <!-- Antes: el calendario con el 15 se ocultó (16-dic-2026) porque el apagado ya pasó; para mostrarlo, cambiar false por true -->
+    @if (false) {
     <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
       <g transform="rotate(-8 -24 42)">
         <rect x="-48" y="18" width="46" height="46" rx="6" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
@@ -12,6 +23,7 @@
         <text x="-25" y="57" text-anchor="middle" fill="#fff" font-family="Montserrat, sans-serif" font-size="22" font-weight="800">15</text>
       </g>
     </svg>
+    }
   } @else {
     <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
       <line x1="-30" y1="62" x2="40" y2="62" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
