@@ -63,6 +63,30 @@ const ICONOS = {
     formas: [rect(9, 9, 13, 13, 2), p('M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1')],
   },
   cerrar: { tam: 18, grosor: 2.2, formas: [p('M18 6 6 18M6 6l12 12')] },
+  // «Grabar sesión»
+  microfono: {
+    tam: 15, grosor: 2,
+    formas: [rect(9, 2, 6, 13, 3), p('M19 10v2a7 7 0 0 1-14 0v-2'), p('M12 19v3')],
+  },
+  pausa: { tam: 14, grosor: 2.2, formas: [rect(6, 4, 4, 16, 1), rect(14, 4, 4, 16, 1)] },
+  reanudar: { tam: 14, grosor: 2.2, formas: [p('M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5Z')] },
+  detener: { tam: 12, grosor: 2.2, formas: [rect(4, 4, 16, 16, 2)] },
+  documento: {
+    tam: 15, grosor: 2,
+    formas: [p('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'), p('M14 2v6h6'), p('M16 13H8M16 17H8M10 9H8')],
+  },
+  chispa: {
+    tam: 15, grosor: 2,
+    formas: [p('M12 3 9.9 9.9 3 12l6.9 2.1L12 21l2.1-6.9L21 12l-6.9-2.1Z'), p('M19 3v4M17 5h4')],
+  },
+  recargar: {
+    tam: 15, grosor: 2,
+    formas: [p('M3 12a9 9 0 0 1 15-6.7L21 8'), p('M21 3v5h-5'), p('M21 12a9 9 0 0 1-15 6.7L3 16'), p('M8 16H3v5')],
+  },
+  papelera: {
+    tam: 15, grosor: 2,
+    formas: [p('M3 6h18'), p('M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'), p('M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2')],
+  },
   radar: {
     tam: 20, grosor: 2,
     formas: [

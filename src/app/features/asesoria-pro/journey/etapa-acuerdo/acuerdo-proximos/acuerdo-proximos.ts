@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
 import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
+import { SesionGrabadaStore } from '../../../state/sesion-grabada.store';
 import { TratoCorreoStore } from '../../../state/trato-correo.store';
 import { AGENDA_NOM, TEXTOS } from '../../../constants/textos';
 import { HerramientaAgenda, ProximoPaso } from '../../../interfaces/conversacion';
@@ -31,8 +32,11 @@ export class AcuerdoProximos {
   protected readonly ro = computed(() => soloLectura(this.st()));
   /** De usted o de tú en el correo al cliente (lo elige el asesor bajo «Enviar resumen…») */
   private readonly trato = inject(TratoCorreoStore).trato;
-  /** «Ver resumen para el cliente»: el correo al cliente, de usted o de tú */
-  protected readonly resumen = computed(() => correoCliente(this.st(), this.trato()));
+  private readonly sesion = inject(SesionGrabadaStore);
+  /** «Ver resumen para el cliente»: el correo al cliente, de usted o de tú, con el resumen de la sesión grabada si lo hay */
+  protected readonly resumen = computed(() =>
+    correoCliente(this.st(), this.trato(), this.sesion.resumenPara(this.store.claveSesion())),
+  );
   protected readonly copiar = signal<string>(TEXTOS.copiar);
 
   private timer?: ReturnType<typeof setTimeout>;

@@ -8,6 +8,7 @@ import {
   detalleOpcion,
   estrategiaDestacada,
   etiquetaParaCliente,
+  lineaUltimaRp,
 } from './correo-cierre';
 
 const base: ValorAlternativas = {
@@ -128,6 +129,54 @@ describe('correo-cierre', () => {
     expect(vinculada[1].titulo).toBe('Su Recomendación Profesional');
     expect(vinculada[1].puntos[0]).toMatch(
       /^La decisión de hoy quedó respaldada con su Recomendación Profesional del .*2026\.$/,
+    );
+  });
+
+  it('la última Recomendación Profesional va primero, con lo que se sabe de ella', () => {
+    const ultima = { fecha: '2026-11-12', perfil: 'Moderado', mezcla: 'Paciente' };
+    expect(lineaUltimaRp(ultima)).toMatch(
+      /^Su última Recomendación Profesional es del .*2026: perfil Moderado, mezcla Paciente\.$/,
+    );
+    expect(lineaUltimaRp({ fecha: null, perfil: null, mezcla: 'Paciente' }, 'tu')).toBe(
+      'Tu última Recomendación Profesional: mezcla Paciente.',
+    );
+    expect(lineaUltimaRp({ fecha: null, perfil: null, mezcla: null })).toBe(
+      'Su última Recomendación Profesional.',
+    );
+    const b = bloquesCorreoCierre({
+      decision: 'invested',
+      alternativas: invested,
+      pasos: [],
+      seguimiento: null,
+      rp: null,
+      ultima,
+    });
+    expect(b[1].puntos).toEqual([
+      lineaUltimaRp(ultima),
+      'Para hacer este cambio, haremos con usted una Recomendación Profesional.',
+    ]);
+  });
+
+  it('fuera de su perfil: la constancia de que se aparta, aunque la decisión no pida Recomendación Profesional', () => {
+    const entrada = {
+      decision: 'autogestion-total',
+      alternativas: total,
+      pasos: [],
+      seguimiento: null,
+      rp: null,
+    };
+    expect(bloquesCorreoCierre(entrada).map((b) => b.titulo)).not.toContain(
+      'Su Recomendación Profesional',
+    );
+    const fuera = bloquesCorreoCierre({ ...entrada, fueraDePerfil: true });
+    expect(fuera[1]).toEqual({
+      titulo: 'Su Recomendación Profesional',
+      puntos: [
+        'La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que usted deja constancia de que se aparta de la recomendación de Skandia para su perfil y asume ese riesgo.',
+      ],
+    });
+    expect(bloquesCorreoCierre({ ...entrada, fueraDePerfil: true }, 'tu')[1].puntos[0]).toBe(
+      'La estrategia elegida está por fuera de tu perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que dejas constancia de que te apartas de la recomendación de Skandia para tu perfil y asumes ese riesgo.',
     );
   });
 });

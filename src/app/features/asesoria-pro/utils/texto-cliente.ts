@@ -6,7 +6,7 @@ import { Contrato } from '../interfaces/contrato';
 import { EstadoConversacion } from '../interfaces/conversacion';
 import { saleDe } from './acuerdo';
 import { agendada, cuandoAgenda } from './agenda';
-import { textoCorreo, textosCorreo, type Tratamiento } from './correo-cliente';
+import { textoCorreo, textosCorreo, type ResumenSesionCorreo, type Tratamiento } from './correo-cliente';
 import { Celda, crearXlsx } from './xlsx';
 import {
   aniosDe,
@@ -131,12 +131,23 @@ export const JOURNEY_RETIRO = 'Acompañamiento al retirar';
 
 /**
  * «Ver resumen para el cliente»: el correo al cliente, de usted o de tú (como en el laboratorio de Lovable: las líneas del
- * resumen de la conversación, entre el saludo y el cierre).
+ * resumen de la conversación, entre el saludo y el cierre). Con el resumen de la sesión grabada, «Lo que hablamos» va primero
+ * y lo decidido y los próximos pasos que resumió la IA van después.
  */
-export function correoCliente(st: St, tratamiento: Tratamiento = 'usted'): string {
+export function correoCliente(
+  st: St,
+  tratamiento: Tratamiento = 'usted',
+  resumenSesion: ResumenSesionCorreo | null = null,
+): string {
   const x = textosCorreo(tratamiento);
   const lineas = textoCliente(st).split('\n').slice(1);
-  return textoCorreo({ nombreCliente: CLIENTE.nombre, journey: JOURNEY_RETIRO, tratamiento, bloques: [{ titulo: x.resumen, puntos: lineas }] });
+  return textoCorreo({
+    nombreCliente: CLIENTE.nombre,
+    journey: JOURNEY_RETIRO,
+    tratamiento,
+    bloques: [{ titulo: x.resumen, puntos: lineas }],
+    resumenSesion,
+  });
 }
 
 /** Detalle de aportes para el contador, como hoja de Excel (.xlsx). Por defecto, del contrato elegido. */

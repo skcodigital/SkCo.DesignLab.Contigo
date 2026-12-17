@@ -7,6 +7,7 @@ import { EstadoSimulacion } from '../interfaces/simulacion';
 import { cifrasDecision, validarCierre } from '../utils/acuerdo';
 import { enAlcance, ordenFichas, simCredito } from '../utils/calculos';
 import { iso, masDias } from '../utils/formato';
+import { claveSesion } from './sesion-grabada.store';
 
 /** Hora por defecto de la reunión de seguimiento. */
 const HORA_AGENDA = '10:00';
@@ -37,6 +38,8 @@ export class ConversacionesStore {
   readonly activa = computed(() => this._convs().find((c) => c.id === this._activaId()) ?? null);
   /** Estado de la conversación abierta. */
   readonly st = computed<St>(() => this.activa()?.st ?? nuevaConversacion());
+  /** La grabación de la conversación abierta («Grabar sesión»). */
+  readonly claveSesion = computed(() => claveSesion('retiro', this.activa()?.id ?? 0));
 
   readonly mision = computed(() => this._convs().find((c) => c.origen === 'mision') ?? null);
   /** La misión ya se gestionó (cierre registrado). */

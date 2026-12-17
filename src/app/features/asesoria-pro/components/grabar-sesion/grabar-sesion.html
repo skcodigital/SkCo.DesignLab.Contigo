@@ -1,0 +1,91 @@
+@if (visible()) {
+  <div class="gs">
+    @if (grabando()) {
+      <div class="gs-grab" role="group" [attr.aria-label]="t.grupo" [title]="autorizacion">
+        <span
+          class="gs-punto"
+          [class.gs-punto--on]="fase() === 'grabando'"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="gs-estado"
+          [class.gs-estado--fijo]="fase() === 'pidiendo-permisos'"
+          aria-live="polite"
+          >{{ estado() }}</span
+        >
+        <span class="gs-tiempo">{{ tiempo() }}</span>
+        <svg ncIcono="escudo" [tam]="14" class="gs-escudo"></svg>
+        <span class="sr">{{ autorizacion }}</span>
+        @if (fase() !== 'pidiendo-permisos') {
+          @if (fase() === 'en-pausa') {
+            <button type="button" class="gs-ac" [attr.aria-label]="t.reanudar" (click)="reanudar()">
+              <svg ncIcono="reanudar" class="gs-lleno"></svg
+              ><span class="gs-ac-tx">{{ t.reanudar }}</span>
+            </button>
+          } @else {
+            <button type="button" class="gs-ac" [attr.aria-label]="t.pausar" (click)="pausar()">
+              <svg ncIcono="pausa" class="gs-lleno"></svg
+              ><span class="gs-ac-tx">{{ t.pausar }}</span>
+            </button>
+          }
+          <button
+            type="button"
+            class="gs-ac gs-ac--det"
+            [attr.aria-label]="t.detener"
+            (click)="detener()"
+          >
+            <svg ncIcono="detener" class="gs-lleno"></svg
+            ><span class="gs-ac-tx">{{ t.detener }}</span>
+          </button>
+          <button
+            type="button"
+            class="gs-ac"
+            [attr.aria-label]="t.verTranscripcion"
+            (click)="panel.set(true)"
+          >
+            <svg ncIcono="documento"></svg
+            ><span class="gs-ac-tx gs-ac-tx--ancho">{{ t.verTranscripcion }}</span>
+          </button>
+        }
+      </div>
+    } @else if (fase() === 'terminando') {
+      <span class="gs-term" aria-live="polite"
+        ><span class="gs-giro" aria-hidden="true"></span>{{ t.terminando }}</span
+      >
+      <button type="button" class="gs-btn gs-btn--sec" (click)="panel.set(true)">
+        <svg ncIcono="documento"></svg>{{ t.verTranscripcion }}
+      </button>
+    } @else {
+      @if (hayTexto()) {
+        <button type="button" class="gs-btn gs-btn--sec" (click)="panel.set(true)">
+          <svg ncIcono="documento"></svg>{{ t.verTranscripcion }}
+        </button>
+      }
+      @if (!soloLectura()) {
+        <button type="button" class="gs-btn" aria-haspopup="dialog" (click)="abrirDialogo()">
+          <svg ncIcono="microfono"></svg>{{ hayTexto() ? t.seguir : t.grabar }}
+        </button>
+      }
+    }
+
+    @if (aviso(); as a) {
+      <div class="gs-aviso" role="alert">
+        <p class="gs-aviso-t"><svg ncIcono="alerta"></svg>{{ a.titulo }}</p>
+        <p class="gs-aviso-d">{{ a.detalle }}</p>
+        <button
+          type="button"
+          class="gs-aviso-x"
+          [attr.aria-label]="t.cerrarAviso"
+          (click)="cerrarAviso()"
+        >
+          <svg ncIcono="cerrar" [tam]="16"></svg>
+        </button>
+      </div>
+    }
+  </div>
+}
+
+<nc-dialogo-grabar [(abierto)]="dialogo" [modoFijo]="modoFijo()" (empezar)="empezar($event)" />
+@if (panel()) {
+  <nc-panel-transcripcion [clave]="clave()" (cerrar)="panel.set(false)" />
+}

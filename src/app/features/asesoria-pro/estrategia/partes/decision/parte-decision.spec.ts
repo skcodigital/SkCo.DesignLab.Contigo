@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AvisoStore } from '@core/state/aviso.store';
+import { SesionGrabadaStore } from '../../../state/sesion-grabada.store';
+import { SEGUNDOS_POR_PARTE } from '../../../utils/sesion-grabada';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ParteDecision } from './parte-decision';
 
@@ -105,6 +107,53 @@ describe('ParteDecision', () => {
     // Sin estrategia armada no hay avisos de la simulación ni del camino
     expect(pre).not.toContain('Avisos importantes');
     expect(pre.endsWith('Quedo a su disposición para cualquier pregunta.')).toBe(true);
+  });
+
+  it('el correo lleva su última Recomendación Profesional y lo que resumió la IA de la sesión grabada', async () => {
+    const sesion = TestBed.inject(SesionGrabadaStore);
+    const clave = store.claveSesion();
+    sesion.empezar(clave, 'virtual');
+    sesion.permisos(clave);
+    sesion.tic(clave, SEGUNDOS_POR_PARTE * 1000 * 99);
+    sesion.detener(clave);
+    sesion.terminar(clave);
+    sesion.pedirResumen(clave);
+    sesion.resumenListo(clave);
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
+    boton(el, 'Mantener su estrategia actual').click();
+    el.querySelector<HTMLInputElement>('.dc-envio input[type=checkbox]')!.click();
+    f.detectChanges();
+    const pre = el.querySelector('.dc-mail-cuerpo')?.textContent ?? '';
+    const secciones = pre.split('\n\n').map((b) => b.split('\n')[0]);
+    expect(secciones.slice(2, 6)).toEqual([
+      'Lo que hablamos',
+      'Lo que decidimos',
+      'Su Recomendación Profesional',
+      'Próximos pasos',
+    ]);
+    expect(pre).toMatch(/- Su última Recomendación Profesional es del .*: perfil .*\./);
+    expect(pre).toContain('- El cliente prefiere gestionar su estrategia');
+    // Las alertas de la sesión son para el asesor: no van al correo
+    expect(pre).not.toContain('revisar la liquidez');
+  });
+
+  it('fuera de su perfil: la nota junto a «Registrar la decisión», sin bloquearla, y la constancia en el correo', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), camino: 'autogestion', gestion: 'total', propuesta: { SKAUSA: 100 } });
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
+    const nota = el.querySelector('.dc-fuera');
+    expect(nota?.textContent).toContain('La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haz en Contigo la Recomendación Profesional');
+    expect(boton(el, 'Registrar la decisión').disabled).toBe(false);
+    el.querySelector<HTMLInputElement>('.dc-envio input[type=checkbox]')!.click();
+    f.detectChanges();
+    expect(el.querySelector('.dc-mail-cuerpo')?.textContent).toContain(
+      '- La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que usted deja constancia',
+    );
+    // Otra decisión que la armada no lleva la nota
+    boton(el, 'Mantener su estrategia actual').click();
+    f.detectChanges();
+    expect(el.querySelector('.dc-fuera')).toBeNull();
   });
 
   it('con «Enviar resumen…» marcado, el asesor elige tratar al cliente de tú o de usted en el correo', async () => {

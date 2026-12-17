@@ -1,6 +1,7 @@
 // El correo al cliente del Cierre de «Revisión de estrategia de inversión» (como en el laboratorio de Lovable): lo que
-// decidieron, la estrategia que queda, la Recomendación Profesional si la decisión la pide, los próximos pasos con la
-// reunión y los avisos ya validados del journey. De usted o de tú, como lo elija el asesor. Lógica pura, sin I/O.
+// decidieron, la estrategia que queda, la Recomendación Profesional (su última, la de la decisión si la pide y la
+// constancia si la estrategia está por fuera de su perfil), los próximos pasos con la reunión y los avisos ya validados
+// del journey. De usted o de tú, como lo elija el asesor. Lógica pura, sin I/O.
 import { DECISIONES, PROXIMOS_PASOS } from '../../constants/textos';
 import type { RpVinculada, ValorAlternativas } from '../../interfaces/valores';
 import { textosCorreo, type BloqueCorreo, type Tratamiento } from '../../../utils/correo-cliente';
@@ -128,6 +129,24 @@ export interface EntradaCorreoCierre {
   seguimiento: { fecha: string; hora: string } | null;
   /** La Recomendación Profesional vinculada a la decisión */
   rp: RpVinculada | null;
+  /** La última Recomendación Profesional finalizada del cliente: su fecha, perfil y mezcla (lo que falte no se dice) */
+  ultima?: { fecha: string | null; perfil: string | null; mezcla: string | null } | null;
+  /** La estrategia elegida está por fuera de su perfil de riesgo (la alerta de «Armar la estrategia») */
+  fueraDePerfil?: boolean;
+}
+
+/** «Su última Recomendación Profesional es del 12 nov 2026: perfil Moderado, mezcla Paciente.» */
+export function lineaUltimaRp(
+  u: NonNullable<EntradaCorreoCierre['ultima']>,
+  trato: Tratamiento = 'usted',
+): string {
+  const x = textosCorreo(trato);
+  const f = u.fecha ? fmtFecha(u.fecha.slice(0, 10)) : null;
+  const detalle = [
+    u.perfil ? `perfil ${u.perfil}` : null,
+    u.mezcla ? `mezcla ${u.mezcla}` : null,
+  ].filter(Boolean);
+  return `${x.ultimaRp}${f ? ` es del ${f}` : ''}${detalle.length ? `: ${detalle.join(', ')}` : ''}.`;
 }
 
 /** Las secciones del correo del Cierre, en su orden; las vacías no salen */
@@ -155,13 +174,18 @@ export function bloquesCorreoCierre(
       : []),
   ];
 
-  const recomendacion = requiereRecomendacion(opcion)
-    ? [
-        e.rp
-          ? `${x.rpVinculada}${e.rp.fecha ? ` del ${fmtFecha(e.rp.fecha.slice(0, 10))}` : ''}.`
-          : x.rpPendiente,
-      ]
-    : [];
+  // La última que tiene, la de la decisión de hoy si la pide (Invested) y, fuera de su perfil, la constancia
+  const recomendacion = [
+    ...(e.ultima ? [lineaUltimaRp(e.ultima, trato)] : []),
+    ...(requiereRecomendacion(opcion)
+      ? [
+          e.rp
+            ? `${x.rpVinculada}${e.rp.fecha ? ` del ${fmtFecha(e.rp.fecha.slice(0, 10))}` : ''}.`
+            : x.rpPendiente,
+        ]
+      : []),
+    ...(e.fueraDePerfil ? [x.fueraDePerfil] : []),
+  ];
 
   const fecha = (e.seguimiento?.fecha ?? '').slice(0, 10);
   const hora = (e.seguimiento?.hora ?? '').trim();

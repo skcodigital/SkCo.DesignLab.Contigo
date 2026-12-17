@@ -1,4 +1,5 @@
 import {
+  conResumenSesion,
   ocultarNumeros,
   primerNombre,
   TEXTOS_CORREO,
@@ -59,6 +60,62 @@ describe('correo-cliente', () => {
       'Para hacer este cambio, haremos contigo una Recomendación Profesional.',
     );
     expect(TEXTOS_CORREO_TU.proximos).toBe(TEXTOS_CORREO.proximos);
+  });
+
+  it('con el resumen de la sesión: «Lo que hablamos» primero y lo demás al final de su sección', () => {
+    const t = textoCorreo({
+      nombreCliente: 'Ana',
+      journey: 'Revisión de estrategia de inversión',
+      bloques: [
+        { titulo: 'Lo que decidimos', puntos: ['Cambiar toda su estrategia'] },
+        { titulo: 'Avisos importantes', puntos: ['Simulación'] },
+      ],
+      resumenSesion: {
+        hablado: ['Revisamos el contrato 123456789'],
+        decidido: ['Mover parte a renta fija'],
+        recomendacionProfesional: 'Se explicó la Recomendación Profesional',
+        proximosPasos: [],
+      },
+    });
+    expect(t.split('\n').slice(4)).toEqual([
+      'Lo que hablamos',
+      '- Revisamos el contrato •••6789',
+      '',
+      'Lo que decidimos',
+      '- Cambiar toda su estrategia',
+      '- Mover parte a renta fija',
+      '',
+      'Su Recomendación Profesional',
+      '- Se explicó la Recomendación Profesional',
+      '',
+      'Avisos importantes',
+      '- Simulación',
+      '',
+      'Quedo a su disposición para cualquier pregunta.',
+    ]);
+  });
+
+  it('el retiro: el resumen de la sesión rodea el resumen de la conversación', () => {
+    const b = conResumenSesion(
+      [{ titulo: TEXTOS_CORREO.resumen, puntos: ['Monto: $1.000'] }],
+      {
+        hablado: ['Hablamos del retiro'],
+        decidido: [],
+        recomendacionProfesional: null,
+        proximosPasos: ['Enviar soportes'],
+      },
+      TEXTOS_CORREO_TU,
+    );
+    expect(b.map((x) => x.titulo)).toEqual([
+      'Lo que hablamos',
+      'Resumen de la conversación',
+      'Lo que decidimos',
+      'Tu Recomendación Profesional',
+      'Próximos pasos',
+    ]);
+    expect(b[4].puntos).toEqual(['Enviar soportes']);
+    const sin = [{ titulo: 'Otro', puntos: ['x'] }];
+    expect(conResumenSesion(sin, null, TEXTOS_CORREO)).toBe(sin);
   });
 
   it('primer nombre y números largos', () => {

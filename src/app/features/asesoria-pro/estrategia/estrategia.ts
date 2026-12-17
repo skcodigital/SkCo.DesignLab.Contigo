@@ -27,6 +27,7 @@ import { SamiJourney } from './sami/sami-journey/sami-journey';
 import { EstrategiaUiStore } from './state/estrategia-ui.store';
 import { EstrategiaStore } from './state/estrategia.store';
 import { AvanceEstrategia } from './state/avance-estrategia';
+import { GrabarSesion } from '../components/grabar-sesion/grabar-sesion';
 
 /**
  * Journey «Revisión de estrategia de inversión» (laboratorio) a pantalla del área de contenido, con el mismo marco que
@@ -46,6 +47,7 @@ import { AvanceEstrategia } from './state/avance-estrategia';
     CierreExitosoModal,
     PrototipoEstrategia,
     SamiJourney,
+    GrabarSesion,
   ],
   templateUrl: './estrategia.html',
   styleUrl: './estrategia.scss',
@@ -72,6 +74,8 @@ export class Estrategia {
   protected readonly textos = TEXTOS_ESTRATEGIA;
   protected readonly titulo = `${TEXTOS_ESTRATEGIA.titulo} · ${CLIENTE.nombre}`;
   protected readonly ro = this.store.soloLectura;
+  /** La grabación de esta conversación («Grabar sesión») */
+  protected readonly claveSesion = this.store.claveSesion;
   protected readonly actual = this.store.actual;
   protected readonly parte = computed(
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
