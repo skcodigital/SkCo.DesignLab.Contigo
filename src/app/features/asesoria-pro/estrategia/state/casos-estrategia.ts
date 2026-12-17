@@ -41,6 +41,10 @@ export class CasosEstrategia {
   /** Las que están en camino, con su temporizador */
   private readonly enCamino = new Map<string, ReturnType<typeof setTimeout>>();
 
+  /** Cuántas consultas siguen en camino (para el «cargando» con SAMI al cambiar de paso) */
+  private readonly _pendientes = signal(0);
+  readonly pendientes = this._pendientes.asReadonly();
+
   readonly caso = this._caso.asReadonly();
   readonly demoras = this._demoras.asReadonly();
 
@@ -52,14 +56,18 @@ export class CasosEstrategia {
     if (!this._demoras()) return false;
     const id = clave ? `${consulta}:${clave}` : consulta;
     if (this.listas().has(id)) return false;
-    if (!this.enCamino.has(id))
+    if (!this.enCamino.has(id)) {
       this.enCamino.set(
         id,
         setTimeout(() => {
           this.enCamino.delete(id);
           this.listas.update((s) => new Set(s).add(id));
+          this._pendientes.set(this.enCamino.size);
         }, DEMORAS_MS[consulta]),
       );
+      // Se lee desde `computed`, donde no se puede escribir una señal: se cuenta justo después
+      queueMicrotask(() => this._pendientes.set(this.enCamino.size));
+    }
     return true;
   }
 
@@ -80,6 +88,7 @@ export class CasosEstrategia {
     for (const t of this.enCamino.values()) clearTimeout(t);
     this.enCamino.clear();
     this.listas.set(new Set());
+    this._pendientes.set(0);
   }
 }
 

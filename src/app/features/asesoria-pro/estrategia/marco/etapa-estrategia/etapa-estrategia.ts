@@ -1,5 +1,6 @@
 import { PENDIENTE_RESULTADOS } from '../wrapped-portafolio/diapositivas-estrategia';
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, output, signal, untracked } from '@angular/core';
+import { CasosEstrategia } from '../../state/casos-estrategia';
 import { Icono } from '../../../components/icono/icono';
 import { explicacionDeParte, TEXTOS_SAMI } from '../../constants/sami';
 import { MotivoMision, MOTIVOS_MISION, ParteId, PARTES_ESTRATEGIA, PREGUNTA_MOTIVO, TEXTOS_ESTRATEGIA } from '../../constants/textos';
@@ -20,6 +21,9 @@ import { AvanceEstrategia, BLOQUEO_SIN_CONTRATO } from '../../state/avance-estra
  * con «Atrás» y «Continuar». La Decisión pone sus propios botones.
  * Es un componente aparte para quedar dentro de `#jm-velo` y tomar la variante oscura de la etapa.
  */
+/** Lo que espera un paso antes de mostrar el «cargando» con SAMI */
+const ESPERA_SAMI_MS = 3000;
+
 @Component({
   selector: 'nc-etapa-estrategia',
   imports: [
@@ -42,6 +46,8 @@ export class EtapaEstrategia {
 
   /** Pide ir a una parte (la misma: volver arriba) */
   readonly ir = output<ParteId>();
+  /** «Salir» del Cierre ya registrado */
+  readonly salir = output<void>();
 
   protected readonly textos = TEXTOS_ESTRATEGIA;
   protected readonly textosSami = TEXTOS_SAMI;
@@ -60,6 +66,26 @@ export class EtapaEstrategia {
   protected readonly pendienteResultados = PENDIENTE_RESULTADOS;
   /** En el paso 1, sin un contrato de Multifund no se avanza */
   private readonly avance = inject(AvanceEstrategia);
+
+  /**
+   * Regla: al cambiar de paso, si lo que pide el paso tarda más de 3 segundos en llegar, SAMI avisa que lo está
+   * preparando; se quita en cuanto llega todo.
+   */
+  private readonly casos = inject(CasosEstrategia);
+  protected readonly samiCargando = signal(false);
+  private timerSami: ReturnType<typeof setTimeout> | undefined;
+  private readonly alCambiarPaso = effect(() => {
+    this.actual();
+    untracked(() => {
+      clearTimeout(this.timerSami);
+      this.samiCargando.set(false);
+      this.timerSami = setTimeout(() => this.samiCargando.set(this.casos.pendientes() > 0), ESPERA_SAMI_MS);
+    });
+  });
+  private readonly alLlegarTodo = effect(() => {
+    if (this.casos.pendientes() === 0) untracked(() => this.samiCargando.set(false));
+  });
+  private readonly limpiarSami = inject(DestroyRef).onDestroy(() => clearTimeout(this.timerSami));
   protected readonly sinContrato = computed(() => this.actual() === 'situacion' && this.avance.sinContrato());
   protected readonly bloqueoSinContrato = BLOQUEO_SIN_CONTRATO;
   protected readonly parte = computed(
@@ -71,7 +97,8 @@ export class EtapaEstrategia {
     if (this.actual() === 'decision') return null;
     const i = PARTES_ESTRATEGIA.findIndex((p) => p.id === this.actual());
     const anterior = PARTES_ESTRATEGIA[i - 1]?.id ?? null;
-    const siguiente = this.store.soloLectura() ? null : (PARTES_ESTRATEGIA[i + 1]?.id ?? null);
+    // También en solo lectura: «Continuar» recorre las secciones de la conversación registrada
+    const siguiente = PARTES_ESTRATEGIA[i + 1]?.id ?? null;
     return anterior || siguiente ? { anterior, siguiente } : null;
   });
 

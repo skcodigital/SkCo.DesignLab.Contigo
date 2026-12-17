@@ -138,3 +138,25 @@
 @keyframes lgsSaltoB {
   @include salto;
 }
+
+// Alerta azul (informativa) bajo el título, como en el carrusel de escritorio
+@media (max-width: 900px) {
+  .lg-mini-nota {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--sk-color-info);
+    border-radius: 10px;
+    background: var(--sk-color-info-light);
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--sk-color-text, #1e1e1e);
+
+    svg {
+      flex: none;
+      color: var(--sk-color-info);
+    }
+  }
+}

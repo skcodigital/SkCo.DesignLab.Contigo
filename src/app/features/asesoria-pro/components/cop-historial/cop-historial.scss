@@ -25,3 +25,20 @@
 :host-context(.panel-cop) .cop-estado--abierto{background:transparent;border:1px solid rgba(0,199,61,.45);color:var(--sk-color-lime)}
 :host-context(.panel-cop) .cop-estado--seguimiento{background:rgba(232,155,0,.1);color:var(--sk-color-warning)}
 :host-context(.panel-cop) .cop-estado--completado{background:rgba(0,199,61,.14);color:var(--sk-color-lime)}
+
+// Resumen del cierre registrado (journey de estrategia): lo que se eligió, desplegable
+.cop-hist-res{margin:0 14px;padding:10px 0 12px;border-top:1px solid var(--sk-color-border-3);font-size:13px;line-height:20px}
+.cop-hist-res summary{display:inline-flex;align-items:center;gap:4px;list-style:none;font-weight:600;color:var(--sk-color-primary);cursor:pointer}
+.cop-hist-res summary::-webkit-details-marker{display:none}
+.cop-hist-res summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.cop-hist-res[open] summary svg{transform:rotate(180deg)}
+.cop-hist-res summary:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.cop-hist-res dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 16px;margin:10px 0 0}
+.cop-hist-res dl>div{display:contents}
+.cop-hist-res dt{color:var(--sk-color-text-2)}
+.cop-hist-res dd{margin:0;color:var(--sk-color-text-1,inherit)}
+@media (max-width:600px){.cop-hist-res dl{grid-template-columns:1fr;gap:2px}.cop-hist-res dd{margin-bottom:6px}}
+:host-context(.panel-cop) .cop-hist-res{border-color:var(--sk-color-text-4)}
+:host-context(.panel-cop) .cop-hist-res summary{color:var(--sk-color-lime)}
+:host-context(.panel-cop) .cop-hist-res dt{color:var(--sk-color-border-4)}
+:host-context(.panel-cop) .cop-hist-res dd{color:#ffffff}

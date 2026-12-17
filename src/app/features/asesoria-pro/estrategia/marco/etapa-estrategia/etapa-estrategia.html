@@ -1,4 +1,12 @@
-<section class="jw-etapa" [attr.aria-label]="parte().nombre">
+<section class="jw-etapa" [class.es-con-sami]="samiCargando()" [attr.aria-label]="parte().nombre" [attr.aria-busy]="samiCargando()">
+  <!-- Si el paso tarda más de 3 s en cargar, SAMI lo está preparando -->
+  @if (samiCargando()) {
+    <div class="es-sami-carga" role="status" aria-live="polite">
+      <span class="es-sami-orb" aria-hidden="true"><span class="es-sami-anillo"><i></i></span><img src="assets/sami-cabeza.png" alt="" width="72" height="53" /></span>
+      <b>SAMI está preparando «{{ parte().nombre }}»</b>
+      <small>Estamos consultando los datos de Contigo. Un momento…</small>
+    </div>
+  }
   <p class="jw-eb">{{ parte().nombre }}</p>
   <h3 class="jw-h">{{ parte().pregunta }}</h3>
   <!-- Bajo la pregunta: «Ver detalle del mercado» (Composición) y «Pregúntale a SAMI» (solo para el asesor: no en modo presentación) -->
@@ -39,7 +47,7 @@
     }
     @case ('alternativas') { <nc-parte-alternativas /> }
     @case ('conversacion') { <nc-parte-conversacion /> }
-    @case ('decision') { <nc-parte-decision /> }
+    @case ('decision') { <nc-parte-decision (salir)="salir.emit()" /> }
   }
   @if (pie(); as p) {
     <div class="jw-pie" [class.jw-pie--nav]="p.anterior" [class.es-pie--solo-atras]="p.anterior && !p.siguiente">
@@ -47,14 +55,15 @@
         <button type="button" class="jw-btn jw-btn--sec" (click)="ir.emit(anterior)"><svg ncIcono="flecha" class="jw-atras-ico"></svg>{{ textos.atras }}</button>
       }
       @if (p.siguiente; as siguiente) {
-        <!-- El botón dice a dónde lleva: «Continuar a …» -->
+        <!-- «Continuar», como en acompañamiento al retirar (corto también en móvil); el destino va en aria-label -->
+
         @if (faltanResultados()) {
           <span id="es-pend-res" class="es-pend-res">{{ pendienteResultados }}</span>
         }
         @if (sinContrato()) {
           <span id="es-pend-res" class="es-pend-res" role="status">{{ bloqueoSinContrato }}</span>
         }
-        <button type="button" class="jw-btn" [disabled]="faltanResultados() || sinContrato()" [attr.aria-describedby]="faltanResultados() || sinContrato() ? 'es-pend-res' : null" (click)="ir.emit(siguiente)">{{ textoContinuar(siguiente) }}<svg ncIcono="flecha"></svg></button>
+        <button type="button" class="jw-btn" [disabled]="faltanResultados() || sinContrato()" [attr.aria-describedby]="faltanResultados() || sinContrato() ? 'es-pend-res' : null" [attr.aria-label]="textoContinuar(siguiente)" (click)="ir.emit(siguiente)">Continuar <svg ncIcono="flecha"></svg></button>
       }
     </div>
   }

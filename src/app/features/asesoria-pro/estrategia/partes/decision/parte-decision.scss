@@ -48,6 +48,8 @@ p{margin:0}
 .dc-op--on,.dc-op--on:hover{border-color:var(--lk,var(--primary));background:var(--sf2,transparent);box-shadow:0 0 0 1px var(--lk,var(--primary)) inset;color:var(--foreground)}
 .dc-op:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .dc-op:disabled{cursor:default}
+// Bloqueadas (se cambian en «Armar estrategia»): atenuadas; la elegida se ve normal
+.dc-op:disabled:not(.dc-op--on){opacity:.45;cursor:not-allowed}
 .dc-op-sub{display:block;font-size:11px;font-weight:400;line-height:calc(1.25 / .875);color:var(--muted-foreground)}
 
 // Recomendación Profesional
@@ -74,9 +76,10 @@ p{margin:0}
 .dc-copiar{color:var(--resalte)}
 .dc-copiar svg{width:16px;height:16px}
 .dc-pie{padding-top:8px}
-.dc-pie .dc-registrar{margin-left:auto}
+.dc-pie .dc-registrar,.dc-pie .dc-salir{margin-left:auto}
 .dc-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}
-@media (max-width:600px){.dc-pie{flex-direction:column-reverse;align-items:stretch}.dc-pie .jw-btn{justify-content:center;margin-left:0}}
+// En móvil, igual que los demás pasos: «Atrás» y «Registrar la decisión» en una fila, sin estirarse
+// @media (max-width:600px){.dc-pie{flex-direction:column-reverse;align-items:stretch}.dc-pie .jw-btn{justify-content:center;margin-left:0}}
 .dc-prox{display:flex;flex-direction:column;gap:20px}
 // «En el correo, trata al cliente de»: bajo la casilla, alineado con su texto
 .dc-trato{margin:0}
@@ -130,6 +133,7 @@ p{margin:0}
 // Decisión registrada
 .dc-hecha{display:flex;align-items:center;gap:8px;width:fit-content;padding-bottom:4px;font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
 .dc-hecha svg{flex:none;width:16px;height:16px;color:var(--primary)}
+.dc-hecha--cab{margin-bottom:4px}
 .dc-rp-hecha{margin-top:8px;font-size:14px;line-height:20px;color:var(--muted-foreground)}
 .dc-seg{margin-top:4px;font-size:14px;line-height:20px;color:var(--muted-foreground)}
 .dc-enviar{display:block;margin-top:12px;padding:6px 12px;border:1px solid var(--border);border-radius:9999px;background:transparent;font-family:var(--sk-font-body);font-size:12px;font-weight:500;line-height:16px;color:var(--foreground);cursor:pointer}

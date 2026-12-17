@@ -1,5 +1,5 @@
 import { LocationStrategy } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, output, signal, untracked } from '@angular/core';
 import { RUTAS } from '@core/constants/rutas';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
 import { AvisoStore } from '@core/state/aviso.store';
@@ -176,8 +176,11 @@ export class ParteDecision {
     const a = this.alt();
     if (a.camino === 'autogestion' && sinCambiosAutogestion(a.gestion, a.parcial ?? null, a.propuesta ?? {}, this.hoyVol()))
       return 'mantener-estrategia';
-    return decisionDelPaso(a);
+    // Sin nada armado en el paso anterior, el cliente se queda con lo que tiene: «Mantener su estrategia actual»
+    return decisionDelPaso(a) ?? 'mantener-estrategia';
   });
+  /** Se eligió un camino en «Armar estrategia» (sin él no se muestra «La que armaron») */
+  protected readonly hayArmada = computed(() => !!this.alt().camino);
   protected readonly tarjetas = computed(() =>
     this.opciones.map((o) => ({ ...o, detalle: detalleOpcion(o.code, this.alt()), delPaso: o.code === this.delPaso() })),
   );
@@ -295,6 +298,11 @@ export class ParteDecision {
   protected readonly leyendaPdf = LEYENDA_RESUMEN_ESTRATEGIA;
   protected readonly archivoPdf = `Estrategia actual vs nueva - ${this.datos.cliente.nombre}`;
 
+  /** El bloque corto de «decisión registrada» que reemplazaba el formulario: oculto (17-dic-2026) */
+  protected readonly conBloqueRegistrado: boolean = false;
+  /** Con el cierre registrado, «Salir» cierra el journey (lo atiende el marco) */
+  readonly salir = output<void>();
+  protected readonly ayudaBloqueo = 'Para elegir otra decisión, cambia la estrategia en «Armar estrategia».';
   protected readonly soloLectura = this.store.soloLectura;
   protected readonly valor = this.store.decision;
   protected readonly registrada = this.store.registrada;
@@ -391,16 +399,24 @@ export class ParteDecision {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timerCopia));
-    // Llega con la opción que se armó en el paso anterior ya marcada (el asesor la puede cambiar)
+    // La decisión es la que se armó en el paso anterior: llega marcada y se actualiza si cambian la estrategia (antes
+    // solo se marcaba con el Cierre vacío y quedaba una decisión vieja)
     effect(() => {
       const d = this.delPaso();
       untracked(() => {
-        if (d && !this.valor().decision && !this.soloLectura() && !this.registrada()) this.elegir(d);
+        if (d && this.valor().decision !== d && !this.soloLectura() && !this.registrada()) this.elegir(d);
       });
     });
   }
 
+  /** Con algo armado en el paso anterior, las demás decisiones quedan bloqueadas: se cambian en ese paso */
+  protected bloqueada(code: string): boolean {
+    const d = this.delPaso();
+    return this.soloLectura() || (!!d && code !== d);
+  }
+
   protected elegir(code: string): void {
+    if (this.bloqueada(code)) return;
     this.store.cambiarDecision({ ...this.valor(), decision: code });
   }
 

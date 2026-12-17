@@ -14,6 +14,8 @@ export interface FilaHistorial {
   tono: 'abierto' | 'seguimiento' | 'completado';
   /** Cerrada y sin encuesta respondida: ofrece «Calificar experiencia» */
   calificar?: boolean;
+  /** Con cierre registrado: lo que se eligió en el acompañamiento */
+  resumen?: readonly { etiqueta: string; valor: string }[];
 }
 
 /** Historial de conversaciones de la ficha (clicable: la conversación se abre, en solo lectura si ya se cerró). */
@@ -27,6 +29,16 @@ export interface FilaHistorial {
             <div><span class="jy-t">{{ o.titulo }}</span><span class="jy-d">{{ o.detalle }}</span></div>
             <span class="cop-estado" [class]="'cop-estado cop-estado--' + o.tono">{{ o.estado }}</span>
           </button>
+          @if (o.resumen?.length) {
+            <details class="cop-hist-res">
+              <summary>Ver resumen del cierre<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+              <dl>
+                @for (d of o.resumen; track d.etiqueta) {
+                  <div><dt>{{ d.etiqueta }}</dt><dd>{{ d.valor }}</dd></div>
+                }
+              </dl>
+            </details>
+          }
           @if (o.calificar) {
             <div class="cop-hist-pie">
               <button type="button" class="cop-hist-cal" aria-haspopup="dialog" (click)="calificarOtra.emit(o.id)">Calificar experiencia</button>

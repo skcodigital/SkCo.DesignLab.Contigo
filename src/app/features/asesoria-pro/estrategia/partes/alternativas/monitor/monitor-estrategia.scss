@@ -108,3 +108,9 @@ td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
 .me-campo option .pp{margin-right:8px}
 .me-leyenda{display:none;margin-top:-4px}
 @supports (appearance:base-select){.me-leyenda{display:block}}
+
+// En móvil «Ver cada portafolio» va alineado con las convenciones (Estrategia actual / nueva), no suelto a la derecha
+@media (max-width:640px){
+  .me-ver{flex-direction:column;align-items:flex-start;gap:8px}
+  .me-sw{margin-left:0}
+}

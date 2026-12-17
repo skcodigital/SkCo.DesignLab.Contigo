@@ -10,12 +10,13 @@ import { Journey } from '../../journey/journey';
 import { JourneyCarga } from '../../journey/journey-carga/journey-carga';
 import { ConversacionesStore } from '../../state/conversaciones.store';
 import { deIso, fechaCorta, fNumerica } from '../../utils/formato';
-import { MotivoMision, TEXTOS_ESTRATEGIA } from '../../estrategia/constants/textos';
+import { MotivoMision, PARTES_ESTRATEGIA, TEXTOS_ESTRATEGIA } from '../../estrategia/constants/textos';
 import { Estrategia } from '../../estrategia/estrategia';
 import { MisionPruebaModal } from '../../estrategia/marco/mision-prueba-modal/mision-prueba-modal';
 import { EstrategiaStore, partesCompletas } from '../../estrategia/state/estrategia.store';
 import { CopCabecera, VistaPlaneacion } from '../cop-cabecera/cop-cabecera';
 import { CopHistorial, FilaHistorial } from '../cop-historial/cop-historial';
+import { ResumenAcompanamiento } from '../../estrategia/marco/resumen-acompanamiento/resumen-acompanamiento';
 import { CopOtras } from '../cop-otras/cop-otras';
 import { IntroPlaneacion } from '../intro-planeacion/intro-planeacion';
 import { EncuestaExperienciaModal, RespuestaEncuesta } from '../encuesta-experiencia/encuesta-experiencia-modal';
@@ -37,6 +38,12 @@ type Fase = 'cerrado' | 'cargando' | 'abierto';
 /** La modal «Misión de prueba» antes de abrir Planeación Pro: oculta (16-dic-2026); true la devuelve */
 const CON_MODAL_MISION = false;
 
+/**
+ * Un acompañamiento registrado se abre desde el historial en el journey en solo lectura (decisión de diseño). La modal
+ * «Resumen del acompañamiento» paso a paso queda apagada por si se retoma.
+ */
+const CON_RESUMEN_MODAL = false;
+
 @Component({
   selector: 'nc-copiloto-panel',
   imports: [
@@ -50,6 +57,7 @@ const CON_MODAL_MISION = false;
     EncuestaExperienciaModal,
     Estrategia,
     MisionPruebaModal,
+    ResumenAcompanamiento,
   ],
   templateUrl: './copiloto-panel.html',
   styleUrl: './copiloto-panel.scss',
@@ -228,9 +236,30 @@ export class CopilotoPanel {
     this.faseEstrategia.set('cargando');
   }
 
+  /** El acompañamiento registrado cuyo resumen está abierto (índice en la lista) */
+  protected readonly resumenDe = signal<number | null>(null);
+  protected readonly estadoResumen = computed(() => {
+    const i = this.resumenDe();
+    return i === null ? null : (this.estrategia.conversaciones()[i] ?? null);
+  });
+
+  /** Del historial: si ya se registró, abre su resumen paso a paso; si sigue en curso, la conversación */
   protected abrirHistorialEstrategia(i: number): void {
     if (this.fase() !== 'cerrado' || this.faseEstrategia() !== 'cerrado') return;
+    if (CON_RESUMEN_MODAL && this.estrategia.conversaciones()[i]?.registrada) {
+      this.resumenDe.set(i);
+      return;
+    }
+    this.verConversacionEstrategia(i);
+  }
+
+  /** Abre la conversación en el journey (en solo lectura si ya se registró) */
+  protected verConversacionEstrategia(i: number | null): void {
+    this.resumenDe.set(null);
+    if (i === null) return;
     this.estrategia.ver(i);
+    // Una conversación registrada se recorre desde el paso 1
+    if (this.estrategia.conversaciones()[i]?.registrada) this.estrategia.ir(PARTES_ESTRATEGIA[0].id);
     this.faseEstrategia.set('cargando');
   }
 

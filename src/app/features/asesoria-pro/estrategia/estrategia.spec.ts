@@ -96,7 +96,7 @@ describe('Estrategia · marco del journey', () => {
     expect(el.querySelector('.jw-det [role="tab"]')?.textContent?.trim()).toBe('Mercado');
   });
 
-  it('con la decisión registrada muestra el aviso de seguimiento, el candado y no ofrece «Continuar»', () => {
+  it('con la decisión registrada muestra el aviso de seguimiento, el candado y «Continuar» para recorrer las secciones', () => {
     store.registrarDecision({
       codigoDecision: 'sin-cambios',
       codigosPasos: [],
@@ -109,7 +109,7 @@ describe('Estrategia · marco del journey', () => {
       'Cierre registrado. El journey queda en seguimiento hasta el',
     );
     expect(el.querySelector('.jw-estado-conv')?.textContent).toContain('Cerrado · en seguimiento');
-    expect(botones(el, 'Continuar').length).toBe(0);
+    expect(botones(el, 'Continuar').length).toBe(1);
   });
 
   it('registrar el Cierre abre la modal de éxito; «Calificar experiencia» sale y pide la encuesta', () => {

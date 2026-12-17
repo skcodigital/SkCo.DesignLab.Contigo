@@ -34,3 +34,20 @@ $v: ':host-context(#jm-velo)';
 
 .es-pend-res{margin-left:auto;align-self:center;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--muted-foreground)}
 .jw-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}
+
+// «Cargando» con SAMI al cambiar de paso (si tarda más de 3 s): cubre el paso con un velo y SAMI en el centro
+.jw-etapa.es-con-sami{position:relative;min-height:320px}
+.es-sami-carga{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:72px 24px 24px;border-radius:inherit;background:rgba(30,30,30,.92);text-align:center;color:#fff;animation:esSamiEntra .2s ease-out}
+.es-sami-carga b{margin-top:10px;font-family:var(--sk-font-heading);font-size:16px;line-height:24px}
+.es-sami-carga small{font-size:13px;line-height:18px;color:var(--tx2,#bdbdbd)}
+.es-sami-orb{position:relative;display:grid;place-items:center;width:112px;height:112px}
+.es-sami-anillo{position:absolute;inset:0;border:1px dashed rgba(255,255,255,.28);border-radius:50%;animation:esSamiGira 1.2s linear infinite}
+.es-sami-anillo i{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--sk-color-primary)}
+.es-sami-orb img{width:68px;height:auto;animation:esSamiFlota .9s ease-in-out infinite alternate;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+@keyframes esSamiGira{to{transform:rotate(360deg)}}
+@keyframes esSamiFlota{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes esSamiEntra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.es-sami-anillo,.es-sami-orb img,.es-sami-carga{animation:none}}
+
+// En móvil, aire bajo el pie para que el botón flotante «Prototipo» no tape «Atrás» ni «Continuar»
+@media (max-width:900px){:host{display:block;padding-bottom:56px}}

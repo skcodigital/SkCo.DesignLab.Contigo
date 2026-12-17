@@ -228,3 +228,12 @@
 }
 // Al imprimir desde la presentación abierta, solo salen las páginas del PDF (no la tarjeta en pantalla)
 @media print{.wr-velo{display:none!important}}
+
+// En móvil: la barra de arriba y el pie quedan fijos; si la diapositiva no cabe, ella sola hace scroll vertical
+@media (max-width:760px){
+  .wr-caja:not(:fullscreen){height:calc(100dvh - 32px);overflow:hidden}
+  .wr-caja .wr-diap{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;align-content:start;overscroll-behavior:contain;scrollbar-width:thin}
+  .wr-barra-sup,.wr-pie,.wr-legal{flex:none}
+}
+// Móvil: un poco menos de relleno para que las diapositivas medianas quepan sin un scroll mínimo
+@media (max-width:760px){.wr-caja .wr-diap{padding:24px 18px;gap:20px}}

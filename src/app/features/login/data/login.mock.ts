@@ -1,4 +1,4 @@
-import { FECHA_APAGADO_PIPELINE } from '@features/ficha-cliente/constants/pipeline';
+// import { FECHA_APAGADO_PIPELINE } from '@features/ficha-cliente/constants/pipeline';
 import { LoginSlide, NovedadMini, ReglaClaveVista } from '../interfaces/login.interfaces';
 
 /** Carrusel del panel derecho. Con una sola diapositiva se ocultan flechas y puntos. */
@@ -6,11 +6,16 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
   // Pipeline ya se apagó (15 de diciembre de 2026): mismo mensaje que la modal de la ficha
   {
     decor: 'pipeline',
-    fecha: { texto: 'Pipeline ya no está disponible', hasta: FECHA_APAGADO_PIPELINE },
-    eyebrow: 'Pipeline ya no está disponible',
-    titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
+    // Tag «Pipeline ya no está disponible» quitado (17-dic-2026): lo dice el título. Para volverlo a mostrar:
+    // fecha: { texto: 'Pipeline ya no está disponible', hasta: FECHA_APAGADO_PIPELINE },
+    // eyebrow: 'Pipeline ya no está disponible',
+    eyebrow: '',
+    // Antes: «Todo lo de Pipeline ya está en Contigo» y «Para proteger la información de tus clientes, Pipeline ya no está disponible.»
+    titulo: { antes: 'Lo sentimos, Pipeline ya no está disponible', resaltado: '', despues: '' },
     texto:
-      'Para proteger la información de tus clientes, Pipeline ya no está disponible. Lo que hacías allí lo encuentras en la ficha de cada cliente y de cada contrato.',
+      'Te pedimos disculpas por este cambio repentino que hicimos para proteger la información de tus clientes.',
+    // Alerta azul (informativa) debajo del texto
+    nota: 'En Contigo ya encuentras la mayoría de funcionalidades y estamos trabajando para incluir otras que hemos detectado.',
     // Ayuda por WhatsApp oculta por decisión de UX (16-dic-2026); para mostrarla, descomentar:
     // ayuda: {
     //   titulo: '¿No encuentras algo o tienes dudas? Te acompañamos',
@@ -18,12 +23,14 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
     //   aria: 'Escríbenos por WhatsApp (se abre en una pestaña nueva)',
     //   enlace: REUNION_AYUDA_PIPELINE.enlace,
     // },
-    chips: [
-      { icono: 'aportes', texto: 'Detalle de aportes' },
-      { icono: 'saldos-fechas', texto: 'Saldos a otras fechas' },
-      { icono: 'productos', texto: 'Info de productos' },
-      { icono: 'mas', texto: 'Y más' },
-    ],
+    // Las 4 características ocultas por ahora (17-dic-2026); para mostrarlas, descomentar:
+    // chips: [
+    //   { icono: 'aportes', texto: 'Detalle de aportes' },
+    //   { icono: 'saldos-fechas', texto: 'Saldos a otras fechas' },
+    //   { icono: 'productos', texto: 'Info de productos' },
+    //   { icono: 'mas', texto: 'Y más' },
+    // ],
+    chips: [],
   },
   // Slide general guardado para después del apagado de Pipeline:
   // {
@@ -66,8 +73,11 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
 /** Banner móvil (≤900px). */
 export const NOVEDADES_MINI: readonly NovedadMini[] = [
   {
-    eyebrow: 'Pipeline ya no está disponible',
-    titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
+    // Igual que el carrusel de escritorio (17-dic-2026). Antes: etiqueta «Pipeline ya no está disponible» y
+    // «Todo lo de Pipeline ya está en Contigo»
+    eyebrow: '',
+    titulo: { antes: 'Lo sentimos, Pipeline ya no está disponible', resaltado: '', despues: '' },
+    nota: 'En Contigo ya encuentras la mayoría de funcionalidades y estamos trabajando para incluir otras que hemos detectado.',
   },
 ];
 

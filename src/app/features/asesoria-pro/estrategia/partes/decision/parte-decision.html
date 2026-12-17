@@ -1,5 +1,11 @@
+<!-- Decisión registrada: arriba la constancia; debajo, todo lo que se eligió, sin poder editarlo (se ve y se copia el resumen) -->
 @if (registrada(); as r) {
-  <!-- Decisión registrada: la conversación queda en seguimiento y en solo lectura -->
+  <p class="dc-hecha dc-hecha--cab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>{{ etiquetaRegistrada() }}
+  </p>
+}
+<!-- Antes: con la decisión registrada solo se veía este bloque corto (oculto; conBloqueRegistrado lo devuelve) -->
+@if (conBloqueRegistrado && registrada(); as r) {
   <nc-es-seccion [titulo]="t.registrada" [ayuda]="t.ayudaRegistrada">
     <p class="dc-hecha">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>{{ etiquetaRegistrada() }}
@@ -14,14 +20,14 @@
     <nc-trato-correo class="dc-trato-reg" />
     <button type="button" class="dc-enviar" (click)="enviarResumen()">{{ t.enviar }}</button>
   </nc-es-seccion>
-} @else {
+}
   <!-- La pregunta ya es el encabezado del paso («¿Qué decidió el cliente?»): aquí van directo las opciones, como en los demás pasos -->
   <div class="dc-decide">
     <!-- Como el Cierre de retiro: una tarjeta por decisión con su detalle; llega marcada la que se armó en el paso anterior -->
     <div class="dc-opciones" role="group" [attr.aria-label]="t.queDecidio">
       @for (o of tarjetas(); track o.code) {
-        <button type="button" class="dc-op" [class.dc-op--on]="valor().decision === o.code" [disabled]="soloLectura()" [attr.aria-pressed]="valor().decision === o.code" (click)="elegir(o.code)">
-          @if (o.delPaso) {
+        <button type="button" class="dc-op" [class.dc-op--on]="valor().decision === o.code" [disabled]="bloqueada(o.code)" [attr.title]="bloqueada(o.code) && !soloLectura() ? ayudaBloqueo : null" [attr.aria-pressed]="valor().decision === o.code" (click)="elegir(o.code)">
+          @if (o.delPaso && hayArmada()) {
             <span class="dc-op-tg">La que armaron</span>
           }
           <span class="dc-op-g">{{ o.grupo }}</span>
@@ -154,7 +160,7 @@
             <small>Le llega un correo con lo que decidieron, la estrategia y los próximos pasos. Revísalo antes de registrar.</small>
           </span>
         </label>
-        @if (envia) {
+        @if (envia || registrada()) {
           <!-- De usted o de tú en el correo al cliente: cambia el texto de la vista previa -->
           <nc-trato-correo class="dc-trato" [deshabilitado]="soloLectura()" />
           <div class="dc-mail" aria-label="Vista previa del correo">
@@ -206,12 +212,15 @@
   @if (!listo() && valor().decision && pideFecha()) {
     <nc-es-aviso [nota]="true" [titulo]="t.faltaFecha.titulo" [texto]="t.faltaFecha.texto" />
   }
-}
 
 <!-- Pie como en los demás pasos: «Atrás» a la izquierda y «Registrar la decisión» a la derecha -->
 <div class="jw-pie jw-pie--nav dc-pie">
   @if (anterior; as a) {
     <button type="button" class="jw-btn jw-btn--sec" (click)="atras(a)"><svg ncIcono="flecha" class="jw-atras-ico"></svg>Atrás</button>
+  }
+  <!-- Cierre ya registrado: «Atrás» o «Salir» del journey -->
+  @if (registrada()) {
+    <button type="button" class="jw-btn dc-salir" (click)="salir.emit()">Salir</button>
   }
   @if (!registrada()) {
     <button type="button" class="jw-btn dc-registrar" [disabled]="soloLectura() || !listo()" (click)="registrar()">{{ t.registrar }}</button>

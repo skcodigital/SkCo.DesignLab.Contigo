@@ -39,6 +39,8 @@ export interface LoginSlide {
   decor?: DecorSami;
   /** Pastilla con calendario y cuenta regresiva en lugar de la frase superior (como la modal de Pipeline) */
   fecha?: { texto: string; hasta: Date };
+  /** Alerta azul (informativa) debajo del texto */
+  nota?: string;
   eyebrow: string;
   titulo: TituloResaltado;
   texto: string;
@@ -51,6 +53,8 @@ export interface LoginSlide {
 export interface NovedadMini {
   eyebrow: string;
   titulo: TituloResaltado;
+  /** Alerta azul (informativa) debajo del título, como en el carrusel de escritorio */
+  nota?: string;
 }
 
 export type ReglaClave = 'len' | 'may' | 'min' | 'num' | 'sim' | 'igual';

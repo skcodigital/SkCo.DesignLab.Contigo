@@ -30,3 +30,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .ag-tipo-n{font-size:13px;line-height:18px}
 .ag-tipo-tx{margin:0;font-size:13px;line-height:18px;color:var(--muted-foreground)}
 .ag-resultado{margin-top:0;padding-top:16px}
+
+// Gestión parcial: cada opción cabe en su columna (el nombre largo ya no empuja la tarjeta hacia afuera);
+// en móvil el nombre completo pasa a otra línea y el saldo queda debajo
+.ag-parcial{grid-template-columns:minmax(0,1fr)}
+.ag-parcial li{min-width:0}
+.ag-parcial button{box-sizing:border-box;min-width:0}
+@media (min-width:640px){.ag-parcial{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){
+  .ag-parcial button{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px}
+  .ag-parcial-n{white-space:normal;overflow-wrap:anywhere}
+}

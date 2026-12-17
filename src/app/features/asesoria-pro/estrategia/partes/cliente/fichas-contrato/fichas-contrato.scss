@@ -34,6 +34,8 @@ p{margin:0}
 .fc-pista>.fc-ficha{flex:0 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
 @media (max-width:1180px) and (min-width:901px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 2 * 12px) / 2.2)}}
 @media (max-width:900px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 12px) / 1.15)}}
+// En móvil, con un solo contrato la ficha ocupa todo el ancho de la sección (no hay otra que asomar)
+@media (max-width:900px){.fc-pista>.fc-ficha:only-of-type{flex-basis:100%}}
 
 // Ficha: oscuro suave; activa sin fondo de color, solo con el borde verde y el radio
 .fc-ficha{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf2);box-shadow:none;color:var(--tx);cursor:pointer;transition:border-color .15s,background-color .15s}

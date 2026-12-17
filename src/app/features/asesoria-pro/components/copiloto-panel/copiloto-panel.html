@@ -79,5 +79,8 @@
 
 <nc-encuesta-experiencia-modal [(abierta)]="encuestaAbierta" [journey]="journeyEncuesta()" (enviar)="enviarEncuesta($event)" />
 
+<!-- Resumen paso a paso de un acompañamiento de Planeación Pro ya registrado (desde el historial) -->
+<nc-resumen-acompanamiento [estado]="estadoResumen()" (cerrar)="resumenDe.set(null)" (verConversacion)="verConversacionEstrategia(resumenDe())" />
+
 <!-- Intro «¿Qué es Planeación Pro?»: sola la primera vez; luego desde la cabecera -->
 <nc-intro-planeacion [(abierta)]="bienvenida" />

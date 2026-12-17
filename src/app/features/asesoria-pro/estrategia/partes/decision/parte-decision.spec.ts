@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { AvisoStore } from '@core/state/aviso.store';
 import { SesionGrabadaStore } from '../../../state/sesion-grabada.store';
 import { SEGUNDOS_POR_PARTE } from '../../../utils/sesion-grabada';
 import { EstrategiaStore } from '../../state/estrategia.store';
@@ -51,7 +50,9 @@ describe('ParteDecision', () => {
     expect(el.querySelectorAll('.dc-prox input[type=checkbox]').length).toBe(1);
     expect(el.textContent).toContain('Agendar reunión de seguimiento');
     expect(el.textContent).toContain('Notas del Financial Planner');
-    expect(boton(el, 'Registrar la decisión').disabled).toBe(true);
+    // Sin nada armado en «Armar estrategia»: llega marcada «Mantener su estrategia actual» y las demás bloqueadas
+    expect(el.querySelector('.dc-op--on')?.textContent).toContain('Mantener su estrategia actual');
+    expect(el.querySelectorAll('.dc-op:disabled').length).toBe(4);
   });
 
   // La lista para vincular la Recomendación Profesional está oculta (conVinculoRp = false)
@@ -150,10 +151,9 @@ describe('ParteDecision', () => {
     expect(el.querySelector('.dc-mail-cuerpo')?.textContent).toContain(
       '- La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que usted deja constancia',
     );
-    // Otra decisión que la armada no lleva la nota
-    boton(el, 'Mantener su estrategia actual').click();
-    f.detectChanges();
-    expect(el.querySelector('.dc-fuera')).toBeNull();
+    // La decisión es la armada en el paso anterior: las demás quedan bloqueadas (se cambian en «Armar estrategia»)
+    expect(el.querySelector('.dc-op--on')?.textContent).toContain('Gestión total');
+    expect(boton(el, 'Mantener su estrategia actual').disabled).toBe(true);
   });
 
   it('con «Enviar resumen…» marcado, el asesor elige tratar al cliente de tú o de usted en el correo', async () => {
@@ -183,11 +183,12 @@ describe('ParteDecision', () => {
     expect(localStorage.getItem('nc.planeacion.correoTrato')).toBe('tu');
   });
 
-  it('registrar deja la decisión con sus fuentes y muestra «Decisión registrada»', async () => {
+  it('registrar deja la decisión con sus fuentes y lo muestra todo sin poder editarlo', async () => {
+    // Invested armado en el paso anterior: el Cierre llega con esa decisión
+    store.cambiarAlternativas({ ...store.alternativas(), camino: 'invested' });
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    boton(el, 'Estrategia Invested de Skandia').click();
-    f.detectChanges();
+    expect(store.decision().decision).toBe('invested');
     const fecha = el.querySelector<HTMLInputElement>('input[type=date]')!;
     fecha.value = '2026-12-30';
     fecha.dispatchEvent(new Event('input'));
@@ -198,24 +199,27 @@ describe('ParteDecision', () => {
     expect(store.registrada()?.accion?.label).toBe('Pendiente de Recomendación Profesional');
     expect(store.decision().fuentes?.saldosAl).toBeTruthy();
     expect(store.soloLectura()).toBe(true);
-    expect(el.textContent).toContain('Decisión registrada');
-    expect(el.textContent).toContain('Estrategia Invested de Skandia');
-    expect(el.querySelector('.dc-rp-hecha')?.textContent).toContain(
-      'Queda pendiente de Recomendación Profesional',
-    );
-    expect(el.querySelector('.dc-seg')?.textContent).toMatch(/^Seguimiento el .*2026\.$/);
+    // Registrada: la constancia arriba y todo lo elegido debajo, deshabilitado; el resumen se ve y se copia
+    expect(el.querySelector('.dc-hecha')?.textContent).toContain('Estrategia Invested de Skandia');
+    const tarjetas = [...el.querySelectorAll<HTMLButtonElement>('.dc-op')];
+    expect(tarjetas.length).toBeGreaterThan(1);
+    expect(tarjetas.every((b) => b.disabled)).toBe(true);
+    expect(el.querySelector('.dc-op--on')?.textContent).toContain('Estrategia Invested de Skandia');
+    expect(el.querySelector<HTMLInputElement>('input[type=date]')?.disabled).toBe(true);
+    expect(el.querySelector('.dc-mail')).not.toBeNull();
+    expect(el.querySelector<HTMLButtonElement>('.dc-copiar')?.disabled).toBe(false);
     expect(boton(el, 'Registrar la decisión')).toBeUndefined();
-    // Registrada, el trato del correo se elige junto a «Enviar el resumen al cliente»
-    expect(el.querySelectorAll('nc-trato-correo [role=radio]').length).toBe(2);
-    const avisos = TestBed.inject(AvisoStore);
-    boton(el, 'Enviar el resumen al cliente').click();
-    expect(avisos.actual()?.texto).toContain('Resumen enviado al cliente');
+    // Registrada: el pie ofrece «Atrás» y «Salir» (cierra el journey)
+    const salidas: unknown[] = [];
+    f.componentInstance.salir.subscribe(() => salidas.push(1));
+    boton(el, 'Salir').click();
+    expect(salidas.length).toBe(1);
   });
 
-  it('pone «Atrás» y «Registrar la decisión», deshabilitado hasta elegir', async () => {
+  it('pone «Atrás» y «Registrar la decisión»', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    expect((boton(el, 'Registrar la decisión') as HTMLButtonElement).disabled).toBe(true);
+    expect(boton(el, 'Registrar la decisión')).toBeDefined();
     boton(el, 'Atrás').click();
     expect(store.actual()).not.toBe('decision');
   });

@@ -145,3 +145,9 @@ $v: ':host-context(#jm-velo)';
 
 // Chips largos que se parten en dos líneas (p. ej. «Rendimientos o expectativas no cumplidas»): texto a la izquierda
 .jw-chips button{text-align:left}
+
+// Móvil: si el pie tiene un solo botón (p. ej. «Continuar» en el paso 1 o «Atrás» en un Cierre ya registrado),
+// ocupa todo el ancho. Con dos botones quedan en fila, como estaban.
+@media (max-width:900px){
+  .jw-pie:not(:has(.jw-btn ~ .jw-btn)) > .jw-btn{flex:1 1 100%;width:100%;justify-content:center;margin-left:0}
+}

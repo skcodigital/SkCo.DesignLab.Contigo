@@ -10,3 +10,9 @@ $v: ':host-context(#jm-velo)';
 #{$v} .tc-t{color:var(--sk-color-mission-text)}
 #{$v} .tc-ops button[aria-checked="true"]{background:var(--sk-color-primary);border-color:var(--sk-color-primary);color:var(--sk-color-mission-bg)}
 @media (hover:none){#{$v} .tc-ops button[aria-checked="true"]:hover{border-color:var(--sk-color-primary)}}
+
+// Deshabilitado (conversación ya registrada, solo lectura): ninguna opción se ve activada; atenuadas y sin relleno
+.tc-ops button:disabled,
+.tc-ops button[aria-checked="true"]:disabled{background:transparent;border-color:var(--sk-color-border);color:var(--sk-color-text-2);opacity:.6;cursor:not-allowed}
+#{$v} .tc-ops button:disabled,
+#{$v} .tc-ops button[aria-checked="true"]:disabled{background:transparent;border-color:var(--bd);color:var(--tx3);opacity:.6}
