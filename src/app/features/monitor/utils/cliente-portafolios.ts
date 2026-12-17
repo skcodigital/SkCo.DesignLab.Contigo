@@ -112,6 +112,7 @@ export function filasPortafolios(
         variacionVenta: compra && venta ? redondear((venta / compra - 1) * 100) : null,
         fechaCorte: aIso(hoy),
         cerrado: ayudaCerrado(p, aIso(hoy)),
+        perfil: p.perfil,
       };
     });
   const totalAcumulado = base.reduce((s, f) => s + f.rendimientoAcumulado, 0);

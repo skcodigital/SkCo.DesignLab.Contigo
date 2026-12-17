@@ -1,3 +1,4 @@
+import { tipoPerfil } from '@features/asesoria-pro/estrategia/logica/portafolios/principales';
 import { TEXTOS_CLIENTE } from '@features/monitor/constants/textos-cliente';
 import { FilaPortafolio } from '@features/monitor/interfaces/cliente';
 import { Estilos, GrupoCasillas, OpcionesTabla, ValoresCasillas } from '@features/monitor/interfaces/comunes';
@@ -6,7 +7,8 @@ import { AJUSTADA, SIN_FONDO, textoCelda } from '@features/monitor/utils/cliente
 /**
  * «Indicadores por portafolio» de la página del Monitor del cliente (`TABLE_PORTFOLIO_OPTIONS`): columnas de
  * posición (fondo azul) y de rentabilidad del periodo (fondo verde), transacciones en una píldora y «Descargar
- * informe» al inicio de cada fila.
+ * informe» al inicio de cada fila. Junto al nombre, el punto del perfil del portafolio (principales.ts); el orden
+ * sigue siendo el de producción (mayor saldo primero) y el que elija la persona en los encabezados.
  */
 
 const C = TEXTOS_CLIENTE.columnas;
@@ -155,6 +157,8 @@ export function opcionesTablaPortafolios(filas: readonly FilaPortafolio[], colum
     posicionIconosColumna: () => [...Array<''>(14).fill(''), 'inicio'],
     tooltipCelda: (_f, clave) => (clave === 'nombre' ? TEXTOS_CLIENTE.verMas : ''),
     // «Cerrado» con candado junto al nombre: hoy no se pueden vender sus unidades
+    // El punto del perfil del portafolio antes del nombre (el de la columna de puntos es el color de su serie)
+    puntoPerfil: { clave: 'nombre', tipo: (f) => tipoPerfil(typeof f['perfil'] === 'string' ? f['perfil'] : null) },
     etiquetaCelda: (f, clave) =>
       clave === 'nombre' && typeof f['cerrado'] === 'string'
         ? { texto: TEXTOS_CLIENTE.cerrado.etiqueta, ayuda: f['cerrado'], icono: 'candado' }

@@ -23,6 +23,13 @@ import {
 } from '../../../logica/estrategia/monitor-estrategia';
 import { sumaPesos, type Pesos } from '../../../logica/estrategia/propuesta';
 import { esCerrado } from '../../../logica/estrategia/calibrador';
+import {
+  ordenPrincipales,
+  sePuedeAgregar,
+  tipoPerfil,
+  tituloPerfil,
+} from '../../../logica/portafolios/principales';
+import { LeyendaPerfil } from '../../../piezas/perfil-portafolio/leyenda-perfil';
 import { marcasVentaPorPortafolio } from '../../../logica/estrategia/posiciones';
 import { Icono } from '../../../../components/icono/icono';
 import {
@@ -50,7 +57,7 @@ export interface CambioMonitor {
  */
 @Component({
   selector: 'nc-es-monitor-estrategia',
-  imports: [GraficaDesempeno, Icono, Minigrafica],
+  imports: [GraficaDesempeno, Icono, LeyendaPerfil, Minigrafica],
   templateUrl: './monitor-estrategia.html',
   styleUrl: './monitor-estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -207,23 +214,37 @@ export class MonitorEstrategia {
   /**
    * Todos los portafolios Multifund y FIC que no estén ya en la lista (antes solo los acordes a su perfil, ver
    * acordeAlPerfil). Los que están por encima de su perfil se marcan: el asesor los puede proponer, con la advertencia.
+   * Solo se ofrecen los FPV abiertos, especiales y CAT y los FIC con valor de unidad en los últimos 30 días; los
+   * cerrados se ven pero no se pueden elegir. Van con los principales primero, por la clasificación, el perfil y el
+   * nombre del catálogo (principales.ts). `punto`: el color del perfil en la lista; los cerrados no lo llevan porque su
+   * texto no dice el perfil.
    */
   protected readonly candidatos = computed(() => {
     const ya = new Set(Object.keys(this.editable()).map((k) => k.toUpperCase()));
     const perfil = this.perfilCliente();
-    return this.d()
-      .fondos.map((f) => ({
-        id: f.id.toUpperCase(),
-        nombre: f.nombre,
-        perfil: f.perfil,
-        fic: /^FIC/i.test(f.clasificacion ?? ''),
-        fuera: !!perfil && !acordeAlPerfil(f.perfil, perfil),
+    const fondos = this.d().fondos.filter((f) => sePuedeAgregar(f, this.datos.hoy));
+    return ordenPrincipales(
+      fondos,
+      fondos,
+      (f) => f.id,
+      (f) => f.id,
+    )
+      .map((f) => {
         // Se ven en la lista pero no se pueden elegir: cerrados hasta su vencimiento (por el nombre)
-        cerrado: esCerrado({ name: f.nombre }),
-      }))
-      .filter((f) => !ya.has(f.id))
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+        const cerrado = esCerrado({ name: f.nombre });
+        return {
+          id: f.id.toUpperCase(),
+          nombre: f.nombre,
+          perfil: f.perfil,
+          fic: /^FIC/i.test(f.clasificacion ?? ''),
+          fuera: !!perfil && !acordeAlPerfil(f.perfil, perfil),
+          cerrado,
+          punto: cerrado ? null : tipoPerfil(f.perfil),
+        };
+      })
+      .filter((f) => !ya.has(f.id));
   });
+  protected readonly tituloPerfil = tituloPerfil;
   protected readonly gruposCandidatos = computed(() =>
     [
       { titulo: 'Multifund', items: this.candidatos().filter((c) => !c.fic) },

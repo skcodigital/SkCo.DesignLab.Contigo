@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import { tipoPerfil } from '@features/asesoria-pro/estrategia/logica/portafolios/principales';
+import { LeyendaPerfil } from '@features/asesoria-pro/estrategia/piezas/perfil-portafolio/leyenda-perfil';
+import { PuntoPerfil } from '@features/asesoria-pro/estrategia/piezas/perfil-portafolio/punto-perfil';
 import { Buscador } from '@features/monitor/components/comunes/buscador/buscador';
 import { ErrorServicio } from '@features/monitor/components/comunes/error-servicio/error-servicio';
 import { Icono } from '@features/monitor/components/comunes/icono/icono';
@@ -17,11 +20,12 @@ import { alternarId } from '@features/monitor/utils/detalle-listas';
 
 /**
  * «Portafolios SK» (`portfolio-list`): filtros de clasificación y perfil de riesgo, interruptor de desactualizados
- * e inactivos, buscador y una tarjeta por portafolio que se marca con un clic (`[(seleccionados)]`, por clave).
+ * e inactivos, buscador y una tarjeta por portafolio que se marca con un clic (`[(seleccionados)]`, por clave). Cada
+ * tarjeta lleva el punto del perfil que trae la lista (principales.ts), con su leyenda; el orden es el de la lista.
  */
 @Component({
   selector: 'nc-mon-lista-portafolios',
-  imports: [Buscador, ErrorServicio, Icono, Seleccion, Tooltip],
+  imports: [Buscador, ErrorServicio, Icono, LeyendaPerfil, PuntoPerfil, Seleccion, Tooltip],
   templateUrl: './lista-portafolios.html',
   styleUrl: './lista-portafolios.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +57,7 @@ export class ListaPortafolios {
         mostrarInactivos: this.mostrarInactivos(),
       },
       this.hoy(),
-    ),
+    ).map((p) => ({ ...p, tipo: tipoPerfil(p.perfil) })),
   );
 
   protected alternar(clave: string): void {

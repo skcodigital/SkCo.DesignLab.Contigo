@@ -32,4 +32,6 @@
   <nc-mon-buscador placeholder="Busca portafolios" (criterio)="termino.set($event)" />
 </div>
 
+<nc-es-leyenda-perfil class="leyenda-perfil" />
+
 <nc-mon-casillas-tarjeta [grupo]="grupo()" [filtro]="termino()" [valores]="valores()" (valoresChange)="marcar($event)" />

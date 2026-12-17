@@ -205,4 +205,44 @@ describe('CaminoAutogestion', () => {
     expect(el.querySelector('.me-agregar')).toBeNull();
     expect(el.querySelector('.me-x')).toBeNull();
   });
+
+  it('la lista para agregar lleva el punto del perfil del catálogo, con su título, y la leyenda', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), gestion: 'aportes', propuesta: {} });
+    const el = (await pintar()).nativeElement as HTMLElement;
+    const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
+    const ops = [...sel.options].filter((o) => o.value);
+    const punto = (o: HTMLOptionElement) => o.querySelector('i.pp')!;
+
+    // El primero de Multifund es de los principales: FPV abierto y conservador
+    const primera = ops[0]!;
+    expect(primera.textContent).toMatch(/· Conservador$/);
+    expect(punto(primera).classList).toContain('pp--conservador');
+    expect(punto(primera).getAttribute('title')).toBe('Perfil conservador');
+    expect(punto(primera).getAttribute('aria-hidden')).toBe('true');
+    const agresiva = ops.find((o) => !o.disabled && /· Agresivo/.test(o.textContent ?? ''))!;
+    expect(punto(agresiva).classList).toContain('pp--agresivo');
+    // El cerrado no dice su perfil: sin color ni título, solo el espacio
+    const cerrada = ops.find((o) => o.disabled)!;
+    expect(punto(cerrada).className).toBe('pp');
+    expect(punto(cerrada).hasAttribute('title')).toBe(false);
+    expect(limpio(el.querySelector('nc-es-monitor-estrategia nc-es-leyenda-perfil')!)).toBe(
+      'Color según el perfil del portafolio: Conservador Moderado Agresivo',
+    );
+  });
+
+  it('solo ofrece FPV abiertos, especiales y CAT y FIC con valor de unidad reciente; los CAT cerrados se ven', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), gestion: 'aportes', propuesta: {} });
+    const el = (await pintar()).nativeElement as HTMLElement;
+    const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
+    const valores = [...sel.options].map((o) => o.value);
+    // La pensión obligatoria, las cesantías y el sin clasificación (último valor de unidad de 2025) no se ofrecen
+    for (const id of ['FPOBMOD', 'FCESLP', 'SKRF19']) expect(valores, id).not.toContain(id);
+    // Los CAT van en Multifund, después de los especiales, deshabilitados (cerrados hasta su vencimiento)
+    const multifund = [...sel.querySelectorAll('optgroup')].find((g) => g.label === 'Multifund')!;
+    const ids = [...multifund.querySelectorAll('option')].map((o) => o.value);
+    expect(ids.slice(-2)).toEqual(['SRF427', 'SKTD6A']);
+    expect(ids.indexOf('SKDIN2')).toBeLessThan(ids.indexOf('SRF427'));
+    for (const id of ['SRF427', 'SKTD6A'])
+      expect(sel.querySelector<HTMLOptionElement>(`option[value="${id}"]`)!.disabled, id).toBe(true);
+  });
 });

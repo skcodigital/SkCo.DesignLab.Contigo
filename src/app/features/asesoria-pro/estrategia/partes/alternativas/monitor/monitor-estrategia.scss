@@ -1,4 +1,5 @@
 // Monitor de la estrategia: cabecera con periodo, gráfica base 100 y tabla de desempeño
+@use '../../../piezas/perfil-portafolio/punto';
 :host{display:flex;flex-direction:column;gap:12px;min-width:0}
 p{margin:0}
 .me-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px}
@@ -102,3 +103,8 @@ td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
 .me-campo optgroup > option{font-weight:400}
 .me-campo optgroup::label{display:block;padding:10px 10px 4px;font-size:12px;font-weight:600;line-height:16px;color:#6b6b6b}
 .me-campo optgroup + optgroup{margin-top:4px;border-top:1px solid #eee}
+// El punto del perfil antes del nombre (principales.ts); sin él (cerrados) queda su espacio. Sin el select
+// personalizable la lista es la del sistema, sin puntos, y la leyenda no se muestra
+.me-campo option .pp{margin-right:8px}
+.me-leyenda{display:none;margin-top:-4px}
+@supports (appearance:base-select){.me-leyenda{display:block}}

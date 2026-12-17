@@ -79,6 +79,8 @@ export interface PortafolioCliente {
    * por el nombre). No es la columna «Disponible» de la ficha.
    */
   disponible: boolean | null;
+  /** Perfil del portafolio en la lista de portafolios de Monitor (el punto de color de la tabla); `null` si no lo trae. */
+  perfil: string | null;
 }
 
 /** Portafolio Skandia que se puede comparar, con los datos de los filtros del panel. */
@@ -205,6 +207,8 @@ export interface FilaPortafolio {
   fechaCorte: string;
   /** Cerrado hoy: la explicación de la etiqueta «Cerrado» junto al nombre; `null` si no lo está. */
   cerrado: string | null;
+  /** Perfil del portafolio en la lista de Monitor: el punto de color junto al nombre; `null` sin perfil. */
+  perfil: string | null;
   [clave: string]: unknown;
 }
 

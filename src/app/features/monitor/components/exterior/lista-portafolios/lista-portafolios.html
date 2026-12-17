@@ -47,6 +47,8 @@
         <nc-mon-buscador placeholder="Busca portafolios" vista="exterior" (criterio)="termino.set($event)" />
       </div>
 
+      <nc-es-leyenda-perfil class="leyenda-perfil" />
+
       <div class="lista">
         @if (filtrados().length > 0) {
           @for (p of filtrados(); track p.clave) {
@@ -57,7 +59,7 @@
               (click)="alternar(p.clave)"
             >
               <div>
-                <p class="texto-item">{{ p.nombre }}</p>
+                <p class="texto-item"><nc-es-punto-perfil [tipo]="p.tipo" />{{ p.nombre }}</p>
               </div>
               @if (desactualizado(p)) {
                 <div class="alerta">

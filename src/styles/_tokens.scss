@@ -71,6 +71,13 @@
   --sk-charts-c07: #dddfd0;
   --sk-charts-c08: #6a7491;
 
+  // Perfil de riesgo de un portafolio: el punto de color de las listas de portafolios (siempre con su nombre en texto).
+  // No son los de marca ni los de estado (verde, info y alerta) ni los de las gráficas; validados para daltonismo
+  // sobre blanco.
+  --sk-perfil-conservador: #14b04a;
+  --sk-perfil-moderado: #0b6db8;
+  --sk-perfil-agresivo: #a85200;
+
   // Sombras
   --sk-shadow-card: 0 0 4px 0 rgba(61, 75, 92, 0.15);
   --sk-shadow-card-2: 0 0 4px 0 rgba(68, 68, 68, 0.15);

@@ -6,6 +6,7 @@
 import type { FondoSkandia } from '../../interfaces/estrategia';
 import { fmtP0 } from '../portafolios/analisis-ficha';
 import { fmtPesosCorto } from '../portafolios/formato';
+import { ordenPrincipales, sePuedeAgregar } from '../portafolios/principales';
 import type { DatosAlternativas } from './alternativas';
 import { refPortafolio } from './comparador';
 import type { FondoAbierto } from './detalle-fondo';
@@ -192,15 +193,26 @@ export const agregarPeso = (propuesta: Pesos, id: string): Pesos => ({
 
 export { partesIguales };
 
-/** Los portafolios del catálogo que se pueden agregar: con la búsqueda y, si se pide, solo con ficha guardada */
+/**
+ * Los portafolios del catálogo que se pueden agregar (FPV abiertos, especiales y CAT y FIC con valor de unidad en los
+ * últimos 30 días hasta `hoy`): con la búsqueda y, si se pide, solo con ficha guardada. Los principales primero (por la
+ * clasificación, el perfil y el nombre del catálogo, principales.ts) antes de recortar la lista.
+ */
 export function candidatosConstructor(
   d: Pick<DatosAlternativas, 'fondos' | 'fichas' | 'diagnostico'>,
   ids: readonly string[],
   texto: string,
   soloConFicha: boolean,
+  hoy: string,
 ): FondoSkandia[] {
   const t = texto.trim().toLowerCase();
-  return d.fondos
+  const fondos = d.fondos.filter((f) => sePuedeAgregar(f, hoy));
+  return ordenPrincipales(
+    fondos,
+    fondos,
+    (f) => f.id,
+    (f) => f.id,
+  )
     .map((f) => ({ ...f, id: f.id.toUpperCase() }))
     .filter(
       (f) =>

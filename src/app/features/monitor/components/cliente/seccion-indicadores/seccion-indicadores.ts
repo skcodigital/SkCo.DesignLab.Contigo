@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
+import { LeyendaPerfil } from '@features/asesoria-pro/estrategia/piezas/perfil-portafolio/leyenda-perfil';
 import { AvisoCliente } from '@features/monitor/components/cliente/aviso-cliente/aviso-cliente';
 import { EncabezadoTabla } from '@features/monitor/components/cliente/encabezado-tabla/encabezado-tabla';
 import { Icono } from '@features/monitor/components/comunes/icono/icono';
@@ -9,12 +10,12 @@ import { EventoFila, GrupoCasillas, OpcionesTabla, ValoresCasillas } from '@feat
 
 /**
  * «Indicadores por contrato» o «Indicadores por portafolio»: encabezado con «Personaliza» y «Copiar tabla» y la
- * tabla. En Contratos lleva el aviso de la TIR en cero; en Portafolios, la leyenda de los grupos de columnas, las
- * 4 primeras columnas fijas al hacer scroll y la fecha de corte.
+ * tabla. En Contratos lleva el aviso de la TIR en cero; en Portafolios, la leyenda de los grupos de columnas y la de
+ * los puntos de perfil, las 4 primeras columnas fijas al hacer scroll y la fecha de corte.
  */
 @Component({
   selector: 'nc-mon-seccion-indicadores',
-  imports: [AvisoCliente, EncabezadoTabla, Icono, Tabla],
+  imports: [AvisoCliente, EncabezadoTabla, Icono, LeyendaPerfil, Tabla],
   templateUrl: './seccion-indicadores.html',
   styleUrl: './seccion-indicadores.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

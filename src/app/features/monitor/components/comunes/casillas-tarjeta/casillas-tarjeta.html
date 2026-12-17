@@ -2,7 +2,12 @@
   <div>
     @for (o of opciones(); track o.valor) {
       <div class="tarjeta" [class.marcada]="!!valores()[o.valor]" (click)="alternar(o.valor)">
-        <p class="nombre">{{ o.nombre }}</p>
+        <p class="nombre">
+          @if (o.perfil !== undefined) {
+            <nc-es-punto-perfil [tipo]="o.perfil" />
+          }
+          {{ o.nombre }}
+        </p>
         @if (o.avisoDesactualizado) {
           <span
             class="alerta"

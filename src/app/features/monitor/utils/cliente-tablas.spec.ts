@@ -136,6 +136,22 @@ describe('cliente-tablas', () => {
     expect(cat.celdas.filter((c) => c.etiqueta).length).toBe(1);
   });
 
+  it('el punto del perfil va junto al nombre, con el perfil de la lista de Monitor; sin perfil, sin punto', () => {
+    const filas = filasPortafolios(PORTAFOLIOS_OSCAR, YTD, HOY_MONITOR, PALETA);
+    const o = opcionesTablaPortafolios(filas, null);
+    const vista = vistaFilas(o, o.datos, columnasTabla(o, null).datos, 'cliente');
+    const nombre = columnasTabla(o, null).datos.findIndex((c) => c.clave === 'nombre');
+    const perfil = (id: string) => vista.find((v) => v.fila['id'] === id)!.celdas[nombre].perfil;
+    expect(perfil('FPVLIQCOL')).toEqual({ tipo: 'conservador' });
+    expect(perfil('FVPCAT12MD')).toEqual({ tipo: 'conservador' });
+    // «Sin perfil» en la lista: deja el espacio, sin punto
+    expect(perfil('FVPRFMAR29')).toEqual({ tipo: null });
+    expect(vista[0].celdas.filter((c) => c.perfil).length).toBe(1);
+    // El orden no cambia: el de producción (mayor saldo primero); la persona lo cambia en los encabezados
+    expect(o.ordenable).toBe(true);
+    expect(filas.map((f) => f.saldo)).toEqual([...filas.map((f) => f.saldo)].sort((a, b) => b - a));
+  });
+
   it('«Portafolios SK»: filtros, desactualizados y orden de lo marcado', () => {
     expect(opcionesFiltroFondos(FONDOS_COMPARABLES, 'clasificacion', 'Clasificación').map((o) => o.nombre)).toEqual([
       'Clasificación',
@@ -156,6 +172,15 @@ describe('cliente-tablas', () => {
     expect(grupo.opciones.find((o) => o.valor === 'FPVACCCOL')?.avisoDesactualizado).toBe(
       'Datos desactualizados. Última fecha de valor unitario: 30/09/2026',
     );
+    // El punto del perfil que trae la lista («Mayor riesgo» es agresivo; «Sin perfil», ninguno), en el orden de la lista
+    expect(grupo.opciones.map((o) => [o.valor, o.perfil])).toEqual([
+      ['FPVSTGCONS', 'conservador'],
+      ['FPVSTGMOD', 'moderado'],
+      ['FPVLIQCOL', 'conservador'],
+      ['FICEFECTIVO', 'conservador'],
+      ['FVPRFMAR29', null],
+      ['FPVACCCOL', 'agresivo'],
+    ]);
     expect(seleccionFondos(['B'], { A: true, B: true, C: false })).toEqual(['B', 'A']);
   });
 });

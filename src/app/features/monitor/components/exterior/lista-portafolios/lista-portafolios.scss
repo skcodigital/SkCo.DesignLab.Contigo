@@ -72,6 +72,11 @@
   margin-top: 8px;
 }
 
+// Leyenda de los puntos de perfil, entre el buscador y la lista
+.leyenda-perfil {
+  margin: 8px 4px 0;
+}
+
 // `list-group mt-2`
 .lista {
   @include listas.lista(25vh);

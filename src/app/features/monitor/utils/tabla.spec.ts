@@ -168,12 +168,14 @@ describe('tabla', () => {
         tooltipCelda: (_f, clave) => (clave === 'nombre' ? 'Ver más' : ''),
         subtituloCelda: (_f, clave) => (clave === 'nombre' ? 'CDT A 90 días' : null),
         etiquetaCelda: (_f, clave) => (clave === 'nombre' ? { texto: 'Cerrado', ayuda: 'Hoy no se puede vender.' } : null),
+        puntoPerfil: { clave: 'nombre', tipo: () => 'moderado' },
       });
       const [fila] = vistaFilas(o, [FILAS[0]], columnasTabla(o, null).datos, 'cliente');
       expect(fila.celdas[0]).toEqual({
         texto: 'Propio',
         subtitulo: 'CDT A 90 días',
         etiqueta: { texto: 'Cerrado', ayuda: 'Hoy no se puede vender.' },
+        perfil: { tipo: 'moderado' },
         icono: null,
         posicionIcono: '',
         tooltipIcono: '',
@@ -183,6 +185,8 @@ describe('tabla', () => {
       expect(fila.celdas[1].icono).toEqual({ icono: 'flecha-sube', color: '#00c73d' });
       expect(fila.celdas[1].posicionIcono).toBe('fin');
       expect(fila.celdas[1].etiqueta).toBeNull();
+      // El punto de perfil solo va en la columna que se pide
+      expect(fila.celdas[1].perfil).toBeNull();
     });
   });
 });
