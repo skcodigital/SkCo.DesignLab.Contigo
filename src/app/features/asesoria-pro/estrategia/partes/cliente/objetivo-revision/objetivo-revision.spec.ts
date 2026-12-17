@@ -52,7 +52,7 @@ describe('ObjetivoRevision', () => {
     });
   });
 
-  it('crea uno con el cliente: tipo, meta en pesos y fecha', () => {
+  it('crea uno con el cliente: tipo, monto y plazo en años', () => {
     pintar();
     boton('Crear un objetivo con el cliente')!.click();
     fixture.detectChanges();
@@ -63,7 +63,7 @@ describe('ObjetivoRevision', () => {
     fixture.detectChanges();
     expect(educacion.getAttribute('aria-checked')).toBe('true');
     escribir('nc-es-campo-pesos input', '300.000.000');
-    escribir('input[type=date]', '2031-06-30');
+    escribir('.ob-plazo input', '5');
     boton('Asociar este objetivo')!.click();
     const o = emitidos.at(-1)!;
     expect(o.id).toMatch(/^nuevo-/);
@@ -72,7 +72,7 @@ describe('ObjetivoRevision', () => {
       tipo: 'educacion',
       nombre: 'Educación',
       meta: 300_000_000,
-      fecha: '2031-06-30',
+      fecha: '2031-11-16',
     });
   });
 

@@ -148,9 +148,9 @@ export const TEXTOS_PARTE_CLIENTE = {
   fuenteContratos:
     'Contigo: contratos, programa, saldos de los portafolios y perfil registrado de cada contrato',
   prefijoFuente: 'saldos al',
-  objetivoTitulo: 'Objetivo de esta revisión',
+  objetivoTitulo: 'Objetivo del cliente',
   objetivoAyuda:
-    'Opcional: asocia la estrategia a un objetivo que ya tenga o crea uno con el cliente. Con meta y fecha ves cuánto representa hoy el saldo del contrato y cuánto tiempo falta.',
+    'Opcional: crea con el cliente su objetivo. Por ahora queda solo en esta conversación.',
   confirmarTitulo: 'Confirmar con el cliente',
   confirmarAyuda: 'Marca lo que confirmes en la conversación: lo pendiente aparece en las claves.',
   notaCliente: 'Lo que te contó el cliente (opcional)',

@@ -48,6 +48,7 @@
             {{ textos.nombre }}
             <input
               class="ob-input"
+              autocomplete="off"
               [value]="nombre()"
               [attr.maxlength]="maxNombre"
               [placeholder]="placeholderNombre()"
@@ -58,16 +59,35 @@
             {{ textos.meta }}
             <nc-es-campo-pesos [(valor)]="meta" placeholder="0" />
           </label>
-          <label class="ob-campo">
+          <!-- Antes: plazo con fecha exacta (input type=date). Ahora en años o meses desde hoy -->
+          <div class="ob-campo" role="group" [attr.aria-label]="textos.ariaPlazo">
             {{ textos.fecha }}
-            <input
-              class="ob-input"
-              type="date"
-              [value]="fecha()"
-              [min]="hoy()"
-              (input)="escribirFecha($event)"
-            />
-          </label>
+            <div class="ob-plazo">
+              <input
+                class="ob-input"
+                inputmode="numeric"
+                placeholder="0"
+                [value]="plazo()"
+                [attr.aria-label]="textos.ariaPlazo"
+                (input)="escribirPlazo($event)"
+              />
+              <!-- Antes: selector desplegable Años/Meses -->
+              <div class="ob-unidades" role="radiogroup" [attr.aria-label]="textos.ariaUnidad">
+                @for (u of unidades; track u.id) {
+                  <label class="ob-unidad">
+                    <input
+                      type="radio"
+                      name="ob-unidad"
+                      [value]="u.id"
+                      [checked]="unidad() === u.id"
+                      (change)="unidad.set(u.id)"
+                    />
+                    {{ u.texto }}
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
         </div>
         <div class="ob-acciones">
           <button type="button" class="ob-cancelar" (click)="creando.set(false)">{{ textos.cancelar }}</button>

@@ -3,6 +3,7 @@ import type { ObjetivoRevision as Objetivo } from '../../../interfaces/valores';
 import { TIPOS_OBJETIVO, type TipoObjetivo } from '../../../logica/estrategia/objetivo';
 import {
   deRegistrado,
+  fechaDePlazo,
   MAX_NOMBRE_OBJETIVO,
   nombreTipo,
   objetivoNuevo,
@@ -11,6 +12,7 @@ import {
   textoCrearObjetivo,
   textoRegistrado,
   TIPO_OBJETIVO_INICIAL,
+  type UnidadPlazo,
 } from '../../../logica/estrategia/objetivo-revision';
 import { CampoPesos } from '../campo-pesos/campo-pesos';
 import { AvanceObjetivo } from './avance-objetivo/avance-objetivo';
@@ -47,7 +49,13 @@ export class ObjetivoRevision {
   protected readonly nombre = signal('');
   /** Solo dígitos */
   protected readonly meta = signal('');
-  protected readonly fecha = signal('');
+  /** Plazo en años o meses desde hoy (solo dígitos); antes era una fecha exacta */
+  protected readonly plazo = signal('');
+  protected readonly unidad = signal<UnidadPlazo>('anios');
+  protected readonly unidades: readonly { id: UnidadPlazo; texto: string }[] = [
+    { id: 'meses', texto: TEXTOS_OBJETIVO.meses },
+    { id: 'anios', texto: TEXTOS_OBJETIVO.anios },
+  ];
 
   protected readonly opciones = computed(() =>
     this.registrados().map((o) => ({ o, texto: textoRegistrado(o) })),
@@ -63,9 +71,14 @@ export class ObjetivoRevision {
     this.nombre.set((e.target as HTMLInputElement).value.slice(0, MAX_NOMBRE_OBJETIVO));
   }
 
-  protected escribirFecha(e: Event): void {
-    this.fecha.set((e.target as HTMLInputElement).value);
+  protected escribirPlazo(e: Event): void {
+    const campo = e.target as HTMLInputElement;
+    const v = campo.value.replace(/\D/g, '').slice(0, 3);
+    campo.value = v;
+    this.plazo.set(v);
   }
+
+
 
   protected crear(): void {
     this.cambiar.emit(
@@ -74,12 +87,13 @@ export class ObjetivoRevision {
         tipo: this.tipo(),
         nombre: this.nombre(),
         meta: this.meta(),
-        fecha: this.fecha(),
+        fecha: fechaDePlazo(this.hoy(), Number(this.plazo()), this.unidad()) ?? '',
       }),
     );
     this.creando.set(false);
     this.nombre.set('');
     this.meta.set('');
-    this.fecha.set('');
+    this.plazo.set('');
+    this.unidad.set('anios');
   }
 }

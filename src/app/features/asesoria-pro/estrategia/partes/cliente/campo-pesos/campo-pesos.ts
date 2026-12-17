@@ -24,6 +24,7 @@ export function posicionConMiles(conPuntos: string, n: number): number {
 @Component({
   selector: 'nc-es-campo-pesos',
   template: `
+    <span class="es-signo" aria-hidden="true">$</span>
     <input
       class="es-pesos"
       type="text"
@@ -38,21 +39,33 @@ export function posicionConMiles(conPuntos: string, n: number): number {
   `,
   styles: `
     :host {
+      position: relative;
       display: block;
       margin-top: 4px;
     }
+    /* Signo peso fijo antes de la cifra */
+    .es-signo {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      transform: translateY(-50%);
+      font-family: var(--sk-font-body);
+      font-size: 14px;
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+    /* Igual a los demás campos del formulario (antes: fondo --muted, borde --input, radio 12px) */
     .es-pesos {
       display: flex;
       width: 100%;
-      height: 40px;
-      padding: 8px 12px;
-      border: 1px solid var(--input);
-      border-radius: 12px;
-      background: var(--muted);
+      padding: 8px 12px 8px 26px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--background, #2b2b2b);
       font-family: var(--sk-font-body);
-      font-size: 16px;
-      line-height: 24px;
-      color: inherit;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--foreground);
       outline: none;
     }
     .es-pesos::placeholder {
@@ -66,12 +79,6 @@ export function posicionConMiles(conPuntos: string, n: number): number {
     .es-pesos:disabled {
       cursor: not-allowed;
       opacity: 0.5;
-    }
-    @media (min-width: 768px) {
-      .es-pesos {
-        font-size: 14px;
-        line-height: 20px;
-      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

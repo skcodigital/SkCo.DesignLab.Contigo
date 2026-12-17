@@ -27,7 +27,9 @@
   <nc-es-ultima-recomendacion [perfil]="perfil()" />
 }
 
-<!-- «Objetivo de esta revisión» se omite por ahora -->
+<!-- «Objetivo del cliente»: nombre propio, plazo y monto. Por ahora queda solo en esta conversación (se guarda con ella).
+     DESARROLLO: más adelante se integra con los objetivos del Portal Clientes — leer los registrados del cliente
+     (registrados) y guardar el que se cree aquí. -->
 @if (mostrarObjetivo) {
   <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
     <nc-es-objetivo-revision

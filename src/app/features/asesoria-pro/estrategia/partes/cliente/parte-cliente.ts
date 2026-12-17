@@ -63,8 +63,8 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
 export class ParteCliente {
   /** «Confirmar con el cliente» se omite por ahora */
   protected readonly mostrarConfirmar = false;
-  /** «Objetivo de esta revisión» se omite por ahora */
-  protected readonly mostrarObjetivo = false;
+  /** «Objetivo del cliente»: activo (17-dic-2026); por ahora solo para la conversación */
+  protected readonly mostrarObjetivo = true;
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
   private readonly casos = inject(CasosEstrategia);

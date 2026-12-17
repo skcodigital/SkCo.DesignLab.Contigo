@@ -20,12 +20,19 @@ p{margin:0}
 .ob-tipos{display:flex;flex-wrap:wrap;gap:6px}
 .ob-tipo{padding:4px 12px;border:1px solid var(--border);background:none;color:var(--muted-foreground)}
 .ob-tipo:hover{color:var(--foreground)}
-.ob-tipo--activo,.ob-tipo--activo:hover{border-color:var(--primary);background:var(--accent);color:var(--resalte)}
+.ob-tipo--activo,.ob-tipo--activo:hover{border-color:var(--primary);background:none;color:var(--resalte)}
 
 .ob-campos{display:grid;gap:8px}
 @media (min-width:640px){.ob-campos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ob-campo{display:block;font-size:12px;line-height:16px;color:var(--muted-foreground)}
 .ob-input{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background,#2b2b2b);font-family:inherit;font-size:14px;line-height:20px;color:var(--foreground);color-scheme:dark}
+.ob-plazo{display:flex;align-items:center;gap:12px}
+.ob-plazo>.ob-input{flex:1 1 auto;min-width:0}
+.ob-unidades{display:flex;flex:none;gap:12px;margin-top:4px}
+.ob-unidad{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--foreground);cursor:pointer}
+.ob-unidad input{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer}
+// Sin el fondo claro del autocompletar del navegador: el texto queda blanco como en Monto y Plazo
+.ob-input:-webkit-autofill,.ob-input:-webkit-autofill:hover,.ob-input:-webkit-autofill:focus{-webkit-text-fill-color:var(--foreground);caret-color:var(--foreground);box-shadow:0 0 0 1000px var(--background,#2b2b2b) inset;transition:background-color 9999s}
 .ob-input::placeholder{color:var(--muted-foreground)}
 .ob-input:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:0}
 

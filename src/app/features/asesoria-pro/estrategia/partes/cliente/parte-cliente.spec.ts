@@ -30,12 +30,12 @@ describe('ParteCliente', () => {
   it('pinta lo que tiene en Skandia, la última Recomendación Profesional, el objetivo y lo que se confirma', async () => {
     const { el } = await pintar();
     const titulos = [...el.querySelectorAll('.es-sec-t')].map((t) => t.textContent?.trim());
-    // «Objetivo de esta revisión» y «Confirmar con el cliente» se omiten por ahora
-    expect(titulos).toEqual([]);
+    // «Objetivo del cliente» sí; «Confirmar con el cliente» se omite por ahora
+    expect(titulos).toEqual(['Objetivo del cliente']);
     expect(el.textContent).not.toContain('Total en Skandia');
     expect(el.textContent).toContain('Recomendación Profesional');
     expect(el.textContent).toContain('La última fue el');
-    expect(el.textContent).not.toContain('Crear un objetivo con el cliente');
+    expect(el.textContent).toContain('Crear un objetivo con el cliente');
     // «Confirmar con el cliente» se omite por ahora
     expect(el.textContent).not.toContain('Su perfil de riesgo sigue vigente');
     // Solo contratos de Multifund: las obligatorias y las cesantías no se muestran

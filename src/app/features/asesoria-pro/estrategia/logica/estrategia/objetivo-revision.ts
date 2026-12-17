@@ -89,13 +89,33 @@ export const TEXTOS_OBJETIVO = {
   crear: 'Crear un objetivo con el cliente',
   ariaTipo: 'Tipo de objetivo',
   nombre: 'Nombre (opcional)',
-  meta: 'Meta en pesos',
-  fecha: 'Para cuándo',
+  meta: 'Monto',
+  fecha: 'Plazo',
+  // Antes: plazo con fecha exacta (input date); ahora en años o meses desde hoy
+  ariaPlazo: 'Plazo en años o meses',
+  ariaUnidad: 'Unidad del plazo',
+  anios: 'Año',
+  meses: 'Mes',
   cancelar: 'Cancelar',
   asociar: 'Asociar este objetivo',
   quitar: 'Quitar el objetivo',
   sinMeta: 'Sin meta en pesos.',
 } as const;
+
+export type UnidadPlazo = 'anios' | 'meses';
+
+/** La fecha (yyyy-mm-dd) a `n` años o meses de `hoy`; null si no hay plazo válido */
+export function fechaDePlazo(hoy: string, n: number, unidad: UnidadPlazo): string | null {
+  if (!(n > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(hoy)) return null;
+  const [a, m, d] = hoy.split('-').map(Number);
+  const meses = unidad === 'anios' ? Math.round(n * 12) : Math.round(n);
+  const total = m - 1 + meses;
+  const anio = a + Math.floor(total / 12);
+  const mes = (total % 12) + 1;
+  const dia = Math.min(d, new Date(Date.UTC(anio, mes, 0)).getUTCDate());
+  const dos = (x: number) => String(x).padStart(2, '0');
+  return `${anio}-${dos(mes)}-${dos(dia)}`;
+}
 
 /** El texto del botón para crear: «Crear otro objetivo» si ya tiene registrados */
 export const textoCrearObjetivo = (registrados: number) =>
