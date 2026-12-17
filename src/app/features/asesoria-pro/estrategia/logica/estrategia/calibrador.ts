@@ -8,7 +8,7 @@
 // Reglas PROVISIONALES (REGLAS_CALIBRADOR), tomadas del calibrador del asesor experto que validó Monitor y pendientes
 // de confirmar con él y con Riesgos; se cambian aquí.
 import { BANDAS_PERFIL, type PerfilRiesgo } from '../portafolios/volatilidad';
-import { valoradoAMercado } from './valorados-a-mercado';
+import { valoradoSegunContigo, type ConMarcaVenta } from './valorados-a-mercado';
 import { alinearHistoricos, metricasHistorico, type Punto } from './historico';
 import type { Pesos } from './propuesta';
 
@@ -36,8 +36,11 @@ export function rangoDeLimite(l: LimiteCalibrar): { desde: number | null; hasta:
   return { desde: banda.desde > 0 ? banda.desde : null, hasta: banda.hasta };
 }
 
-/** Un portafolio cerrado hasta su vencimiento (CAT, Inmobiliario CPA, Renta Fija 2030…) no se puede mover */
-export const esCerrado = (nombre: string) => valoradoAMercado(nombre) !== null;
+/**
+ * Un portafolio cerrado hasta su vencimiento (CAT, Inmobiliario CPA, Renta Fija 2030…) no se puede mover. La marca de
+ * venta de Contigo manda; sin ella, el nombre (valorados-a-mercado.ts)
+ */
+export const esCerrado = (p: ConMarcaVenta) => valoradoSegunContigo(p) !== null;
 
 export interface EntradaCalibrar {
   /** Valor de unidad de cada portafolio en la ventana (id en mayúsculas) */

@@ -34,6 +34,7 @@ import { NombreIcono } from '@features/monitor/interfaces/comunes';
  * | icon-Star-solid / icon-ph_heart-bold / icon-ion_newspaper | estrella / corazon / noticias |
  * | icon-Triangle-exclamation-line / icon-mingcute_alert-fill-1 | triangulo-alerta / alerta |
  * | sk_info_p.svg (imagen)                                  | info                        |
+ * | (sin equivalente: portafolio cerrado, como el de Planeación Pro) | candado             |
  */
 @Component({
   selector: 'nc-mon-icono',

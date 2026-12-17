@@ -205,7 +205,7 @@
 </div>
 
 @if (store.detalle(); as d) {
-  <nc-mon-detalle [activo]="d.activo" [ocultarTir]="d.ocultarTir" [hoy]="store.hoy" (cerrar)="store.cerrarDetalle()" />
+  <nc-mon-detalle [activo]="d.activo" [ocultarTir]="d.ocultarTir" [cerrado]="d.cerrado" [hoy]="store.hoy" (cerrar)="store.cerrarDetalle()" />
 }
 
 @if (transaccion(); as t) {

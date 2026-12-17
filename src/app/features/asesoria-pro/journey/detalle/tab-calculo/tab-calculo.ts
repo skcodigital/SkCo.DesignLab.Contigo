@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Icono } from '../../../components/icono/icono';
 import { TEXTOS_SIMULACION } from '../../../constants/textos';
 import { MONTO_REFERENCIA } from '../../../data/contratos.mock';
+import { HOY } from '../../../data/conversaciones.mock';
 import { Contrato } from '../../../interfaces/contrato';
 import { ConversacionesStore } from '../../../state/conversaciones.store';
 import { aniosTxt, esp, estadoOficialDe, retiro } from '../../../utils/calculos';
-import { deIso, fechaConAnio, pesos } from '../../../utils/formato';
+import { deIso, fechaConAnio, iso, pesos } from '../../../utils/formato';
+import { repartoDelRetiro } from '../../../utils/portafolios-cerrados';
 import { fuenteCifras, porCumplir, textoPlazo } from '../../../utils/simulacion';
 import { AportesPronto } from '../../simulacion/aportes-pronto/aportes-pronto';
 import { LineaFuente } from '../../simulacion/linea-fuente/linea-fuente';
@@ -31,11 +33,10 @@ export class TabCalculo {
   protected readonly k = computed(() => retiro(this.st(), this.contrato()));
   /** Cobro por permanencia estimado para lo que recibe. */
   protected readonly permanencia = computed(() => ((this.contrato().perm ?? 0) * this.k().R) / MONTO_REFERENCIA);
-  protected readonly porPortafolio = computed(() => {
-    const c = this.contrato();
-    const totP = c.port.reduce((a, x) => a + x.saldo, 0);
-    return c.port.map((x) => ({ nombre: x.nombre, valor: (x.saldo * this.k().D) / totP }));
-  });
+  /** De qué portafolios sale: el valor total repartido entre los abiertos (de un portafolio cerrado no sale) */
+  protected readonly porPortafolio = computed(() =>
+    repartoDelRetiro(this.contrato().port, this.k().D, iso(HOY)),
+  );
   protected readonly tramos = computed(() => {
     const k = this.k();
     return (

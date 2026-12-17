@@ -6,5 +6,9 @@ $v: ':host-context(#jm-velo)';
 :host{display:contents}
 .jw-sale{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9999px;background:var(--sk-color-primary-soft);color:var(--sk-color-primary-dark);font-size:11px;font-weight:600}
 #{$v} .jw-sale{background:rgba(0,199,61,.16);color:var(--vd)}
+// Cerrado: neutro (no es un error ni una alerta), con candado y texto
+.jw-port-cerrado{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:0 7px;border:1px solid var(--sk-color-border);border-radius:9999px;background:var(--sk-color-surface-4);color:var(--sk-color-text);font-size:11px;font-weight:600;vertical-align:middle}
+.jw-port-cerrado svg{flex:none}
+#{$v} .jw-port-cerrado{background:rgba(255,255,255,.06);border-color:var(--bd);color:var(--tx2)}
 #{$v} .jw-port-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 #{$v} .jw-port-h p{margin:0}

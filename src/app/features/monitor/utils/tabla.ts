@@ -1,5 +1,6 @@
 import {
   Alineacion,
+  EtiquetaCelda,
   FilaTabla,
   IconoTabla,
   OpcionesTabla,
@@ -219,6 +220,7 @@ export function alineacionColumna(o: OpcionesTabla, i: number): Alineacion | nul
 export interface CeldaVista {
   texto: string;
   subtitulo: string | null;
+  etiqueta: EtiquetaCelda | null;
   icono: IconoTabla | null;
   posicionIcono: PosicionIcono;
   tooltipIcono: string;
@@ -248,6 +250,7 @@ export function vistaFilas(
       return {
         texto: propio ?? formatearCelda(valor, tipoColumna(o, i), vista, !!iconos[i]),
         subtitulo: o.subtituloCelda?.(fila, clave) ?? null,
+        etiqueta: o.etiquetaCelda?.(fila, clave) ?? null,
         icono: iconos[i] ?? null,
         posicionIcono: posiciones[i] ?? '',
         tooltipIcono: tooltips[i] ?? '',

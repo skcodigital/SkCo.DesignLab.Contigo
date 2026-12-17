@@ -25,8 +25,9 @@ import {
   PERIODO_INICIAL_CLIENTE,
   rangoPeriodoCliente,
 } from '@features/monitor/utils/cliente-periodos';
-import { clavePortafolio } from '@features/monitor/utils/cliente-portafolios';
+import { ayudaCerrado, clavePortafolio } from '@features/monitor/utils/cliente-portafolios';
 import { detallePuntoContratos } from '@features/monitor/utils/detalle-contratos';
+import { aIso } from '@features/monitor/utils/fechas';
 import { COLORES_GRAFICA } from '@features/monitor/utils/graficas';
 
 /** Escenario del laboratorio a partir de `?estado=` («error», «sin-datos»; cualquier otro valor: los datos de Óscar). */
@@ -169,11 +170,11 @@ export class MonitorClienteStore {
     this._columnas.update((c) => ({ ...c, [this._vista()]: columnas }));
   }
 
-  /** Detalle de un portafolio de Óscar (con TIR). */
+  /** Detalle de un portafolio de Óscar (con TIR), con la etiqueta «Cerrado» si hoy no se pueden vender sus unidades. */
   abrirDetallePortafolio(clave: string): void {
     const p = this.portafoliosCliente().find((x) => clavePortafolio(x) === clave);
     if (p) {
-      this._detalle.set({ activo: p.detalle, ocultarTir: false });
+      this._detalle.set({ activo: p.detalle, ocultarTir: false, cerrado: ayudaCerrado(p, aIso(HOY_MONITOR)) });
     }
   }
 
@@ -181,7 +182,7 @@ export class MonitorClienteStore {
   abrirDetalleComparado(clave: string): void {
     const activo = definicionComparada(clave)?.detalle;
     if (activo) {
-      this._detalle.set({ activo, ocultarTir: true });
+      this._detalle.set({ activo, ocultarTir: true, cerrado: null });
     }
   }
 

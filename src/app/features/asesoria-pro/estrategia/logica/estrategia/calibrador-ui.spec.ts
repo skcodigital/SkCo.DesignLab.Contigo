@@ -10,7 +10,10 @@ import {
   textoMaximaInicial,
   textoOpcionLimite,
   textoResultado,
+  textoCerrado,
   textoSinPerfil,
+  TEXTO_CERRADO,
+  TEXTO_CERRADO_SIN_VENTA,
   vigente,
 } from './calibrador-ui';
 import { seriesFicticias } from './calibrador.fixture';
@@ -77,6 +80,15 @@ describe('Calibrador', () => {
     const propuesta = r!.aplicar ?? inicial;
     expect(propuesta['CAT1']).toBe(25);
     expect(propuesta['RF']).toBe(10);
+  });
+
+  it('la marca de venta de Contigo manda: lo que no se puede vender queda fijo, con su motivo', () => {
+    const marca = (id: string) => (id === 'RF' ? false : id === 'CAT1' ? true : null);
+    const cerrados = cerradosDe(['CAT1', 'RF', 'ACC'], nombres, marca);
+    expect([...cerrados]).toEqual(['RF']);
+    expect(textoCerrado(nombres('RF'), false)).toBe(TEXTO_CERRADO_SIN_VENTA);
+    expect(textoCerrado(nombres('CAT1'), null)).toBe(TEXTO_CERRADO);
+    expect(textoCerrado(nombres('CAT1'), false)).toBe(TEXTO_CERRADO);
   });
 
   it('sin un perfil único pide una volatilidad máxima válida', () => {

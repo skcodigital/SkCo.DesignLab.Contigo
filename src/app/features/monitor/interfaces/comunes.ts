@@ -84,6 +84,7 @@ export type NombreIcono =
   | 'buscar-mas'
   | 'calendario'
   | 'camara'
+  | 'candado'
   | 'cerrar'
   | 'chevron-abajo'
   | 'chevron-arriba'
@@ -173,6 +174,14 @@ export interface AccionFila {
   visible?: (fila: FilaTabla) => boolean;
 }
 
+/** Etiqueta pequeña junto al texto de una celda (p. ej. «Cerrado» con candado), con su explicación. */
+export interface EtiquetaCelda {
+  texto: string;
+  /** Explicación: en el título y para lectores de pantalla. */
+  ayuda: string;
+  icono?: NombreIcono;
+}
+
 /** Configuración de la tabla completa (`full-table` de producción). */
 export interface OpcionesTabla {
   claves: readonly string[];
@@ -217,6 +226,8 @@ export interface OpcionesTabla {
   formatoCelda?: (fila: FilaTabla, clave: string, valor: unknown) => string | null;
   /** Segunda línea pequeña debajo del texto de la celda. */
   subtituloCelda?: (fila: FilaTabla, clave: string) => string | null;
+  /** Etiqueta junto al texto de la celda; `null`, ninguna. */
+  etiquetaCelda?: (fila: FilaTabla, clave: string) => EtiquetaCelda | null;
   estiloFila?: (fila: FilaTabla, indice: number) => Estilos;
   /** Estilos del contenedor de la celda por clave (también `'point'` y `'row-actions'`). */
   estiloColumna?: Readonly<Record<string, Estilos>>;

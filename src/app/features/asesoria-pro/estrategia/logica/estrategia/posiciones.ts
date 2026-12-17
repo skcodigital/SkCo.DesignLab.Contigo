@@ -5,6 +5,7 @@ import type { ContratoComposicion } from '../portafolios/composicion-cliente';
 import { nombreSimple } from '../portafolios/nombres';
 import type { ContratoContigo, PortafolioContigo } from '../../interfaces/contigo';
 import type { PosicionCliente } from '../../interfaces/estrategia';
+import { marcaConsolidada } from './valorados-a-mercado';
 
 /** Productos en los que el journey explora alternativas */
 export const esVoluntario = (producto: string | null | undefined): boolean =>
@@ -29,6 +30,7 @@ export function posicionesDe(
               aportes: p.aportes,
               retiros: p.retiros,
               ganancia: p.ganancia,
+              disponible: p.disponible ?? null,
             },
           ]
         : [],
@@ -68,3 +70,18 @@ export function saldosPorPortafolio(
 
 export const totalDe = (posiciones: readonly { saldo: number }[]) =>
   posiciones.reduce((t, p) => t + p.saldo, 0);
+
+/**
+ * La marca de venta de Contigo de cada portafolio de las posiciones (id en mayúsculas), con la regla de Contigo entre
+ * contratos (marcaConsolidada): null si ninguno la trae o si no coinciden
+ */
+export function marcasVentaPorPortafolio(
+  posiciones: readonly Pick<PosicionCliente, 'portafolio' | 'disponible'>[],
+): ReadonlyMap<string, boolean | null> {
+  const por = new Map<string, (boolean | null | undefined)[]>();
+  for (const p of posiciones) {
+    const id = p.portafolio.toUpperCase();
+    por.set(id, [...(por.get(id) ?? []), p.disponible]);
+  }
+  return new Map([...por].map(([id, marcas]) => [id, marcaConsolidada(marcas)]));
+}

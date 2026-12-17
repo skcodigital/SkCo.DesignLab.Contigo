@@ -29,13 +29,14 @@ import {
   LEYENDA_NO_MOVER,
   leerMaxima,
   limiteDe,
+  type MarcaVenta,
   MAXIMA_INVALIDA,
   miPerfil,
   NOTA_REGLAS,
   OpcionLimite,
   opcionInicial,
   OTRA_MAXIMA,
-  TEXTO_CERRADO,
+  textoCerrado,
   textoErrorCalibrador,
   textoMaximaInicial,
   textoNoMover,
@@ -74,6 +75,8 @@ export class Calibrador {
   /** Los perfiles del cliente que usa el journey (su Recomendación Profesional o sus contratos) */
   readonly perfiles = input.required<readonly PerfilRiesgo[]>();
   readonly nombres = input.required<(id: string) => string>();
+  /** La marca de venta de Contigo de cada portafolio en los contratos marcados (null: sin marca; ver esCerrado) */
+  readonly marcaVenta = input<MarcaVenta>(() => null);
   readonly aplicar = output<Pesos>();
   readonly cerrar = output<void>();
 
@@ -87,7 +90,6 @@ export class Calibrador {
     ariaMaxima: ARIA_MAXIMA,
     maximaInvalida: MAXIMA_INVALIDA,
     noMover: LEYENDA_NO_MOVER,
-    cerrado: TEXTO_CERRADO,
     calibrar: BOTON_CALIBRAR,
     deshacer: DESHACER,
     reglas: NOTA_REGLAS,
@@ -111,17 +113,20 @@ export class Calibrador {
   private readonly limite = computed(() => limiteDe(this.opcion(), this.maxima()));
 
   private readonly cerrados = computed(() =>
-    cerradosDe(Object.keys(this.propuesta()), this.nombres()),
+    cerradosDe(Object.keys(this.propuesta()), this.nombres(), this.marcaVenta()),
   );
   protected readonly lista = computed(() => {
     const p = this.propuesta();
     const cerrados = this.cerrados();
     const fijos = this.fijosAsesor();
     const nombres = this.nombres();
+    const marcaVenta = this.marcaVenta();
     return Object.keys(p).map((id) => ({
       id,
       texto: textoNoMover(nombres(id), p[id] ?? 0),
       cerrado: cerrados.has(id),
+      // Contigo no permite venderlo hoy, o cerrado hasta su vencimiento
+      motivo: cerrados.has(id) ? textoCerrado(nombres(id), marcaVenta(id)) : null,
       fijo: cerrados.has(id) || fijos.has(id),
     }));
   });

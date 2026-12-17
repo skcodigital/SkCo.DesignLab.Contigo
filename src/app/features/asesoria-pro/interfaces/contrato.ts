@@ -6,6 +6,11 @@ export interface Portafolio {
   saldo: number;
   participacion: string;
   rentabilidad: number | null;
+  /**
+   * Marca de venta de Contigo: true, hoy se pueden vender sus unidades; false, cerrado; null o ausente, sin marca (se
+   * sigue por el nombre; ver `valorados-a-mercado.ts` de la revisión de estrategia).
+   */
+  disponible?: boolean | null;
 }
 
 /** Tramos de aportes según la retención que generan al retirar. */

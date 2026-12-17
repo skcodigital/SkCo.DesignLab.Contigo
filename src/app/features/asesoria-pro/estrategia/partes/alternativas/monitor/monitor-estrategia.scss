@@ -74,7 +74,8 @@ td.neg,.me-var.neg{color:var(--sk-color-error,#e03430)}
 .me-lab-nueva{margin:4px 0 -4px;font-weight:600;color:var(--foreground)}
 .me-invita{margin:0;padding:8px 12px;border:1px dashed var(--primary);border-radius:8px;font-size:12px;line-height:18px;color:var(--foreground)}
 .me-invita-sel{border-color:var(--primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 30%,transparent)}
-.me-cerrado{padding:2px 8px;border:1px solid var(--border);border-radius:9999px;font-size:11px;line-height:16px;color:var(--muted-foreground)}
+.me-cerrado{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--border);border-radius:9999px;font-size:11px;line-height:16px;color:var(--muted-foreground)}
+.me-cerrado svg{flex:none}
 .me-igual{margin:0;padding:8px 12px;border-radius:8px;background:var(--muted);font-size:12px;line-height:18px;color:var(--foreground)}
 .me-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:12px;line-height:16px;color:var(--foreground)}
 .me-ley{display:inline-flex;align-items:center;gap:8px}

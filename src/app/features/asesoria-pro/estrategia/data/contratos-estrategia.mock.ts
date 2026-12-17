@@ -3,7 +3,8 @@
 // portafolios con su saldo) y, de contexto, su pensión obligatoria y sus cesantías (suman los $293.743.152 de «Pensiones
 // y Cesantías» de la ficha), que se ven pero no se marcan. Cada contrato dice además cómo llegó a su saldo de hoy: la
 // primera compra de cada portafolio, los aportes y retiros del contrato y su aporte programado (data/puntos.ts arma con
-// eso la historia de cada portafolio). Fechas, perfiles y movimientos son inventados.
+// eso la historia de cada portafolio) y la marca de venta de Contigo de cada portafolio (la de los contratos del
+// acompañamiento). Fechas, perfiles y movimientos son inventados.
 import { CONTRATOS } from '../../data/contratos.mock';
 import { ContratoContigo } from '../interfaces/contigo';
 import { Seccion } from '../interfaces/seccion';
@@ -32,8 +33,16 @@ export interface ContratoEstrategia {
   objetivo: string | null;
   horizonte: string | null;
   tolerancia: string | null;
-  /** Cada portafolio con su saldo de hoy y su primera compra */
-  posiciones: readonly { fondo: string; saldo: number; primeraCompra: string }[];
+  /**
+   * Cada portafolio con su saldo de hoy, su primera compra y la marca de venta de Contigo de hoy (`disponible`: true,
+   * se pueden vender sus unidades; false, cerrado; null o ausente, sin marca)
+   */
+  posiciones: readonly {
+    fondo: string;
+    saldo: number;
+    primeraCompra: string;
+    disponible?: boolean | null;
+  }[];
   /** Aportes y retiros del contrato: se reparten entre los portafolios que ya tenía, según su saldo de hoy */
   movimientos: readonly MovimientoContrato[];
   /** Aporte mensual programado, repartido igual */
@@ -176,7 +185,14 @@ const VOLUNTARIOS: readonly ContratoEstrategia[] = CONTRATOS.flatMap((c): Contra
       posiciones: c.port.flatMap((pt) => {
         const fondo = portafolioPorNombre(pt.nombre);
         return fondo
-          ? [{ fondo: fondo.id, saldo: pt.saldo, primeraCompra: x.compras[fondo.id] ?? x.apertura }]
+          ? [
+              {
+                fondo: fondo.id,
+                saldo: pt.saldo,
+                primeraCompra: x.compras[fondo.id] ?? x.apertura,
+                disponible: pt.disponible ?? null,
+              },
+            ]
           : [];
       }),
       movimientos: x.movimientos,

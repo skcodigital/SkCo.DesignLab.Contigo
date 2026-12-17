@@ -98,4 +98,6 @@ export interface PosicionCliente {
   aportes: number | null;
   retiros: number | null;
   ganancia: number | null;
+  /** Marca de venta de Contigo: true, hoy se pueden vender sus unidades; false, cerrado; null o ausente, sin marca */
+  disponible?: boolean | null;
 }

@@ -16,6 +16,7 @@ import {
 } from './calibrador';
 import { fechasVentana, VENTANAS_HISTORICO, type Punto, type VentanaHistorico } from './historico';
 import type { Pesos } from './propuesta';
+import { valoradoSegunContigo } from './valorados-a-mercado';
 
 export type OpcionLimite = PerfilRiesgo | 'maxima';
 
@@ -69,9 +70,17 @@ export const idsSeriesCalibrador = (hoy: Pesos, propuesta: Pesos, evaluar: (p: P
   ...new Set([...Object.keys(hoy), ...Object.keys(evaluar(propuesta))]),
 ];
 
-/** Los portafolios de la lista cerrados hasta su vencimiento: no se mueven */
-export const cerradosDe = (ids: readonly string[], nombres: (id: string) => string) =>
-  new Set(ids.filter((id) => esCerrado(nombres(id))));
+/** La marca de venta de Contigo de un portafolio de la lista (null: sin marca; ver esCerrado) */
+export type MarcaVenta = (id: string) => boolean | null;
+
+const sinMarca: MarcaVenta = () => null;
+
+/** Los portafolios de la lista cerrados (la marca de venta de Contigo o, sin ella, el nombre): no se mueven */
+export const cerradosDe = (
+  ids: readonly string[],
+  nombres: (id: string) => string,
+  marcaVenta: MarcaVenta = sinMarca,
+) => new Set(ids.filter((id) => esCerrado({ name: nombres(id), disponible: marcaVenta(id) })));
 
 /** Lo calibrado: el resultado, la lista de antes (para deshacer) y la lista a la que aplica */
 export interface HechoCalibrador {
@@ -154,6 +163,14 @@ export const LEYENDA_NO_MOVER = 'No mover';
 /** «Renta Fija Ejemplo (25 %)» */
 export const textoNoMover = (nombre: string, pctLista: number) => `${nombre} (${pct(pctLista)})`;
 export const TEXTO_CERRADO = '· cerrado hasta su vencimiento';
+/** Contigo lo marca sin venta y el nombre no dice de qué tipo es */
+export const TEXTO_CERRADO_SIN_VENTA = '· Contigo no permite venderlo hoy';
+
+/** Por qué no se mueve un portafolio cerrado de la lista */
+export const textoCerrado = (nombre: string, disponible: boolean | null) =>
+  valoradoSegunContigo({ name: nombre, disponible })?.tipo === 'sin-venta'
+    ? TEXTO_CERRADO_SIN_VENTA
+    : TEXTO_CERRADO;
 
 /** Deja fijo o suelta un portafolio */
 export function alternarFijo(fijos: ReadonlySet<string>, id: string, fijo: boolean): Set<string> {

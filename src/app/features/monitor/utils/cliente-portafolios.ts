@@ -1,3 +1,4 @@
+import { cerradoHoy, textoVencimiento } from '@features/asesoria-pro/estrategia/logica/estrategia/valorados-a-mercado';
 import { TEXTOS_CLIENTE } from '@features/monitor/constants/textos-cliente';
 import { FilaPortafolio, MovimientoPortafolio, PortafolioCliente } from '@features/monitor/interfaces/cliente';
 import { GrupoCasillas, PorcionTorta, RangoFechas } from '@features/monitor/interfaces/comunes';
@@ -17,6 +18,20 @@ import { aIso, desdeIso } from '@features/monitor/utils/fechas';
 /** Clave de la serie de un portafolio: su id y los 3 últimos dígitos del contrato. */
 export function clavePortafolio(p: Pick<PortafolioCliente, 'id' | 'contrato'>): string {
   return `${p.id} ${p.contrato.slice(-3)}`;
+}
+
+/**
+ * La explicación de la etiqueta «Cerrado» de un portafolio: hoy no se pueden vender sus unidades. Solo con saldo; la
+ * marca de venta de Contigo manda y, sin ella, el nombre (la misma regla de Planeación Pro: valorados-a-mercado.ts),
+ * con el vencimiento si se conoce. `null` si no está cerrado. `hoy`: `YYYY-MM-DD`.
+ */
+export function ayudaCerrado(p: Pick<PortafolioCliente, 'nombre' | 'saldo' | 'disponible'>, hoy: string): string | null {
+  const cerrado = p.saldo > 0 ? cerradoHoy({ name: p.nombre, disponible: p.disponible }, hoy) : null;
+  if (!cerrado) {
+    return null;
+  }
+  const base = p.disponible === false ? TEXTOS_CLIENTE.cerrado.porMarca : TEXTOS_CLIENTE.cerrado.porNombre;
+  return cerrado.vencimiento ? `${base} ${textoVencimiento(cerrado.vencimiento, hoy)}.` : base;
 }
 
 /** Valor de unidad de un portafolio en una fecha ISO. */
@@ -96,6 +111,7 @@ export function filasPortafolios(
         variacionCompra: compra ? redondear((valorUnidad / compra - 1) * 100) : null,
         variacionVenta: compra && venta ? redondear((venta / compra - 1) * 100) : null,
         fechaCorte: aIso(hoy),
+        cerrado: ayudaCerrado(p, aIso(hoy)),
       };
     });
   const totalAcumulado = base.reduce((s, f) => s + f.rendimientoAcumulado, 0);

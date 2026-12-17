@@ -1,6 +1,7 @@
 /**
  * Textos que arma el TS de la página del Monitor del cliente (los del template viven en cada template). Copiados de
- * producción; el laboratorio no agrega textos propios aquí (las descargas usan `TEXTOS.sinDescargas`).
+ * producción; el laboratorio no agrega textos propios aquí (las descargas usan `TEXTOS.sinDescargas`), salvo la
+ * etiqueta «Cerrado» (`cerrado`), que viene de Wealth Navigator con los textos ya enviados a Cumplimiento.
  */
 export const TEXTOS_CLIENTE = {
   desdeElInicio: 'Desde el inicio',
@@ -10,6 +11,17 @@ export const TEXTOS_CLIENTE = {
   verMas: 'Ver más',
   retirar: 'Retirar de la experiencia',
   descargarInforme: 'Descargar informe',
+
+  /**
+   * Etiqueta «Cerrado» de un portafolio (tabla y detalle): hoy no se pueden vender sus unidades. La marca de venta de
+   * Contigo manda; sin ella, el nombre. La explicación lleva el vencimiento si se conoce («Vence el …»).
+   */
+  cerrado: {
+    etiqueta: 'Cerrado',
+    porMarca: 'Contigo lo marca sin venta: hoy no se pueden vender sus unidades (retiros ni traslados).',
+    porNombre:
+      'Por su nombre es de los cerrados hasta su vencimiento: hoy no se pueden vender sus unidades (retiros ni traslados).',
+  },
 
   titulos: {
     contratos: 'Indicadores por contrato',

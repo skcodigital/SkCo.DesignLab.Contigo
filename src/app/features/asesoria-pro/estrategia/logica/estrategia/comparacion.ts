@@ -123,6 +123,8 @@ export function resumenMovimientos(m: Movimientos): string {
 }
 
 export const ARIA_MOVIMIENTOS = 'Qué saldría y qué entraría de cada portafolio';
+/** Aviso de la fila de un portafolio cerrado del que saldría plata (con ícono, nunca solo color) */
+export const AVISO_SALE_DE_CERRADO = 'Está cerrado: hoy no se pueden vender sus unidades';
 
 /** «25 % → 40 % · hoy $12,3 M» */
 export const detalleMovimiento = (f: Movimiento) =>

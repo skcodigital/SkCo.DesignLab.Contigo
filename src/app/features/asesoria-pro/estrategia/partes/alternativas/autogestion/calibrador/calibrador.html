@@ -80,8 +80,8 @@
               (change)="fijar(f.id, $event)"
             />
             {{ f.texto }}
-            @if (f.cerrado) {
-              <span class="ca-cerrado">{{ textos.cerrado }}</span>
+            @if (f.motivo; as motivo) {
+              <span class="ca-cerrado">{{ motivo }}</span>
             }
           </label>
         </li>
