@@ -29,12 +29,12 @@ describe('ReportePortafolio', () => {
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelector('.rpo-card-tx b')?.textContent).toContain('Reporte de la composición actual');
-    expect(el.querySelector('.rpo-card-tx small')?.textContent).toMatch(/^Del .+ al .+/);
+    expect(el.querySelector('.rpo-card-tx small')?.textContent).toMatch(/^Últimos 12 meses · del .+ al .+/);
 
     el.querySelector<HTMLButtonElement>('.rpo-descargar')!.click();
     f.detectChanges();
     expect(document.documentElement.classList.contains('nc-imprimiendo-reporte')).toBe(true);
-    vi.advanceTimersByTime(100);
+    await vi.advanceTimersByTimeAsync(100);
     expect(print).toHaveBeenCalled();
 
     const doc = document.querySelector('.rpo-doc') ?? el.querySelector('.rpo-doc');

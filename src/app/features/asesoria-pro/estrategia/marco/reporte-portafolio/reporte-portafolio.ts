@@ -27,6 +27,7 @@ import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ReportePdf } from './reporte-pdf';
 import { PeriodoPortafolio } from '../../state/periodo-portafolio';
+import { PERIODOS } from '../../logica/portafolios/calculos';
 
 /**
  * «Descargar reporte» del paso 2 con el componente de documentos de Portal Contigo (versión light, Figma 35230:48916):
@@ -74,10 +75,16 @@ export class ReportePortafolio {
   );
   /** El periodo elegido en la gráfica de «Cómo le fue» (paso 2) */
   private readonly d = computed(() => this.datos.desempeno(this.contratos(), this.periodoPaso2()));
-  /** «Del 16 de dic de 2025 al 15 de dic de 2026» */
+  /**
+   * «Últimos 12 meses · del 16 de dic de 2025 al 15 de dic de 2026» (portada y encabezados). Con un rango
+   * personalizado no hay nombre: «Del … al …». Antes: siempre «Del … al …».
+   */
   protected readonly periodo = computed(() => {
     const { desde, hasta } = this.d();
-    return desde && hasta ? `Del ${fmtFecha(desde)} al ${fmtFecha(hasta)}` : '';
+    if (!desde || !hasta) return '';
+    const fechas = `del ${fmtFecha(desde)} al ${fmtFecha(hasta)}`;
+    const nombre = PERIODOS.find((x) => x.id === this.periodoPaso2())?.etiqueta;
+    return nombre ? `${nombre} · ${fechas}` : `D${fechas.slice(1)}`;
   });
   protected readonly corte = computed(() => this.d().hasta);
 
@@ -122,7 +129,12 @@ export class ReportePortafolio {
       window.removeEventListener('afterprint', fin);
     };
     window.addEventListener('afterprint', fin);
-    setTimeout(() => {
+    // Espera a que carguen las imágenes del reporte (el logo de la portada) antes de imprimir: con solo 80 ms el
+    // logo no alcanzaba a cargar y la portada salía con el cuadro blanco vacío. Máximo 3 s para no quedarse colgado.
+    setTimeout(async () => {
+      const imgs = [...document.querySelectorAll<HTMLImageElement>('.rpo-doc img')];
+      const listas = Promise.all(imgs.map((i) => (typeof i.decode === 'function' ? i.decode().catch(() => undefined) : undefined)));
+      await Promise.race([listas, new Promise((r) => setTimeout(r, 3000))]);
       document.title = `Revisión del portafolio - ${this.cliente}`;
       window.print();
     }, 80);
