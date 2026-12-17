@@ -123,6 +123,9 @@ describe('Cómo le fue: periodos de Monitor, minigráfica y detalle del portafol
     expect(subtituloDetalle(fondoDelCatalogo(CATALOGO, f.id), f.producto)).toMatch(
       /FPV - Abiertos · perfil conservador/,
     );
+    // «NA» es sin perfil: no se escribe
+    const sinPerfil = { ...fondoDelCatalogo(CATALOGO, f.id)!, clasificacion: 'Sin clasificación', perfil: 'NA' };
+    expect(subtituloDetalle(sinPerfil, null)).toBe('Sin clasificación');
     const periodo = periodoInicial(f);
     expect(periodo).toBe('6m');
     const d = desempenoDetalle({

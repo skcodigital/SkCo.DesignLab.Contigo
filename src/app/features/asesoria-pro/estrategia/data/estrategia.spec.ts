@@ -11,9 +11,10 @@ describe('alternativasFicticias', () => {
   const fondos = a.fondos.estado === 'ok' ? a.fondos.datos : [];
   const mezclas = a.mezclas.estado === 'ok' ? a.mezclas.datos : [];
 
-  it('trae los portafolios Skandia elegibles y las seis mezclas Invested', () => {
+  it('trae el catálogo de portafolios Skandia, con su clasificación, y las seis mezclas Invested', () => {
     expect(fondos.length).toBeGreaterThanOrEqual(20);
-    expect(fondos.some((f) => f.id === 'FPOBMOD')).toBe(false);
+    // Viene todo el catálogo; qué se puede agregar lo decide la regla (principales.ts)
+    expect(fondos.find((f) => f.id === 'FPOBMOD')?.clasificacion).toBe('Pensiones obligatorias');
     expect(mezclas.map((m) => m.nombre)).toEqual([
       'Invested Cauta',
       'Invested Discreta',

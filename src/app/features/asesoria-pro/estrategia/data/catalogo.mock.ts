@@ -4,7 +4,7 @@
 // mismo de `asesoria-pro/data/contratos.mock.ts`). Cada portafolio dice cómo se mueve su valor de unidad (rentabilidad
 // anual, cargas sobre los factores de `factores.ts` y ruido propio) y qué documento tiene. El valor de unidad de hoy
 // sigue al DesignLab donde ya existe (Liquidez Col de la ficha, Strategist del Monitor). Cifras inventadas. El orden es
-// el del catálogo (los abiertos y los especiales mezclados, como llegan): las listas lo usan para desempatar.
+// el del catálogo, como llega (los abiertos y los especiales mezclados): las listas lo reordenan con principales.ts.
 import { Factor } from './factores';
 
 /** Qué plantilla de ficha usa (data/plantillas-ficha.ts) */
@@ -34,12 +34,15 @@ export interface PortafolioCatalogo {
   nombre: string;
   tipo: TipoPortafolio;
   /**
-   * Clasificación del catálogo de portafolios de Contigo (su categoría: «FPV - Abiertos», «FPV - Especiales», los FIC;
-   * si no, «Sin clasificación»); null en obligatorias y cesantías. Con el perfil, ordena las listas de portafolios
-   * (logica/portafolios/principales.ts)
+   * Clasificación del catálogo de portafolios de Contigo (su categoría: «FPV - Abiertos», «FPV - Especiales»,
+   * «FPV - CAT», los FIC, «Pensiones obligatorias», «Cesantías», «Seguros» o «Sin clasificación»). Con el perfil y el
+   * nombre, ordena las listas de portafolios y dice cuáles se pueden agregar (logica/portafolios/principales.ts)
    */
   clasificacion: string | null;
-  /** Perfil del portafolio en el catálogo de Contigo: «Conservador», «Moderado» o «Arriesgado» (el color de la lista) */
+  /**
+   * Perfil del portafolio en el catálogo de Contigo: «Conservador», «Moderado» o «Agresivo» (Contigo a veces escribe
+   * «Arriesgado»; «NA» es sin perfil). El color de la lista
+   */
   perfil: string;
   /** Primer día con valor de unidad (inicio de operaciones) */
   inicio: string;
@@ -65,7 +68,10 @@ export interface PortafolioCatalogo {
   fichaMesAnterior?: true;
   /** Emisores propios de una clase de activo (reemplazan los de la plantilla): [emisor, fracción de la clase] */
   emisores?: Readonly<Record<string, readonly (readonly [string, number])[]>>;
-  /** Se puede elegir en Alternativas (portafolios Skandia del FVP) */
+  /**
+   * Tiene métricas en Alternativas (los portafolios Skandia del FVP y los FIC, metricas.mock.ts). Qué se puede agregar
+   * a una estrategia no lo dice esta marca sino la regla de principales.ts (clasificación y fecha del valor de unidad)
+   */
   alternativa: boolean;
 }
 
@@ -191,7 +197,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Strat. Sostenible M.Riesgo / FPV_GloMRiesgo',
     tipo: 'mixto-mayor',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2016-09-01',
     valorHoy: 17325.660421,
     rentabilidad: 0.005,
@@ -219,7 +225,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Commodities / FPV_GloCommodit',
     tipo: 'commodities',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2014-10-01',
     valorHoy: 9874.551703,
     rentabilidad: 0.034,
@@ -233,7 +239,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Strategist Acciones Col / FPV_ColAcciones',
     tipo: 'acciones-col',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2012-01-02',
     valorHoy: 9412.77,
     rentabilidad: 0.04,
@@ -247,7 +253,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones Ecopetrol / FPV_ColAccEcope',
     tipo: 'acciones-col-unica',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2012-01-02',
     valorHoy: 7650.120418,
     rentabilidad: 0.022,
@@ -262,7 +268,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FVP Acciones Grupo Cibest / FVP_GrupoCibest',
     tipo: 'acciones-col-unica',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2013-04-01',
     valorHoy: 18230.336112,
     rentabilidad: 0.061,
@@ -277,7 +283,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones USA / FPV_USAAcciones',
     tipo: 'acciones-int',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2013-06-03',
     valorHoy: 24318.9,
     rentabilidad: -0.015,
@@ -299,7 +305,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones Europa / FPV_EURAcciones',
     tipo: 'acciones-int',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2015-02-02',
     valorHoy: 14562.883607,
     rentabilidad: -0.035,
@@ -319,7 +325,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones Global / FPV_GloAcciones',
     tipo: 'acciones-int',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2012-01-02',
     valorHoy: 21430.18,
     rentabilidad: -0.02,
@@ -341,7 +347,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones Emergentes / FPV_MEAcciones',
     tipo: 'acciones-int',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2014-01-02',
     valorHoy: 11387.442519,
     rentabilidad: -0.05,
@@ -362,7 +368,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs',
     tipo: 'acciones-int',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2016-03-01',
     valorHoy: 31872.640813,
     rentabilidad: -0.01,
@@ -383,7 +389,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     nombre: 'FVP_Skandia_Bitcoin / FVP_Sk_Bitcoin',
     tipo: 'cripto',
     clasificacion: 'FPV - Abiertos',
-    perfil: 'Arriesgado',
+    perfil: 'Agresivo',
     inicio: '2024-03-04',
     valorHoy: 16408.229914,
     rentabilidad: 0.24,
@@ -412,7 +418,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     id: 'SKTD6A',
     nombre: 'FVP Especial CAT 6 meses - A / FVP_CAT 6A',
     tipo: 'cat',
-    clasificacion: 'FPV - Especiales',
+    clasificacion: 'FPV - CAT',
     perfil: 'Conservador',
     inicio: '2024-05-02',
     valorHoy: 11102.554615,
@@ -426,7 +432,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     id: 'SRF427',
     nombre: 'CAT_Renta_Fija_Abril_2027-II / FVP RF Abr27-II',
     tipo: 'cat',
-    clasificacion: 'FPV - Especiales',
+    clasificacion: 'FPV - CAT',
     perfil: 'Conservador',
     inicio: '2025-04-01',
     valorHoy: 10973.221034,
@@ -480,12 +486,13 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     documento: 'ficha_tecnica',
     alternativa: true,
   }),
-  // Pensión obligatoria y cesantías de Óscar: no se eligen en Alternativas y solo tienen informe mensual
+  // Pensión obligatoria y cesantías de Óscar: no se pueden agregar a la estrategia (su clasificación no es de FPV ni
+  // FIC) y solo tienen informe mensual
   p({
     id: 'FPOBMOD',
     nombre: 'Fondo Moderado / FPOB_Moderado',
     tipo: 'obligatoria',
-    clasificacion: null,
+    clasificacion: 'Pensiones obligatorias',
     perfil: 'Moderado',
     inicio: '2012-01-02',
     valorHoy: 72563.104837,
@@ -499,7 +506,7 @@ export const CATALOGO: readonly PortafolioCatalogo[] = [
     id: 'FCESLP',
     nombre: 'Cesantías Largo Plazo / FCES_LargoPlazo',
     tipo: 'cesantias',
-    clasificacion: null,
+    clasificacion: 'Cesantías',
     perfil: 'Conservador',
     inicio: '2012-01-02',
     valorHoy: 48210.775421,

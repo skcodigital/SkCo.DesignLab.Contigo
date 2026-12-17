@@ -23,7 +23,12 @@ import {
 } from '../../../logica/estrategia/monitor-estrategia';
 import { sumaPesos, type Pesos } from '../../../logica/estrategia/propuesta';
 import { esCerrado } from '../../../logica/estrategia/calibrador';
-import { ordenPrincipales, tipoPerfil, tituloPerfil } from '../../../logica/portafolios/principales';
+import {
+  ordenPrincipales,
+  sePuedeAgregar,
+  tipoPerfil,
+  tituloPerfil,
+} from '../../../logica/portafolios/principales';
 import { LeyendaPerfil } from '../../../piezas/perfil-portafolio/leyenda-perfil';
 import { marcasVentaPorPortafolio } from '../../../logica/estrategia/posiciones';
 import { Icono } from '../../../../components/icono/icono';
@@ -209,13 +214,15 @@ export class MonitorEstrategia {
   /**
    * Todos los portafolios Multifund y FIC que no estén ya en la lista (antes solo los acordes a su perfil, ver
    * acordeAlPerfil). Los que están por encima de su perfil se marcan: el asesor los puede proponer, con la advertencia.
-   * Van con los principales primero, por la clasificación y el perfil del catálogo (principales.ts), no por nombre.
-   * `punto`: el color del perfil en la lista; los cerrados no lo llevan porque su texto no dice el perfil.
+   * Solo se ofrecen los FPV abiertos, especiales y CAT y los FIC con valor de unidad en los últimos 30 días; los
+   * cerrados se ven pero no se pueden elegir. Van con los principales primero, por la clasificación, el perfil y el
+   * nombre del catálogo (principales.ts). `punto`: el color del perfil en la lista; los cerrados no lo llevan porque su
+   * texto no dice el perfil.
    */
   protected readonly candidatos = computed(() => {
     const ya = new Set(Object.keys(this.editable()).map((k) => k.toUpperCase()));
     const perfil = this.perfilCliente();
-    const fondos = this.d().fondos;
+    const fondos = this.d().fondos.filter((f) => sePuedeAgregar(f, this.datos.hoy));
     return ordenPrincipales(
       fondos,
       fondos,

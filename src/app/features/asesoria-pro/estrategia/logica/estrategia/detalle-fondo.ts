@@ -16,6 +16,7 @@ import type { Seccion } from '../../interfaces/seccion';
 import { fmtP0, fmtP2 } from '../portafolios/analisis-ficha';
 import { estadisticasVentanas, PERIODOS, rendimientosAnuales } from '../portafolios/calculos';
 import { fmtFecha, fmtPctSigno, fmtPesosCorto } from '../portafolios/formato';
+import { tipoPerfil } from '../portafolios/principales';
 import type { FilaTabla } from '../portafolios/tabla-ventanas';
 import { rangoFechas, ventanaUltimoDato, type Ventana } from '../portafolios/ventana';
 import type { Punto } from './historico';
@@ -104,7 +105,8 @@ export function subtituloDetalle(
 ): string {
   const partes = [
     fondo?.clasificacion,
-    fondo?.perfil ? `perfil ${fondo.perfil.toLowerCase()}` : null,
+    // «NA» u otro perfil que no se reconoce es sin perfil (principales.ts): no se escribe
+    fondo?.perfil && tipoPerfil(fondo.perfil) ? `perfil ${fondo.perfil.toLowerCase()}` : null,
     producto ?? null,
   ].filter(Boolean);
   return partes.length ? partes.join(' · ') : 'Portafolio Skandia';

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type { DatosAlternativas } from '../../../../logica/estrategia/alternativas';
 import {
   agregarPeso,
@@ -16,6 +24,7 @@ import {
 } from '../../../../logica/estrategia/autogestion';
 import { pesosValidos, sumaPesos, type Pesos } from '../../../../logica/estrategia/propuesta';
 import { Etiqueta } from '../../../../piezas/etiqueta/etiqueta';
+import { DatosEstrategia } from '../../../../state/datos-estrategia';
 import { BotonDetalle } from './boton-detalle';
 
 /** Un cambio de la lista: los porcentajes y el nombre de cada portafolio */
@@ -37,6 +46,7 @@ export interface CambioLista {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConstructorDistribucion {
+  private readonly datos = inject(DatosEstrategia);
   readonly d = input.required<DatosAlternativas>();
   readonly hoy = input.required<Pesos>();
   readonly propuesta = input.required<Pesos>();
@@ -81,6 +91,7 @@ export class ConstructorDistribucion {
       Object.keys(this.propuesta()),
       this.texto(),
       this.soloConFicha(),
+      this.datos.hoy,
     ).map((f) => ({ ...f, detalle: detalleCandidato(f) })),
   );
 

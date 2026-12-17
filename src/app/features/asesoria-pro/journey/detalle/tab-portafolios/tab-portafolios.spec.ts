@@ -15,13 +15,14 @@ describe('Acompañamiento al retirar · pestaña Portafolios', () => {
       (td.textContent ?? '').replace(/^\s*Perfil \p{L}+\.\s*/u, '').trim(),
     );
 
-  it('los principales primero, por la clasificación y el perfil del catálogo, no por saldo ni por nombre', () => {
-    // En «Mi ahorro» el de más saldo es Nuevas Tecnología; los abiertos conservadores van primero, en el orden del catálogo
+  it('los principales primero, por la clasificación, el perfil y el nombre comercial del catálogo, no por saldo', () => {
+    // En «Mi ahorro» el de más saldo es Nuevas Tecnología; los abiertos conservadores van primero y, con el mismo
+    // perfil, por nombre sin el prefijo FPV/FVP (Skandia PRO antes que Strategist; Acciones Nuevas antes que Acciones USA)
     expect(nombres(pintar('ahorro'))).toEqual([
-      'FPV Strategist Liquidez Col / FPV_ColLiquidez',
       'FVP Skandia PRO / FVP_SKPRO',
-      'FPV Acciones USA / FPV_USAAcciones',
+      'FPV Strategist Liquidez Col / FPV_ColLiquidez',
       'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs',
+      'FPV Acciones USA / FPV_USAAcciones',
     ]);
     // Los especiales van después de los abiertos
     expect(nombres(pintar('finca'))).toEqual([
