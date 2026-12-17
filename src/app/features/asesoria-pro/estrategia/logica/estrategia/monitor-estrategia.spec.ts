@@ -1,5 +1,8 @@
 import {
   acordeAlPerfil,
+  cerradosMonitor,
+  TITULO_CERRADO,
+  TITULO_CERRADO_SIN_VENTA,
   textoReglaPerfil,
   repartirLibres,
   ponerYRepartir,
@@ -88,5 +91,37 @@ describe('monitor de la estrategia', () => {
   it('calcula las fechas de cada periodo', () => {
     expect(fechasPeriodo('3m', '2026-12-14')).toEqual({ desde: '2026-09-14', hasta: '2026-12-14' });
     expect(fechasPeriodo('inicio', '2026-12-14').desde).toBe('2000-01-01');
+  });
+});
+
+describe('monitor de la estrategia: lo cerrado no se ajusta ni se quita', () => {
+  // Nombres como los de Contigo, datos ficticios
+  const NOMBRES: Record<string, string> = {
+    LIQ: 'FPV Strategist Liquidez Col',
+    RF29: 'FVP Renta Fija Marzo 2029-I',
+    CAT27: 'FVP Especial CAT 4/11/2027',
+    CAT30: 'FVP Especial CAT 30/04/2030',
+  };
+  const n = (id: string) => NOMBRES[id] ?? id;
+
+  it('la marca de venta de Contigo manda; sin ella, el nombre', () => {
+    const marcas = new Map<string, boolean | null>([
+      ['LIQ', true],
+      ['RF29', false],
+      ['CAT27', null],
+      ['CAT30', true],
+    ]);
+    const c = cerradosMonitor(['LIQ', 'RF29', 'CAT27', 'CAT30'], n, marcas);
+    expect([...c.keys()]).toEqual(['RF29', 'CAT27']);
+    expect(c.get('RF29')).toBe(TITULO_CERRADO_SIN_VENTA);
+    expect(c.get('CAT27')).toBe(TITULO_CERRADO);
+  });
+
+  it('un portafolio que entra (sin marca del cliente) sigue el nombre; la marca se busca con el id en mayúsculas', () => {
+    const marcas = new Map<string, boolean | null>([['RF29', false]]);
+    const c = cerradosMonitor(['CAT30', 'LIQ'], n, marcas);
+    expect([...c.entries()]).toEqual([['CAT30', TITULO_CERRADO]]);
+    const enMinusculas = cerradosMonitor(['rf29'], (id) => n(id.toUpperCase()), marcas);
+    expect(enMinusculas.get('rf29')).toBe(TITULO_CERRADO_SIN_VENTA);
   });
 });

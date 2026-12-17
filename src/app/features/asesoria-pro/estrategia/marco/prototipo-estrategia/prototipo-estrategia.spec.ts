@@ -26,7 +26,10 @@ describe('PrototipoEstrategia', () => {
     store.crearMision('concentracion');
   });
 
-  afterEach(() => sessionStorage.clear());
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   it('empieza recogido; abierto lista los casos con el actual marcado y se recuerda en la sesión', async () => {
     const { f, el } = await pintar();

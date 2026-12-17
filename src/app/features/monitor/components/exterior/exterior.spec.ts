@@ -34,7 +34,8 @@ async function montar<T>(tipo: Type<T>, entradas: Record<string, unknown> = {}):
 }
 
 beforeAll(() => {
-  window.matchMedia ??= ((q: string) => ({
+  // Siempre de escritorio: otro archivo pudo dejar un matchMedia de celular en el entorno de pruebas
+  window.matchMedia = ((q: string) => ({
     matches: false,
     media: q,
     addEventListener: () => undefined,

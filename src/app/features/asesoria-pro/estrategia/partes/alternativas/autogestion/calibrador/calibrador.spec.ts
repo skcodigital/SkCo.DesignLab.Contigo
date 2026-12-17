@@ -22,6 +22,7 @@ const LISTA: Pesos = { SKPRO2: 30, SKTEMP: 30, SKAUSA: 40 };
       ventana="3a"
       [perfiles]="perfiles()"
       [nombres]="nombres"
+      [marcaVenta]="marcaVenta()"
       (aplicar)="aplicar($event)"
       (cerrar)="cerrado = true"
     />
@@ -33,6 +34,7 @@ class Anfitrion {
   readonly perfiles = signal<PerfilRiesgo[]>(['moderado']);
   readonly evaluar = (p: Pesos) => p;
   readonly nombres = (id: string) => NOMBRES[id] ?? id;
+  readonly marcaVenta = signal<(id: string) => boolean | null>(() => null);
   aplicados: Pesos[] = [];
   cerrado = false;
   aplicar(p: Pesos): void {
@@ -111,6 +113,21 @@ describe('Calibrador', () => {
     await f.whenStable();
     expect(host.aplicados[1]).toEqual(LISTA);
     expect(el.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('lo que Contigo marca sin venta queda fijo y dice por qué', async () => {
+    const f = TestBed.createComponent(Anfitrion);
+    f.componentInstance.marcaVenta.set((id) => (id === 'SKPRO2' ? false : true));
+    f.detectChanges();
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const filas = [...el.querySelectorAll('.ca-fijos label')];
+    expect(limpio(filas[0])).toBe(
+      'FVP Skandia PRO / FVP_SKPRO (30 %) · Contigo no permite venderlo hoy',
+    );
+    expect(filas[0]!.querySelector<HTMLInputElement>('input')!.disabled).toBe(true);
+    expect(filas[0]!.querySelector<HTMLInputElement>('input')!.checked).toBe(true);
+    expect(filas[1]!.querySelector<HTMLInputElement>('input')!.disabled).toBe(false);
   });
 
   it('los portafolios fijos no se mueven; la X cierra el calibrador', async () => {

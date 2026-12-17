@@ -129,6 +129,18 @@ describe('nc-mon-detalle (cliente)', () => {
     expect(cerrado).toBe(true);
   });
 
+  it('un portafolio cerrado lleva «Cerrado» con candado junto al título y su explicación debajo', async () => {
+    const ayuda = 'Contigo lo marca sin venta: hoy no se pueden vender sus unidades (retiros ni traslados).';
+    const f = await montar(Detalle, { activo: DETALLES_PORTAFOLIOS_OSCAR[0], hoy: HOY_MONITOR, cerrado: ayuda });
+    const etiqueta = todos(f, '.titulo .etiqueta-cerrado');
+    expect(etiqueta.map((e) => e.textContent?.trim())).toEqual(['Cerrado']);
+    expect(etiqueta[0].querySelector('nc-mon-icono')).not.toBeNull();
+    expect(todos(f, '.ayuda-cerrado').map((e) => e.textContent?.trim())).toEqual([ayuda]);
+
+    const abierto = await montar(Detalle, { activo: DETALLES_PORTAFOLIOS_OSCAR[4], hoy: HOY_MONITOR });
+    expect(todos(abierto, '.etiqueta-cerrado, .ayuda-cerrado').length).toBe(0);
+  });
+
   it('un portafolio de la competencia lleva el logo y no tiene documentos', async () => {
     const f = await montar(Detalle, { activo: DETALLE_REFERENCIA_CLIENTE, ocultarTir: true });
     expect(todos(f, 'img.logo').length).toBe(1);
@@ -160,6 +172,13 @@ describe('nc-mon-detalle (cliente)', () => {
     expect(todos(f, '.opcion').length).toBe(4);
     todos(f, '.volver')[0].click();
     expect(cerrado).toBe(true);
+  });
+
+  it('en móvil, el portafolio cerrado lleva la etiqueta en el título y la explicación', async () => {
+    movil = true;
+    const f = await montar(Detalle, { activo: DETALLES_PORTAFOLIOS_OSCAR[0], hoy: HOY_MONITOR, cerrado: 'Explicación' });
+    expect(todos(f, '.titulo-movil .etiqueta-cerrado').length).toBe(1);
+    expect(todos(f, '.ayuda-cerrado').map((e) => e.textContent?.trim())).toEqual(['Explicación']);
   });
 });
 

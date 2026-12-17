@@ -1,18 +1,8 @@
-import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Grafica } from '@features/monitor/components/comunes/grafica/grafica';
-import { DesempenoFondo } from '../../../piezas/detalle-fondo/desempeno/desempeno-fondo';
+import { sinGraficaEnDesempeno } from '../../../piezas/detalle-fondo/desempeno/sin-grafica.testing';
 import { EstrategiaStore } from '../../../state/estrategia.store';
 import { ParteAlternativas } from '../parte-alternativas';
-
-/** ECharts necesita canvas: la gráfica del detalle del portafolio se reemplaza por una vacía con las mismas entradas */
-@Component({ selector: 'nc-mon-grafica', template: '' })
-class GraficaFalsa {
-  readonly opciones = input<unknown>();
-  readonly reemplazar = input(true);
-  readonly lista = output<unknown>();
-}
 
 describe('CaminoAutogestion', () => {
   let store: EstrategiaStore;
@@ -42,10 +32,7 @@ describe('CaminoAutogestion', () => {
       imports: [ParteAlternativas],
       providers: [provideRouter([])],
     });
-    TestBed.overrideComponent(DesempenoFondo, {
-      remove: { imports: [Grafica] },
-      add: { imports: [GraficaFalsa] },
-    });
+    sinGraficaEnDesempeno(ParteAlternativas);
     store = TestBed.inject(EstrategiaStore);
     store.reiniciar();
     store.crearMision('revision-periodica');

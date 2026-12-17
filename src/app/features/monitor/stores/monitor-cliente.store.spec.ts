@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { PORTAFOLIOS_OSCAR } from '@features/monitor/data/cliente.mock';
 import { MonitorClienteDatos } from '@features/monitor/stores/monitor-cliente-datos.store';
 import { escenarioDesdeUrl, MonitorClienteStore } from '@features/monitor/stores/monitor-cliente.store';
 import { SELECCION_VACIA } from '@features/monitor/utils/cliente-comparacion';
 import { PERIODO_CLIENTE } from '@features/monitor/utils/cliente-periodos';
+import { clavePortafolio } from '@features/monitor/utils/cliente-portafolios';
 
 function crear(): { store: MonitorClienteStore; datos: MonitorClienteDatos } {
   TestBed.configureTestingModule({ providers: [MonitorClienteStore, MonitorClienteDatos] });
@@ -103,14 +105,24 @@ describe('MonitorClienteStore', () => {
     const { store } = crear();
     store.abrirDetallePortafolio('FICEFECTIVO 847');
     expect(store.detalle()?.ocultarTir).toBe(false);
+    expect(store.detalle()?.cerrado).toBeNull();
     store.abrirDetalleComparado('PACIENTE_30');
-    expect(store.detalle()).toMatchObject({ ocultarTir: true, activo: { tipo: 'mezcla' } });
+    expect(store.detalle()).toMatchObject({ ocultarTir: true, activo: { tipo: 'mezcla' }, cerrado: null });
     store.cerrarDetalle();
     expect(store.detalle()).toBeNull();
     store.abrirTransacciones('FICEFECTIVO 847');
     expect(store.transacciones()).toBe('FICEFECTIVO 847');
     store.cerrarTransacciones();
     expect(store.transacciones()).toBeNull();
+  });
+
+  it('el detalle de un portafolio cerrado lleva la explicación de la etiqueta «Cerrado»', () => {
+    const { store } = crear();
+    const cat = PORTAFOLIOS_OSCAR.find((p) => p.id === 'FVPCAT12MD')!;
+    store.abrirDetallePortafolio(clavePortafolio(cat));
+    expect(store.detalle()?.cerrado).toBe(
+      'Contigo lo marca sin venta: hoy no se pueden vender sus unidades (retiros ni traslados).',
+    );
   });
 
   it('escenarios del laboratorio: sin datos y error', () => {

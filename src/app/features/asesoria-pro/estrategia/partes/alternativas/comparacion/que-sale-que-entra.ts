@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
   ARIA_MOVIMIENTOS,
+  AVISO_SALE_DE_CERRADO,
   cambioMovimiento,
   detalleMovimiento,
   notaMovimientos,
@@ -8,14 +9,16 @@ import {
 } from '../../../logica/estrategia/comparacion';
 import type { Movimientos } from '../../../logica/estrategia/movimientos';
 import { fmtPesosCorto } from '../../../logica/portafolios/formato';
+import { Icono } from '../../../../components/icono/icono';
 import { resaltar } from '../resaltar';
 
 /**
  * Qué saldría y qué entraría de cada portafolio con el saldo de hoy (QueSaleQueEntra de Wealth Navigator); nunca en
- * rojo o verde: mover no es ganar ni perder.
+ * rojo o verde: mover no es ganar ni perder. Si saldría plata de un portafolio cerrado (`cerrado`), su fila lo avisa.
  */
 @Component({
   selector: 'nc-es-que-sale-que-entra',
+  imports: [Icono],
   template: `
     <p class="qs-res" [class.qs-res--nada]="!hayCambios()">
       @for (t of resumen(); track $index) {
@@ -32,6 +35,11 @@ import { resaltar } from '../resaltar';
           <span class="qs-tx">
             <span class="qs-n" [title]="f.nombre">{{ f.nombre }}</span>
             <span class="qs-d">{{ f.detalle }}</span>
+            @if (f.saleDeCerrado) {
+              <span class="qs-cerrado"
+                ><svg ncIcono="candado" [tam]="14" [grosor]="2"></svg>{{ avisoCerrado }}</span
+              >
+            }
           </span>
           <span class="qs-c">
             @switch (f.cambio.direccion) {
@@ -138,6 +146,18 @@ import { resaltar } from '../resaltar';
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    .qs-cerrado {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--sk-color-warning);
+    }
+    .qs-cerrado svg {
+      flex: none;
+    }
     .qs-igual {
       font-size: 12px;
       line-height: 16px;
@@ -155,8 +175,11 @@ export class QueSaleQueEntra {
   readonly m = input.required<Movimientos>();
   readonly nombres = input.required<(id: string) => string>();
   readonly saldoAl = input<string | null>(null);
+  /** Portafolios cerrados (esCerrado): si de uno saldría plata, su fila lo avisa */
+  readonly cerrado = input<(id: string) => boolean>(() => false);
 
   protected readonly aria = ARIA_MOVIMIENTOS;
+  protected readonly avisoCerrado = AVISO_SALE_DE_CERRADO;
   protected readonly hayCambios = computed(() => this.m().filas.some((f) => f.cambio !== 0));
   /** El resumen con los dos montos en negrilla */
   protected readonly resumen = computed(() => {
@@ -166,12 +189,16 @@ export class QueSaleQueEntra {
       : resaltar(resumenMovimientos(m), []);
   });
   protected readonly filas = computed(() =>
-    this.m().filas.map((f) => ({
-      id: f.id,
-      nombre: this.nombres()(f.id),
-      detalle: detalleMovimiento(f),
-      cambio: cambioMovimiento(f),
-    })),
+    this.m().filas.map((f) => {
+      const cambio = cambioMovimiento(f);
+      return {
+        id: f.id,
+        nombre: this.nombres()(f.id),
+        detalle: detalleMovimiento(f),
+        cambio,
+        saleDeCerrado: cambio.direccion === 'sale' && this.cerrado()(f.id),
+      };
+    }),
   );
   protected readonly nota = computed(() => notaMovimientos(this.saldoAl()));
 }

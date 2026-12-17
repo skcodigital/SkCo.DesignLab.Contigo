@@ -155,7 +155,13 @@ describe('calibrar la distribución', () => {
       desde: null,
       hasta: 0.05,
     });
-    expect(esCerrado('CAT_Renta_Fija_Abril_2030-I')).toBe(true);
-    expect(esCerrado('Strategist Liquidez Col')).toBe(false);
+    expect(esCerrado({ name: 'CAT_Renta_Fija_Abril_2030-I' })).toBe(true);
+    expect(esCerrado({ name: 'Strategist Liquidez Col' })).toBe(false);
+  });
+
+  it('la marca de venta de Contigo manda sobre el nombre', () => {
+    expect(esCerrado({ name: 'Strategist Liquidez Col', disponible: false })).toBe(true);
+    expect(esCerrado({ name: 'CAT_Renta_Fija_Abril_2030-I', disponible: true })).toBe(false);
+    expect(esCerrado({ name: 'CAT_Renta_Fija_Abril_2030-I', disponible: null })).toBe(true);
   });
 });

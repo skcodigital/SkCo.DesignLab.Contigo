@@ -154,6 +154,11 @@ export function opcionesTablaPortafolios(filas: readonly FilaPortafolio[], colum
     iconosColumna: (f) => [...Array<null>(14).fill(null), f['transacciones'] ? { icono: 'recibo' } : null],
     posicionIconosColumna: () => [...Array<''>(14).fill(''), 'inicio'],
     tooltipCelda: (_f, clave) => (clave === 'nombre' ? TEXTOS_CLIENTE.verMas : ''),
+    // «Cerrado» con candado junto al nombre: hoy no se pueden vender sus unidades
+    etiquetaCelda: (f, clave) =>
+      clave === 'nombre' && typeof f['cerrado'] === 'string'
+        ? { texto: TEXTOS_CLIENTE.cerrado.etiqueta, ayuda: f['cerrado'], icono: 'candado' }
+        : null,
     formatoCelda: (_f, clave, valor) =>
       clave === 'fechaPrimeraCompra' && typeof valor === 'string' && valor ? fechaVisible(valor) : null,
     tooltipsEncabezado: [

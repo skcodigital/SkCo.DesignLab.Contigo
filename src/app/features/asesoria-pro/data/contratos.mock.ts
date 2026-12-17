@@ -10,7 +10,11 @@ export const FECHA_EFECTIVA = '2026-11-17';
 /** Retención sobre rendimientos en la simulación de Skandia. */
 export const RETENCION_RENDIMIENTOS = 0.07;
 
-/** Contratos ficticios del prototipo WPP (los 3 contratos de Óscar). */
+/**
+ * Contratos ficticios del prototipo WPP (los 3 contratos de Óscar). Cada portafolio trae la marca de venta de Contigo
+ * (`disponible`): los abiertos, true. «FPV Especial Inmoval» va sin marca (null): por su nombre no es de los cerrados y
+ * es el ejemplo de rentabilidad negativa de la revisión de estrategia, así que se sigue por el nombre.
+ */
 export const CONTRATOS: readonly Contrato[] = [
   {
     id: 'ahorro', nom: 'Mi ahorro', num: '100007012618', prod: 'Skandia Inversión Plus',
@@ -20,10 +24,10 @@ export const CONTRATOS: readonly Contrato[] = [
     rr: 3352290 / 157195585, rc: 3243295 / 65265752,
     exacto: { D: 157195585, rc: 3243295, rr: 3352290 },
     port: [
-      { nombre: 'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs', saldo: 93548624, participacion: '44,3 %', rentabilidad: 11.27 },
-      { nombre: 'FPV Acciones USA / FPV_USAAcciones', saldo: 43998418, participacion: '20,8 %', rentabilidad: 12.56 },
-      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 43820274, participacion: '20,7 %', rentabilidad: 10.95 },
-      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 29939273, participacion: '14,2 %', rentabilidad: 6.52 },
+      { nombre: 'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs', saldo: 93548624, participacion: '44,3 %', rentabilidad: 11.27, disponible: true },
+      { nombre: 'FPV Acciones USA / FPV_USAAcciones', saldo: 43998418, participacion: '20,8 %', rentabilidad: 12.56, disponible: true },
+      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 43820274, participacion: '20,7 %', rentabilidad: 10.95, disponible: true },
+      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 29939273, participacion: '14,2 %', rentabilidad: 6.52, disponible: true },
     ],
     anios: [[2016, 27472940], [2017, 14320000], [2018, 41323715], [2020, 24497456], [2024, 49581475]],
     imp: 30791218 / (157195585 - 27472940), impExacto: 30791218, rentTxt: '14,15',
@@ -47,12 +51,12 @@ export const CONTRATOS: readonly Contrato[] = [
     rr: 3115105 / 159588458, rc: 5873353 / 119293193,
     exacto: { D: 159588458, rc: 5873353, rr: 3115105 }, perm: 714000, cerrados: true,
     port: [
-      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 75262691, participacion: '37,2 %', rentabilidad: null },
-      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 55354956, participacion: '27,3 %', rentabilidad: null },
-      { nombre: 'FPV Acciones USA / FPV_USAAcciones', saldo: 25130983, participacion: '12,4 %', rentabilidad: null },
-      { nombre: 'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs', saldo: 18689893, participacion: '9,2 %', rentabilidad: null },
-      { nombre: 'FPV Acciones Global / FPV_GloAcciones', saldo: 14645889, participacion: '7,2 %', rentabilidad: null },
-      { nombre: 'FPV Especial Inmoval / FPV_ColInmoval', saldo: 13495776, participacion: '6,7 %', rentabilidad: null },
+      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 75262691, participacion: '37,2 %', rentabilidad: null, disponible: true },
+      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 55354956, participacion: '27,3 %', rentabilidad: null, disponible: true },
+      { nombre: 'FPV Acciones USA / FPV_USAAcciones', saldo: 25130983, participacion: '12,4 %', rentabilidad: null, disponible: true },
+      { nombre: 'FPV Acciones Nuevas Tecnología / FPV_GloNuevTecs', saldo: 18689893, participacion: '9,2 %', rentabilidad: null, disponible: true },
+      { nombre: 'FPV Acciones Global / FPV_GloAcciones', saldo: 14645889, participacion: '7,2 %', rentabilidad: null, disponible: true },
+      { nombre: 'FPV Especial Inmoval / FPV_ColInmoval', saldo: 13495776, participacion: '6,7 %', rentabilidad: null, disponible: null },
     ],
     anios: [[2016, 18557538], [2021, 14335735], [2022, 48773899], [2023, 75257146], [2024, 1073253], [2025, 891591], [2026, 699296]],
     imp: 33124226 / (159588458 - 18557538), impExacto: 33124226, rentTxt: '9,86',
@@ -76,8 +80,8 @@ export const CONTRATOS: readonly Contrato[] = [
     gan: 53451225, retirado: 92750189, rendSaldo: 26602361, capRet: 65901325, rendRet: 26848864,
     ex: 62580528, sr: 0, cc: 5618512, sc: 0, rr: 0, rc: 0, cerrados: true,
     port: [
-      { nombre: 'FPV Especial Inmoval / FPV_ColInmoval', saldo: 51431800, participacion: '75,4 %', rentabilidad: null },
-      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 16767240, participacion: '24,6 %', rentabilidad: null },
+      { nombre: 'FPV Especial Inmoval / FPV_ColInmoval', saldo: 51431800, participacion: '75,4 %', rentabilidad: null, disponible: null },
+      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 16767240, participacion: '24,6 %', rentabilidad: null, disponible: true },
     ],
     anios: [[2015, 3404283], [2016, 13362956]],
     imp: 0, rentTxt: '8,61',
@@ -99,9 +103,9 @@ export const CONTRATOS: readonly Contrato[] = [
     ex: 12300000, sr: 30100000, cc: 48800000, sc: 4200000,
     rr: 0.018, rc: 0.052,
     port: [
-      { nombre: 'FPV Acciones Global / FPV_GloAcciones', saldo: 41200000, participacion: '43,2 %', rentabilidad: null },
-      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 32000000, participacion: '33,5 %', rentabilidad: null },
-      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 22200000, participacion: '23,3 %', rentabilidad: null },
+      { nombre: 'FPV Acciones Global / FPV_GloAcciones', saldo: 41200000, participacion: '43,2 %', rentabilidad: null, disponible: true },
+      { nombre: 'FVP Skandia PRO / FVP_SKPRO', saldo: 32000000, participacion: '33,5 %', rentabilidad: null, disponible: true },
+      { nombre: 'FPV Strategist Liquidez Col / FPV_ColLiquidez', saldo: 22200000, participacion: '23,3 %', rentabilidad: null, disponible: true },
     ],
     anios: [[2017, 30000000], [2019, 25500000], [2022, 24000000]],
     imp: 0.21, rentTxt: '11,42',

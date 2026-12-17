@@ -3,7 +3,7 @@
 // contratos del DesignLab) con la unidad del portafolio (data/series.ts) y los aportes y retiros del contrato, así que el
 // saldo final de cualquier periodo es exactamente ese y la unidad es la misma de la gráfica histórica. Cada periodo es
 // un tramo de esa historia; con varios contratos, cada portafolio va una sola vez con los contratos juntos (así lo
-// consolida Contigo) y su TIR sale de los flujos de todos.
+// consolida Contigo) y su TIR sale de los flujos de todos, y su marca de venta es la que traen todos los contratos.
 import {
   MovimientoPortafolio,
   PeriodoId,
@@ -11,6 +11,7 @@ import {
   PuntoSerie,
   PuntosContigo,
 } from '../interfaces/contigo';
+import { marcaConsolidada } from '../logica/estrategia/valorados-a-mercado';
 import { redondear } from './azar';
 import {
   ULTIMO_DIA_HABIL,
@@ -36,6 +37,8 @@ interface HistoriaPosicion {
   unidades: Float64Array;
   /** Aporte (+) o retiro (−) en pesos por índice del calendario, después de la primera compra */
   flujos: ReadonlyMap<number, number>;
+  /** La marca de venta de Contigo de hoy (null: sin marca) */
+  disponible: boolean | null;
 }
 
 /**
@@ -139,7 +142,16 @@ function historiaDe(c: ContratoEstrategia, fondo: string): HistoriaPosicion | nu
       pos.saldo,
       flujosCrudos(c, fondo, inicio),
     );
-    h = { contrato: c, fondo, nombre: p.nombre, serie, inicio, unidades, flujos };
+    h = {
+      contrato: c,
+      fondo,
+      nombre: p.nombre,
+      serie,
+      inicio,
+      unidades,
+      flujos,
+      disponible: pos.disponible ?? null,
+    };
   }
   historias.set(clave, h);
   return h;
@@ -203,6 +215,7 @@ function tramoDe(h: HistoriaPosicion, desde: number | null, hasta: number): Tram
       primeraCompra: calendario[h.inicio],
       fechaCorte: calendario[hasta],
       movimientos,
+      disponible: h.disponible,
     },
   };
 }
@@ -278,6 +291,8 @@ function consolidar(grupo: readonly Tramo[]): PortafolioContigo {
     tirPct: tirAnual(grupo.flatMap((t) => t.flujosTir)),
     primeraCompra: grupo.map((t) => t.portafolio.primeraCompra ?? '').sort()[0] || null,
     movimientos,
+    // La marca de hoy entre contratos, con la regla de Contigo: la que traen todos los que la traen
+    disponible: marcaConsolidada(grupo.map((t) => t.portafolio.disponible)),
   };
 }
 

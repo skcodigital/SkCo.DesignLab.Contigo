@@ -68,6 +68,11 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
+// El matchMedia de arriba queda en el entorno de pruebas: que no deje a los siguientes archivos en modo celular
+afterAll(() => {
+  movil = false;
+});
+
 beforeEach(() => {
   movil = false;
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -109,6 +114,11 @@ describe('nc-monitor-cliente-page', () => {
     expect(texto(f)).toContain('Fecha de corte: 12/11/2026');
     expect(todos(f, 'nc-mon-seccion-indicadores tbody tr').length).toBe(7);
     expect(todos(f, 'nc-mon-filtro-portafolios').length).toBe(1);
+    // «Cerrado» con candado junto al nombre de los portafolios que hoy no se pueden vender (los CAT y la renta fija)
+    const cerrados = todos(f, 'nc-mon-seccion-indicadores .etiqueta-celda');
+    expect(cerrados.length).toBe(5);
+    expect(cerrados.every((e) => e.querySelector('nc-mon-icono') && e.title.includes('hoy no se pueden vender'))).toBe(true);
+    expect(cerrados[0].textContent).toContain('Cerrado');
 
     todos(f, 'nc-mon-seccion-indicadores .boton-fila')[0].click();
     expect(TestBed.inject(AvisoStore).actual()?.texto).toBe(TEXTOS.sinDescargas);

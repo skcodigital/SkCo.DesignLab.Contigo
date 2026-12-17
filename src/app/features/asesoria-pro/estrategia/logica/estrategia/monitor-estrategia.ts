@@ -8,6 +8,7 @@ import type { LineaPesos, MetricasHistorico } from './historico';
 import type { DatosHistoricos } from './historicos';
 import type { Pesos } from './propuesta';
 import { perfilNormalizado, type PerfilNormalizado } from './referencia-invested';
+import { valoradoSegunContigo } from './valorados-a-mercado';
 
 export const ID_ACTUAL = 'ESTRATEGIA_ACTUAL';
 export const ID_NUEVA = 'ESTRATEGIA_NUEVA';
@@ -22,6 +23,32 @@ export const AYUDA_PORCENTAJES =
 export const TITULO_GRAFICA_MONITOR = 'Valor en base 100';
 export const NOTA_MONITOR =
   'Simulación con valores de unidad pasados y rebalanceo mensual a los mismos porcentajes; todas las líneas parten de 100 el mismo día. No incluye costos de traslado, retenciones ni impuestos. La rentabilidad pasada no garantiza rentabilidades futuras.';
+
+/** Título de la etiqueta «Cerrado» de un portafolio de la lista que no se ajusta ni se quita */
+export const TITULO_CERRADO = 'Cerrado hasta su vencimiento: no se puede ajustar ni quitar';
+/** Contigo lo marca sin venta y el nombre no dice de qué tipo es */
+export const TITULO_CERRADO_SIN_VENTA = 'Contigo no permite venderlo hoy: no se puede ajustar ni quitar';
+
+/**
+ * Los portafolios de la lista que no se ajustan ni se quitan, con el título de su etiqueta: lo que el cliente tiene,
+ * con la marca de venta de Contigo de sus contratos (`marcas`, id en mayúsculas: marcasVentaPorPortafolio) y, sin
+ * ella, por el nombre (CAT, Inmobiliario CPA, Renta Fija 2030…; la misma regla de esCerrado)
+ */
+export function cerradosMonitor(
+  ids: readonly string[],
+  nombres: (id: string) => string,
+  marcas: ReadonlyMap<string, boolean | null>,
+): ReadonlyMap<string, string> {
+  return new Map(
+    ids.flatMap((id): [string, string][] => {
+      const v = valoradoSegunContigo({
+        name: nombres(id),
+        disponible: marcas.get(id.toUpperCase()) ?? null,
+      });
+      return v ? [[id, v.tipo === 'sin-venta' ? TITULO_CERRADO_SIN_VENTA : TITULO_CERRADO]] : [];
+    }),
+  );
+}
 
 export type TipoFilaMonitor = 'actual' | 'nueva' | 'portafolio';
 

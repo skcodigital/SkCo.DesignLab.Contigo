@@ -206,6 +206,26 @@
   }
 }
 
+// Etiqueta junto al texto de la celda («Cerrado» con candado): neutra, no es un error ni una alerta. Es inline-flex: el
+// subrayado del nombre al pasar el mouse no la alcanza.
+.etiqueta-celda {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 12px;
+  background-color: var(--sk-color-surface-4);
+  color: var(--sk-color-text);
+  font-family: var(--sk-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 // `.contigo-full-table-td-subtitle`
 .subtitulo {
   display: block;

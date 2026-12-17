@@ -13,7 +13,7 @@ import {
   opcionesFiltroFondos,
   seleccionFondos,
 } from '@features/monitor/utils/cliente-fondos';
-import { filasPortafolios } from '@features/monitor/utils/cliente-portafolios';
+import { ayudaCerrado, filasPortafolios } from '@features/monitor/utils/cliente-portafolios';
 import { CASILLAS_PORTAFOLIOS, opcionesTablaPortafolios } from '@features/monitor/utils/cliente-tabla-portafolios';
 import {
   casillasContratos,
@@ -106,6 +106,34 @@ describe('cliente-tablas', () => {
     expect(o.iconosColumna?.(filas[0])[14]).toEqual({ icono: 'recibo' });
     expect(o.formatoCelda?.(filas[0], 'fechaPrimeraCompra', '2025-11-12')).toBe('12/11/2025');
     expect(CASILLAS_PORTAFOLIOS.opciones.map((c) => c.valor)).not.toContain('nombre');
+  });
+
+  it('«Cerrado»: la marca de venta de Contigo manda; sin ella, el nombre, con el vencimiento si se conoce', () => {
+    const MARCA = 'Contigo lo marca sin venta: hoy no se pueden vender sus unidades (retiros ni traslados).';
+    const NOMBRE =
+      'Por su nombre es de los cerrados hasta su vencimiento: hoy no se pueden vender sus unidades (retiros ni traslados).';
+    const filas = filasPortafolios(PORTAFOLIOS_OSCAR, YTD, HOY_MONITOR, PALETA);
+    const de = (id: string) => filas.find((f) => f.id === id)!.cerrado;
+    expect(de('FVPCAT0230')?.startsWith(`${MARCA} Vence el 4 `)).toBe(true);
+    expect(de('FVPCAT0230')).toMatch(/2030\.$/);
+    expect(de('FVPCAT1127')?.startsWith(`${NOMBRE} Vence el 4 `)).toBe(true);
+    expect(de('FVPCAT1127')).toMatch(/2027\.$/);
+    expect(de('FVPCAT12MD')).toBe(MARCA);
+    expect(de('FVPRFMAR29')).toBe(`${MARCA} Vence en marzo de 2029.`);
+    expect(de('FPVLIQCOL')).toBeNull();
+    expect(de('FICEFECTIVO')).toBeNull();
+    // Sin saldo no hay cerrado; con la marca true, tampoco aunque el nombre lo parezca
+    expect(ayudaCerrado({ nombre: 'FVP Especial CAT 4/02/2030', saldo: 0, disponible: false }, '2026-11-12')).toBeNull();
+    expect(ayudaCerrado({ nombre: 'FVP Especial CAT 4/02/2030', saldo: 10, disponible: true }, '2026-11-12')).toBeNull();
+
+    // En la tabla, junto al nombre: «Cerrado» con candado y la explicación
+    const o = opcionesTablaPortafolios(filas, null);
+    const vista = vistaFilas(o, o.datos, columnasTabla(o, null).datos, 'cliente');
+    const nombre = columnasTabla(o, null).datos.findIndex((c) => c.clave === 'nombre');
+    const cat = vista.find((v) => v.fila['id'] === 'FVPCAT12MD')!;
+    expect(cat.celdas[nombre].etiqueta).toEqual({ texto: 'Cerrado', ayuda: MARCA, icono: 'candado' });
+    expect(vista.find((v) => v.fila['id'] === 'FPVLIQCOL')!.celdas[nombre].etiqueta).toBeNull();
+    expect(cat.celdas.filter((c) => c.etiqueta).length).toBe(1);
   });
 
   it('«Portafolios SK»: filtros, desactualizados y orden de lo marcado', () => {

@@ -46,7 +46,7 @@
           />%
         </span>
         @if (c.cerrado) {
-          <span class="me-cerrado" title="Cerrado hasta su vencimiento: no se puede ajustar ni quitar">Cerrado</span>
+          <span class="me-cerrado" [title]="c.tituloCerrado"><svg ncIcono="candado" [tam]="12" [grosor]="2"></svg>Cerrado<span class="sr">: {{ c.tituloCerrado }}</span></span>
         } @else if (!soloLectura()) {
           <button type="button" class="me-x" [attr.aria-label]="'Quitar ' + c.nombre" (click)="quitar(c.id)">×</button>
         }

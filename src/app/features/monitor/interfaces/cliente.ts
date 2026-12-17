@@ -74,6 +74,11 @@ export interface PortafolioCliente {
   serie: DefinicionSerie;
   detalle: ActivoDetalle;
   movimientos: readonly MovimientoPortafolio[];
+  /**
+   * Marca de venta de Contigo de hoy: true, se pueden vender sus unidades; false, cerrado; null, sin marca (se sigue
+   * por el nombre). No es la columna «Disponible» de la ficha.
+   */
+  disponible: boolean | null;
 }
 
 /** Portafolio Skandia que se puede comparar, con los datos de los filtros del panel. */
@@ -106,6 +111,8 @@ export interface DetalleAbierto {
   activo: ActivoDetalle;
   /** Sin TIR: el activo se abrió desde lo comparado. */
   ocultarTir: boolean;
+  /** Portafolio de Óscar cerrado hoy: la explicación de la etiqueta «Cerrado»; `null` si no lo está. */
+  cerrado: string | null;
 }
 
 // ───────────────────────────── Filas de las tablas ─────────────────────────────
@@ -196,6 +203,8 @@ export interface FilaPortafolio {
   variacionVenta: number | null;
   /** `YYYY-MM-DD`. */
   fechaCorte: string;
+  /** Cerrado hoy: la explicación de la etiqueta «Cerrado» junto al nombre; `null` si no lo está. */
+  cerrado: string | null;
   [clave: string]: unknown;
 }
 

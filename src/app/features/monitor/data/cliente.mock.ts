@@ -50,11 +50,22 @@ const MOVIMIENTOS_EFECTIVO: readonly MovimientoPortafolio[] = [
   })),
 ];
 
-/** Id, primera compra y movimientos de cada portafolio, en el orden de la ficha (Multifund y luego el FIC). */
-const PORTAFOLIOS_DEF: readonly { id: string; desde: string; movimientos: readonly MovimientoPortafolio[] }[] = [
+/**
+ * Id, primera compra, movimientos y marca de venta de Contigo de cada portafolio, en el orden de la ficha (Multifund y
+ * luego el FIC). La marca (`disponible`) es la de hoy: false, cerrado (los CAT con fecha, el CAT de 12 meses y la renta
+ * fija a marzo de 2029, que el nombre no dice que sea cerrado); true, los de liquidez; null, sin marca: el CAT a
+ * noviembre de 2027 muestra la regla por nombre.
+ */
+const PORTAFOLIOS_DEF: readonly {
+  id: string;
+  desde: string;
+  movimientos: readonly MovimientoPortafolio[];
+  disponible: boolean | null;
+}[] = [
   {
     id: 'FVPCAT0230',
     desde: '2025-11-12',
+    disponible: false,
     movimientos: [
       aporte('2025-11-12', 8_000_000),
       aporte('2026-02-05', 500_000),
@@ -66,6 +77,7 @@ const PORTAFOLIOS_DEF: readonly { id: string; desde: string; movimientos: readon
   {
     id: 'FVPCAT1127',
     desde: '2025-11-12',
+    disponible: null,
     movimientos: [
       aporte('2025-11-12', 8_000_000),
       aporte('2026-03-05', 500_000),
@@ -76,6 +88,7 @@ const PORTAFOLIOS_DEF: readonly { id: string; desde: string; movimientos: readon
   {
     id: 'FVPCAT0430',
     desde: '2026-02-03',
+    disponible: false,
     movimientos: [
       traslado('2026-02-03', 11_800_000),
       aporte('2026-04-05', 500_000),
@@ -86,6 +99,7 @@ const PORTAFOLIOS_DEF: readonly { id: string; desde: string; movimientos: readon
   {
     id: 'FVPCAT12MD',
     desde: '2025-11-12',
+    disponible: false,
     movimientos: [
       aporte('2025-11-12', 14_000_000),
       aporte('2026-01-05', 600_000),
@@ -98,14 +112,16 @@ const PORTAFOLIOS_DEF: readonly { id: string; desde: string; movimientos: readon
   {
     id: 'FPVLIQCOL',
     desde: '2025-11-12',
+    disponible: true,
     movimientos: [aporte('2025-11-12', 120_000), aporte('2026-06-05', 15_000)],
   },
   {
     id: 'FVPRFMAR29',
     desde: '2026-03-16',
+    disponible: false,
     movimientos: [traslado('2026-03-16', 2_900_000), aporte('2026-08-05', 100_000)],
   },
-  { id: 'FICEFECTIVO', desde: '2026-01-13', movimientos: MOVIMIENTOS_EFECTIVO },
+  { id: 'FICEFECTIVO', desde: '2026-01-13', movimientos: MOVIMIENTOS_EFECTIVO, disponible: true },
 ];
 
 /**
@@ -135,5 +151,6 @@ export const PORTAFOLIOS_OSCAR: readonly PortafolioCliente[] = [
     },
     detalle: DETALLES_PORTAFOLIOS_OSCAR[i],
     movimientos: def.movimientos,
+    disponible: def.disponible,
   };
 });

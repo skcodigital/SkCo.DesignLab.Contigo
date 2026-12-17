@@ -192,6 +192,11 @@ export const TEXTOS_DETALLE = {
   tramoSale: { ex: 'exento', sr: 'sin retención', cc: 'con retención' },
   estimadoRespuestas: 'estimado con sus respuestas',
   estimadoIbc: 'estimado con el IBC',
+  /**
+   * Portafolio cerrado (marca de venta de Contigo o, sin ella, el nombre), con su vencimiento: «Cerrado · Vence el …»,
+   * «Cerrado · Vencimiento por confirmar». El retiro no sale de él
+   */
+  cerrado: (vencimiento: string) => `Cerrado · ${vencimiento}`,
 } as const;
 
 /** Simulación de Skandia del retiro: línea de la fuente, plazos, aportes que cumplen pronto y registro de las cifras. */

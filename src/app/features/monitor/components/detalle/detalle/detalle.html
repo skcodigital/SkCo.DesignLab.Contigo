@@ -19,7 +19,13 @@
               {{ prefijoMezcla }}
             }
             {{ a.nombre }}
+            @if (cerrado()) {
+              <span class="etiqueta-cerrado"><nc-mon-icono nombre="candado" />{{ etiquetaCerrado }}</span>
+            }
           </p>
+          @if (cerrado(); as ayuda) {
+            <p class="ayuda-cerrado"><nc-mon-icono class="icono-ayuda" nombre="candado" /><span>{{ ayuda }}</span></p>
+          }
           @if (a.descripcion) {
             <p class="descripcion">{{ a.descripcion }}</p>
           }
@@ -61,6 +67,9 @@
                   {{ prefijoMezcla }}
                 }
                 {{ a.nombre }}
+                @if (cerrado()) {
+                  <span class="etiqueta-cerrado"><nc-mon-icono nombre="candado" />{{ etiquetaCerrado }}</span>
+                }
               </p>
             </div>
           } @else {
@@ -75,6 +84,9 @@
             <nc-mon-icono nombre="cerrar" />
           </button>
         </div>
+        @if (cerrado(); as ayuda) {
+          <p class="ayuda-cerrado"><nc-mon-icono class="icono-ayuda" nombre="candado" /><span>{{ ayuda }}</span></p>
+        }
 
         <div class="pestanas">
           @for (p of pestanas(); track p.clave) {

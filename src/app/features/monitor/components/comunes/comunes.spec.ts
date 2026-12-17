@@ -28,7 +28,8 @@ function todos(f: ComponentFixture<unknown>, selector: string): HTMLElement[] {
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= ObservadorFalso as unknown as typeof ResizeObserver;
-  window.matchMedia ??= ((q: string) => ({
+  // Siempre de escritorio: otro archivo pudo dejar un matchMedia de celular en el entorno de pruebas
+  window.matchMedia = ((q: string) => ({
     matches: false,
     media: q,
     addEventListener: () => undefined,

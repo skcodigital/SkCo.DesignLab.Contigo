@@ -7,6 +7,7 @@ import {
   TipoSeccionDetalle,
   SeccionDetalle,
 } from '@features/monitor/components/detalle/detalle/seccion-detalle';
+import { TEXTOS_CLIENTE } from '@features/monitor/constants/textos-cliente';
 import { TEXTOS_DETALLE } from '@features/monitor/constants/textos-detalle';
 import { NombreIcono, RangoFechas, VistaMonitor } from '@features/monitor/interfaces/comunes';
 import { ActivoDetalle } from '@features/monitor/interfaces/detalle';
@@ -47,6 +48,11 @@ export class Detalle {
   readonly vista = input<VistaMonitor>('cliente');
   /** Sin columna TIR (cliente): el activo se abrió desde la tabla de comparación. */
   readonly ocultarTir = input(false);
+  /**
+   * Portafolio del cliente cerrado hoy: la explicación de la etiqueta «Cerrado» (junto al título y, con candado, debajo
+   * del encabezado); `null` si no lo está.
+   */
+  readonly cerrado = input<string | null>(null);
   /** Periodo inicial de la tendencia de una mezcla. */
   readonly periodo = input<number>(PERIODO.ultimoMes);
   readonly rango = input<RangoFechas>({ inicio: '', fin: '' });
@@ -57,6 +63,7 @@ export class Detalle {
   protected readonly esMovil = injectMediaQuery('(max-width: 767.98px)');
   protected readonly textoPronto = P.disponiblePronto;
   protected readonly prefijoMezcla = TEXTOS_DETALLE.mezclaInvested;
+  protected readonly etiquetaCerrado = TEXTOS_CLIENTE.cerrado.etiqueta;
 
   protected readonly pestanaActiva = signal<string>(P.desempeno);
   /** Móvil: se entró a una pestaña desde el menú. */

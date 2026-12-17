@@ -41,7 +41,7 @@
 
 @if (vista().mov; as mov) {
   <nc-es-bloque [titulo]="bloqueMovimientos.titulo" [ayuda]="bloqueMovimientos.ayuda">
-    <nc-es-que-sale-que-entra [m]="mov" [nombres]="nombres()" [saldoAl]="saldoAl()" />
+    <nc-es-que-sale-que-entra [m]="mov" [nombres]="nombres()" [saldoAl]="saldoAl()" [cerrado]="cerrado()" />
   </nc-es-bloque>
 }
 

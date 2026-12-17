@@ -4,6 +4,7 @@ import { colorPortafolio } from '../../../logica/estrategia/grafica-desempeno';
 import {
   acordeAlPerfil,
   AYUDA_PORCENTAJES,
+  cerradosMonitor,
   fechasPeriodo,
   fracciones,
   filasMonitor,
@@ -22,6 +23,8 @@ import {
 } from '../../../logica/estrategia/monitor-estrategia';
 import { sumaPesos, type Pesos } from '../../../logica/estrategia/propuesta';
 import { esCerrado } from '../../../logica/estrategia/calibrador';
+import { marcasVentaPorPortafolio } from '../../../logica/estrategia/posiciones';
+import { Icono } from '../../../../components/icono/icono';
 import {
   celdasComoLeFue,
   COLUMNAS_COMO_LE_FUE,
@@ -47,7 +50,7 @@ export interface CambioMonitor {
  */
 @Component({
   selector: 'nc-es-monitor-estrategia',
-  imports: [GraficaDesempeno, Minigrafica],
+  imports: [GraficaDesempeno, Icono, Minigrafica],
   templateUrl: './monitor-estrategia.html',
   styleUrl: './monitor-estrategia.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,10 +102,16 @@ export class MonitorEstrategia {
   protected readonly editable = computed(() =>
     this.permitirVacia() && !Object.keys(this.lista()).length ? {} : listaInicial(this.hoy(), this.lista()),
   );
-  /** Los cerrados hasta su vencimiento (CAT, Inmobiliario CPA, Renta Fija 2030…): no se ajustan ni se quitan */
-  protected readonly fijos = computed(
-    () => new Set(Object.keys(this.editable()).filter((id) => esCerrado(this.nombres()(id)))),
+  /** La marca de venta de Contigo de lo que el cliente tiene en los contratos marcados (id en mayúsculas) */
+  private readonly marcas = computed(() => marcasVentaPorPortafolio(this.d().diagnostico.pos.posiciones));
+  /**
+   * Los cerrados, con el título de su etiqueta: lo que Contigo marca sin venta y, sin la marca, los cerrados hasta su
+   * vencimiento por el nombre (CAT, Inmobiliario CPA, Renta Fija 2030…). No se ajustan ni se quitan
+   */
+  private readonly cerrados = computed(() =>
+    cerradosMonitor(Object.keys(this.editable()), this.nombres(), this.marcas()),
   );
+  protected readonly fijos = computed(() => new Set(this.cerrados().keys()));
   protected readonly vacia = computed(() => !Object.keys(this.editable()).length);
   private readonly simNueva = computed(() => (Object.keys(this.nueva()).length ? this.nueva() : this.editable()));
   private readonly ids = computed(() =>
@@ -183,6 +192,7 @@ export class MonitorEstrategia {
       nombre: this.nombres()(id),
       valor: p[id] ?? 0,
       cerrado: this.fijos().has(id),
+      tituloCerrado: this.cerrados().get(id) ?? '',
       color: colorPortafolio(Math.max(0, ids.indexOf(id.toUpperCase()))),
     }));
   });
@@ -208,8 +218,8 @@ export class MonitorEstrategia {
         perfil: f.perfil,
         fic: /^FIC/i.test(f.clasificacion ?? ''),
         fuera: !!perfil && !acordeAlPerfil(f.perfil, perfil),
-        // Se ven en la lista pero no se pueden elegir: cerrados hasta su vencimiento
-        cerrado: esCerrado(f.nombre),
+        // Se ven en la lista pero no se pueden elegir: cerrados hasta su vencimiento (por el nombre)
+        cerrado: esCerrado({ name: f.nombre }),
       }))
       .filter((f) => !ya.has(f.id))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

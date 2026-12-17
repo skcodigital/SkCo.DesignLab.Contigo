@@ -16,9 +16,9 @@
     <tr><th scope="col">Portafolio</th><th scope="col">Saldo</th><th scope="col">Participación</th><th scope="col">Rentabilidad E.A.</th></tr>
   </thead>
   <tbody>
-    @for (x of c.port; track x.nombre) {
+    @for (x of filas(); track x.nombre) {
       <tr>
-        <td>{{ x.nombre }}@if (st().monto > 0) {<span class="jw-sale">Sale del retiro</span>}</td>
+        <td>{{ x.nombre }}@if (x.cerrado; as cerrado) {<span class="jw-port-cerrado"><svg ncIcono="candado" [tam]="11" [grosor]="2.4"></svg>{{ cerrado }}</span>} @else if (st().monto > 0) {<span class="jw-sale">Sale del retiro</span>}</td>
         <td>{{ pesos(x.saldo) }}</td>
         <td>{{ x.participacion }}</td>
         <td>{{ rentabilidad(x.rentabilidad) }}</td>

@@ -29,13 +29,40 @@ export const requiereRecomendacion = (d: OpcionDecision | undefined) =>
   d?.action?.actionType === 'recomendacion-profesional';
 
 /**
+ * Aprobada por el asesor certificado: finalizada o radicada (la versión firme). En borrador o pendiente de aprobación
+ * el cliente aún no ha decidido sobre ella
+ */
+export const rpAprobada = (estado: string | null | undefined) =>
+  /^(finalizada|radicada)$/i.test((estado ?? '').trim());
+
+/** La decisión del cliente frente a la Recomendación Profesional, con los textos de Legal (16 de diciembre de 2026) */
+export const TEXTOS_DECISION_CLIENTE = {
+  acepta: 'Cliente acepta la recomendación de Skandia',
+  seAparta: 'Cliente se aparta de la recomendación de Skandia',
+} as const;
+
+/**
+ * Lo que se muestra de la decisión del cliente: solo con la recomendación aprobada (nunca sobre un borrador ni mientras
+ * espera la aprobación), «acepta» o «se aparta»; un valor que no se reconoce se muestra tal cual. null si no va
+ */
+export function textoDecisionCliente(
+  estado: string | null | undefined,
+  decision: string | null | undefined,
+): string | null {
+  const d = (decision ?? '').trim();
+  if (!d || !rpAprobada(estado)) return null;
+  if (/^(no[\s_-]*acept|not[\s_-]*accept|rechaz|reject|se aparta|aparta)/i.test(d))
+    return TEXTOS_DECISION_CLIENTE.seAparta;
+  if (/^(acept|accept)/i.test(d)) return TEXTOS_DECISION_CLIENTE.acepta;
+  return d.toLowerCase();
+}
+
+/**
  * Las que se pueden vincular: finalizadas o radicadas y hechas desde que empezó esta conversación (una anterior no
  * respalda la decisión de hoy)
  */
 export const rpVinculable = (r: { estado: string | null; fecha: string | null }, desde: string) =>
-  /^(finalizada|radicada)$/i.test(r.estado ?? '') &&
-  !!r.fecha &&
-  r.fecha.slice(0, 10) >= desde.slice(0, 10);
+  rpAprobada(r.estado) && !!r.fecha && r.fecha.slice(0, 10) >= desde.slice(0, 10);
 
 export const TEXTO_PENDIENTE_RP =
   'Queda pendiente de Recomendación Profesional: haz la recomendación en Contigo y vincúlala aquí antes de cualquier cambio de asignación.';
@@ -150,11 +177,18 @@ export const filasRecomendaciones = (
     const vinculable = rpVinculable(r, desde);
     return {
       r,
-      texto: `${r.folio ?? 'Sin folio'} · ${r.fecha ? fmtFecha(r.fecha.slice(0, 10)) : '—'} · ${r.estado ?? '—'}${r.decisionCliente ? ` · ${r.decisionCliente.toLowerCase()}` : ''}`,
+      texto: [
+        r.folio ?? 'Sin folio',
+        r.fecha ? fmtFecha(r.fecha.slice(0, 10)) : '—',
+        r.estado ?? '—',
+        textoDecisionCliente(r.estado, r.decisionCliente),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       vinculable,
       motivo: vinculable
         ? null
-        : /^(finalizada|radicada)$/i.test(r.estado ?? '')
+        : rpAprobada(r.estado)
           ? 'Anterior a esta conversación: no se vincula'
           : 'Sin finalizar',
       vinculada: rp?.id === r.id,

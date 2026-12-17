@@ -3,6 +3,7 @@ import { CLAVE_TRATO_CORREO, TratoCorreoStore } from './trato-correo.store';
 
 describe('TratoCorreoStore', () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
 
   it('de usted por defecto; la elección se recuerda', () => {
     const store = TestBed.inject(TratoCorreoStore);

@@ -8,8 +8,10 @@ describe('CasosEstrategia', () => {
     sessionStorage.clear();
   });
 
+  // El caso queda en localStorage: sin limpiarlo, los specs que corren después leen otro caso.
   afterEach(() => {
     vi.useRealTimers();
+    localStorage.clear();
     sessionStorage.clear();
   });
 

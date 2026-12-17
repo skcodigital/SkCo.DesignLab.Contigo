@@ -6,6 +6,8 @@ import { DatosAlternativas } from '../../../logica/estrategia/alternativas';
 import { VentanaHistorico } from '../../../logica/estrategia/historico';
 import { idsHistoricos } from '../../../logica/estrategia/historicos';
 import { Pesos } from '../../../logica/estrategia/propuesta';
+import { esCerrado } from '../../../logica/estrategia/calibrador';
+import { marcasVentaPorPortafolio } from '../../../logica/estrategia/posiciones';
 import {
   BLOQUE_COMPOSICION,
   BLOQUE_MOVIMIENTOS,
@@ -221,6 +223,13 @@ export class ResultadoPropuesta {
       periodo: this.periodo(),
       camino: this.camino(),
     });
+  });
+  /** Lo cerrado (marca de venta de Contigo o, sin ella, el nombre): si la distribución saca plata de ahí, se avisa */
+  private readonly marcas = computed(() => marcasVentaPorPortafolio(this.d().diagnostico.pos.posiciones));
+  protected readonly cerrado = computed(() => {
+    const marcas = this.marcas();
+    const nombres = this.nombres();
+    return (id: string) => esCerrado({ name: nombres(id), disponible: marcas.get(id.toUpperCase()) ?? null });
   });
   protected readonly pieHoy = computed(() => this.pie(this.hoy()));
   protected readonly piePropuesta = computed(() => this.pie(this.propuesta()));

@@ -73,6 +73,11 @@ export interface PortafolioContigo {
   fechaCorte: string | null;
   /** Los aportes y retiros del periodo, en orden de fecha; ausente si Contigo no los entregó */
   movimientos?: MovimientoPortafolio[];
+  /**
+   * Marca de venta de Contigo de hoy: true, hoy se pueden vender sus unidades; false, cerrado; null o ausente, sin marca
+   * (con varios contratos, la que traen todos: marcaConsolidada)
+   */
+  disponible?: boolean | null;
 }
 
 export interface PuntosContigo {
