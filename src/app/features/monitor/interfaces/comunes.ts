@@ -1,3 +1,5 @@
+import type { TipoPerfil } from '@features/asesoria-pro/estrategia/logica/portafolios/principales';
+
 /**
  * Modelos de vista de las piezas comunes del Monitor (sin negocio). Los comparten el Monitor del cliente
  * (`/ficha/monitor`) y el Monitor exterior (`/monitor`).
@@ -39,6 +41,8 @@ export interface OpcionCasilla {
   valor: string;
   /** Si viene, la tarjeta muestra el ícono de alerta con este texto en un tooltip. */
   avisoDesactualizado?: string;
+  /** Si viene (un portafolio), la tarjeta lleva el punto de su perfil antes del nombre; con `null`, el espacio sin punto. */
+  perfil?: TipoPerfil | null;
 }
 
 /** Grupo de casillas con título opcional. */
@@ -228,6 +232,11 @@ export interface OpcionesTabla {
   subtituloCelda?: (fila: FilaTabla, clave: string) => string | null;
   /** Etiqueta junto al texto de la celda; `null`, ninguna. */
   etiquetaCelda?: (fila: FilaTabla, clave: string) => EtiquetaCelda | null;
+  /**
+   * Punto de color del perfil del portafolio antes del texto de una columna (la del nombre): la clave de la columna y el
+   * tipo de cada fila. Sin tipo, la celda deja el espacio sin punto.
+   */
+  puntoPerfil?: { clave: string; tipo: (fila: FilaTabla) => TipoPerfil | null };
   estiloFila?: (fila: FilaTabla, indice: number) => Estilos;
   /** Estilos del contenedor de la celda por clave (también `'point'` y `'row-actions'`). */
   estiloColumna?: Readonly<Record<string, Estilos>>;

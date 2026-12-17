@@ -1,3 +1,4 @@
+import { tipoPerfil } from '@features/asesoria-pro/estrategia/logica/portafolios/principales';
 import { TEXTOS_CLIENTE } from '@features/monitor/constants/textos-cliente';
 import { FondoComparable } from '@features/monitor/interfaces/cliente';
 import { GrupoCasillas, OpcionSeleccion, ValoresCasillas } from '@features/monitor/interfaces/comunes';
@@ -66,12 +67,13 @@ export function fondosVisibles(fondos: readonly FondoComparable[], f: FiltrosFon
   );
 }
 
-/** Tarjetas de los portafolios (con el aviso de desactualizado). */
+/** Tarjetas de los portafolios (con el punto de su perfil y el aviso de desactualizado), en el orden de la lista. */
 export function grupoFondos(fondos: readonly FondoComparable[], hoy: Date): GrupoCasillas {
   return {
     opciones: fondos.map((x) => ({
       nombre: x.nombre,
       valor: x.clave,
+      perfil: tipoPerfil(x.perfil),
       ...(fondoDesactualizado(x.ultimaFechaValorUnidad, hoy)
         ? { avisoDesactualizado: tooltipFondoDesactualizado(x.ultimaFechaValorUnidad) }
         : {}),

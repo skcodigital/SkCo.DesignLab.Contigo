@@ -152,6 +152,9 @@
                         [ncMonTooltip]="c.tooltip"
                         (click)="celdaAccion(col.clave, col.indice, fv.fila)"
                       >
+                        @if (c.perfil; as perfil) {
+                          <nc-es-punto-perfil [tipo]="perfil.tipo" />
+                        }
                         {{ c.texto }}
                         @if (c.etiqueta; as e) {
                           <span class="etiqueta-celda" [title]="e.ayuda">

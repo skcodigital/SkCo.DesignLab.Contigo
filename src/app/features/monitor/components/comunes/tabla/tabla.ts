@@ -14,6 +14,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { AvisoStore } from '@core/state/aviso.store';
+import { PuntoPerfil } from '@features/asesoria-pro/estrategia/piezas/perfil-portafolio/punto-perfil';
 import { Icono } from '@features/monitor/components/comunes/icono/icono';
 import { TablaAcciones } from '@features/monitor/components/comunes/tabla/tabla-acciones';
 import { TablaIcono } from '@features/monitor/components/comunes/tabla/tabla-icono';
@@ -61,7 +62,8 @@ const ACCIONES_PREDETERMINADAS: readonly (AccionTabla & { clave: ClaveAccionTabl
 /**
  * Tabla completa del Monitor (`app-full-table`): ordenamiento por encabezado, íconos y tooltips por celda,
  * columna de puntos de color, acciones por fila, columna verde de acciones con menú, paginador y columnas
- * fijas al hacer scroll horizontal (`columnasFijas`, la directiva de la página del Monitor del cliente).
+ * fijas al hacer scroll horizontal (`columnasFijas`, la directiva de la página del Monitor del cliente). Con
+ * `puntoPerfil`, el punto del perfil del portafolio va antes del nombre (no es el color de la serie).
  *
  * Diferencias entre vistas: el cliente muestra los porcentajes con hasta 3 decimales, resalta en azul los
  * encabezados con tooltip (ancho de 400px) y copia los números sin formato; el exterior usa 2 decimales, corta
@@ -70,7 +72,7 @@ const ACCIONES_PREDETERMINADAS: readonly (AccionTabla & { clave: ClaveAccionTabl
  */
 @Component({
   selector: 'nc-mon-tabla',
-  imports: [Icono, TablaAcciones, TablaIcono, TablaPaginador, Tooltip],
+  imports: [Icono, PuntoPerfil, TablaAcciones, TablaIcono, TablaPaginador, Tooltip],
   templateUrl: './tabla.html',
   styleUrl: './tabla.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

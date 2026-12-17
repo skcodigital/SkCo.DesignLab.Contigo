@@ -205,4 +205,28 @@ describe('CaminoAutogestion', () => {
     expect(el.querySelector('.me-agregar')).toBeNull();
     expect(el.querySelector('.me-x')).toBeNull();
   });
+
+  it('la lista para agregar lleva el punto del perfil del catálogo, con su título, y la leyenda', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), gestion: 'aportes', propuesta: {} });
+    const el = (await pintar()).nativeElement as HTMLElement;
+    const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
+    const ops = [...sel.options].filter((o) => o.value);
+    const punto = (o: HTMLOptionElement) => o.querySelector('i.pp')!;
+
+    // El primero de Multifund es de los principales: FPV abierto y conservador
+    const primera = ops[0]!;
+    expect(primera.textContent).toMatch(/· Conservador$/);
+    expect(punto(primera).classList).toContain('pp--conservador');
+    expect(punto(primera).getAttribute('title')).toBe('Perfil conservador');
+    expect(punto(primera).getAttribute('aria-hidden')).toBe('true');
+    const arriesgada = ops.find((o) => !o.disabled && /· Arriesgado/.test(o.textContent ?? ''))!;
+    expect(punto(arriesgada).classList).toContain('pp--agresivo');
+    // El cerrado no dice su perfil: sin color ni título, solo el espacio
+    const cerrada = ops.find((o) => o.disabled)!;
+    expect(punto(cerrada).className).toBe('pp');
+    expect(punto(cerrada).hasAttribute('title')).toBe(false);
+    expect(limpio(el.querySelector('nc-es-monitor-estrategia nc-es-leyenda-perfil')!)).toBe(
+      'Color según el perfil del portafolio: Conservador Moderado Agresivo',
+    );
+  });
 });

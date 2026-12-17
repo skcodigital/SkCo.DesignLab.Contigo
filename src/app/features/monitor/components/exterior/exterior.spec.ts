@@ -61,6 +61,17 @@ describe('nc-mon-lista-portafolios', () => {
     expect(todos(f, '.icono-alerta').length).toBe(2);
   });
 
+  it('cada portafolio lleva el punto de su perfil con el nombre del perfil, y la lista su leyenda', async () => {
+    const f = await montar(ListaPortafolios, { portafolios: PORTAFOLIOS_LISTA, hoy: HOY_MONITOR });
+    expect(texto(f)).toContain('Color según el perfil del portafolio: Conservador Moderado Agresivo');
+    const punto = (nombre: string) => boton(f, '.item', nombre).querySelector<HTMLElement>('nc-es-punto-perfil i');
+    expect(punto('FPV Strategist Conservador')?.className).toContain('pp--conservador');
+    expect(punto('FPV Strategist Conservador')?.title).toBe('Perfil conservador');
+    expect(boton(f, '.item', 'FPV Strategist Moderado').textContent).toContain('Perfil moderado.');
+    // «Mayor riesgo», como lo escribe la lista de Monitor, es agresivo
+    expect(punto('FPV Acciones Colombia')?.className).toContain('pp--agresivo');
+  });
+
   it('filtra por clasificación y dice «Lo sentimos» si la búsqueda no coincide', async () => {
     const f = await montar(ListaPortafolios, { portafolios: PORTAFOLIOS_LISTA, hoy: HOY_MONITOR });
     const lista = todos(f, 'nc-mon-seleccion select')[0] as HTMLSelectElement;

@@ -10,6 +10,7 @@ import {
   VistaMonitor,
 } from '@features/monitor/interfaces/comunes';
 import { formatearFechaCorta, formatearNumero } from '@features/monitor/utils/formatos';
+import type { TipoPerfil } from '@features/asesoria-pro/estrategia/logica/portafolios/principales';
 
 /**
  * Lógica pura de la tabla del Monitor: ordenamiento (`SortingTableService`), paginador, formato de celdas y el
@@ -221,6 +222,8 @@ export interface CeldaVista {
   texto: string;
   subtitulo: string | null;
   etiqueta: EtiquetaCelda | null;
+  /** Punto de perfil antes del texto (con `tipo` null deja el espacio); `null` si la columna no lo lleva. */
+  perfil: { tipo: TipoPerfil | null } | null;
   icono: IconoTabla | null;
   posicionIcono: PosicionIcono;
   tooltipIcono: string;
@@ -251,6 +254,7 @@ export function vistaFilas(
         texto: propio ?? formatearCelda(valor, tipoColumna(o, i), vista, !!iconos[i]),
         subtitulo: o.subtituloCelda?.(fila, clave) ?? null,
         etiqueta: o.etiquetaCelda?.(fila, clave) ?? null,
+        perfil: o.puntoPerfil?.clave === clave ? { tipo: o.puntoPerfil.tipo(fila) } : null,
         icono: iconos[i] ?? null,
         posicionIcono: posiciones[i] ?? '',
         tooltipIcono: tooltips[i] ?? '',

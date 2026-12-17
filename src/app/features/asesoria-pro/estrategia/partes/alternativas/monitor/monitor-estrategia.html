@@ -12,7 +12,8 @@
           @for (g of gruposCandidatos(); track g.titulo) {
             <optgroup [label]="g.titulo">
               @for (c of g.items; track c.id) {
-                <option [value]="c.id" [disabled]="c.cerrado">{{ c.nombre }} · {{ c.cerrado ? 'cerrado, no se puede elegir' : c.perfil }}{{ !c.cerrado && c.fuera ? ' · por encima de su perfil' : '' }}</option>
+                <!-- El punto del perfil solo se pinta con el select personalizable; el texto ya nombra el perfil -->
+                <option [value]="c.id" [disabled]="c.cerrado"><i [class]="c.punto ? 'pp pp--' + c.punto : 'pp'" [attr.title]="c.punto ? tituloPerfil(c.punto) : null" aria-hidden="true"></i>{{ c.nombre }} · {{ c.cerrado ? 'cerrado, no se puede elegir' : c.perfil }}{{ !c.cerrado && c.fuera ? ' · por encima de su perfil' : '' }}</option>
               }
             </optgroup>
           }
@@ -21,6 +22,7 @@
       <button type="button" class="me-btn" [disabled]="!elegido()" (click)="agregar()">Agregar</button>
     </div>
     <p class="me-regla">{{ reglaPerfil() }}</p>
+    <nc-es-leyenda-perfil class="me-leyenda" />
   }
 
   <span class="me-lab me-lab-nueva">Estrategia nueva</span>

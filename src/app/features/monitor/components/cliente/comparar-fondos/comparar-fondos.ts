@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import { LeyendaPerfil } from '@features/asesoria-pro/estrategia/piezas/perfil-portafolio/leyenda-perfil';
 import { Buscador } from '@features/monitor/components/comunes/buscador/buscador';
 import { CasillasTarjeta } from '@features/monitor/components/comunes/casillas-tarjeta/casillas-tarjeta';
 import { Icono } from '@features/monitor/components/comunes/icono/icono';
@@ -17,12 +18,12 @@ import {
 
 /**
  * «Portafolios SK» del panel «Comparar»: listas de clasificación y perfil, interruptor de desactualizados,
- * buscador y una tarjeta por portafolio. Lo marcado vive en `seleccionados` (claves en el orden en que se
- * marcaron).
+ * buscador y una tarjeta por portafolio con el punto de su perfil (y la leyenda). Lo marcado vive en `seleccionados`
+ * (claves en el orden en que se marcaron).
  */
 @Component({
   selector: 'nc-mon-comparar-fondos',
-  imports: [Buscador, CasillasTarjeta, Icono, Seleccion, Tooltip],
+  imports: [Buscador, CasillasTarjeta, Icono, LeyendaPerfil, Seleccion, Tooltip],
   templateUrl: './comparar-fondos.html',
   styleUrl: './comparar-fondos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

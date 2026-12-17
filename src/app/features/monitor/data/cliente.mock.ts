@@ -1,5 +1,6 @@
 import { PORTAFOLIOS } from '@features/ficha-cliente/data/composicion.mock';
 import { MOVIMIENTOS_FIC, PRODUCTOS } from '@features/ficha-cliente/data/productos.mock';
+import { perfilEnLista } from '@features/monitor/data/cliente-comparar.mock';
 import { DETALLES_PORTAFOLIOS_OSCAR } from '@features/monitor/data/detalle-cliente.mock';
 import { MovimientoPortafolio, PortafolioCliente, ProductoContrato } from '@features/monitor/interfaces/cliente';
 
@@ -126,7 +127,8 @@ const PORTAFOLIOS_DEF: readonly {
 
 /**
  * Portafolios de Óscar: los de la ficha con su valor de unidad en el tiempo. La receta de la serie es la misma del
- * detalle de cada portafolio (`DETALLES_PORTAFOLIOS_OSCAR`) y empieza en la primera compra.
+ * detalle de cada portafolio (`DETALLES_PORTAFOLIOS_OSCAR`) y empieza en la primera compra. El perfil es el de la lista
+ * de portafolios de Monitor (`perfilEnLista`).
  */
 export const PORTAFOLIOS_OSCAR: readonly PortafolioCliente[] = [
   ...PORTAFOLIOS.mf.map((f) => ({ f, contrato: MF, producto: 'MFUND' })),
@@ -152,5 +154,6 @@ export const PORTAFOLIOS_OSCAR: readonly PortafolioCliente[] = [
     detalle: DETALLES_PORTAFOLIOS_OSCAR[i],
     movimientos: def.movimientos,
     disponible: def.disponible,
+    perfil: perfilEnLista(def.id),
   };
 });

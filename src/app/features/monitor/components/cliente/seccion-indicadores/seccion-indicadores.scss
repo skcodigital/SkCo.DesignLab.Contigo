@@ -20,11 +20,16 @@
   color: var(--sk-color-text);
 }
 
-// `d-flex gap-4 mb-4 ms-4`
+// `d-flex gap-4 mb-4 ms-4` (con la leyenda de los puntos de perfil, que baja de línea si no cabe)
 .grupos {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin: 0 0 24px 24px;
+}
+
+.leyenda-perfil {
+  align-self: center;
 }
 
 // `d-flex align-items-center gap-2`
