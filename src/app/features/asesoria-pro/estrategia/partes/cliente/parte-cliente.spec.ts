@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ESTADO_OBJETIVO_CLIENTE, type EstadoObjetivoCliente } from '../../constants/textos';
 import { CasosEstrategia, DEMORAS_MS } from '../../state/casos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { ParteCliente } from './parte-cliente';
@@ -6,8 +7,10 @@ import { ParteCliente } from './parte-cliente';
 describe('ParteCliente', () => {
   let store: EstrategiaStore;
 
-  const pintar = async () => {
+  /** Sin `estadoObjetivo`, «Objetivo del cliente» queda como en ESTADO_OBJETIVO_CLIENTE («Muy pronto» por ahora) */
+  const pintar = async (estadoObjetivo?: EstadoObjetivoCliente) => {
     const f = TestBed.createComponent(ParteCliente);
+    if (estadoObjetivo) f.componentRef.setInput('estadoObjetivo', estadoObjetivo);
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
@@ -30,12 +33,11 @@ describe('ParteCliente', () => {
   it('pinta lo que tiene en Skandia, la última Recomendación Profesional, el objetivo y lo que se confirma', async () => {
     const { el } = await pintar();
     const titulos = [...el.querySelectorAll('.es-sec-t')].map((t) => t.textContent?.trim());
-    // «Objetivo del cliente» sí; «Confirmar con el cliente» se omite por ahora
+    // «Objetivo del cliente» sí (por ahora «Muy pronto»); «Confirmar con el cliente» se omite por ahora
     expect(titulos).toEqual(['Objetivo del cliente']);
     expect(el.textContent).not.toContain('Total en Skandia');
     expect(el.textContent).toContain('Recomendación Profesional');
     expect(el.textContent).toContain('La última fue el');
-    expect(el.textContent).toContain('Crear un objetivo con el cliente');
     // «Confirmar con el cliente» se omite por ahora
     expect(el.textContent).not.toContain('Su perfil de riesgo sigue vigente');
     // Solo contratos de Multifund: las obligatorias y las cesantías no se muestran
@@ -55,7 +57,9 @@ describe('ParteCliente', () => {
     const elegida = el.querySelector('.fc-ficha--on')!;
     expect(elegida.textContent).toContain('Menos diversificado');
     expect(el.textContent).toContain('Más diversificado');
-    const otra = [...el.querySelectorAll<HTMLButtonElement>('.fc-cta')].find((b) => b.textContent?.includes('Seleccionar'))!;
+    const otra = [...el.querySelectorAll<HTMLButtonElement>('.fc-cta')].find((b) =>
+      b.textContent?.includes('Seleccionar'),
+    )!;
     otra.click();
     f.detectChanges();
     expect(store.cliente().contratos).toHaveLength(1);
@@ -77,16 +81,95 @@ describe('ParteCliente', () => {
     expect(store.cliente().notaCliente).toBe('Quiere comprar casa en dos años');
   });
 
-  // «Objetivo de esta revisión» se omite por ahora: se retoma al volver a mostrar la sección
-  it.skip('asociar un objetivo nuevo lo guarda y muestra su avance con el saldo marcado', async () => {
-    const { f, el } = await pintar();
-    boton(el, 'Crear un objetivo con el cliente')!.click();
-    f.detectChanges();
-    boton(el, 'Asociar este objetivo')!.click();
-    f.detectChanges();
-    expect(store.cliente().objetivo).toMatchObject({ origen: 'nuevo', tipo: 'retiro' });
-    expect(el.textContent).toContain('Retiro o pensión');
-    expect(el.textContent).toContain('Sin meta en pesos.');
+  describe('«Objetivo del cliente»', () => {
+    const OBJETIVO_GUARDADO = {
+      id: 'nuevo-1',
+      origen: 'nuevo' as const,
+      tipo: 'vivienda' as const,
+      nombre: 'Casa de campo',
+      meta: 200_000_000,
+      fecha: '2030-12-01',
+    };
+    const seccion = (el: HTMLElement) =>
+      [...el.querySelectorAll('nc-es-seccion')].find((s) =>
+        s.querySelector('.es-sec-t')?.textContent?.includes('Objetivo del cliente'),
+      );
+
+    it('por defecto sigue el interruptor ESTADO_OBJETIVO_CLIENTE', async () => {
+      const { f } = await pintar();
+      expect(f.componentInstance.estadoObjetivo()).toBe(ESTADO_OBJETIVO_CLIENTE);
+    });
+
+    it('en «Muy pronto» muestra el título y el aviso, sin ayuda, botones ni campos', async () => {
+      const { el } = await pintar('muy-pronto');
+      const s = seccion(el)!;
+      expect(s).toBeDefined();
+      expect(s.querySelector('.es-sec-a')).toBeNull();
+      expect(el.textContent).not.toContain('Opcional: crea con el cliente su objetivo');
+      const aviso = s.querySelector('.pc-pronto')!;
+      expect(aviso.textContent?.trim()).toBe(
+        'Muy pronto podrás crear con el cliente su objetivo y ver su saldo de hoy frente a la meta.',
+      );
+      expect(aviso.querySelector('svg')).not.toBeNull();
+      expect(s.querySelectorAll('button, input, select, textarea')).toHaveLength(0);
+      expect(boton(el, 'Crear un objetivo con el cliente')).toBeUndefined();
+    });
+
+    it('en «Muy pronto» no lee ni muestra un objetivo guardado', async () => {
+      store.cambiarCliente({ ...store.cliente(), objetivo: OBJETIVO_GUARDADO });
+      const { el } = await pintar('muy-pronto');
+      expect(el.textContent).not.toContain('Casa de campo');
+      expect(el.querySelector('.pc-pronto')).not.toBeNull();
+    });
+
+    it('en «Muy pronto» el aviso no cambia en solo lectura', async () => {
+      store.registrarDecision({
+        codigoDecision: 'mantener-estrategia',
+        codigosPasos: [],
+        fechaSeguimiento: null,
+        notas: null,
+      });
+      const { el } = await pintar('muy-pronto');
+      const s = seccion(el)!;
+      expect(s.querySelector('.pc-pronto')?.textContent?.trim()).toBe(
+        'Muy pronto podrás crear con el cliente su objetivo y ver su saldo de hoy frente a la meta.',
+      );
+      expect(s.querySelectorAll('button, input')).toHaveLength(0);
+    });
+
+    it('oculto: la sección no aparece', async () => {
+      const { el } = await pintar('oculto');
+      expect(seccion(el)).toBeUndefined();
+      expect(el.querySelector('.pc-pronto')).toBeNull();
+      expect(boton(el, 'Crear un objetivo con el cliente')).toBeUndefined();
+    });
+
+    it('activo: vuelve el componente completo, con su ayuda y «Crear un objetivo con el cliente»', async () => {
+      const { el } = await pintar('activo');
+      const s = seccion(el)!;
+      expect(s.querySelector('.es-sec-a')?.textContent?.trim()).toBe(
+        'Opcional: crea con el cliente su objetivo. Por ahora queda solo en esta conversación.',
+      );
+      expect(s.querySelector('.pc-pronto')).toBeNull();
+      expect(boton(el, 'Crear un objetivo con el cliente')).toBeDefined();
+    });
+
+    it('activo: muestra el objetivo guardado en la conversación', async () => {
+      store.cambiarCliente({ ...store.cliente(), objetivo: OBJETIVO_GUARDADO });
+      const { el } = await pintar('activo');
+      expect(el.textContent).toContain('Casa de campo');
+    });
+
+    it('activo: asociar un objetivo nuevo lo guarda y muestra su avance con el saldo marcado', async () => {
+      const { f, el } = await pintar('activo');
+      boton(el, 'Crear un objetivo con el cliente')!.click();
+      f.detectChanges();
+      boton(el, 'Asociar este objetivo')!.click();
+      f.detectChanges();
+      expect(store.cliente().objetivo).toMatchObject({ origen: 'nuevo', tipo: 'retiro' });
+      expect(el.textContent).toContain('Retiro o pensión');
+      expect(el.textContent).toContain('Sin meta en pesos.');
+    });
   });
 
   it('en solo lectura todo queda deshabilitado', async () => {

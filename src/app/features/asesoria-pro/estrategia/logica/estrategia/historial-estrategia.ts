@@ -1,8 +1,17 @@
 // El resumen de una conversación de estrategia ya registrada, para el historial de Planeación Pro: lo que se eligió en
 // cada parte del acompañamiento (motivo, contratos, estrategia armada, decisión del cliente, Recomendación
 // Profesional, próximos pasos y notas).
-import { DECISIONES, MOTIVOS_MISION, PARTES_ESTRATEGIA, PROXIMOS_PASOS, type ParteId } from '../../constants/textos';
+import {
+  DECISIONES,
+  ESTADO_OBJETIVO_CLIENTE,
+  MOTIVOS_MISION,
+  PARTES_ESTRATEGIA,
+  PROXIMOS_PASOS,
+  type EstadoObjetivoCliente,
+  type ParteId,
+} from '../../constants/textos';
 import type { EstadoEstrategia } from '../../state/estrategia.store';
+import { objetivoGuardado } from './objetivo';
 import { deIso, fNumerica } from '../../../utils/formato';
 
 export interface DatoResumen {
@@ -90,12 +99,18 @@ const fecha = (s: string | null | undefined): string | null =>
 const filas = (datos: [string, string | null | undefined][]): DatoResumen[] =>
   datos.filter((d): d is [string, string] => !!d[1]).map(([etiqueta, valor]) => ({ etiqueta, valor }));
 
-/** El resumen completo de una conversación registrada, paso por paso; vacío si aún no se registró */
-export function resumenPorPasos(st: EstadoEstrategia): PasoResumen[] {
+/**
+ * El resumen completo de una conversación registrada, paso por paso; vacío si aún no se registró. «Objetivo asociado»
+ * solo con «Objetivo del cliente» en 'activo' (`estadoObjetivo`, por defecto ESTADO_OBJETIVO_CLIENTE)
+ */
+export function resumenPorPasos(
+  st: EstadoEstrategia,
+  estadoObjetivo: EstadoObjetivoCliente = ESTADO_OBJETIVO_CLIENTE,
+): PasoResumen[] {
   const r = st.registrada;
   if (!r) return [];
   const a = st.alternativas;
-  const o = st.cliente.objetivo;
+  const o = objetivoGuardado(st.cliente.objetivo, estadoObjetivo);
   const f = st.decision.fuentes;
   const contratos = st.cliente.contratos ?? st.mision?.contratos ?? [];
   const decision = DECISIONES.find((d) => d.code === r.codigoDecision);

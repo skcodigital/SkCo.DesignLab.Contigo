@@ -15,6 +15,7 @@ import {
   VENTANA_POR_DEFECTO,
   voluntarioDe,
 } from '../../logica/estrategia/parte-alternativas';
+import { objetivoGuardado } from '../../logica/estrategia/objetivo';
 import type { Camino } from '../../logica/estrategia/propuesta';
 import { fmtPesosCorto } from '../../logica/portafolios/formato';
 import { CasosEstrategia } from '../../state/casos-estrategia';
@@ -88,9 +89,10 @@ export class ParteAlternativas {
     const saldo = saldoVoluntario(this.voluntario().vol);
     return resaltar(textoContexto(saldo, this.contratos().length), [fmtPesosCorto(saldo)]);
   });
+  /** Solo con «Objetivo del cliente» activo (ESTADO_OBJETIVO_CLIENTE); en «Muy pronto», null */
   protected readonly objetivo = computed(() =>
     textoObjetivoContexto(
-      this.store.cliente().objetivo,
+      objetivoGuardado(this.store.cliente().objetivo),
       saldoVoluntario(this.voluntario().vol),
       this.datos.hoy,
     ),

@@ -3,6 +3,11 @@
 
 .pc-marca{margin:8px 0 0;font-size:12px;line-height:16px;color:var(--warning)}
 
+// «Objetivo del cliente» en «Muy pronto»: el aviso punteado de «Otras misiones» (.cop-pronto de cop-otras) en su variante
+// oscura de Planeación Pro (:host-context(.panel-cop)), porque Situación va sobre el tema oscuro del journey
+.pc-pronto{display:flex;align-items:center;gap:12px;margin:0;padding:20px;border:1px dashed var(--sk-color-text-4);border-radius:12px;background:transparent;font-size:14px;color:var(--sk-color-border-4)}
+.pc-pronto svg{flex:none;color:var(--sk-color-mission-text-2)}
+
 .pc-confirmar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;padding:0;list-style:none}
 .pc-conf{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-family:inherit;font-size:14px;line-height:20px;color:var(--foreground);cursor:pointer}
 .pc-conf:disabled{opacity:.6;cursor:default}

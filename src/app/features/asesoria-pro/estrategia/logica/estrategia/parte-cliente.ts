@@ -151,6 +151,9 @@ export const TEXTOS_PARTE_CLIENTE = {
   objetivoTitulo: 'Objetivo del cliente',
   objetivoAyuda:
     'Opcional: crea con el cliente su objetivo. Por ahora queda solo en esta conversación.',
+  /** El aviso de «Objetivo del cliente» en «Muy pronto» (ESTADO_OBJETIVO_CLIENTE), en lugar de la ayuda y el formulario */
+  objetivoMuyPronto:
+    'Muy pronto podrás crear con el cliente su objetivo y ver su saldo de hoy frente a la meta.',
   confirmarTitulo: 'Confirmar con el cliente',
   confirmarAyuda: 'Marca lo que confirmes en la conversación: lo pendiente aparece en las claves.',
   notaCliente: 'Lo que te contó el cliente (opcional)',

@@ -2,6 +2,7 @@
 // tiene el cliente o uno nuevo con tipo, meta en pesos y fecha. Muestra cuánto representa hoy el saldo de los contratos
 // marcados frente a la meta y cuánto tiempo falta. Es una comparación de hoy: no proyecta rentabilidad ni calcula
 // aportes. Sin dependencias de la interfaz.
+import { ESTADO_OBJETIVO_CLIENTE, type EstadoObjetivoCliente } from '../../constants/textos';
 import type { ObjetivoRevision } from '../../interfaces/valores';
 
 export const TIPOS_OBJETIVO = [
@@ -16,6 +17,15 @@ export type TipoObjetivo = (typeof TIPOS_OBJETIVO)[number]['id'];
 
 /** El objetivo al que se asocia la revisión (su forma está en interfaces/valores.ts) */
 export type { ObjetivoRevision };
+
+/**
+ * El objetivo guardado en la conversación, solo con «Objetivo del cliente» en 'activo' (`ESTADO_OBJETIVO_CLIENTE` en
+ * constants/textos.ts). En «Muy pronto» u oculto, null: nada lee ni muestra un objetivo guardado
+ */
+export const objetivoGuardado = (
+  objetivo: ObjetivoRevision | null | undefined,
+  estado: EstadoObjetivoCliente = ESTADO_OBJETIVO_CLIENTE,
+): ObjetivoRevision | null => (estado === 'activo' ? (objetivo ?? null) : null);
 
 export type Horizonte = 'corto' | 'mediano' | 'largo';
 
