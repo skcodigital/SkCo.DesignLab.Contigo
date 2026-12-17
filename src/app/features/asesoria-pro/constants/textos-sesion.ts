@@ -1,4 +1,9 @@
-import type { ModoGrabacion } from '../utils/sesion-grabada';
+import {
+  formaDe,
+  type Compartir,
+  type FormaReunion,
+  type ModoGrabacion,
+} from '../utils/sesion-grabada';
 
 /** «Grabar sesión»: los textos del laboratorio de Lovable (los revisa Cumplimiento) */
 
@@ -7,20 +12,72 @@ export const TEXTO_CONSENTIMIENTO =
 
 export const TEXTO_AUTORIZACION = 'Grabando con autorización del cliente · Ley 1581 de 2012';
 
-export const MODOS_GRABACION: readonly { modo: ModoGrabacion; titulo: string; detalle: string }[] =
-  [
-    {
-      modo: 'presencial',
-      titulo: 'Reunión presencial',
-      detalle: 'Graba el micrófono de este computador. La transcripción no distingue quién habla.',
-    },
-    {
-      modo: 'virtual',
-      titulo: 'Reunión virtual',
-      detalle:
-        'Graba tu micrófono y el audio de la pestaña de Teams o Meet: tú quedas como «Asesor» y la pestaña como «Cliente». Al empezar, elige esa pestaña y activa «Compartir también el audio de la pestaña».',
-    },
-  ];
+/**
+ * Las tres formas de reunión. En las virtuales el navegador abre su ventana para compartir: la pestaña de Contigo no
+ * aparece (no tiene el audio del cliente) y el audio no viene activo, por eso antes se dice qué elegir en ella.
+ */
+export const FORMAS_REUNION: readonly {
+  forma: FormaReunion;
+  modo: ModoGrabacion;
+  compartir: Compartir | null;
+  titulo: string;
+  detalle: string;
+}[] = [
+  {
+    forma: 'presencial',
+    modo: 'presencial',
+    compartir: null,
+    titulo: 'Reunión presencial',
+    detalle: 'Graba el micrófono de este computador. La transcripción no distingue quién habla.',
+  },
+  {
+    forma: 'navegador',
+    modo: 'virtual',
+    compartir: 'pestana',
+    titulo: 'Teams o Meet en el navegador',
+    detalle: 'La reunión está abierta en otra pestaña de este navegador.',
+  },
+  {
+    forma: 'app-teams',
+    modo: 'virtual',
+    compartir: 'pantalla',
+    titulo: 'App de Teams',
+    detalle: 'La reunión está en la aplicación de Teams, fuera del navegador.',
+  },
+];
+
+/** Lo que el asesor hace en la ventana para compartir del navegador, según lo que comparte */
+export const PASOS_COMPARTIR: Record<Compartir, { pasos: readonly string[]; nota: string }> = {
+  pestana: {
+    pasos: [
+      'Elige la pestaña de Teams o Meet. La de Contigo no aparece: no tiene el audio del cliente.',
+      'Deja activo «Compartir también el audio de la pestaña».',
+      'Haz clic en «Compartir».',
+    ],
+    nota: 'Tu micrófono queda como «Asesor» y la pestaña como «Cliente». De la pestaña solo se graba el audio.',
+  },
+  pantalla: {
+    pasos: [
+      'Elige la pantalla completa.',
+      'Activa «Compartir también el audio del sistema».',
+      'Haz clic en «Compartir».',
+    ],
+    nota: 'Tu micrófono queda como «Asesor» y el audio del computador como «Cliente»: se graba todo lo que suene en él, también notificaciones. Funciona en Chrome o Edge con Windows; en Mac esa opción puede no aparecer: en ese caso graba como «Reunión presencial».',
+  },
+};
+
+/** «… como reunión presencial» */
+const EN_FRASE: Record<FormaReunion, string> = {
+  presencial: 'reunión presencial',
+  navegador: 'reunión de Teams o Meet en el navegador',
+  'app-teams': 'reunión en la app de Teams',
+};
+
+const SUBTITULO: Record<FormaReunion, string> = {
+  presencial: 'Reunión presencial',
+  navegador: 'Reunión de Teams o Meet en el navegador',
+  'app-teams': 'Reunión en la app de Teams',
+};
 
 export const TEXTOS_SESION = {
   grabar: 'Grabar sesión',
@@ -42,8 +99,8 @@ export const TEXTOS_SESION = {
   descripcion:
     'La conversación se transcribe en este computador: el audio no sale de él y no se guarda. Al terminar puedes pedir un resumen con IA.',
   comoEs: '¿Cómo es la reunión?',
-  mismoModo: (m: ModoGrabacion) =>
-    `Sigues en la misma transcripción, como ${m === 'virtual' ? 'reunión virtual' : 'reunión presencial'}.`,
+  mismoModo: (f: FormaReunion) => `Sigues en la misma transcripción, como ${EN_FRASE[f]}.`,
+  pasosTitulo: 'Al hacer clic en «Empezar a grabar», el navegador abre una ventana para compartir:',
   cancelar: 'Cancelar',
   empezar: 'Empezar a grabar',
   // El panel
@@ -89,19 +146,17 @@ export const AVISOS_GRABACION = {
   },
 } as const;
 
-/** «Reunión virtual · 03:07 grabados · en pausa» */
+/** «Reunión en la app de Teams · 03:07 grabados · en pausa» */
 export function subtituloPanel(
   modo: ModoGrabacion | null,
+  compartir: Compartir | null,
   ms: number,
   fase: string,
   tiempo: string,
 ): string {
+  const forma = formaDe(modo, compartir);
   return [
-    modo === 'virtual'
-      ? 'Reunión virtual'
-      : modo === 'presencial'
-        ? 'Reunión presencial'
-        : 'Sin grabar',
+    forma ? SUBTITULO[forma] : 'Sin grabar',
     ...(ms > 0 ? [`${tiempo} grabados`] : []),
     ...(fase === 'en-pausa' ? ['en pausa'] : []),
     ...(fase === 'grabando' || fase === 'pidiendo-permisos' ? ['grabando'] : []),

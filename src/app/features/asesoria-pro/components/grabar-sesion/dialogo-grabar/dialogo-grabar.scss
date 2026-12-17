@@ -71,6 +71,59 @@
   }
 }
 
+// Reunión virtual: lo que hay que hacer en la ventana para compartir del navegador
+.dg-pasos {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--sk-color-info);
+  border-radius: 12px;
+  background: var(--sk-color-info-light);
+  font-size: 14px;
+  line-height: 21px;
+
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 700;
+  }
+
+  ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+
+  li + li {
+    margin-top: 4px;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--sk-color-text-2);
+  }
+}
+
+// El botón queda a la vista aunque la modal se desplace en pantallas bajas
+.dg .pp-md-pie {
+  position: sticky;
+  bottom: -32px;
+  width: calc(100% + 64px);
+  margin: 0 -32px -32px;
+  padding: 16px 32px 32px;
+  background: inherit;
+}
+
+@media (max-width: 600px) {
+  .dg .pp-md-pie {
+    bottom: -24px;
+    width: calc(100% + 32px);
+    margin: 0 -16px -24px;
+    padding: 16px 16px 24px;
+  }
+}
+
 .pp-md-ok:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -110,8 +163,14 @@
     background: rgba(0, 199, 61, 0.12);
   }
   .dg-mismo,
-  .dg-op-tx small {
+  .dg-op-tx small,
+  .dg-pasos p {
     color: var(--sk-color-mission-text-2);
+  }
+  .dg-pasos {
+    border-color: rgba(0, 153, 222, 0.55);
+    background: rgba(0, 153, 222, 0.12);
+    color: var(--sk-color-surface);
   }
   .pp-md-ok {
     color: var(--sk-color-mission-bg);
