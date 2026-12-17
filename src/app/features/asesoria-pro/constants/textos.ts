@@ -22,14 +22,16 @@ export const FUERA_DE_ALCANCE: Readonly<Record<'rendimientos' | 'otro', string>>
 
 export const ESTADO_CONV: Readonly<Record<EstadoConv, string>> = {
   'en-curso': 'En curso',
-  'cerrada-seguimiento': 'Cerrado · en seguimiento',
+  // Por ahora sin «En seguimiento» (17-dic-2026): al registrar el cierre queda Completado. Antes: 'Cerrado · en seguimiento'
+  'cerrada-seguimiento': 'Completado',
   finalizada: 'Completado',
 };
 
 /** Estado de la conversación en el historial de la ficha: [etiqueta, tono]. */
 export const TONO_HISTORIAL: Readonly<Record<EstadoConv, readonly [string, 'abierto' | 'seguimiento' | 'completado']>> = {
   'en-curso': ['En curso', 'abierto'],
-  'cerrada-seguimiento': ['En seguimiento', 'seguimiento'],
+  // Por ahora sin «En seguimiento» (17-dic-2026): al registrar el cierre queda Completado. Antes: ['En seguimiento', 'seguimiento']
+  'cerrada-seguimiento': ['Completado', 'completado'],
   finalizada: ['Completado', 'completado'],
 };
 
@@ -127,8 +129,9 @@ export const TEXTOS = {
   fueraDeAlcance: (motivo: string) => `${motivo} (fuera de alcance)`,
   cierreFinalizado: 'Journey finalizado. Resultado observado: ',
   cierreCoincide: ' · coincide con la decisión.',
-  cierreSeguimiento: (fecha: string) =>
-    `Cierre registrado. El journey queda en seguimiento hasta el ${fecha} para observar el resultado en la transaccionalidad.`,
+  // // Por ahora sin «En seguimiento» (17-dic-2026): al registrar el cierre queda Completado. Antes: «Cierre registrado. El journey queda en seguimiento hasta el {fecha} para observar
+  // el resultado en la transaccionalidad.»
+  cierreSeguimiento: (_fecha: string) => 'Cierre registrado. El acompañamiento quedó completado.',
   viviendaSinRetencion: 'En este caso el retiro no causa retención contingente.',
   penSi: 'Con requisitos de pensión el retiro no causa retención contingente.',
   penSinMarca: 'En Contigo el cliente no tiene la marca de beneficio tributario.',

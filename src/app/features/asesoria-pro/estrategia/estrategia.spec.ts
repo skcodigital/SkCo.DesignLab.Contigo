@@ -96,7 +96,7 @@ describe('Estrategia · marco del journey', () => {
     expect(el.querySelector('.jw-det [role="tab"]')?.textContent?.trim()).toBe('Mercado');
   });
 
-  it('con la decisión registrada muestra el aviso de seguimiento, el candado y «Continuar» para recorrer las secciones', () => {
+  it('con la decisión registrada muestra el aviso de cierre, «Completado» y «Continuar» para recorrer las secciones', () => {
     store.registrarDecision({
       codigoDecision: 'sin-cambios',
       codigosPasos: [],
@@ -106,9 +106,9 @@ describe('Estrategia · marco del journey', () => {
     store.ir('portafolio');
     const el = pintar().nativeElement as HTMLElement;
     expect(el.querySelector('.jw-cierre-aviso')?.textContent).toContain(
-      'Cierre registrado. El journey queda en seguimiento hasta el',
+      'Cierre registrado. El acompañamiento quedó completado.',
     );
-    expect(el.querySelector('.jw-estado-conv')?.textContent).toContain('Cerrado · en seguimiento');
+    expect(el.querySelector('.jw-estado-conv')?.textContent).toContain('Completado');
     expect(botones(el, 'Continuar').length).toBe(1);
   });
 

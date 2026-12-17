@@ -171,9 +171,10 @@ export const TEXTOS_ESTRATEGIA = {
   atras: 'Atrás',
   verDetalle: 'Ver detalle',
   enCurso: (vistas: number) => `En curso · ${vistas} de ${PARTES_ESTRATEGIA.length} partes revisadas`,
-  cierreSeguimiento: (hasta: string) =>
-    `Cierre registrado. El journey queda en seguimiento hasta el ${hasta} para observar el resultado en la transaccionalidad.`,
-  estadoCerrado: 'Cerrado · en seguimiento',
+  // // Por ahora sin «En seguimiento» (17-dic-2026): al registrar el cierre queda Completado. Antes: «Cierre registrado. El journey queda en seguimiento hasta el {hasta} para observar
+  // el resultado en la transaccionalidad.» y «Cerrado · en seguimiento»
+  cierreSeguimiento: (_hasta: string) => 'Cierre registrado. El acompañamiento quedó completado.',
+  estadoCerrado: 'Completado',
   /** Encuesta de experiencia de la conversación cerrada (aviso del cierre e Historial) */
   calificar: 'Calificar experiencia',
   misionTitulo: 'Misión de prueba',

@@ -77,7 +77,8 @@ function filasAcuerdo(st: EstadoConversacion): Fila[] {
   if (conVia(a) && a.estado !== 'no') {
     f.push(['Reunión de seguimiento', agendada(a) ? cuandoAgenda(a) + ' · ' + mayuscula(AGENDA_NOM[a.via]) : 'Por confirmar fecha y hora']);
   }
-  if (reg) f.push(['En seguimiento hasta', fLarga(deIso(st.segHasta))]);
+  // Por ahora sin «En seguimiento» (17-dic-2026): no se muestra «En seguimiento hasta»
+  // if (reg) f.push(['En seguimiento hasta', fLarga(deIso(st.segHasta))]);
   return f;
 }
 

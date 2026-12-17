@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { EN_TELEFONO } from '@core/vista-previa/vista-previa';
 import { DatosEstrategia } from '../../state/datos-estrategia';
 import { EstrategiaStore } from '../../state/estrategia.store';
 import { diapositivasDe, type Diapositiva, Segmento } from './diapositivas';
@@ -119,7 +120,19 @@ export class WrappedPortafolio {
   // ---- Pantalla completa (para mostrarle al cliente) ----
   protected readonly completa = signal(false);
 
+  /**
+   * En la vista «Móvil» del laboratorio (la app dentro del teléfono) la pantalla completa del navegador ocupa todo el
+   * monitor y se vería la versión de escritorio: ahí «ampliar» llena solo la pantalla del teléfono
+   */
+  private readonly enTelefono = inject(EN_TELEFONO);
+  protected readonly ampliada = signal(false);
+
   protected pantallaCompleta(): void {
+    if (this.enTelefono) {
+      this.ampliada.update((v) => !v);
+      this.completa.set(this.ampliada());
+      return;
+    }
     const caja = this.caja()?.nativeElement;
     if (!caja) return;
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -175,6 +188,8 @@ export class WrappedPortafolio {
   }
 
   protected cerrar(): void {
+    this.ampliada.set(false);
+    this.completa.set(false);
     if (document.fullscreenElement) void document.exitFullscreen();
     this.abierta.set(false);
     this.origen?.focus();

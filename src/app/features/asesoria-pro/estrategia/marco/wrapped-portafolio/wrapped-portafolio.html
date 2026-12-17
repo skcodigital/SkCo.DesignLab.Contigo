@@ -1,6 +1,6 @@
 @if (abierta()) {
   <div class="wr-velo" [class.wr-oscuro]="oscuro()" (click)="clicVelo($event)" (keydown)="tecla($event)">
-    <div #caja class="wr-caja" role="dialog" aria-modal="true" aria-labelledby="wr-tit" aria-roledescription="presentación">
+    <div #caja class="wr-caja" [class.wr-caja--ampliada]="ampliada()" role="dialog" aria-modal="true" aria-labelledby="wr-tit" aria-roledescription="presentación">
       <div class="wr-barra-sup">
         <!-- Progreso: un segmento por diapositiva; se puede saltar a cualquiera -->
         <ol class="wr-progreso" aria-label="Diapositivas">
