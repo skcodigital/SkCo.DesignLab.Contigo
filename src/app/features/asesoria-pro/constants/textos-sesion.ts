@@ -57,7 +57,7 @@ export const TEXTOS_SESION = {
     'Todavía no hay nada transcrito. Lo que se diga aparece aquí por partes, más o menos cada medio minuto.',
   irAlFinal: 'Ir a lo último',
   introResumen:
-    'El resumen lo hace el Azure OpenAI de Skandia con la transcripción: lo que se habló, lo que se decidió, lo que se dijo de la Recomendación Profesional, los próximos pasos y las alertas.',
+    'El resumen lo hace la IA de Skandia con la transcripción: lo que se habló, lo que se decidió, lo que se dijo de la Recomendación Profesional, los próximos pasos y las alertas.',
   marcadores:
     'Antes de enviarla, el nombre, el documento y los contratos del cliente se cambian por marcadores, y se vuelven a poner al recibir el resumen. El audio no se envía.',
   resumiendo: 'Resumiendo con IA… puede tardar hasta un minuto.',

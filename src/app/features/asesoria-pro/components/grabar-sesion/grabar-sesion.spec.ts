@@ -94,7 +94,7 @@ describe('GrabarSesion', () => {
 
     boton(panel, 'Resumen con IA')!.click();
     f.detectChanges();
-    expect(panel.textContent).toContain('El resumen lo hace el Azure OpenAI de Skandia');
+    expect(panel.textContent).toContain('El resumen lo hace la IA de Skandia');
     boton(panel, 'Resumir con IA')!.click();
     f.detectChanges();
     expect(panel.textContent).toContain('Resumiendo con IA…');
