@@ -12,7 +12,12 @@ import {
 import { AvisoStore } from '@core/state/aviso.store';
 import { AVISOS_GRABACION, TEXTO_AUTORIZACION, TEXTOS_SESION } from '../../constants/textos-sesion';
 import { enCurso, SesionGrabadaStore } from '../../state/sesion-grabada.store';
-import { formatoTiempo, type ModoGrabacion } from '../../utils/sesion-grabada';
+import {
+  formaDe,
+  formatoTiempo,
+  type Compartir,
+  type ModoGrabacion,
+} from '../../utils/sesion-grabada';
 import { Icono } from '../icono/icono';
 import { DialogoGrabar } from './dialogo-grabar/dialogo-grabar';
 import { PanelTranscripcion } from './panel-transcripcion/panel-transcripcion';
@@ -71,8 +76,10 @@ export class GrabarSesion {
     const a = this.sesion().aviso;
     return a ? AVISOS_GRABACION[a] : null;
   });
-  /** El modo de la transcripción que ya hay: se sigue en ella con el mismo */
-  protected readonly modoFijo = computed(() => (this.hayTexto() ? this.sesion().modo : null));
+  /** La forma de reunión de la transcripción que ya hay: se sigue en ella con la misma */
+  protected readonly formaFija = computed(() =>
+    this.hayTexto() ? formaDe(this.sesion().modo, this.sesion().compartir) : null,
+  );
 
   constructor() {
     // Los tiempos de la ficción: permisos, el reloj de la grabación, terminar de transcribir y el resumen
@@ -120,8 +127,9 @@ export class GrabarSesion {
     this.dialogo.set(true);
   }
 
-  protected empezar(modo: ModoGrabacion): void {
-    if (!this.store.empezar(this.clave(), modo)) this.avisos.mostrar(this.t.otraGrabando);
+  protected empezar(e: { modo: ModoGrabacion; compartir: Compartir | null }): void {
+    if (!this.store.empezar(this.clave(), e.modo, e.compartir ?? undefined))
+      this.avisos.mostrar(this.t.otraGrabando);
   }
 
   protected pausar(): void {

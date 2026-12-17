@@ -33,6 +33,27 @@ describe('SesionGrabadaStore', () => {
     expect(store.de(est).segmentos).toHaveLength(2);
   });
 
+  it('en virtual guarda qué se comparte (la pestaña si no se dice) y lo conserva al seguir grabando', () => {
+    store.empezar(est, 'virtual', 'pantalla');
+    expect(store.de(est)).toMatchObject({ modo: 'virtual', compartir: 'pantalla' });
+    store.permisos(est);
+    store.tic(est, parte * 2);
+    store.detener(est);
+    store.terminar(est);
+    store.empezar(est, 'virtual', 'pestana');
+    expect(store.de(est).compartir).toBe('pantalla');
+  });
+
+  it('presencial no comparte nada', () => {
+    store.empezar(ret, 'presencial', 'pantalla');
+    expect(store.de(ret)).toMatchObject({ modo: 'presencial', compartir: null });
+    store.detener(ret);
+    store.terminar(ret);
+    const otra = claveSesion('retiro', 2);
+    store.empezar(otra, 'virtual');
+    expect(store.de(otra).compartir).toBe('pestana');
+  });
+
   it('una sola grabación a la vez', () => {
     store.empezar(est, 'presencial');
     expect(store.grabando()).toBe(est);

@@ -85,7 +85,7 @@
   </div>
 }
 
-<nc-dialogo-grabar [(abierto)]="dialogo" [modoFijo]="modoFijo()" (empezar)="empezar($event)" />
+<nc-dialogo-grabar [(abierto)]="dialogo" [formaFija]="formaFija()" (empezar)="empezar($event)" />
 @if (panel()) {
   <nc-panel-transcripcion [clave]="clave()" (cerrar)="panel.set(false)" />
 }

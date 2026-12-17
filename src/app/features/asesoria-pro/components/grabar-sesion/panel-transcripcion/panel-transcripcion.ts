@@ -65,7 +65,7 @@ export class PanelTranscripcion {
   protected readonly resumen = computed(() => this.sesion().resumen);
   protected readonly subtitulo = computed(() => {
     const s = this.sesion();
-    return subtituloPanel(s.modo, s.ms, s.fase, formatoTiempo(s.ms / 1000));
+    return subtituloPanel(s.modo, s.compartir, s.ms, s.fase, formatoTiempo(s.ms / 1000));
   });
   protected readonly enVivo = computed(() => enCurso(this.fase()) || this.fase() === 'terminando');
   protected readonly vacio = computed(() =>

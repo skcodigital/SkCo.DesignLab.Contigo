@@ -7,8 +7,26 @@ import type { ResumenSesionCorreo } from './correo-cliente';
 /** Quién habla: en una reunión virtual, tu micrófono es «Asesor» y la pestaña de Teams o Meet «Cliente» */
 export type Hablante = 'Asesor' | 'Cliente' | 'Conversación';
 
-/** Presencial graba el micrófono (no se sabe quién habla); virtual, el micrófono y la pestaña de la reunión */
+/** Presencial graba el micrófono (no se sabe quién habla); virtual, el micrófono y lo que se comparte de la reunión */
 export type ModoGrabacion = 'presencial' | 'virtual';
+
+/**
+ * En una reunión virtual, qué comparte el asesor en la ventana del navegador: la pestaña de Teams o Meet (reunión en el
+ * navegador) o la pantalla completa con el audio del sistema (reunión en la app de Teams)
+ */
+export type Compartir = 'pestana' | 'pantalla';
+
+/** Las tres formas de reunión que el asesor elige; por dentro son el modo y, en la virtual, qué se comparte */
+export type FormaReunion = 'presencial' | 'navegador' | 'app-teams';
+
+export function formaDe(
+  modo: ModoGrabacion | null,
+  compartir: Compartir | null,
+): FormaReunion | null {
+  if (modo === 'presencial') return 'presencial';
+  if (modo === 'virtual') return compartir === 'pantalla' ? 'app-teams' : 'navegador';
+  return null;
+}
 
 /** Dónde va una línea del guion en el resumen con IA */
 export type MarcaResumen = 'hablado' | 'decidido' | 'rp' | 'proximo' | 'alerta';

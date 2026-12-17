@@ -3,6 +3,7 @@ import { GUIONES_SESION, type JourneyGrabado } from '../data/guion-sesion.mock';
 import {
   resumenDe,
   segmentosHasta,
+  type Compartir,
   type ModoGrabacion,
   type ResumenSesion,
   type Segmento,
@@ -24,6 +25,8 @@ export type AvisoGrabacion = 'detenida-al-salir';
 export interface SesionGrabada {
   fase: FaseGrabacion;
   modo: ModoGrabacion | null;
+  /** En una reunión virtual, qué compartió el asesor: la pestaña (navegador) o la pantalla (app de Teams) */
+  compartir: Compartir | null;
   /** Tiempo grabado (sin las pausas) */
   ms: number;
   segmentos: readonly Segmento[];
@@ -34,6 +37,7 @@ export interface SesionGrabada {
 const VACIA: SesionGrabada = {
   fase: 'inactiva',
   modo: null,
+  compartir: null,
   ms: 0,
   segmentos: [],
   resumen: { estado: 'sin-pedir' },
@@ -81,15 +85,23 @@ export class SesionGrabadaStore {
     return r.estado === 'listo' ? r.datos : null;
   }
 
-  /** Empieza o sigue grabando (con el modo que ya tenía si hay transcripción); false si se graba otra */
-  empezar(clave: string, modo: ModoGrabacion): boolean {
+  /**
+   * Empieza o sigue grabando (con el modo y lo compartido que ya tenía si hay transcripción); false si se graba otra. En
+   * una reunión virtual, `compartir` dice qué abre la ventana del navegador: la pestaña (por defecto) o la pantalla.
+   */
+  empezar(clave: string, modo: ModoGrabacion, compartir: Compartir = 'pestana'): boolean {
     if (this.grabandoOtra(clave)) return false;
-    this.cambiar(clave, (s) => ({
-      ...s,
-      fase: 'pidiendo-permisos',
-      modo: s.segmentos.length && s.modo ? s.modo : modo,
-      aviso: null,
-    }));
+    this.cambiar(clave, (s) => {
+      const sigue = s.segmentos.length > 0 && s.modo !== null;
+      const m = sigue && s.modo ? s.modo : modo;
+      return {
+        ...s,
+        fase: 'pidiendo-permisos',
+        modo: m,
+        compartir: m === 'virtual' ? (sigue ? (s.compartir ?? compartir) : compartir) : null,
+        aviso: null,
+      };
+    });
     return true;
   }
 
