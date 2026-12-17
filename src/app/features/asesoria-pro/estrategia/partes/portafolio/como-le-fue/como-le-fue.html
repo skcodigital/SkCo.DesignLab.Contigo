@@ -4,13 +4,23 @@
   <div class="es-clf-barra">
     <div class="es-clf-rg" role="radiogroup" aria-label="Periodo">
       @for (p of periodos; track p.id) {
-        <button type="button" role="radio" [class.on]="periodo() === p.id" [attr.aria-checked]="periodo() === p.id" [title]="p.etiqueta" (click)="periodo.set(p.id)">{{ p.corta }}</button>
+        <button type="button" role="radio" [class.on]="elegido() === p.id" [attr.aria-checked]="elegido() === p.id" [title]="p.etiqueta" (click)="elegido.set(p.id)">{{ p.corta }}</button>
       }
     </div>
+    <!-- Personalizado: el asesor ajusta el periodo al horizonte del cliente (testeos 15 y 16-dic-2026) -->
+    @if (elegido() === 'personalizado') {
+      <div class="es-clf-fechas">
+        <label>Desde <input type="date" [min]="minFecha" [max]="maxFecha" [value]="desde()" (change)="fijarFecha('desde', $any($event.target).value)" /></label>
+        <label>Hasta <input type="date" [min]="minFecha" [max]="maxFecha" [value]="hasta()" (change)="fijarFecha('hasta', $any($event.target).value)" /></label>
+      </div>
+    }
     @if (!consultando()) {
       @if (ventana(); as v) {
         <nc-es-chip-periodo [v]="v" />
       }
+    }
+    @if (rangoInvalido()) {
+      <p class="es-clf-aviso" role="alert">La fecha «Desde» debe ser anterior a «Hasta». Mientras tanto, ves los últimos 12 meses.</p>
     }
   </div>
 

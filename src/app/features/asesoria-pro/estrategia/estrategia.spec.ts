@@ -33,7 +33,8 @@ describe('Estrategia · marco del journey', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lleva el panel «Prototipo»; en celular no tapa el chat de SAMI a pantalla completa', () => {
+  // En pausa mientras SAMI está oculto (conSami = false en estrategia.ts, 16-dic-2026)
+  it.skip('lleva el panel «Prototipo»; en celular no tapa el chat de SAMI a pantalla completa', () => {
     let el = pintar().nativeElement as HTMLElement;
     expect(el.querySelector('nc-prototipo-estrategia .pr-boton')).not.toBeNull();
 
@@ -63,7 +64,7 @@ describe('Estrategia · marco del journey', () => {
     expect(pasos).toEqual(['Situación', 'Composición y desempeño', 'Armar estrategia', 'Cierre']);
     expect(el.querySelector('.jw-eb')?.textContent?.trim()).toBe('Situación');
     expect(el.querySelector('.jw-etapa .jw-h')?.textContent?.trim()).toBe(
-      '¿Sobre qué contrato vamos a armar la estrategia?',
+      '¿Sobre qué contrato vamos a revisar la estrategia?',
     );
     // Viene marcado el motivo de la misión
     expect(el.querySelector('.jw-chips [aria-pressed="true"]')?.textContent?.trim()).toBe('Revisión periódica de la estrategia');
@@ -142,7 +143,8 @@ describe('Estrategia · marco del journey', () => {
     expect(segundos).toBe(0);
   });
 
-  it('SAMI recogido es el modo presentación: sin «Pregúntale a SAMI»; acoplado, lo ofrece y explica la parte', () => {
+  // En pausa mientras SAMI está oculto (conSami = false en estrategia.ts, 16-dic-2026)
+  it.skip('SAMI recogido es el modo presentación: sin «Pregúntale a SAMI»; acoplado, lo ofrece y explica la parte', () => {
     let el = pintar().nativeElement as HTMLElement;
     expect(el.querySelector('.es-sami nc-sami-riel')).not.toBeNull();
     expect(botones(el, 'Pregúntale a SAMI').length).toBe(0);
@@ -156,7 +158,7 @@ describe('Estrategia · marco del journey', () => {
     const ultimo = store.mensajes().at(-1);
     expect(ultimo?.rol).toBe('sami');
     expect(ultimo?.texto).toBe(
-      '«Situación» responde ¿Sobre qué contrato vamos a armar la estrategia? El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
+      '«Situación» responde ¿Sobre qué contrato vamos a revisar la estrategia? El contrato de Multifund sobre el que va la estrategia y el motivo de la revisión.',
     );
     expect(el.querySelectorAll('.smp-b--sami').length).toBe(store.mensajes().length);
   });

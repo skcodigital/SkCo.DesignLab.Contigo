@@ -24,12 +24,11 @@ describe('Resumen del portafolio (wrapped) · diapositivas', () => {
     expect(d.at(-1)?.nota).toContain('Decreto 1239 de 2024');
     expect(d.filter((x) => x.nota === NOTA_LEGAL_PRESENTACION)).toHaveLength(1);
     expect(d.find((x) => x.id === 'composicion')?.grafica?.tipo).toBe('dona');
-    expect(d.find((x) => x.id === 'liquidez')?.grafica?.tipo).toBe('puntos');
   });
 
-  it('muestra la liquidez, la concentración y la advertencia de rentabilidades pasadas', () => {
+  it('omite la liquidez y muestra la concentración y la advertencia de rentabilidades pasadas', () => {
     const d = armar();
-    expect(d.some((x) => x.id === 'liquidez')).toBe(true);
+    expect(d.some((x) => x.id === 'liquidez')).toBe(false);
     expect(d.some((x) => x.id === 'concentracion')).toBe(true);
     expect(d.find((x) => x.id === 'desempeno')?.nota).toContain('no garantizan');
   });

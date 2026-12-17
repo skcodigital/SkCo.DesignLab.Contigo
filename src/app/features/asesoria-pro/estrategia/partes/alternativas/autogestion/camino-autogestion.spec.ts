@@ -44,17 +44,17 @@ describe('CaminoAutogestion', () => {
   it('pinta los tres tipos de gestión sin elegir; gestión total arranca con lo de hoy y su resultado', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Tipo de gestión');
-    const tipos = radios(el, 'Tipo de gestión');
+    expect(el.textContent).toContain('Arma la estrategia');
+    const tipos = radios(el, 'Arma la estrategia');
     expect(tipos.map((b) => limpio(b.querySelector('.ag-tipo-n')!))).toEqual([
-      'Gestión total',
       'Gestión parcial',
+      'Gestión total',
       'Gestión de aportes futuros',
     ]);
     expect(tipos.every((b) => b.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(el.querySelector('nc-es-monitor-estrategia')).toBeNull();
 
-    tipos[0]!.click();
+    tipos[1]!.click();
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
@@ -88,6 +88,33 @@ describe('CaminoAutogestion', () => {
     expect(v.propuesta).toEqual({ [v.parcial!]: 100 });
     expect(opcion.getAttribute('aria-checked')).toBe('true');
     expect(limpio(el.querySelector('.me-chip-n')!)).toBe(nombre);
+
+    // Al quitarlo no vuelven los de hoy: invita a agregar el portafolio por el que se cambia, que entra con el 100 %
+    el.querySelector<HTMLButtonElement>('.me-x')!.click();
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    expect(store.alternativas().propuesta).toEqual({});
+    expect(el.querySelectorAll('.me-chip').length).toBe(0);
+    expect(el.querySelector('.me-invita')).not.toBeNull();
+    const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
+    const otro = [...sel.options].find((o) => o.value && !o.disabled && o.value !== v.parcial)!.value;
+    sel.value = otro;
+    sel.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    boton(el, 'Agregar')!.click();
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    expect(store.alternativas().propuesta).toEqual({ [otro]: 100 });
+    expect(el.querySelector('.me-invita')).toBeNull();
+  });
+
+  it('en aportes futuros el resultado se ve desde el inicio, aunque no se haya cambiado ningún porcentaje', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), gestion: 'aportes', propuesta: {} });
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('nc-resultado-propuesta')).not.toBeNull();
   });
 
   it('el monitor agrega un portafolio en 0 %, reparte el resto al escribir un porcentaje y quita', async () => {
@@ -105,14 +132,18 @@ describe('CaminoAutogestion', () => {
     expect(el.textContent).toContain('Suman 100 %');
 
     const sel = el.querySelector<HTMLSelectElement>('.me-agregar select')!;
-    sel.value = sel.options[1]!.value;
+    // Los cerrados se ven pero no se pueden elegir
+    const cerrada = [...sel.options].find((o) => o.disabled);
+    expect(cerrada?.textContent).toContain('cerrado, no se puede elegir');
+    const abierta = [...sel.options].find((o) => o.value && !o.disabled)!;
+    sel.value = abierta.value;
     sel.dispatchEvent(new Event('change'));
     await listo();
     boton(el, 'Agregar')!.click();
     await listo();
     const p = store.alternativas().propuesta;
     expect(Object.keys(p).length).toBe(deHoy + 1);
-    expect(p[sel.options[1]?.value ?? Object.keys(p).at(-1)!] ?? p[Object.keys(p).at(-1)!]).toBe(0);
+    expect(p[abierta.value]).toBe(0);
     expect(suma(p)).toBe(100);
 
     const nuevo = Object.keys(p).at(-1)!;
@@ -139,18 +170,18 @@ describe('CaminoAutogestion', () => {
     store.cambiarAlternativas({ ...store.alternativas(), gestion: 'total', propuesta: {} });
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
-    radios(el, 'Tipo de gestión')[0]!.click();
+    radios(el, 'Arma la estrategia')[1]!.click();
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
     const periodo = radios(el, 'Periodo del monitor');
-    expect(periodo.map((b) => limpio(b))).toEqual(['1 mes', '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años', 'Todo']);
-    expect(periodo[4]!.getAttribute('aria-checked')).toBe('true');
-    periodo[3]!.click();
+    expect(periodo.map((b) => limpio(b))).toEqual(['3 m', '6 m', 'YTD', '12 m', '24 m', 'Inicio', 'Personalizado']);
+    expect(periodo[3]!.getAttribute('aria-checked')).toBe('true');
+    periodo[1]!.click();
     f.detectChanges();
     await f.whenStable();
     f.detectChanges();
-    expect(radios(el, 'Periodo del monitor')[3]!.getAttribute('aria-checked')).toBe('true');
+    expect(radios(el, 'Periodo del monitor')[1]!.getAttribute('aria-checked')).toBe('true');
     const cols = [...el.querySelectorAll('.me-tabla thead th')].map((t) => limpio(t));
     expect(cols).toEqual(['Portafolio', 'Valor de la unidad', 'Saldo', 'Aportes', 'Retiros', 'Ganancia', 'TIR']);
     expect(el.querySelectorAll('.me-tabla tbody tr').length).toBeGreaterThan(0);
@@ -169,7 +200,7 @@ describe('CaminoAutogestion', () => {
       notas: null,
     });
     const el = (await pintar()).nativeElement as HTMLElement;
-    expect(radios(el, 'Tipo de gestión').every((b) => b.disabled)).toBe(true);
+    expect(radios(el, 'Arma la estrategia').every((b) => b.disabled)).toBe(true);
     expect(el.querySelector<HTMLInputElement>('.me-chip input[type="number"]')!.disabled).toBe(true);
     expect(el.querySelector('.me-agregar')).toBeNull();
     expect(el.querySelector('.me-x')).toBeNull();

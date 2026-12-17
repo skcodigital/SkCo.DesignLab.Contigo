@@ -2,3 +2,25 @@
 // Los estilos de cada pantalla viven en el SCSS de su componente.
 @use 'tokens';
 @use 'base';
+
+// «Descargar en PDF» de la presentación: al imprimir solo se ve la presentación (nc-wrapped-portafolio, que va al body)
+/* Hoja carta sin márgenes de los documentos del journey de estrategia (reporte y Recomendación Profesional) */
+@page reporte { size: letter portrait; margin: 0; }
+
+@media print {
+  html.nc-imprimiendo,
+  html.nc-imprimiendo body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  html.nc-imprimiendo body > *:not(nc-wrapped-portafolio) { display: none !important; }
+}
+
+// «Descargar» el reporte del paso 2: al imprimir solo sale el reporte (nc-reporte-pdf, que va al body)
+@media print {
+  html.nc-imprimiendo-reporte,
+  html.nc-imprimiendo-reporte body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  html.nc-imprimiendo-reporte body > *:not(nc-reporte-pdf) { display: none !important; }
+  html.nc-imprimiendo-reporte nc-reporte-pdf { display: block !important; }
+  /* La página con nombre va desde la raíz: si empieza en el reporte, Chrome abre una página en blanco antes */
+  html.nc-imprimiendo-reporte,
+  html.nc-imprimiendo-reporte body,
+  html.nc-imprimiendo-reporte nc-reporte-pdf { page: reporte; }
+}

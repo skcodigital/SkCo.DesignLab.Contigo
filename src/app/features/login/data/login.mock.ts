@@ -3,14 +3,21 @@ import { LoginSlide, NovedadMini, ReglaClaveVista } from '../interfaces/login.in
 
 /** Carrusel del panel derecho. Con una sola diapositiva se ocultan flechas y puntos. */
 export const LOGIN_SLIDES: readonly LoginSlide[] = [
-  // Apagado de Pipeline (15 de enero de 2027): mismo mensaje que la modal de la ficha, en tono positivo
+  // Pipeline ya se apagó (15 de diciembre de 2026): mismo mensaje que la modal de la ficha
   {
     decor: 'pipeline',
-    fecha: { texto: 'Pipeline se despide el 15 de enero', hasta: FECHA_APAGADO_PIPELINE },
-    eyebrow: 'Pipeline se despide el 15 de enero',
+    fecha: { texto: 'Pipeline ya no está disponible', hasta: FECHA_APAGADO_PIPELINE },
+    eyebrow: 'Pipeline ya no está disponible',
     titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
     texto:
-      'Para cuidar aún más la información de tus clientes, Pipeline dejará de estar disponible. Lo que hacías allí ya lo tienes aquí.',
+      'Para proteger la información de tus clientes, Pipeline ya no está disponible. Lo que hacías allí lo encuentras en la ficha de cada cliente y de cada contrato.',
+    // Ayuda por WhatsApp oculta por decisión de UX (16-dic-2026); para mostrarla, descomentar:
+    // ayuda: {
+    //   titulo: '¿No encuentras algo o tienes dudas? Te acompañamos',
+    //   boton: 'Escríbenos',
+    //   aria: 'Escríbenos por WhatsApp (se abre en una pestaña nueva)',
+    //   enlace: REUNION_AYUDA_PIPELINE.enlace,
+    // },
     chips: [
       { icono: 'aportes', texto: 'Detalle de aportes' },
       { icono: 'saldos-fechas', texto: 'Saldos a otras fechas' },
@@ -59,7 +66,7 @@ export const LOGIN_SLIDES: readonly LoginSlide[] = [
 /** Banner móvil (≤900px). */
 export const NOVEDADES_MINI: readonly NovedadMini[] = [
   {
-    eyebrow: 'Pipeline se despide el 15 de enero',
+    eyebrow: 'Pipeline ya no está disponible',
     titulo: { antes: 'Todo lo de Pipeline ya está ', resaltado: 'en Contigo', despues: '' },
   },
 ];

@@ -56,6 +56,8 @@ export interface ValorDecision {
   fechaSeguimiento: string;
   notas: string;
   rp: RpVinculada | null;
+  /** Por dónde se hará el proceso de Recomendación Profesional: Portal Clientes o la de Contigo */
+  procesoRp?: 'portal' | 'contigo' | null;
   /** Con qué datos se hizo el análisis: va al resumen de cierre */
   fuentes?: { saldosAl: string | null; cortes: { desde: string; hasta: string } | null } | null;
 }

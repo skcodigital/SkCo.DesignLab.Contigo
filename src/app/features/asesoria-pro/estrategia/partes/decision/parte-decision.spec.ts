@@ -26,22 +26,34 @@ describe('ParteDecision', () => {
     store.ir('decision');
   });
 
+  // El enlace del PDF está oculto (conPdfPresentacion = false); vuelve a correr al devolverlo
+  it.skip('la presentación del actual vs nuevo se descarga en PDF sin haber abierto «Arma la estrategia»', async () => {
+    store.cambiarAlternativas({ ...store.alternativas(), camino: 'autogestion', gestion: 'total', propuesta: { SKPRO2: 60, SKAUSA: 40 } });
+    const f = await pintar();
+    const el = f.nativeElement as HTMLElement;
+    const pdf = boton(el, 'Descargar en PDF la presentación de resultados del actual vs nuevo');
+    expect(pdf).toBeTruthy();
+    expect(pdf.disabled).toBe(false);
+    expect(el.querySelector('.dc-pdf-ayuda')).toBeNull();
+  });
+
   it('muestra las cinco decisiones, las Recomendaciones Profesionales y los próximos pasos', async () => {
     const el = (await pintar()).nativeElement as HTMLElement;
     expect(el.querySelector('.dc-opciones')?.getAttribute('aria-label')).toBe('¿Qué decidió el cliente?');
     expect(el.querySelectorAll('.dc-op').length).toBe(5);
     expect(el.querySelectorAll('.dc-op-sub').length).toBe(0);
-    expect(el.textContent).toContain('Fuente: Contigo: Recomendaciones Profesionales');
-    // La de hoy se puede vincular; las anteriores a la conversación, no
-    expect(el.querySelectorAll('.dc-vincular').length).toBe(1);
-    expect(el.textContent).toContain('Anterior a esta conversación: no se vincula');
+    // Recomendación Profesional: por dónde se hará el proceso (la lista para vincular está oculta, conVinculoRp)
+    expect(el.querySelectorAll('.dc-proc input[type=radio]').length).toBe(2);
+    expect(el.textContent).toContain('Se hará el proceso por su Portal Clientes');
+    expect(el.textContent).toContain('Se hará el proceso a través de la Recomendación Profesional de Contigo');
     expect(el.querySelectorAll('.dc-prox input[type=checkbox]').length).toBe(1);
     expect(el.textContent).toContain('Agendar reunión de seguimiento');
     expect(el.textContent).toContain('Notas del Financial Planner');
     expect(boton(el, 'Registrar la decisión').disabled).toBe(true);
   });
 
-  it('una decisión con Recomendación Profesional queda pendiente hasta vincular una', async () => {
+  // La lista para vincular la Recomendación Profesional está oculta (conVinculoRp = false)
+  it.skip('una decisión con Recomendación Profesional queda pendiente hasta vincular una', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
     boton(el, 'Estrategia Invested de Skandia').click();
@@ -73,15 +85,20 @@ describe('ParteDecision', () => {
     expect(boton(el, 'Registrar la decisión').disabled).toBe(false);
   });
 
-  it('el resumen para el cliente se ve antes de registrar: el correo, de usted por defecto', async () => {
+  it('al marcar «Enviar resumen…» se ve la vista previa del correo, con remitente, destinatario y asunto, de usted por defecto', async () => {
     const f = await pintar();
     const el = f.nativeElement as HTMLElement;
     boton(el, 'Mantener su estrategia actual').click();
     f.detectChanges();
-    el.querySelector<HTMLElement>('.dc-resc summary')!.click();
+    expect(el.querySelector('.dc-mail')).toBeNull();
+    el.querySelector<HTMLInputElement>('.dc-envio input[type=checkbox]')!.click();
     f.detectChanges();
-    expect(el.querySelector('.dc-resc summary')?.textContent).toBe('Ver resumen para el cliente');
-    const pre = el.querySelector('pre')?.textContent ?? '';
+    const cab = el.querySelector('.dc-mail-cab')?.textContent ?? '';
+    expect(cab).toContain('De');
+    expect(cab).toContain('Para');
+    expect(cab).toContain('Asunto');
+    expect(cab).toContain('Resumen de nuestra conversación: Revisión de estrategia de inversión');
+    const pre = el.querySelector('.dc-mail-cuerpo')?.textContent ?? '';
     expect(pre).toMatch(/^Hola, \S+:/);
     expect(pre).toContain('Gracias por su tiempo hoy. Le comparto el resumen de nuestra conversación sobre «Revisión de estrategia de inversión».');
     expect(pre).toContain('Lo que decidimos\n- Mantener su estrategia actual');
@@ -108,7 +125,7 @@ describe('ParteDecision', () => {
     radios[1].click();
     f.detectChanges();
     expect(radios[1].getAttribute('aria-checked')).toBe('true');
-    const pre = el.querySelector('pre')?.textContent ?? '';
+    const pre = el.querySelector('.dc-mail-cuerpo')?.textContent ?? '';
     expect(pre).toContain('Gracias por tu tiempo hoy. Te comparto el resumen');
     expect(pre).toContain('- Mantener tu estrategia actual');
     expect(pre).toContain('Quedo a tu disposición para cualquier pregunta.');

@@ -40,18 +40,60 @@
       <div class="dc-dest">
         <span class="dc-dest-t">{{ d.titulo }}</span>
         <b>{{ d.valor }}</b>
-        @if (d.filas.length) {
+        <!-- Cake pequeño de la distribución, con su leyenda -->
+        @if (dona(); as arcos) {
+          <div class="dc-dest-dist">
+            <svg class="dc-dona" viewBox="0 0 42 42" role="img" [attr.aria-label]="'Distribución: ' + d.valor">
+              <circle cx="21" cy="21" r="15.9155" class="dc-dona-pista" />
+              @for (x of arcos; track x.n) {
+                <circle cx="21" cy="21" r="15.9155" class="dc-dona-arco" [style.stroke]="x.color" [attr.stroke-dasharray]="x.dash" [attr.stroke-dashoffset]="x.offset"><title>{{ x.n }}: {{ x.p }} %</title></circle>
+              }
+            </svg>
+            <ul class="dc-dest-filas">
+              @for (x of arcos; track x.n) {
+                <li><span class="dc-dest-n"><i [style.background]="x.color" aria-hidden="true"></i>{{ x.n }}</span><span class="dc-dest-p">{{ x.p }} %</span></li>
+              }
+            </ul>
+          </div>
+        } @else if (d.filas.length) {
           <ul class="dc-dest-filas">
             @for (f of d.filas; track f.n) {
               <li><span>{{ f.n }}</span><span class="dc-dest-p">{{ f.p }} %</span></li>
             }
           </ul>
         }
+        <!-- PDF de la presentación de resultados del paso 3 oculto (16-dic-2026): conPdfPresentacion = true lo devuelve -->
+        @if (conPdfPresentacion) {
+        <button type="button" class="jw-link dc-pdf" [disabled]="!presentacion()?.length" (click)="pdf.descargarPdf(archivoPdf)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+          <span>Descargar en PDF la presentación de resultados del actual vs nuevo</span>
+        </button>
+        @if (!presentacion()?.length) {
+          <small class="dc-pdf-ayuda">Abre la presentación en «Arma la estrategia» para poder descargarla.</small>
+        }
+        <nc-wrapped-portafolio #pdf [propias]="presentacion()" [leyenda]="leyendaPdf" />
+        }
       </div>
     }
   </div>
 
   <nc-es-seccion [titulo]="t.recomendacion" [ayuda]="t.ayudaRecomendacion">
+    <!-- Por dónde se hará el proceso: Portal Clientes o la Recomendación Profesional de Contigo (en la ficha del cliente) -->
+    <div class="dc-proc" role="radiogroup" aria-label="Proceso de la Recomendación Profesional">
+      @for (o of procesosRp; track o.id) {
+        <label class="dc-proc-op" [class.dc-proc-op--on]="valor().procesoRp === o.id">
+          <input type="radio" name="dc-proceso-rp" [value]="o.id" [checked]="valor().procesoRp === o.id" [disabled]="soloLectura()" (change)="elegirProcesoRp(o.id)" />
+          <span>{{ o.texto }}</span>
+        </label>
+      }
+      @if (valor().procesoRp === 'contigo') {
+        <a class="jw-link dc-proc-ir" [href]="hrefFichaRp" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+          Ir a «Recomendación Prof.» en la ficha del cliente
+        </a>
+      }
+    </div>
+    @if (conVinculoRp) {
     @if (conRp() && !valor().rp) {
       <p class="dc-pendiente">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>{{ t.pendienteRp }}
@@ -79,16 +121,12 @@
       <p class="dc-sin-rp">{{ t.sinRecomendaciones }}</p>
     }
     <nc-es-fuente [texto]="t.fuenteRecomendaciones" />
+    }
   </nc-es-seccion>
 
   <!-- Próximos pasos como en «Acompañamiento al retirar»: resumen al cliente, reunión de seguimiento con fecha y hora, y notas -->
   <nc-es-seccion [titulo]="t.proximos">
     <div class="dc-prox">
-      <label class="dc-paso"><input type="checkbox" [checked]="valor().pasos.includes('enviar-resumen')" [disabled]="soloLectura()" (change)="alternarPaso('enviar-resumen')" />Enviar resumen de la conversación al cliente</label>
-      @if (valor().pasos.includes('enviar-resumen')) {
-        <!-- De usted o de tú en el correo al cliente: cambia el texto de «Ver resumen para el cliente» -->
-        <nc-trato-correo class="dc-trato" [deshabilitado]="soloLectura()" />
-      }
       <div class="dc-agenda" role="group" aria-labelledby="dc-agenda-t">
         <p class="dc-agenda-t" id="dc-agenda-t">Agendar reunión de seguimiento</p>
         <div class="dc-agenda-campos">
@@ -104,6 +142,31 @@
           <a class="dc-agenda-op" [attr.href]="agendaLista() ? urlGoogle() : null" [attr.aria-disabled]="!agendaLista()" target="_blank" rel="noopener noreferrer"><svg class="dc-agenda-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6 6h12v12H6z"/><path fill="#1967D2" d="M2 6v-1.6A2.4 2.4 0 0 1 4.4 2H6v4z"/><path fill="#4285F4" d="M6 2h12v4H6zM2 6h4v12H2z"/><path fill="#FBBC04" d="M18 6h4v12h-4z"/><path fill="#34A853" d="M6 18h12v4H6z"/><path fill="#188038" d="M2 18h4v4H4.4A2.4 2.4 0 0 1 2 19.6z"/><path fill="#1967D2" d="M18 2h1.6A2.4 2.4 0 0 1 22 4.4V6h-4z"/><path fill="#EA4335" d="M18 18h4l-4 4z"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8" font-weight="700" fill="#4285F4">31</text></svg>Google Calendar</a>
           <a class="dc-agenda-op" [attr.href]="agendaLista() ? urlTeams() : null" [attr.aria-disabled]="!agendaLista()" target="_blank" rel="noopener noreferrer"><svg class="dc-agenda-logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="6.5" r="2.5" fill="#5059C9"/><path fill="#5059C9" d="M15.5 10H22a1 1 0 0 1 1 1v5.2a3.6 3.6 0 0 1-3.6 3.6h0a3.6 3.6 0 0 1-3.9-3.6z"/><circle cx="13" cy="5" r="3.2" fill="#7B83EB"/><path fill="#7B83EB" d="M8 10h10a1 1 0 0 1 1 1v6a5.5 5.5 0 0 1-11 0z"/><rect x="1" y="6" width="12" height="12" rx="1.5" fill="#4B53BC"/><path fill="#fff" d="M10.2 9.4H3.8v1.4h2.4v5.6h1.6v-5.6h2.4z"/></svg>Microsoft Teams</a>
         </div>
+      </div>
+      <!-- Destacado (testeos 15 y 16-dic-2026: el asesor no vio la casilla): tarjeta con la vista previa del correo -->
+      @let envia = valor().pasos.includes('enviar-resumen');
+      <div class="dc-envio" [class.dc-envio--on]="envia">
+        <label class="dc-envio-cab">
+          <input type="checkbox" [checked]="envia" [disabled]="soloLectura()" (change)="alternarPaso('enviar-resumen')" />
+          <span class="dc-envio-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg></span>
+          <span class="dc-envio-tx">
+            <b>Enviar resumen de la conversación al cliente</b>
+            <small>Le llega un correo con lo que decidieron, la estrategia y los próximos pasos. Revísalo antes de registrar.</small>
+          </span>
+        </label>
+        @if (envia) {
+          <!-- De usted o de tú en el correo al cliente: cambia el texto de la vista previa -->
+          <nc-trato-correo class="dc-trato" [deshabilitado]="soloLectura()" />
+          <div class="dc-mail" aria-label="Vista previa del correo">
+            <dl class="dc-mail-cab">
+              <div><dt>De</dt><dd>{{ correo.de }}</dd></div>
+              <div><dt>Para</dt><dd>{{ correo.para }}</dd></div>
+              <div><dt>Asunto</dt><dd>{{ correo.asunto }}</dd></div>
+            </dl>
+            <div class="dc-mail-cuerpo">{{ resumen() }}</div>
+          </div>
+          <button type="button" class="jw-link dc-copiar" (click)="copiarResumen()"><svg ncIcono="copiar"></svg><span>{{ copiar() }}</span></button>
+        }
       </div>
       <label class="dc-campo dc-notas">Notas del Financial Planner<textarea #campoNotas2 rows="2" [attr.maxlength]="maxNotas" placeholder="Lo más importante que dijo el cliente…" [value]="valor().notas" [disabled]="soloLectura()" (input)="cambiarNotas(campoNotas2.value)"></textarea></label>
     </div>
@@ -127,11 +190,13 @@
   }
 
   <!-- Como en «Acompañamiento al retirar»: el resumen para el cliente, desplegable y con «Copiar» -->
+  @if (conResumenSuelto) {
   <details class="dc-resc">
     <summary>Ver resumen para el cliente</summary>
     <pre class="dc-pre">{{ resumen() }}</pre>
     <button type="button" class="jw-link dc-copiar" (click)="copiarResumen()"><svg ncIcono="copiar"></svg><span>{{ copiar() }}</span></button>
   </details>
+  }
   @if (!listo() && valor().decision && pideFecha()) {
     <nc-es-aviso [nota]="true" [titulo]="t.faltaFecha.titulo" [texto]="t.faltaFecha.texto" />
   }

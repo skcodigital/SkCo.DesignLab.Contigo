@@ -9,8 +9,10 @@ import { ParteConversacion } from '../../partes/conversacion/parte-conversacion'
 import { ParteDecision } from '../../partes/decision/parte-decision';
 import { PartePortafolio } from '../../partes/portafolio/parte-portafolio';
 import { WrappedPortafolio } from '../wrapped-portafolio/wrapped-portafolio';
+import { ReportePortafolio } from '../reporte-portafolio/reporte-portafolio';
 import { EstrategiaUiStore } from '../../state/estrategia-ui.store';
 import { EstrategiaStore } from '../../state/estrategia.store';
+import { AvanceEstrategia, BLOQUEO_SIN_CONTRATO } from '../../state/avance-estrategia';
 
 /**
  * La tarjeta de la parte abierta (SeccionContinua de WN): antetítulo, pregunta, «Ver detalle» si la parte aporta una
@@ -28,6 +30,7 @@ import { EstrategiaStore } from '../../state/estrategia.store';
     ParteConversacion,
     ParteDecision,
     WrappedPortafolio,
+    ReportePortafolio,
   ],
   templateUrl: './etapa-estrategia.html',
   styleUrl: './etapa-estrategia.scss',
@@ -49,10 +52,16 @@ export class EtapaEstrategia {
   protected readonly motivo = computed(() => this.store.motivo());
   protected readonly soloLectura = this.store.soloLectura;
   /** En el paso 3, «Continuar» espera a que se vean los resultados de la nueva estrategia */
+  /** Ver la presentación de resultados ya no es obligatorio para continuar (16-dic-2026): true lo vuelve a pedir */
+  private readonly resultadosObligatorios = false;
   protected readonly faltanResultados = computed(
-    () => this.actual() === 'alternativas' && !this.store.resultadosVistos(),
+    () => this.resultadosObligatorios && this.actual() === 'alternativas' && !this.store.resultadosVistos(),
   );
   protected readonly pendienteResultados = PENDIENTE_RESULTADOS;
+  /** En el paso 1, sin un contrato de Multifund no se avanza */
+  private readonly avance = inject(AvanceEstrategia);
+  protected readonly sinContrato = computed(() => this.actual() === 'situacion' && this.avance.sinContrato());
+  protected readonly bloqueoSinContrato = BLOQUEO_SIN_CONTRATO;
   protected readonly parte = computed(
     () => PARTES_ESTRATEGIA.find((p) => p.id === this.actual()) ?? PARTES_ESTRATEGIA[0],
   );

@@ -63,7 +63,7 @@ describe('ParteAlternativas', () => {
     expect(el.textContent).not.toContain('Simulación para la conversación, no una recomendación');
     expect(el.textContent).toContain('Ver los resultados de la nueva estrategia');
     expect(el.textContent).not.toContain('Riesgo y comportamiento con datos pasados');
-    expect(el.textContent).toContain('Ver los portafolios de');
+    expect(el.textContent).toContain('Los portafolios de');
   });
 
   // El selector de periodo está en el bloque de riesgo, oculto (conDetalle = false en resultado-propuesta)

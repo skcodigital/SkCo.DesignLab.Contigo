@@ -31,6 +31,16 @@ import {
 export type DimensionComposicion =
   'clase' | 'familia' | 'portafolio' | 'calidad' | 'zona' | 'moneda';
 
+/** Lo que no reporta el informe mensual, por dimensión: «Informe mensual no reporta la zona» */
+const NO_REPORTA: Record<DimensionComposicion, string> = {
+  clase: 'las clases de activo',
+  familia: 'las clases de activo',
+  portafolio: 'el portafolio',
+  calidad: 'la calificación crediticia',
+  zona: 'la zona',
+  moneda: 'la moneda',
+};
+
 export const DIMENSIONES: { id: DimensionComposicion; etiqueta: string; ayuda: string }[] = [
   // «Por portafolio» primero (y abierta por defecto en «En qué está invertido»)
   {
@@ -290,11 +300,15 @@ export function composicionCliente(
           nombres,
         )
       : null;
-  const categorias = porPortafolio ? porPortafolio.categorias : CATEGORIAS[dimension];
+  const categoriasBase = porPortafolio ? porPortafolio.categorias : CATEGORIAS[dimension];
   const conSaldo = new Set<string>();
   const usadas = new Set<string>();
   let sinFichaValor = 0;
   let sinTablaValor = 0;
+  // Lo que queda sin dato porque el portafolio solo tiene informe mensual (no trae esa tabla o no dice la zona)
+  let sinTablaInforme = 0;
+  let sinZonaInforme = 0;
+  let sinZonaOtro = 0;
   const cortes: string[] = [];
 
   const porContrato = contratos.map((c) => {
@@ -321,17 +335,39 @@ export function composicionCliente(
         sumar(SIN_FICHA, saldo);
         if (f) sinTablaValor += saldo;
         else sinFichaValor += saldo;
+        if (f?.informe) sinTablaInforme += saldo;
         continue;
       }
-      for (const x of reparto) sumar(x.id, (saldo * x.pct) / base);
+      for (const x of reparto) {
+        const v = (saldo * x.pct) / base;
+        sumar(x.id, v);
+        if (x.id === 'sin-dato') {
+          if (f?.informe) sinZonaInforme += v;
+          else sinZonaOtro += v;
+        }
+      }
     }
     return { numero: c.numero, nombre: c.nombre, total, valores };
   });
 
+  // Si se sabe qué documento no trae el dato, se dice: «Informe mensual / Ficha técnica no reporta la zona»; si son
+  // de los dos tipos, «Su documento no reporta…»
+  const noReporta = (informe: number, otro: number) =>
+    otro < MINIMO
+      ? `Informe mensual no reporta ${NO_REPORTA[dimension]}`
+      : informe < MINIMO
+        ? `Ficha técnica no reporta ${NO_REPORTA[dimension]}`
+        : `Su documento no reporta ${NO_REPORTA[dimension]}`;
+  const categorias =
+    dimension === 'zona' && sinZonaInforme + sinZonaOtro > 0
+      ? categoriasBase.map((c) => (c.id === 'sin-dato' ? { ...c, nombre: noReporta(sinZonaInforme, sinZonaOtro) } : c))
+      : categoriasBase;
   const sinFicha: Categoria = {
     id: SIN_FICHA,
     nombre:
-      sinTablaValor > 0 && sinFichaValor > 0
+      sinTablaValor > 0 && sinFichaValor === 0
+        ? noReporta(sinTablaInforme, sinTablaValor - sinTablaInforme)
+        : sinTablaValor > 0 && sinFichaValor > 0
         ? 'Sin ficha o sin el dato'
         : sinTablaValor > 0
           ? 'Sin el dato'

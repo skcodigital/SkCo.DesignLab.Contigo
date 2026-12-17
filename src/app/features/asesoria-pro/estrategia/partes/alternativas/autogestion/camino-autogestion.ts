@@ -14,6 +14,7 @@ import {
   nombresDe,
   opcionesParcial,
   resultadoAutogestion,
+  sinCambiosAutogestion,
   TIPOS_GESTION,
   TITULO_PARCIAL,
   TITULO_TIPO_GESTION,
@@ -21,11 +22,13 @@ import {
 } from '../../../logica/estrategia/autogestion';
 import type { FondoAbierto } from '../../../logica/estrategia/detalle-fondo';
 import { VentanaHistorico } from '../../../logica/estrategia/historico';
-import { Pesos, TipoGestion } from '../../../logica/estrategia/propuesta';
+import { Pesos, redondear, TipoGestion } from '../../../logica/estrategia/propuesta';
+
 import { DetalleFondo } from '../../../piezas/detalle-fondo/detalle-fondo';
 import { Seccion } from '../../../piezas/seccion/seccion';
 import { CambioMonitor, MonitorEstrategia } from '../monitor/monitor-estrategia';
 import { ResultadoPropuesta } from '../resultado-propuesta/resultado-propuesta';
+
 
 /** Lo que cambia el camino de autogestión (onCambiar de WN) */
 export interface CambioAutogestion {
@@ -100,8 +103,20 @@ export class CaminoAutogestion {
   );
   protected readonly resultado = computed(() => {
     const g = this.gestion();
-    return g ? resultadoAutogestion(g, this.hoy(), this.propuesta(), this.parcial()) : null;
+    if (!g) return null;
+    // Sin propuesta guardada (aportes futuros de antes), la misma que muestra el monitor: la de hoy
+    const p = Object.keys(this.propuesta()).length || g === 'parcial' ? this.propuesta() : redondear(this.hoy());
+    const r = resultadoAutogestion(g, this.hoy(), p, this.parcial());
+    // En la parcial, sin portafolio elegido o con la lista vacía, la presentación igual se ve: sin cambios frente a hoy
+    if (!r && g === 'parcial' && (!this.parcial() || !Object.keys(p).length))
+      return resultadoAutogestion('total', this.hoy(), redondear(this.hoy()), null);
+    return r;
   });
+
+  /** Sin cambios frente a hoy: en la parcial, sin portafolio o con él al 100 %; en las otras, la distribución de hoy */
+  protected readonly sinCambios = computed(() =>
+    sinCambiosAutogestion(this.gestion(), this.parcial(), this.propuesta(), this.hoy()),
+  );
 
   /** Lo que el monitor compara con hoy: la distribución resultante si ya suma 100; si no, la que se está armando */
   /** El periodo elegido en el monitor: el resultado y su resumen usan el mismo */

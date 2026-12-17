@@ -25,7 +25,27 @@ import { familias } from './reparto';
 export function propuestaInicial(tipo: TipoGestion, hoy: Pesos, parcial: string | null): Pesos {
   if (tipo === 'total') return redondear(hoy);
   if (tipo === 'parcial') return parcial ? { [parcial]: 100 } : {};
-  return {};
+  // Aportes futuros: arranca con la distribución de hoy, como el monitor, para que el resultado se vea desde el inicio
+  return redondear(hoy);
+}
+
+/** Mismos portafolios con los mismos pesos (los que están en 0 no cuentan) */
+const mismosPesos = (a: Pesos, b: Pesos) =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < 0.001);
+
+/**
+ * La estrategia armada es igual a la de hoy: en la parcial, sin portafolio o con él al 100 %; en las otras, la
+ * distribución de hoy. Sin cambios, la presentación de resultados se bloquea y el Cierre marca «Sin cambios».
+ */
+export function sinCambiosAutogestion(
+  gestion: TipoGestion | null,
+  parcial: string | null,
+  propuesta: Pesos,
+  hoy: Pesos,
+): boolean {
+  if (!gestion) return true;
+  if (gestion === 'parcial') return !parcial || !Object.keys(propuesta).length || mismosPesos(propuesta, { [parcial]: 100 });
+  return !Object.keys(propuesta).length || mismosPesos(propuesta, redondear(hoy));
 }
 
 /** El nombre de cada portafolio de una distribución, para el resumen de cierre */
@@ -73,7 +93,7 @@ export const evaluarDistribucion =
   (p: Pesos): Pesos =>
     gestion === 'parcial' ? (pesosResultantes('parcial', hoy, p, parcial) ?? p) : p;
 
-export const TITULO_TIPO_GESTION = 'Tipo de gestión';
+export const TITULO_TIPO_GESTION = 'Arma la estrategia';
 export const AYUDA_TIPO_GESTION =
   'Los mismos tipos que el cliente ve en «Gestión de portafolios» del portal de clientes.';
 export { TIPOS_GESTION };

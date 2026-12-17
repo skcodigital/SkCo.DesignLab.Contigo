@@ -6,6 +6,7 @@ import {
   input,
   output,
   untracked,
+  signal,
 } from '@angular/core';
 import { BarraReparto } from '../../../piezas/barra-reparto/barra-reparto';
 import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
@@ -37,6 +38,8 @@ import {
 } from '../../../logica/estrategia/parte-alternativas';
 import type { Pesos } from '../../../logica/estrategia/propuesta';
 import { fmtP0 } from '../../../logica/portafolios/analisis-ficha';
+import { composicionCliente } from '../../../logica/portafolios/composicion-cliente';
+import { DonaComposicion } from '../../../piezas/dona-composicion/dona-composicion';
 import { ResultadoPropuesta } from '../resultado-propuesta/resultado-propuesta';
 
 /**
@@ -46,7 +49,7 @@ import { ResultadoPropuesta } from '../resultado-propuesta/resultado-propuesta';
  */
 @Component({
   selector: 'nc-camino-invested',
-  imports: [BarraReparto, Etiqueta, Fuente, ResultadoPropuesta, Seccion, SinDato],
+  imports: [BarraReparto, DonaComposicion, Etiqueta, Fuente, ResultadoPropuesta, Seccion, SinDato],
   templateUrl: './camino-invested.html',
   styleUrl: './camino-invested.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,7 +104,24 @@ export class CaminoInvested {
   });
   protected readonly verPortafolios = computed(() => {
     const m = this.m();
-    return m ? verPortafoliosMezcla(m, this.portafolios().length) : '';
+    return m ? verPortafoliosMezcla(m, this.portafolios().length).replace(/^Ver los/, 'Los') : '';
+  });
+
+  // Los portafolios de la mezcla como la composición «Por portafolio» del paso 2 (los pesos de la mezcla hacen de saldo)
+  protected readonly activa = signal<string | null>(null);
+  protected readonly composicion = computed(() => {
+    const ps = this.portafolios();
+    return composicionCliente(
+      [
+        {
+          numero: 'mezcla',
+          nombre: this.m()?.nombre ?? '',
+          portafolios: ps.map((p, i) => ({ id: p.id ?? `p${i}`, saldo: p.pct, nombre: p.nombre })),
+        },
+      ],
+      new Map(),
+      'portafolio',
+    );
   });
   protected readonly textoSinPesos = computed(() => {
     const m = this.m();

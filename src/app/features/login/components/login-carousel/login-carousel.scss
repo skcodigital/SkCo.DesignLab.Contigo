@@ -285,3 +285,50 @@
     font-weight: 700;
   }
 }
+
+/* Ayuda por WhatsApp, como en la modal de Pipeline */
+.lg-ayuda {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  max-width: 520px;
+}
+
+.lg-ayuda p {
+  font-family: var(--sk-font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--sk-color-text);
+}
+
+.lg-ayuda a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 9999px;
+  background: var(--sk-color-surface, #fff);
+  color: var(--sk-color-primary-strong, #00873a);
+  white-space: nowrap;
+  font-family: var(--sk-font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.lg-ayuda a:hover {
+  background: var(--sk-color-primary-soft, #eef9e6);
+}
+
+.lg-ayuda a:focus-visible {
+  outline: 2px solid var(--sk-color-primary);
+  outline-offset: 2px;
+}
+
+:host-context(.lg-dark) .lg-ayuda p {
+  color: #fff;
+}

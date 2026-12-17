@@ -145,7 +145,7 @@ export const CON_RECOMENDACION = 'Con Recomendación Profesional';
 
 export const TITULO_RECOMENDACION = 'Recomendación Profesional';
 export const AYUDA_RECOMENDACION =
-  'Si la decisión cambia la asignación del cliente, hazlo con el proceso oficial de Contigo (pestaña «Recomendación Profesional» de la ficha del cliente) y vincúlala aquí. Mostrar o comparar alternativas no es, por sí solo, una recomendación.';
+  'Si la decisión cambia la asignación del cliente, elige por dónde se hará el proceso de Recomendación Profesional. Mostrar o comparar alternativas no es, por sí solo, una recomendación.';
 export const ABRE_RECOMENDACION =
   'Abre «Recomendación Profesional» en la ficha del cliente en Contigo; cuando la finalices, aparece aquí para vincularla.';
 export const CONSULTANDO_RECOMENDACIONES_DECISION =

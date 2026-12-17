@@ -80,15 +80,38 @@ p {
   font-size: 14px;
   line-height: 20px;
 }
-.ci-det summary {
+.ci-det-tit {
+  margin: 0 0 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 16px;
-  color: var(--primary);
-  cursor: pointer;
+  color: var(--foreground);
+}
+.ci-cmp{display:grid;align-items:center;gap:24px}
+@media (min-width:768px){.ci-cmp{grid-template-columns:minmax(0,260px) minmax(0,1fr)}}
+.ci-cmp-l{min-width:0;margin:0;padding:0;list-style:none}
+.ci-cmp-l > li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:6px 0;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;transition:opacity 150ms cubic-bezier(.4,0,.2,1)}
+.ci-cmp-l > li + li{border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.ci-cmp-l > li.apagada{opacity:.4}
+.ci-cmp-pt{width:12px;height:12px;border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:9999px}
+.ci-cmp-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-foreground)}
+.ci-cmp-pct{text-align:right;font-weight:600;color:var(--foreground)}
+.ci-cmp-inc{grid-column:1/-1;margin:4px 0 0;padding:0 0 0 24px;list-style:none;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.ci-cmp-inc li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.ci-cmp-inc li + li{margin-top:2px}
+@media (prefers-reduced-motion:reduce){.ci-cmp-l > li{transition:none}}
+.ci-det-c {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 3px;
+}
+.ci-det li .ci-det-n {
+  flex: 1;
 }
 .ci-det ul {
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 12px;
@@ -97,7 +120,8 @@ p {
 .ci-det li {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
   padding: 4px 0;
 }
 .ci-det li + li {
@@ -115,3 +139,23 @@ p {
   line-height: 16px;
   color: var(--warning);
 }
+
+// Lista de portafolios de la mezcla como la distribución del paso 1 (Situación): cuadrito de color, nombre a la
+// izquierda y porcentaje en negrita a la derecha, sin divisores. Va después de `.ci-det li`, que la pisaba.
+.ci-det .ci-cmp-l > li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;justify-content:stretch;gap:2px 10px;padding:3px 0;border-top:0;font-size:13px;line-height:18px}
+.ci-det .ci-cmp-pt{width:10px;height:10px;border:0;border-radius:2px}
+.ci-det .ci-cmp-nom{flex:none;text-align:left;color:var(--tx2,var(--muted-foreground))}
+.ci-det .ci-cmp-pct{font-weight:700;color:var(--tx,var(--foreground))}
+.ci-det .ci-cmp-inc{grid-column:2/-1;margin:2px 0 4px;padding:0;font-size:12px;line-height:16px}
+.ci-det .ci-cmp-inc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:1px 0;border-top:0}
+.ci-det .ci-cmp-inc li span:last-child{font-variant-numeric:tabular-nums;color:var(--tx2,var(--muted-foreground))}
+
+// Radio de cada mezcla (como .fc-top input del paso 1): deja ver que hay que elegir una
+.ci-mezcla-nr{display:flex;align-items:center;gap:10px;min-width:0}
+.ci-radio{flex:none;display:grid;place-items:center;width:18px;height:18px;border:1.5px solid var(--tx3,var(--muted-foreground));border-radius:50%}
+.ci-mezcla.on .ci-radio{border-color:var(--lk,var(--primary))}
+.ci-mezcla.on .ci-radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--sk-color-primary)}
+
+// Mezcla elegida sin fondo de color: fondo grafito y borde verde doble, como las otras tarjetas (fichas y Cierre)
+.ci-mezcla{border-color:var(--bd,var(--border));border-radius:10px;background:var(--sf2,none)}
+.ci-mezcla.on{border-color:var(--lk,var(--primary));background:var(--sf2,none);box-shadow:0 0 0 1px var(--lk,var(--primary)) inset}

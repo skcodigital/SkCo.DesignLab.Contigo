@@ -1,6 +1,6 @@
 import { GraficaDesempeno } from '../grafica-desempeno/grafica-desempeno';
 import { LocationStrategy } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RUTAS } from '@core/constants/rutas';
 import { Icono } from '../../../../components/icono/icono';
 import {
@@ -25,8 +25,11 @@ import {
 import type { FilaDesempeno } from '../../../logica/estrategia/desempeno';
 import type { FondoAbierto } from '../../../logica/estrategia/detalle-fondo';
 import { PERIODO_DIAGNOSTICO } from '../../../logica/estrategia/datos';
+import type { PeriodoFijo } from '../../../logica/portafolios/calculos';
+import { AYER_ESTRATEGIA, INICIO_HISTORIA } from '../../../data/calendario';
 import { CasosEstrategia } from '../../../state/casos-estrategia';
 import { DatosEstrategia } from '../../../state/datos-estrategia';
+import { PeriodoPortafolio } from '../../../state/periodo-portafolio';
 import { Cargando } from '../../../piezas/cargando/cargando';
 import { ChipPeriodo } from '../../../piezas/chip-periodo/chip-periodo';
 import { DetalleFondo } from '../../../piezas/detalle-fondo/detalle-fondo';
@@ -64,7 +67,7 @@ export class ComoLeFue {
   /** Los contratos marcados en la parte Cliente */
   readonly contratos = input.required<readonly string[]>();
 
-  protected readonly periodos = PERIODOS;
+  protected readonly periodos = [...PERIODOS, { id: 'personalizado', etiqueta: 'Elegir fechas', corta: 'Personalizado' }] as const;
   protected readonly columnas = COLUMNAS_COMO_LE_FUE;
   protected readonly ayuda = AYUDA_COMO_LE_FUE;
   /** «Analizar en el navegador» de WN: en el DesignLab abre el Monitor del cliente en otra pestaña */
@@ -79,7 +82,28 @@ export class ComoLeFue {
     `/${RUTAS.ficha}/${RUTAS.monitor}`,
   );
 
-  protected readonly periodo = signal<PeriodoComoLeFue>(PERIODO_INICIAL_COMO_LE_FUE);
+  /** El botón elegido; «Personalizado» abre las fechas desde y hasta (por defecto, el último año) */
+  protected readonly elegido = signal<PeriodoFijo | 'personalizado'>(PERIODO_INICIAL_COMO_LE_FUE as PeriodoFijo);
+  protected readonly minFecha = INICIO_HISTORIA;
+  protected readonly maxFecha = AYER_ESTRATEGIA;
+  protected readonly desde = signal(`${Number(AYER_ESTRATEGIA.slice(0, 4)) - 1}${AYER_ESTRATEGIA.slice(4)}`);
+  protected readonly hasta = signal(AYER_ESTRATEGIA);
+  /** Si «desde» no es anterior a «hasta», se sigue mostrando 12 meses con un aviso */
+  protected readonly rangoInvalido = computed(() => this.elegido() === 'personalizado' && !(this.desde() < this.hasta()));
+  protected readonly periodo = computed<PeriodoComoLeFue>(() => {
+    const e = this.elegido();
+    if (e !== 'personalizado') return e;
+    return this.rangoInvalido() ? '12m' : `rango:${this.desde()}:${this.hasta()}`;
+  });
+
+  /** El reporte de la composición actual toma el mismo periodo */
+  private readonly compartido = inject(PeriodoPortafolio);
+  private readonly avisaPeriodo = effect(() => this.compartido.periodo.set(this.periodo()));
+
+  protected fijarFecha(cual: 'desde' | 'hasta', valor: string): void {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return;
+    (cual === 'desde' ? this.desde : this.hasta).set(valor);
+  }
   /** El portafolio cuyo detalle está abierto */
   protected readonly abierto = signal<FondoAbierto | null>(null);
 

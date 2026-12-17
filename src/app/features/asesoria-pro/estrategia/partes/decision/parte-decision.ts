@@ -1,12 +1,22 @@
+import { LocationStrategy } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { RUTAS } from '@core/constants/rutas';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
 import { AvisoStore } from '@core/state/aviso.store';
+import { WrappedPortafolio } from '../../marco/wrapped-portafolio/wrapped-portafolio';
+import { diapositivasEstrategia, LEYENDA_RESUMEN_ESTRATEGIA } from '../../marco/wrapped-portafolio/diapositivas-estrategia';
+import { lineasResultado, vistaResultado } from '../../logica/estrategia/resultado-propuesta';
+import { nombresAlternativas, pesosDeMezcla, VENTANA_POR_DEFECTO, voluntarioDe } from '../../logica/estrategia/parte-alternativas';
+import { resultadoAutogestion, sinCambiosAutogestion } from '../../logica/estrategia/autogestion';
+import { textoVentana } from '../../logica/estrategia/comparacion';
+import { PresentacionEstrategia } from '../../state/presentacion-estrategia';
 import { DECISIONES, PARTES_ESTRATEGIA, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA, type ParteId } from '../../constants/textos';
 import type { RecomendacionResumen } from '../../interfaces/estrategia';
 import type { ValorDecision } from '../../interfaces/valores';
 import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
 import { TratoCorreoStore } from '../../../state/trato-correo.store';
-import { textoCorreo } from '../../../utils/correo-cliente';
+import { TEXTOS_CORREO, textoCorreo } from '../../../utils/correo-cliente';
+import { ASESOR_DEL_LAB } from '../../data/contratos-estrategia.mock';
 import { bloquesCorreoCierre, decisionDelPaso, detalleOpcion, estrategiaDestacada } from '../../logica/estrategia/correo-cierre';
 import {
   ABRE_RECOMENDACION,
@@ -67,7 +77,7 @@ const HORA_SEGUIMIENTO = '10:00';
 
 @Component({
   selector: 'nc-parte-decision',
-  imports: [Seccion, Aviso, Cargando, Fuente, SinDato, Icono, TratoCorreo],
+  imports: [Seccion, Aviso, Cargando, Fuente, SinDato, Icono, TratoCorreo, WrappedPortafolio],
   templateUrl: './parte-decision.html',
   styleUrl: './parte-decision.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +133,14 @@ export class ParteDecision {
   private timerCopia?: ReturnType<typeof setTimeout>;
   /** Oculto: los próximos pasos de antes (tres casillas); true para recuperarlos */
   protected readonly conPasosAntes = false;
+  /** El desplegable «Ver resumen para el cliente» suelto, debajo de los pasos: oculto, ahora va en la tarjeta del envío */
+  protected readonly conResumenSuelto = false;
+  /** El encabezado del correo en la vista previa (datos ficticios: el correo real sale del Outlook del asesor) */
+  protected readonly correo = {
+    de: `${ASESOR_DEL_LAB} · Financial Planner`,
+    para: `${this.datos.cliente.nombre} · o•••••z@correo.com`,
+    asunto: TEXTOS_CORREO.asunto(TEXTOS_ESTRATEGIA.titulo),
+  };
 
   // --- Reunión de seguimiento (como en «Acompañamiento al retirar») ---
   protected readonly hoy = new Date().toISOString().slice(0, 10);
@@ -144,12 +162,117 @@ export class ParteDecision {
 
   /** Lo que se armó en «Armar la estrategia»: la decisión que le corresponde y su detalle (como el Cierre de retiro) */
   private readonly alt = this.store.alternativas;
-  protected readonly delPaso = computed(() => decisionDelPaso(this.alt()));
+  /** Lo que el cliente tiene hoy en su pensión voluntaria, para saber si lo armado en el paso 3 cambia algo */
+  private readonly hoyVol = computed(() => {
+    const contratos = this.datos.seleccion(this.store.cliente().contratos, this.store.mision()?.contratos ?? []).contratos ?? [];
+    return voluntarioDe(this.datos.alternativas(contratos).diagnostico.pos.posiciones).hoy;
+  });
+  /** La decisión que le corresponde a lo armado; en Autogestión sin cambios frente a hoy, «Sin cambios» */
+  protected readonly delPaso = computed(() => {
+    const a = this.alt();
+    if (a.camino === 'autogestion' && sinCambiosAutogestion(a.gestion, a.parcial ?? null, a.propuesta ?? {}, this.hoyVol()))
+      return 'mantener-estrategia';
+    return decisionDelPaso(a);
+  });
   protected readonly tarjetas = computed(() =>
     this.opciones.map((o) => ({ ...o, detalle: detalleOpcion(o.code, this.alt()), delPaso: o.code === this.delPaso() })),
   );
   /** Tras elegir: la estrategia que queda (mezcla o portafolios con su peso), si coincide con lo que se armó */
   protected readonly destacada = computed(() => estrategiaDestacada(this.valor().decision, this.alt()));
+  /** La presentación del versus armada en el paso 3 (actual vs nueva), para descargarla en PDF */
+  private readonly delPaso3 = inject(PresentacionEstrategia).diapositivas;
+  /**
+   * Se arma aquí con lo decidido (como en el paso 3), así se descarga siempre, aunque no se haya abierto «Arma la
+   * estrategia» en esta sesión; si no se puede, la que dejó el paso 3
+   */
+  /** Lo armado en el paso 3: la distribución nueva frente a la de hoy, con los datos de los contratos */
+  private readonly armada = computed(() => {
+    const a = this.alt();
+    if (!this.destacada() || !a.camino) return null;
+    const contratos = this.datos.seleccion(this.store.cliente().contratos, this.store.mision()?.contratos ?? []).contratos ?? [];
+    const d = this.datos.alternativas(contratos);
+    const vol = voluntarioDe(d.diagnostico.pos.posiciones);
+    const nombres = nombresAlternativas(d, vol.vol, a.nombres);
+    const ventana = a.ventana ?? VENTANA_POR_DEFECTO;
+    let propuesta: Record<string, number>;
+    let titulo: string;
+    let tituloHoy = 'Hoy';
+    let conCambios = true;
+    if (a.camino === 'invested') {
+      const m = d.mezclas.find((x) => x.id === a.mezcla);
+      if (!m) return null;
+      propuesta = pesosDeMezcla(m).pesos;
+      titulo = m.nombre;
+    } else {
+      const r = a.gestion ? resultadoAutogestion(a.gestion, vol.hoy, a.propuesta, a.parcial ?? null) : null;
+      if (!r) return null;
+      ({ propuesta, titulo, tituloHoy, conCambios } = r);
+    }
+    return { a, d, vol, nombres, ventana, propuesta, titulo, tituloHoy, conCambios };
+  });
+
+  private readonly propia = computed(() => {
+    const x = this.armada();
+    if (!x) return null;
+    const { a, d, vol, nombres, ventana, propuesta, titulo, tituloHoy, conCambios } = x;
+    if (!a.camino) return null;
+    const lineas = lineasResultado(vol.hoy, propuesta, tituloHoy, titulo);
+    const h = this.datos.historicos(lineas, ventana);
+    const v = vistaResultado({ d, h, saldos: vol.saldos, propuesta, conCambios });
+    const ok = v.armada && h?.alineados;
+    return diapositivasEstrategia({
+      tituloHoy,
+      titulo,
+      compHoy: v.compHoy,
+      compPropuesta: v.compPropuesta,
+      mov: v.mov,
+      nombres,
+      pesosHoy: vol.hoy,
+      pesosNueva: propuesta,
+      serieHoy: ok ? (h.alineados?.porLinea['hoy'] ?? []) : [],
+      seriePropuesta: ok ? (h.alineados?.porLinea['propuesta'] ?? []) : [],
+      metricasHoy: ok ? (h.metricas['hoy'] ?? null) : null,
+      metricasPropuesta: ok ? (h.metricas['propuesta'] ?? null) : null,
+      lectura: v.lectura,
+      alertar: a.camino === 'autogestion',
+      periodo: textoVentana(ventana),
+      camino: a.camino,
+    });
+  });
+  /** El cake pequeño de «Nueva estrategia»: un arco por portafolio, con los colores de las gráficas de la librería */
+  protected readonly dona = computed(() => {
+    const x = this.armada();
+    if (!x) return null;
+    const filas = Object.entries(x.propuesta)
+      .filter(([, p]) => p > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, p]) => ({ n: x.nombres(id).split(' / ')[0] ?? id, p }));
+    const total = filas.reduce((t, f) => t + f.p, 0);
+    if (!total) return null;
+    const circ = 2 * Math.PI * 15.9155;
+    const gap = filas.length > 1 ? 0.6 : 0;
+    let acum = 0;
+    return filas.map((f, i) => {
+      const largo = (f.p / total) * circ;
+      const arco = {
+        n: f.n,
+        p: Math.round((f.p / total) * 100),
+        color: `var(--sk-charts-c0${(i % 8) + 1})`,
+        dash: `${Math.max(0, largo - gap)} ${circ}`,
+        offset: -acum,
+      };
+      acum += largo;
+      return arco;
+    });
+  });
+  protected readonly presentacion = computed(() => {
+    const p = this.propia();
+    return p?.length ? p : this.delPaso3();
+  });
+  /** El enlace para descargar en PDF la presentación del actual vs nuevo (oculto por ahora) */
+  protected readonly conPdfPresentacion = false;
+  protected readonly leyendaPdf = LEYENDA_RESUMEN_ESTRATEGIA;
+  protected readonly archivoPdf = `Estrategia actual vs nueva - ${this.datos.cliente.nombre}`;
 
   protected readonly soloLectura = this.store.soloLectura;
   protected readonly valor = this.store.decision;
@@ -219,6 +342,19 @@ export class ParteDecision {
     () => this.registrada()?.accion?.actionType === 'recomendacion-profesional',
   );
   protected readonly textoRp = computed(() => textoRpRegistrada(this.valor().rp));
+
+  /** La lista para vincular la Recomendación Profesional de Contigo, oculta (16-dic-2026): true la devuelve */
+  protected readonly conVinculoRp = false;
+  /** Por dónde se hará el proceso de Recomendación Profesional */
+  protected readonly procesosRp = [
+    { id: 'portal', texto: 'Se hará el proceso por su Portal Clientes' },
+    { id: 'contigo', texto: 'Se hará el proceso a través de la Recomendación Profesional de Contigo' },
+  ] as const;
+  /** La pestaña «Recomendación Prof.» de la ficha del cliente, en otra pestaña para no cerrar la conversación */
+  protected readonly hrefFichaRp = inject(LocationStrategy).prepareExternalUrl(`/${RUTAS.ficha}?tab=recomendacion`);
+  protected elegirProcesoRp(id: 'portal' | 'contigo'): void {
+    this.store.cambiarDecision({ ...this.valor(), procesoRp: id });
+  }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timerCopia));

@@ -1,5 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { PerfilEstrategia } from '../../../interfaces/estrategia';
+import type { PerfilEstrategia, RecomendacionResumen } from '../../../interfaces/estrategia';
 import {
   ETIQUETA_RECOMENDACION,
   ultimaRecomendacion,
@@ -9,7 +10,7 @@ import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
 /** La última Recomendación Profesional en una línea; las demás, a un clic (UltimaRecomendacion de Wealth Navigator) */
 @Component({
   selector: 'nc-es-ultima-recomendacion',
-  imports: [Etiqueta],
+  imports: [Etiqueta, NgTemplateOutlet],
   template: `
     @if (linea(); as l) {
       <div class="ur">
@@ -19,6 +20,9 @@ import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
             <span class="ur-texto"
               >{{ l.texto }}<span class="ur-detalle">{{ l.detalle }}</span></span
             >
+            @if (ultimaPdf(); as u) {
+              <ng-container *ngTemplateOutlet="botonPdf; context: { $implicit: u }" />
+            }
           } @else {
             <span class="ur-falta" [class.ur-falta--error]="conError()">{{ l.texto }}</span>
           }
@@ -44,7 +48,12 @@ import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
               @for (r of l.demas; track r.id) {
                 <li>
                   <span class="ur-folio">{{ r.texto }}</span>
-                  <span class="ur-estado">{{ r.estado }}</span>
+                  <span class="ur-der">
+                    <span class="ur-estado">{{ r.estado }}</span>
+                    @if (pdfDe(r.id); as rp) {
+                      <ng-container *ngTemplateOutlet="botonPdf; context: { $implicit: rp }" />
+                    }
+                  </span>
                 </li>
               }
             </ul>
@@ -54,6 +63,17 @@ import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
     } @else {
       <p class="ur-sin">{{ vista().texto }}</p>
     }
+
+    <!--
+      PDF de cada Recomendación Profesional finalizada: es el documento que ya existe en Skandia (no lo arma el journey).
+      En el laboratorio se muestra sin interacción. En desarrollo: enlazar al PDF de cada Recomendación del historial de
+      Recomendaciones Profesionales del cliente (Contigo), y actualizar la lista cada vez que ese historial cambie.
+    -->
+    <ng-template #botonPdf let-rp>
+      <span class="ur-pdf" [title]="'PDF de la Recomendación ' + (rp.folio ?? '') + ': se toma del historial de Recomendaciones Profesionales del cliente'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>PDF
+      </span>
+    </ng-template>
   `,
   styles: `
     :host {
@@ -142,6 +162,9 @@ import { Etiqueta } from '../../../piezas/etiqueta/etiqueta';
     .ur-estado {
       color: var(--foreground);
     }
+    .ur-der{display:inline-flex;align-items:center;gap:10px}
+    .ur-pdf{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;line-height:16px;color:var(--primary);cursor:default}
+    .ur-pdf svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -155,6 +178,20 @@ export class UltimaRecomendacion {
     const v = this.vista();
     return v.tipo === 'linea' ? v : null;
   });
+  /** Solo las finalizadas tienen PDF */
+  private readonly finalizada = (r: RecomendacionResumen | null | undefined) => /finalizada/i.test(r?.estado ?? '');
+  protected readonly ultimaPdf = computed(() => {
+    const u = this.perfil()?.ultima;
+    return u?.estado === 'ok' && this.finalizada(u.datos) ? u.datos : null;
+  });
+  private readonly historial = computed(() => {
+    const r = this.perfil()?.recomendaciones;
+    return r?.estado === 'ok' ? r.datos : [];
+  });
+  protected pdfDe(id: string): RecomendacionResumen | null {
+    const r = this.historial().find((x) => x.id === id);
+    return this.finalizada(r) ? r! : null;
+  }
   /** La última no llegó: el texto va más pequeño, como un dato no disponible */
   protected readonly conError = computed(() => this.perfil()?.ultima.estado === 'error');
 }

@@ -184,12 +184,27 @@ export function repartir(ids: readonly string[], pesos: Readonly<Record<string, 
   return Object.fromEntries(ids.map((id, i) => [id, enteros[i]!]));
 }
 
-/** Un porcentaje escrito: ese portafolio queda en `v` y el resto se reparte entre los demás, en proporción */
-export function ponerYRepartir(p: Pesos, id: string, v: number): Pesos {
-  const valor = Math.max(0, Math.min(100, Math.round(Number.isFinite(v) ? v : 0)));
-  const otros = Object.keys(p).filter((k) => k !== id);
-  if (!otros.length) return { [id]: valor };
-  return { ...repartir(otros, p, 100 - valor), [id]: valor };
+/**
+ * Un porcentaje escrito: ese portafolio queda en `v` y el resto se reparte entre los demás, en proporción. Los fijos
+ * (cerrados hasta su vencimiento) conservan su porcentaje y no reciben del reparto.
+ */
+export function ponerYRepartir(p: Pesos, id: string, v: number, fijos: ReadonlySet<string> = new Set()): Pesos {
+  const fijo = sumaFijos(p, fijos);
+  const valor = Math.max(0, Math.min(100 - fijo, Math.round(Number.isFinite(v) ? v : 0)));
+  const otros = Object.keys(p).filter((k) => k !== id && !fijos.has(k));
+  if (!otros.length) return { ...p, [id]: valor };
+  return { ...p, ...repartir(otros, p, 100 - fijo - valor), [id]: valor };
+}
+
+/** Lo que suman los fijos de la lista */
+export const sumaFijos = (p: Pesos, fijos: ReadonlySet<string>) =>
+  Object.entries(p).reduce((a, [k, v]) => a + (fijos.has(k) ? v : 0), 0);
+
+/** Reparte el 100 entre los que no son fijos (en proporción, o por igual si `igual`); los fijos quedan como están */
+export function repartirLibres(p: Pesos, fijos: ReadonlySet<string>, igual = false): Pesos {
+  const libres = Object.keys(p).filter((k) => !fijos.has(k));
+  if (!libres.length) return { ...p };
+  return { ...p, ...repartir(libres, igual ? {} : p, 100 - sumaFijos(p, fijos)) };
 }
 
 /** La lista con que arranca el editor: la nueva si ya tiene portafolios; si no, la de hoy en enteros que suman 100 */
@@ -201,15 +216,14 @@ export function listaInicial(hoy: Pesos, nueva: Pesos): Pesos {
 
 // --- Periodos ---
 
+/** Los mismos periodos de «¿Cómo le ha ido?» en el paso 2 (3 m, 6 m, YTD, 12 m, 24 m, Inicio), más Personalizado en la vista */
 export const PERIODOS_MONITOR = [
-  { id: '1m', etiqueta: '1 mes', meses: 1 },
-  { id: '3m', etiqueta: '3 meses', meses: 3 },
-  { id: '6m', etiqueta: '6 meses', meses: 6 },
-  { id: '1a', etiqueta: '1 año', meses: 12 },
-  { id: '3a', etiqueta: '3 años', meses: 36 },
-  { id: '5a', etiqueta: '5 años', meses: 60 },
-  { id: '10a', etiqueta: '10 años', meses: 120 },
-  { id: 'todo', etiqueta: 'Todo', meses: null },
+  { id: '3m', etiqueta: 'Últimos 3 meses', corta: '3 m', meses: 3 },
+  { id: '6m', etiqueta: 'Últimos 6 meses', corta: '6 m', meses: 6 },
+  { id: 'ytd', etiqueta: 'Año corrido', corta: 'YTD', meses: null },
+  { id: '12m', etiqueta: 'Últimos 12 meses', corta: '12 m', meses: 12 },
+  { id: '24m', etiqueta: 'Últimos 24 meses', corta: '24 m', meses: 24 },
+  { id: 'inicio', etiqueta: 'Desde el inicio', corta: 'Inicio', meses: null },
 ] as const;
 export type PeriodoMonitor = (typeof PERIODOS_MONITOR)[number]['id'];
 
@@ -219,6 +233,7 @@ export const INICIO_TODO = '2000-01-01';
 /** Las fechas de un periodo que termina `hoy` (yyyy-mm-dd) */
 export function fechasPeriodo(periodo: PeriodoMonitor, hoy: string): { desde: string; hasta: string } {
   const hasta = hoy.slice(0, 10);
+  if (periodo === 'ytd') return { desde: `${Number(hasta.slice(0, 4)) - 1}-12-31`, hasta };
   const meses = PERIODOS_MONITOR.find((x) => x.id === periodo)?.meses ?? null;
   if (meses === null) return { desde: INICIO_TODO, hasta };
   const [a, m, d] = hasta.split('-').map(Number) as [number, number, number];
@@ -244,13 +259,10 @@ export function acordeAlPerfil(perfilFondo: string | null, perfilCliente: string
   return !!f && !!c && NIVEL_PERFIL[f] <= NIVEL_PERFIL[c];
 }
 
-/** «Solo portafolios acordes a su perfil Moderado: conservadores y moderados.» */
+/** La regla del selector: todos los portafolios se pueden agregar; los de mayor riesgo que su perfil se marcan */
 export function textoReglaPerfil(perfilCliente: string | null): string {
   const c = perfilNormalizado(perfilCliente);
-  if (!c) return 'No encontramos el perfil de inversionista del contrato: no se pueden agregar portafolios.';
-  const niveles = (Object.keys(NIVEL_PERFIL) as PerfilNormalizado[])
-    .filter((p) => NIVEL_PERFIL[p] <= NIVEL_PERFIL[c])
-    .map((p) => NOMBRE_PERFIL[p].toLowerCase());
-  const lista = niveles.length > 1 ? `${niveles.slice(0, -1).join(', ')} y ${niveles.at(-1)}` : niveles[0];
-  return `Solo se pueden agregar portafolios acordes a su perfil ${NOMBRE_PERFIL[c]} (perfil ${lista}).`;
+  // Se puede elegir cualquier portafolio Multifund o FIC (16-dic-2026); la regla queda como advertencia
+  if (!c) return 'Puedes agregar cualquier portafolio Multifund o FIC. No encontramos el perfil de inversionista del contrato para compararlo.';
+  return `Puedes agregar cualquier portafolio Multifund o FIC. Los que están por encima de su perfil ${NOMBRE_PERFIL[c]} se marcan: si los propones, explícale al cliente que se sale de su perfil.`;
 }

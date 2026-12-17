@@ -34,6 +34,9 @@ type Fase = 'cerrado' | 'cargando' | 'abierto';
  * otras conversaciones, historial, el journey «Acompañamiento al retirar» y, desde «Otras misiones», el journey del
  * laboratorio «Revisión de estrategia de inversión» (empieza con una misión de prueba).
  */
+/** La modal «Misión de prueba» antes de abrir Planeación Pro: oculta (16-dic-2026); true la devuelve */
+const CON_MODAL_MISION = false;
+
 @Component({
   selector: 'nc-copiloto-panel',
   imports: [
@@ -215,7 +218,9 @@ export class CopilotoPanel {
     if (this.estrategia.enCurso()) {
       this.estrategia.verEnCurso();
       this.faseEstrategia.set('cargando');
-    } else this.misionPruebaAbierta.set(true);
+    } else if (CON_MODAL_MISION) this.misionPruebaAbierta.set(true);
+    // Sin la modal: abre directo con una misión de revisión periódica
+    else this.crearMisionPrueba('revision-periodica');
   }
 
   protected crearMisionPrueba(motivo: MotivoMision): void {

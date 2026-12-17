@@ -1,9 +1,12 @@
 <!-- Presentación para el cliente: la estrategia nueva frente a la actual, una idea por pantalla -->
-<button #ctaResumen type="button" class="rp-wrapped" aria-haspopup="dialog" (click)="verResultados(resumen, ctaResumen)">
+<button #ctaResumen type="button" class="rp-wrapped" aria-haspopup="dialog" [disabled]="sinCambios()" [attr.aria-describedby]="sinCambios() ? 'rp-sin-cambios' : null" (click)="verResultados(resumen, ctaResumen)">
   <span class="rp-wrapped-ico" aria-hidden="true">✦</span>
   <span class="rp-wrapped-txt"><b>{{ tituloResumen }}</b><small>{{ ayudaResumen }}</small></span>
   <svg ncIcono="flecha"></svg>
 </button>
+@if (sinCambios()) {
+  <p id="rp-sin-cambios" class="rp-sin-cambios">{{ avisoSinCambios }}</p>
+}
 <nc-wrapped-portafolio #resumen [propias]="diapositivas()" [vacio]="sinDatos" [leyenda]="leyendaResumen" [oscuroInicial]="true" />
 
 <!-- Aviso de simulación oculto (conAviso = false); sigue en el resumen de la estrategia. Para volver a verlo, conAviso = true -->

@@ -1,0 +1,216 @@
+<!-- Componente de documentos de Portal Contigo (versión light): nombre y periodo, y descargar, WhatsApp y correo -->
+<div class="rpo-card">
+  <div class="rpo-card-tx">
+    <b>{{ tituloTarjeta }}</b>
+    <small>{{ periodo() }}</small>
+  </div>
+  <div class="rpo-card-acc">
+    <button type="button" class="rpo-descargar" aria-label="Descargar el reporte en PDF" title="Descargar en PDF" (click)="descargar()">
+      <img src="assets/documentos/descargar.svg" alt="" width="18" height="18" />
+    </button>
+    <button type="button" class="rpo-canal" aria-label="Enviar por WhatsApp" title="Enviar por WhatsApp" (click)="compartir('WhatsApp')">
+      <img src="assets/documentos/whatsapp.svg" alt="" width="32" height="32" />
+    </button>
+    <button type="button" class="rpo-canal" aria-label="Enviar por correo" title="Enviar por correo" (click)="compartir('correo')">
+      <img src="assets/documentos/correo.svg" alt="" width="32" height="32" />
+    </button>
+  </div>
+</div>
+
+<!-- El reporte: solo existe al descargar y solo se ve al imprimir -->
+<nc-reporte-pdf>
+  @if (r(); as r) {
+    <article class="rpo-doc">
+      <!-- Portada (como el reporte de revisión de Contigo); conPortada = false la quita y deja el encabezado de abajo -->
+      @if (conPortada) {
+      <section class="rpo-portada">
+        <div class="rpo-portada-banda"><span class="rpo-portada-marca"><img src="assets/logo-skandia.svg" alt="Skandia" class="rpo-portada-logo" /></span></div>
+        <div class="rpo-portada-tx">
+          <h1>{{ titulo }}</h1>
+          <p class="rpo-portada-per">{{ periodo() }}</p>
+          @if (corte(); as c) {
+            <p class="rpo-portada-corte">Cifras de Contigo con corte al {{ f.fecha(c) }}</p>
+          }
+          <p class="rpo-portada-para">Para <b>{{ cliente }}</b></p>
+          <p class="rpo-portada-por">Preparado por<b>{{ asesor }}</b><span>Financial Planner Skandia</span></p>
+        </div>
+      </section>
+      }
+
+      <!-- Las demás páginas: encabezado y pie se repiten en cada una (thead y tfoot) -->
+      <table class="rpo-paginas">
+        <thead>
+          <tr><td>
+            <div class="rpo-cab"><img src="assets/logo-skandia.svg" alt="Skandia" /><b>{{ titulo }}</b><span>{{ periodo() }}</span></div>
+          </td></tr>
+        </thead>
+        <tfoot>
+          <tr><td>
+            <div class="rpo-pie"><p>{{ nota }}</p><b>Skandia Colombia</b></div>
+          </td></tr>
+        </tfoot>
+        <tbody>
+          <tr><td>
+            <!-- Sin portada, lo de la portada va arriba de la primera página -->
+            @if (!conPortada) {
+            <div class="rpo-intro">
+              <h1>{{ titulo }}</h1>
+              <p>{{ periodo() }}@if (corte(); as c) { · cifras de Contigo con corte al {{ f.fecha(c) }}}</p>
+              <p>Para <b>{{ cliente }}</b> · preparado por <b>{{ asesor }}</b>, Financial Planner Skandia</p>
+            </div>
+            }
+            <h2>Resumen</h2>
+            <div class="rpo-kpis">
+              <div><span>Saldo</span><b>{{ f.pesos(r.saldo) }}</b></div>
+              <div><span>Ganancia del periodo</span><b [class.rpo-neg]="(r.ganancia ?? 0) < 0">{{ f.pesosCorto(r.ganancia) }}</b></div>
+              <div>
+                <span>TIR del periodo</span><b>{{ f.tirEA(r.tir) }}</b>
+                @if (r.sobreIpc !== null) {
+                  <small [class.rpo-neg]="r.sobreIpc < 0">{{ f.sobreIpc(r.sobreIpc) }}</small>
+                }
+              </div>
+              <div>
+                <span>Inflación del periodo</span><b>{{ r.inflacion ? f.tasaEA(r.inflacion.ea) : '—' }}</b>
+                @if (r.inflacion; as i) {
+                  <small>{{ f.pctSigno(i.acumulada) }} acumulada</small>
+                }
+              </div>
+            </div>
+            <p class="rpo-nota">
+              La TIR y la inflación van en tasa efectiva anual; la TIR del total es la de cada portafolio ponderada por su saldo. «IPC + x» es lo que la TIR le ganó a la inflación cada año.
+              {{ r.nPortafolios }} portafolios al final del periodo, {{ r.nPerdida }} en pérdida.
+            </p>
+            @if (r.destacados.length) {
+              <h3>Lo más importante</h3>
+              <ul class="rpo-destacados">
+                @for (x of r.destacados; track x) {
+                  <li>{{ x }}</li>
+                }
+              </ul>
+            }
+
+            <h2>En qué está invertido</h2>
+            <p class="rpo-familias">
+              @for (x of r.familias; track x.etiqueta; let ultimo = $last) {
+                {{ f.pct(x.pct / 100) }} {{ x.etiqueta }}@if (!ultimo) { · }
+              }
+            </p>
+            <div class="rpo-barra" aria-hidden="true">
+              @for (c of r.clases; track c.nombre) {
+                <i [style.flex-grow]="c.pct" [style.background]="c.color"></i>
+              }
+            </div>
+            <table class="rpo-tabla rpo-clases">
+              <tbody>
+                @for (c of r.clases; track c.nombre) {
+                  <tr>
+                    <th scope="row"><i [style.background]="c.color" aria-hidden="true"></i>{{ c.nombre }}</th>
+                    <td><b>{{ f.pct(c.pct / 100) }}</b></td>
+                    <td class="rpo-mut">{{ f.pesos(c.monto) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <p class="rpo-nota">Según la última ficha técnica (o el informe mensual) guardada de cada portafolio, con el saldo al final del periodo.</p>
+
+            @if (r.grafica.lineas.length) {
+              <section class="rpo-bloque">
+                <h2>Cómo creció</h2>
+                <p class="rpo-nota">Tus portafolios con más saldo arrancan en 100 al inicio del periodo, sin el efecto de aportes ni retiros. La línea lila es lo que habrían crecido esos 100 con la inflación.</p>
+                <svg class="rpo-graf" viewBox="-36 -8 684 244" role="img" aria-label="Crecimiento en base 100">
+                  @for (e of r.grafica.eje; track e.valor) {
+                    <line x1="0" x2="640" [attr.y1]="e.y" [attr.y2]="e.y" class="rpo-graf-eje" [class.rpo-graf-100]="e.valor === 100" />
+                    <text x="-6" [attr.y]="e.y + 4" text-anchor="end">{{ e.valor }}</text>
+                  }
+                  @for (l of r.grafica.lineas; track l.nombre) {
+                    <path [attr.d]="l.d" [style.stroke]="l.color" [class.rpo-graf-punt]="l.punteada" />
+                  }
+                </svg>
+                <p class="rpo-graf-fechas">
+                  <span>{{ r.grafica.desde ? f.fecha(r.grafica.desde) : '' }}</span><span>{{ r.grafica.hasta ? f.fecha(r.grafica.hasta) : '' }}</span>
+                </p>
+                <p class="rpo-ley">
+                  @for (l of r.grafica.lineas; track l.nombre) {
+                    <span><i [style.background]="l.color" [class.rpo-ley-punt]="l.punteada"></i>{{ l.nombre }}</span>
+                  }
+                </p>
+              </section>
+            }
+
+            <section class="rpo-bloque">
+              <h2>Tus portafolios</h2>
+              <p class="rpo-nota">Unidades: saldo ÷ valor de la unidad (calculadas). Valor unidad: el último que entrega Contigo. Peso: parte del saldo total. Variación: cambio del valor de la unidad en el periodo. TIR: rentabilidad anual de tu dinero con tus aportes y retiros. «—»: Contigo no entregó la cifra.</p>
+              <table class="rpo-tabla rpo-num">
+                <thead>
+                  <tr><th scope="col">Portafolio</th><th scope="col">Unidades</th><th scope="col">Valor unidad</th><th scope="col">Saldo</th><th scope="col">Peso</th><th scope="col">Variación</th><th scope="col">TIR</th><th scope="col">Ganancia</th></tr>
+                </thead>
+                <tbody>
+                  @for (p of r.portafolios; track p.nombre) {
+                    <tr>
+                      <th scope="row">{{ p.nombre }}</th>
+                      <td>{{ f.unidades(p.unidades) }}</td>
+                      <td>{{ f.valorUnidad(p.valorUnidad) }}</td>
+                      <td>{{ f.pesos(p.saldo) }}</td>
+                      <td>{{ f.pct(p.peso) }}</td>
+                      <td [class.rpo-neg]="(p.variacion ?? 0) < 0">{{ f.pctSigno(p.variacion) }}</td>
+                      <td [class.rpo-neg]="(p.tir ?? 0) < 0">{{ f.tir(p.tir) }}</td>
+                      <td [class.rpo-neg]="(p.ganancia ?? 0) < 0">{{ f.pesos(p.ganancia) }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr><th scope="row">Total</th><td></td><td></td><td>{{ f.pesos(r.saldo) }}</td><td>100 %</td><td></td><td>{{ f.tir(r.tir) }}</td><td [class.rpo-neg]="(r.ganancia ?? 0) < 0">{{ f.pesos(r.ganancia) }}</td></tr>
+                </tfoot>
+              </table>
+            </section>
+
+            <section class="rpo-bloque">
+              <h2>TIR por periodo</h2>
+              <p class="rpo-nota">La rentabilidad anual de tu dinero con tus aportes y retiros en cada periodo, contado hacia atrás desde el corte de Contigo. En periodos de menos de un año está llevada a un año. «—»: Contigo no tiene la TIR de ese periodo.</p>
+              <table class="rpo-tabla rpo-num">
+                <thead>
+                  <tr><th scope="col">Portafolio</th>@for (p of periodosTir; track p.id) {<th scope="col">{{ p.etiqueta }}</th>}</tr>
+                </thead>
+                <tbody>
+                  @for (x of r.tirPorPeriodo; track x.nombre) {
+                    <tr>
+                      <th scope="row">{{ x.nombre }}</th>
+                      @for (p of periodosTir; track p.id) {
+                        <td [class.rpo-neg]="(x.tir[p.id] ?? 0) < 0">{{ f.tir(x.tir[p.id] ?? null) }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+
+            <section class="rpo-bloque">
+              <h2>Aportes y retiros del periodo</h2>
+              <p class="rpo-nota">Cada fila es un aporte o retiro de un contrato en un día, con la suma de lo que entró o salió de sus portafolios.</p>
+              @if (r.movimientos.length) {
+                <table class="rpo-tabla">
+                  <thead>
+                    <tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Contrato</th><th scope="col">Portafolio</th><th scope="col" class="rpo-der">Monto</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (m of r.movimientos; track $index) {
+                      <tr>
+                        <td>{{ f.fecha(m.fecha) }}</td>
+                        <td>{{ m.tipo }}</td>
+                        <td>{{ m.contrato }}</td>
+                        <td>{{ m.portafolio }}</td>
+                        <td class="rpo-der" [class.rpo-pos]="m.monto > 0" [class.rpo-neg]="m.monto < 0">{{ f.pesos(m.monto) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else {
+                <p class="rpo-nota">No hubo aportes ni retiros en el periodo.</p>
+              }
+            </section>
+          </td></tr>
+        </tbody>
+      </table>
+    </article>
+  }
+</nc-reporte-pdf>

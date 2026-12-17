@@ -204,13 +204,26 @@ describe('composicionCliente', () => {
       // Todos tienen ficha: lo que falta es el dato
       expect(c.partes.find((p) => p.id === SIN_FICHA)).toMatchObject({
         valor: 100,
-        nombre: 'Sin el dato',
+        nombre: `Ficha técnica no reporta ${dim === 'zona' ? 'la zona' : 'la calificación crediticia'}`,
       });
     }
     const zona = composicionCliente(contratos, FICHAS, 'zona');
     expect(zona.partes.find((p) => p.id === 'local')?.valor).toBeCloseTo(100);
     const calidad = composicionCliente(contratos, FICHAS, 'calidad');
     expect(calidad.partes.find((p) => p.id === 'soberano')?.valor).toBeCloseTo(60);
+  });
+
+  it('si lo que falta viene de un informe mensual, dice qué no reporta', () => {
+    const contratos: ContratoComposicion[] = [
+      { numero: '1', nombre: 'A', portafolios: [{ id: 'RF', saldo: 100 }, { id: 'SOLO', saldo: 100 }] },
+    ];
+    const conInforme = new Map([...FICHAS].map(([id, f]) => [id, id === 'SOLO' ? { ...f, informe: true } : f]));
+    expect(composicionCliente(contratos, conInforme, 'calidad').partes.find((p) => p.id === SIN_FICHA)?.nombre).toBe(
+      'Informe mensual no reporta la calificación crediticia',
+    );
+    expect(composicionCliente(contratos, conInforme, 'zona').partes.find((p) => p.id === SIN_FICHA)?.nombre).toBe(
+      'Informe mensual no reporta la zona',
+    );
   });
 
   it('las partes netas negativas no entran a la torta y se dicen aparte', () => {
@@ -288,7 +301,7 @@ describe('con un portafolio leído de su informe mensual', () => {
     expect(c.partes.find((p) => p.id === 'cop')?.valor).toBeCloseTo((1000 * 54.39) / 99.94, 6);
     expect(c.partes.find((p) => p.id === SIN_FICHA)).toMatchObject({
       valor: 1000,
-      nombre: 'Sin el dato',
+      nombre: 'Ficha técnica no reporta la moneda',
     });
   });
 
