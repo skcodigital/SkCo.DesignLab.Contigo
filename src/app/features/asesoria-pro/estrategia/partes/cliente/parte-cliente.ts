@@ -4,8 +4,11 @@ import {
   computed,
   effect,
   inject,
+  input,
   untracked,
 } from '@angular/core';
+import { Icono } from '../../../components/icono/icono';
+import { ESTADO_OBJETIVO_CLIENTE, type EstadoObjetivoCliente } from '../../constants/textos';
 import type { ObjetivoRevision } from '../../interfaces/valores';
 import { CONFIRMACIONES } from '../../logica/estrategia/claves';
 import {
@@ -41,8 +44,8 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
 /**
  * Parte «Cliente» del journey de estrategia (ParteCliente de Wealth Navigator): los contratos que tiene en Skandia con
  * un check para llevar a la conversación (obligatorias y cesantías se ven pero no se marcan), su última Recomendación
- * Profesional en una línea con las anteriores a un clic, el objetivo al que se asocia la revisión (opcional) y lo que
- * el asesor confirma con el cliente.
+ * Profesional en una línea con las anteriores a un clic, el objetivo del cliente (por ahora «Muy pronto») y lo que el
+ * asesor confirma con el cliente.
  */
 @Component({
   selector: 'nc-parte-cliente',
@@ -50,6 +53,7 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
     Aviso,
     Cargando,
     Fuente,
+    Icono,
     ObjetivoRevisionComp,
     Seccion,
     FichasContrato,
@@ -63,8 +67,11 @@ const OBJETIVOS_REGISTRADOS: readonly ObjetivoRegistrado[] = [];
 export class ParteCliente {
   /** «Confirmar con el cliente» se omite por ahora */
   protected readonly mostrarConfirmar = false;
-  /** «Objetivo del cliente»: activo (17-dic-2026); por ahora solo para la conversación */
-  protected readonly mostrarObjetivo = true;
+  /**
+   * «Objetivo del cliente» (ESTADO_OBJETIVO_CLIENTE en constants/textos.ts): por ahora 'muy-pronto', solo el aviso.
+   * Con 'activo' vuelve el componente completo (solo para la conversación); con 'oculto' la sección no aparece
+   */
+  readonly estadoObjetivo = input<EstadoObjetivoCliente>(ESTADO_OBJETIVO_CLIENTE);
   private readonly store = inject(EstrategiaStore);
   private readonly datos = inject(DatosEstrategia);
   private readonly casos = inject(CasosEstrategia);

@@ -27,20 +27,30 @@
   <nc-es-ultima-recomendacion [perfil]="perfil()" />
 }
 
-<!-- «Objetivo del cliente»: nombre propio, plazo y monto. Por ahora queda solo en esta conversación (se guarda con ella).
+<!-- «Objetivo del cliente» según ESTADO_OBJETIVO_CLIENTE (constants/textos.ts); 'oculto': no aparece.
+     'activo': nombre propio, plazo y monto. Por ahora queda solo en esta conversación (se guarda con ella).
      DESARROLLO: más adelante se integra con los objetivos del Portal Clientes — leer los registrados del cliente
      (registrados) y guardar el que se cree aquí. -->
-@if (mostrarObjetivo) {
-  <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
-    <nc-es-objetivo-revision
-      [registrados]="registrados"
-      [objetivo]="valor().objetivo ?? null"
-      [saldo]="saldo()"
-      [hoy]="hoy"
-      [soloLectura]="soloLectura()"
-      (cambiar)="cambiarObjetivo($event)"
-    />
-  </nc-es-seccion>
+@switch (estadoObjetivo()) {
+  @case ('activo') {
+    <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
+      <nc-es-objetivo-revision
+        [registrados]="registrados"
+        [objetivo]="valor().objetivo ?? null"
+        [saldo]="saldo()"
+        [hoy]="hoy"
+        [soloLectura]="soloLectura()"
+        (cambiar)="cambiarObjetivo($event)"
+      />
+    </nc-es-seccion>
+  }
+  @case ('muy-pronto') {
+    <!-- 17-dic-2026, «Muy pronto»: solo el aviso, sin la ayuda ni el formulario; no lee el objetivo guardado y no cambia
+         en solo lectura -->
+    <nc-es-seccion [titulo]="textos.objetivoTitulo">
+      <p class="pc-pronto"><svg ncIcono="radar"></svg>{{ textos.objetivoMuyPronto }}</p>
+    </nc-es-seccion>
+  }
 }
 
 <!-- «Confirmar con el cliente» se omite por ahora -->

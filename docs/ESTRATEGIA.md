@@ -41,6 +41,9 @@ vigencia): el modal «Misión de prueba» no se lleva.
 
 - «Conversación» está oculta desde el 15 de diciembre de 2026 (`PARTES_OCULTAS` en `constants/textos.ts`); la barra
   muestra cuatro pasos. Para volver a mostrarla se quita de esa lista.
+- «Objetivo del cliente» (Situación) se muestra como «Muy pronto» desde el 17 de diciembre de 2026: un aviso, sin crear
+  objetivos. El interruptor es `ESTADO_OBJETIVO_CLIENTE` en `constants/textos.ts`: con `'activo'` vuelve el componente
+  completo (`objetivo-revision`) y su línea en el cierre y el historial; con `'oculto'` la sección no aparece.
 - En el resumen del cierre, las etapas conversadas se llaman como en la definición del journey: «Motivo de la
   revisión», «Composición del contrato», «Alternativas para analizar», «Claves para la conversación» y «Decisión y
   seguimiento».

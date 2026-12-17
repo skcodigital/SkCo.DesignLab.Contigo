@@ -1,3 +1,4 @@
+import { ESTADO_OBJETIVO_CLIENTE } from '../../constants/textos';
 import { estadoInicial } from '../../state/estrategia.store';
 import { lineaObjetivo, seccionesCierre, textoCierre } from './resumen-cierre';
 
@@ -44,9 +45,7 @@ describe('resumen de cierre', () => {
       'su perfil de riesgo sigue vigente; si necesitará parte de estos recursos pronto',
     );
     expect(valor('Recomendación Profesional')).toBe('Vinculada (RP-1, Finalizada)');
-    expect(valor('Etapas conversadas')).toBe(
-      'Composición del contrato → Decisión y seguimiento',
-    );
+    expect(valor('Etapas conversadas')).toBe('Composición del contrato → Decisión y seguimiento');
     expect(valor('Notas')).toBe('Llamar en diciembre');
   });
 
@@ -65,6 +64,34 @@ describe('resumen de cierre', () => {
   it('el texto lleva el journey y el cliente y una línea por sección', () => {
     const texto = textoCierre('Cliente Ficticio', [{ label: 'Alcance', value: 'X' }]);
     expect(texto).toBe('Revisión de estrategia de inversión · Cliente Ficticio\nAlcance: X');
+  });
+
+  it('el objetivo guardado va al resumen solo con «Objetivo del cliente» activo', () => {
+    const conObjetivo = {
+      ...st,
+      cliente: {
+        ...st.cliente,
+        objetivo: {
+          id: 'o',
+          origen: 'nuevo' as const,
+          tipo: 'vivienda' as const,
+          nombre: 'Vivienda',
+          meta: 200_000_000,
+          fecha: null,
+        },
+      },
+    };
+    const objetivo = (s: { label: string; value: string }[]) =>
+      s.find((x) => x.label === 'Objetivo')?.value;
+    // Por defecto, el interruptor (por ahora «Muy pronto»)
+    expect(seccionesCierre(conObjetivo, input)).toEqual(
+      seccionesCierre(conObjetivo, input, ESTADO_OBJETIVO_CLIENTE),
+    );
+    expect(objetivo(seccionesCierre(conObjetivo, input, 'muy-pronto'))).toBeUndefined();
+    expect(objetivo(seccionesCierre(conObjetivo, input, 'oculto'))).toBeUndefined();
+    expect(objetivo(seccionesCierre(conObjetivo, input, 'activo'))).toBe(
+      'Vivienda · meta $ 200.000.000',
+    );
   });
 
   it('la línea del objetivo', () => {

@@ -69,6 +69,17 @@ export const PARTES_OCULTAS: readonly ParteId[] = ['conversacion'];
 
 export const PARTES_ESTRATEGIA: readonly Parte[] = TODAS_LAS_PARTES.filter((p) => !PARTES_OCULTAS.includes(p.id));
 
+/** Cómo se muestra «Objetivo del cliente» en Situación */
+export type EstadoObjetivoCliente = 'activo' | 'muy-pronto' | 'oculto';
+
+/**
+ * Interruptor de «Objetivo del cliente» en Situación. 17 de diciembre de 2026: decisión de producto, «Muy pronto» en la
+ * primera versión (un aviso, sin crear objetivos). Con 'activo' vuelve el componente completo de 9a4a97e (crear el
+ * objetivo con el cliente, su avance frente a la meta y su línea en el cierre y en el historial); con 'oculto' la
+ * sección no aparece. Fuera de 'activo' nada lee ni muestra un objetivo guardado (`objetivoGuardado`).
+ */
+export const ESTADO_OBJETIVO_CLIENTE: EstadoObjetivoCliente = 'muy-pronto';
+
 /** El motivo de la misión, como lo traería el motor transversal de misiones */
 export const MOTIVOS_MISION = [
   { id: 'revision-periodica', label: 'Revisión periódica de la estrategia' },

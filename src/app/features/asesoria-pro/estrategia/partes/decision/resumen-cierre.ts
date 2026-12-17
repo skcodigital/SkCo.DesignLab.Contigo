@@ -1,9 +1,18 @@
 // El resumen que queda registrado al cerrar (como en el laboratorio de Lovable): lo que aporta
 // cada parte en su orden (el `cierre` de cada bloque), las partes conversadas, la decisión, los próximos pasos, el
 // seguimiento y las notas. Sin la plantilla.
-import { DECISIONES, MOTIVOS_MISION, ParteId, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA } from '../../constants/textos';
+import {
+  DECISIONES,
+  ESTADO_OBJETIVO_CLIENTE,
+  MOTIVOS_MISION,
+  ParteId,
+  PROXIMOS_PASOS,
+  TEXTOS_ESTRATEGIA,
+  type EstadoObjetivoCliente,
+} from '../../constants/textos';
 import type { ObjetivoRevision } from '../../interfaces/valores';
 import { CONFIRMACIONES } from '../../logica/estrategia/claves';
+import { objetivoGuardado } from '../../logica/estrategia/objetivo';
 import { lineaAlternativas } from '../../logica/estrategia/parte-alternativas';
 import {
   lineaFuentes,
@@ -44,7 +53,10 @@ export const lineaObjetivo = (o: ObjetivoRevision) =>
     .filter(Boolean)
     .join(' · ');
 
-/** Las líneas del resumen con lo que dejó cada parte y lo que se va a registrar */
+/**
+ * Las líneas del resumen con lo que dejó cada parte y lo que se va a registrar. «Objetivo» solo con «Objetivo del
+ * cliente» en 'activo' (`estadoObjetivo`, por defecto ESTADO_OBJETIVO_CLIENTE)
+ */
 export function seccionesCierre(
   st: Pick<
     EstadoEstrategia,
@@ -52,8 +64,10 @@ export function seccionesCierre(
   > &
     Partial<Pick<EstadoEstrategia, 'motivo' | 'mision'>>,
   input: CierreInput,
+  estadoObjetivo: EstadoObjetivoCliente = ESTADO_OBJETIVO_CLIENTE,
 ): SeccionCierre[] {
   const { cliente: c, decision: v } = st;
+  const objetivo = objetivoGuardado(c.objetivo, estadoObjetivo);
   const hechos = CONFIRMACIONES.filter((x) => (c.confirmados ?? []).includes(x.id)).map((x) =>
     x.label.toLowerCase(),
   );
@@ -73,7 +87,7 @@ export function seccionesCierre(
     ...linea('Motivo de la revisión', motivo),
     // Cliente
     ...linea('Contratos de la conversación', c.contratos?.length ? c.contratos.join(', ') : null),
-    ...linea('Objetivo', c.objetivo ? lineaObjetivo(c.objetivo) : null),
+    ...linea('Objetivo', objetivo ? lineaObjetivo(objetivo) : null),
     ...linea('Confirmado con el cliente', hechos.join('; ')),
     // Alternativas y Conversación
     ...linea('Alternativa para evaluar', alternativa),
