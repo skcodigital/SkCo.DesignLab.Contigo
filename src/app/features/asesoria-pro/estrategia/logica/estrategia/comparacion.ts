@@ -39,8 +39,13 @@ export const AVISO_SIMULACION = {
 
 /**
  * La alerta por perfil arriba de todo, para que se vea al plantear la estrategia (solo si no corresponde); null si no
- * hay alerta. El título va en negrilla y el texto sigue
+ * hay alerta. El título va en negrilla y el texto debajo. Una estrategia por fuera del perfil nunca se bloquea: se
+ * advierte y se dice quién decide y qué pasa al cierre (decisión de producto del 16 de diciembre de 2026)
  */
+export const ALERTA_PERFIL_TITULO = 'Esta estrategia está por fuera de su perfil de riesgo';
+export const ALERTA_PERFIL_DECISION =
+  'El cliente puede elegirla: la decisión es suya y asume ese riesgo. Si sigue con ella, al cierre se hace una Recomendación Profesional en la que deja constancia de que se aparta de la recomendación de Skandia para su perfil.';
+
 export function alertaPerfil(
   lectura: LecturaPerfil,
   volatilidad: number | null,
@@ -48,8 +53,8 @@ export function alertaPerfil(
 ): { titulo: string; texto: string } | null {
   if (lectura.estado !== 'no-coincide' || volatilidad === null) return null;
   return {
-    titulo: 'No corresponde a su perfil.',
-    texto: `Con los datos ${textoVentana(ventana)}, esta distribución se movió como un perfil ${nombrePerfilBanda(lectura.banda.perfil)} (volatilidad anual de ${fmtPct(volatilidad)}), ${lectura.direccion === 'mas' ? 'más' : 'menos'} que el perfil ${nombrePerfilBanda(lectura.perfil)} ${FUENTE_PERFIL[lectura.fuente]}. Revísalo con el cliente antes de decidir; el detalle está en «Volatilidad y perfil».`,
+    titulo: ALERTA_PERFIL_TITULO,
+    texto: `Con los datos ${textoVentana(ventana)} se movió como un perfil ${nombrePerfilBanda(lectura.banda.perfil)} (volatilidad anual de ${fmtPct(volatilidad)}): tiene ${lectura.direccion === 'mas' ? 'más' : 'menos'} riesgo del que corresponde a su perfil ${nombrePerfilBanda(lectura.perfil)} ${FUENTE_PERFIL[lectura.fuente]}. ${ALERTA_PERFIL_DECISION}`,
   };
 }
 

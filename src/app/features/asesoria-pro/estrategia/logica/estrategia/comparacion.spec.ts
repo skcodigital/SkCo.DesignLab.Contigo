@@ -1,3 +1,4 @@
+import { ALERTA_PERFIL_DECISION, ALERTA_PERFIL_TITULO, alertaPerfil } from './comparacion';
 import { alinearHistoricos, metricasHistorico, rentabilidadMovil, type Punto } from './historico';
 import { movimientosDistribucion } from './movimientos';
 import { lecturaPerfil } from './perfil-volatilidad';
@@ -145,5 +146,22 @@ describe('lote 3: alerta por perfil', () => {
       'sin-volatilidad',
     );
     expect(lecturaPerfil(0.05, null).estado).toBe('sin-perfil');
+  });
+
+  it('avisa sin bloquear: dice que el cliente decide y que al cierre se hace la Recomendación Profesional', () => {
+    const lectura = lecturaPerfil(0.12, { modo: 'recomendacion', perfiles: ['moderado'] });
+    const alerta = alertaPerfil(lectura, 0.12, '3a');
+    expect(alerta?.titulo).toBe(ALERTA_PERFIL_TITULO);
+    expect(alerta?.texto).toMatch(/^Con los datos en los últimos 3 años se movió como un perfil /);
+    expect(alerta?.texto).toContain(
+      'tiene más riesgo del que corresponde a su perfil moderado de su última Recomendación Profesional.',
+    );
+    expect(alerta?.texto.endsWith(ALERTA_PERFIL_DECISION)).toBe(true);
+    expect(ALERTA_PERFIL_DECISION).toContain('se aparta de la recomendación de Skandia');
+    // Sin alerta cuando corresponde o sin volatilidad
+    expect(
+      alertaPerfil(lecturaPerfil(0.05, { modo: 'perfil', perfiles: ['moderado'] }), 0.05, '3a'),
+    ).toBeNull();
+    expect(alertaPerfil(lectura, null, '3a')).toBeNull();
   });
 });
