@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { UiStore } from '@core/state/ui.store';
+import { GrabarSesion } from '../components/grabar-sesion/grabar-sesion';
 import { Icono } from '../components/icono/icono';
 import { ESTADO_CONV, PARTES, TEXTOS } from '../constants/textos';
 import { etiquetaContrato } from '../data/contratos.mock';
@@ -39,7 +40,7 @@ import { SimuladorRetiro } from './simulador-retiro';
  */
 @Component({
   selector: 'nc-journey',
-  imports: [Icono, Resumen, EtapaEntender, EtapaSituacion, EtapaOpciones, EtapaAcuerdo, DetallePanel],
+  imports: [Icono, Resumen, EtapaEntender, EtapaSituacion, EtapaOpciones, EtapaAcuerdo, DetallePanel, GrabarSesion],
   templateUrl: './journey.html',
   styleUrl: './journey.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +66,8 @@ export class Journey {
   protected readonly intro = TEXTOS.introJourney;
   protected readonly st = this.store.st;
   protected readonly ro = computed(() => soloLectura(this.st()));
+  /** La grabación de esta conversación («Grabar sesión») */
+  protected readonly claveSesion = this.store.claveSesion;
   private readonly etapa = computed(() => this.st().etapa);
   protected readonly parteActual = computed(() => PARTES[this.etapa() - 1]);
   protected readonly estadoConv = computed(() => ESTADO_CONV[this.st().estado]);

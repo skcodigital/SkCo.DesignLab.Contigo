@@ -14,6 +14,7 @@ import { DECISIONES, PARTES_ESTRATEGIA, PROXIMOS_PASOS, TEXTOS_ESTRATEGIA, type 
 import type { RecomendacionResumen } from '../../interfaces/estrategia';
 import type { ValorDecision } from '../../interfaces/valores';
 import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
+import { SesionGrabadaStore } from '../../../state/sesion-grabada.store';
 import { TratoCorreoStore } from '../../../state/trato-correo.store';
 import { TEXTOS_CORREO, textoCorreo } from '../../../utils/correo-cliente';
 import { ASESOR_DEL_LAB } from '../../data/contratos-estrategia.mock';
@@ -42,6 +43,8 @@ import {
   REGISTRAR_DECISION,
   requiereRecomendacion,
   SIN_RECOMENDACIONES,
+  fueraDePerfil,
+  TEXTO_FUERA_DE_PERFIL,
   TEXTO_PENDIENTE_RP,
   textoBotonRp,
   textoErrorRecomendaciones,
@@ -87,6 +90,7 @@ export class ParteDecision {
   private readonly datos = inject(DatosEstrategia);
   private readonly casos = inject(CasosEstrategia);
   private readonly avisos = inject(AvisoStore);
+  private readonly sesion = inject(SesionGrabadaStore);
   /** De usted o de tú en el correo al cliente (lo elige el asesor bajo «Enviar resumen…») */
   protected readonly trato = inject(TratoCorreoStore).trato;
 
@@ -211,14 +215,31 @@ export class ParteDecision {
     return { a, d, vol, nombres, ventana, propuesta, titulo, tituloHoy, conCambios };
   });
 
-  private readonly propia = computed(() => {
+  /** La simulación de lo armado, la misma del paso 3 en la ventana guardada: la presentación y la lectura del perfil */
+  private readonly simulada = computed(() => {
     const x = this.armada();
-    if (!x) return null;
-    const { a, d, vol, nombres, ventana, propuesta, titulo, tituloHoy, conCambios } = x;
+    if (!x?.a.camino) return null;
+    const lineas = lineasResultado(x.vol.hoy, x.propuesta, x.tituloHoy, x.titulo);
+    const h = this.datos.historicos(lineas, x.ventana);
+    const v = vistaResultado({ d: x.d, h, saldos: x.vol.saldos, propuesta: x.propuesta, conCambios: x.conCambios });
+    return { x, h, v };
+  });
+  /**
+   * Fuera de su perfil (lo que dice la alerta de «Arma la estrategia»): solo en Autogestión y con la decisión que se
+   * armó. Avisa junto a «Registrar la decisión», nunca bloquea, y va al correo del cliente
+   */
+  protected readonly fueraDePerfil = computed(() => {
+    const s = this.simulada();
+    return !!s && fueraDePerfil(s.x.a.camino, s.v.lectura.estado);
+  });
+  protected readonly textoFueraDePerfil = TEXTO_FUERA_DE_PERFIL;
+
+  private readonly propia = computed(() => {
+    const s = this.simulada();
+    if (!s) return null;
+    const { x, h, v } = s;
+    const { a, vol, nombres, ventana, propuesta, titulo, tituloHoy } = x;
     if (!a.camino) return null;
-    const lineas = lineasResultado(vol.hoy, propuesta, tituloHoy, titulo);
-    const h = this.datos.historicos(lineas, ventana);
-    const v = vistaResultado({ d, h, saldos: vol.saldos, propuesta, conCambios });
     const ok = v.armada && h?.alineados;
     return diapositivasEstrategia({
       tituloHoy,
@@ -327,10 +348,22 @@ export class ParteDecision {
           pasos: v.pasos,
           seguimiento: v.fechaSeguimiento ? { fecha: v.fechaSeguimiento, hora: this.hora() } : null,
           rp: v.rp,
+          ultima: this.ultimaRp(),
+          fueraDePerfil: this.fueraDePerfil(),
         },
         this.trato(),
       ),
+      // Lo que resumió la IA de la sesión grabada, si el asesor lo pidió («Grabar sesión»)
+      resumenSesion: this.sesion.resumenPara(this.store.claveSesion()),
     });
+  });
+
+  /** La última Recomendación Profesional finalizada del cliente, para el correo */
+  private readonly ultimaRp = computed(() => {
+    const u = this.datos.perfil().ultima;
+    return u.estado === 'ok'
+      ? { fecha: u.datos.fecha, perfil: u.datos.perfil, mezcla: u.datos.mezclaAsignada }
+      : null;
   });
 
   // --- Decisión registrada ---

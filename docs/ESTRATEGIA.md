@@ -47,6 +47,13 @@ vigencia): el modal «Misión de prueba» no se lleva.
 - Cierre: las decisiones son las de `DECISIONES` (Estrategia Invested de Skandia; Autogestión con gestión total,
   parcial o de aportes futuros; mantener su estrategia actual) y los próximos pasos, los de `PROXIMOS_PASOS` (enviar el
   resumen, confirmar la información pendiente, programar un seguimiento).
+- Cierre, fuera de perfil: si la autogestión armada queda por fuera del perfil de riesgo, la nota
+  `TEXTO_FUERA_DE_PERFIL` va junto a «Registrar la decisión», sin bloquearla.
+- Correo al cliente (`correo-cierre`, con las secciones de `utils/correo-cliente.ts`): «Lo que hablamos» con el resumen
+  de la sesión grabada, si la hubo, y lo decidido, la Recomendación Profesional y los próximos pasos de ese resumen
+  sumados a sus secciones; la línea de la última Recomendación Profesional (fecha, perfil y mezcla); y, fuera de
+  perfil, la de la Recomendación Profesional en la que el cliente deja constancia. Las alertas del resumen son para el
+  asesor: no van al correo. «Acompañamiento al retirar» suma el resumen de la sesión de la misma forma.
 
 ## Estructura (`src/app/features/asesoria-pro/estrategia`)
 
@@ -71,6 +78,25 @@ styles/_tema.scss
   Lo que no llega se dice; nunca se completa con un valor inventado. Producción conserva esa forma.
 - La lógica de `logica/` no depende de Angular: se lleva con sus pruebas.
 
+## Grabar sesión
+
+«Grabar sesión» va en la cabecera de los dos journeys, este y «Acompañamiento al retirar», como en el prototipo
+funcional. Es compartido, fuera de `estrategia/`: el control `components/grabar-sesion` (`nc-grabar-sesion`, con
+`dialogo-grabar` y `panel-transcripcion`), el estado en `state/sesion-grabada.store.ts`, la lógica pura en
+`utils/sesion-grabada.ts` y los textos en `constants/textos-sesion.ts`.
+
+- Para empezar, el asesor marca que le informó al cliente y que este autorizó grabar (Ley 1581 de 2012) y elige si la
+  reunión es presencial o virtual.
+- Mientras graba: el estado, el tiempo, Pausar o Reanudar, Detener y «Ver transcripción». Al detener se transcribe lo
+  que falta; «Seguir grabando» continúa la misma transcripción.
+- El panel lateral muestra la transcripción con el minuto y quién habla («Conversación» en presencial), «Copiar» e «Ir
+  a lo último». El «Resumen con IA» trae lo que se habló, lo que se decidió, la Recomendación Profesional, los próximos
+  pasos y las alertas. «Borrar transcripción» pide confirmación.
+- Una sola grabación a la vez. Salir del journey la detiene y lo avisa.
+- Cada conversación tiene su transcripción (`claveSesion` de cada store). Vive solo en la memoria de la pestaña y se
+  pierde al recargar.
+- En una conversación ya registrada no se graba; si hubo transcripción, se puede ver.
+
 ## Qué necesita cada parte de producción
 
 En el laboratorio todo sale de `data/` a través de `state/datos-estrategia.ts`. En producción cada fila es un dato del
@@ -86,17 +112,17 @@ cliente autorizado, de solo lectura; el servicio que lo trae está en la documen
 
 ## Lo que el laboratorio simula y producción conecta
 
-| Aquí                                                                                          | En producción                                                                                                                                        |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Datos ficticios (`data/`, `state/datos-estrategia.ts`) y demoras del panel «Prototipo»        | Los servicios de Contigo de cada dato, con sus estados de consulta, sin datos y error                                                                |
-| «Misión de prueba» (`marco/mision-prueba-modal`)                                              | La misión del motor transversal de misiones                                                                                                          |
-| Conversaciones en el navegador (`EstrategiaStore`, `localStorage`)                            | El registro de journeys de Planeación Pro: la definición versionada, la conversación, las partes visitadas, lo que se dejó en cada una y la decisión |
-| Sin eventos                                                                                   | Cada interacción se registra con el código y la versión del bloque, para la base de inteligencia comercial                                           |
-| Encuesta de experiencia: las respuestas se descartan (`calificar` solo marca la conversación) | Las respuestas se guardan con la conversación                                                                                                        |
-| SAMI con un guion fijo (`constants/sami.ts`)                                                  | Los textos de SAMI que trae la definición del journey y el SAMI de Skandia                                                                           |
-| Correo: «Copiar» y un aviso al «Enviar»                                                       | El resumen sale desde el Outlook del propio asesor, de tú o de usted                                                                                 |
-| Presentaciones y resumen sin descarga                                                         | Las mismas presentaciones, con su nota legal                                                                                                         |
-| Sin «Grabar sesión»                                                                           | «Grabar sesión» está en el prototipo funcional en todos los journeys; falta traerlo aquí                                                             |
+| Aquí                                                                                                                                    | En producción                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Datos ficticios (`data/`, `state/datos-estrategia.ts`) y demoras del panel «Prototipo»                                                  | Los servicios de Contigo de cada dato, con sus estados de consulta, sin datos y error                                                                                                                       |
+| «Misión de prueba» (`marco/mision-prueba-modal`)                                                                                        | La misión del motor transversal de misiones                                                                                                                                                                 |
+| Conversaciones en el navegador (`EstrategiaStore`, `localStorage`)                                                                      | El registro de journeys de Planeación Pro: la definición versionada, la conversación, las partes visitadas, lo que se dejó en cada una y la decisión                                                        |
+| Sin eventos                                                                                                                             | Cada interacción se registra con el código y la versión del bloque, para la base de inteligencia comercial                                                                                                  |
+| Encuesta de experiencia: las respuestas se descartan (`calificar` solo marca la conversación)                                           | Las respuestas se guardan con la conversación                                                                                                                                                               |
+| SAMI con un guion fijo (`constants/sami.ts`)                                                                                            | Los textos de SAMI que trae la definición del journey y el SAMI de Skandia                                                                                                                                  |
+| Correo: «Copiar» y un aviso al «Enviar»                                                                                                 | El resumen sale desde el Outlook del propio asesor, de tú o de usted                                                                                                                                        |
+| Presentaciones y resumen sin descarga                                                                                                   | Las mismas presentaciones, con su nota legal                                                                                                                                                                |
+| «Grabar sesión» con un guion fijo (`data/guion-sesion.mock.ts`): una parte cada 5 segundos y un resumen armado con las marcas del guion | El micrófono (en virtual, también el audio de la pestaña de la reunión), la transcripción en el computador del asesor sin que el audio salga de él y el resumen con la IA de Skandia, en todos los journeys |
 
 ## Reglas de Legal y Cumplimiento que ya están en el código
 
@@ -109,10 +135,17 @@ cliente autorizado, de solo lectura; el servicio que lo trae está en la documen
   `marco/wrapped-portafolio`).
 - **Perfil de riesgo:** la alerta cuando la estrategia no coincide con el perfil (`alertaPerfil` en `comparacion.ts`)
   solo advierte; nunca impide continuar.
+- **Fuera de perfil:** si la autogestión queda por fuera del perfil, el Cierre lo dice sin bloquear el registro
+  (`TEXTO_FUERA_DE_PERFIL` y `fueraDePerfil` en `logica/estrategia/parte-decision.ts`). El correo le dice al cliente
+  que se hará la Recomendación Profesional en la que deja constancia de que se aparta de la recomendación de Skandia
+  para su perfil y asume ese riesgo.
 - **Correo al cliente:** el asesor elige tú o usted (`state/trato-correo.store.ts`, compartido con «Acompañamiento al
   retirar»; por defecto, usted).
-- **Textos:** todos los de `constants/textos.ts` y `constants/sami.ts` son nuevos y van a Cumplimiento. Los del panel
-  «Prototipo» (`constants/prototipo.ts`) no son diseño: no pasan a producción.
+- **Grabar sesión:** solo con la autorización del cliente marcada (Ley 1581 de 2012). El audio no se guarda y la
+  transcripción no sale de la pestaña. Las alertas del resumen no van al correo del cliente.
+- **Textos:** todos los de `constants/textos.ts`, `constants/sami.ts` y `constants/textos-sesion.ts`, y los del correo
+  en `utils/correo-cliente.ts`, son nuevos y van a Cumplimiento. Los del panel «Prototipo» (`constants/prototipo.ts`)
+  no son diseño: no pasan a producción.
 
 ## Qué no se trae al laboratorio
 
@@ -120,6 +153,7 @@ cliente autorizado, de solo lectura; el servicio que lo trae está en la documen
 - Nombres de servicios, endpoints, tablas ni campos de las APIs: los modelos de `interfaces/` son modelos de vista.
 - Descargar archivos, enviar correos o abrir el calendario de verdad: se muestra el aviso del laboratorio.
 - Respuestas reales de SAMI.
+- Grabar de verdad: ni micrófono, ni audio de la pestaña, ni transcripción, ni resumen con IA.
 
 ## Datos de ejemplo
 
@@ -157,7 +191,8 @@ El botón «Prototipo» del journey abre el panel de casos (no es parte del dise
 | `sessionStorage` | `nc-estrategia-demoras`     | Demoras encendidas o apagadas |
 | `sessionStorage` | `nc-estrategia-prototipo`   | Panel «Prototipo» abierto     |
 
-En producción las conversaciones viven en el registro de journeys, no en el navegador.
+En producción las conversaciones viven en el registro de journeys, no en el navegador. La transcripción de «Grabar
+sesión» no se guarda en ninguno de los dos: vive en la memoria de la pestaña (`SesionGrabadaStore`).
 
 ## Quién toca qué
 
@@ -171,7 +206,8 @@ En producción las conversaciones viven en el registro de journeys, no en el nav
 ## Verificación
 
 1. `npx ng test --watch=false --include='src/app/features/asesoria-pro/**/*.spec.ts'` y `npm run build` sin errores.
-   El journey tiene 56 archivos de pruebas.
+   El journey tiene 61 archivos de pruebas; «Grabar sesión», 3 (`components/grabar-sesion`,
+   `state/sesion-grabada.store` y `utils/sesion-grabada`).
 2. Las pruebas corren sin aislamiento entre archivos: cada una limpia lo que deja en `localStorage` y las que pintan el
    desempeño de un fondo usan `sinGraficaEnDesempeno` (`piezas/detalle-fondo/desempeno/sin-grafica.testing.ts`).
 3. Recorrer los cinco casos del panel «Prototipo», con y sin demoras, de la misión al cierre y la encuesta.

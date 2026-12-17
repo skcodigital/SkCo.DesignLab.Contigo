@@ -3,8 +3,10 @@
 // «Ver resumen para el cliente» en el Cierre de los dos journeys.
 //
 // Al cliente por su primer nombre y de usted o de tú, como elija el asesor (usted por defecto). Las secciones van en el
-// orden en que llegan y solo si tienen algo. Cierra con una línea corta y SIN firma (la pone el correo del asesor).
-// Ningún número largo completo: los de 6 dígitos o más quedan con sus últimos 4.
+// orden en que llegan y solo si tienen algo. Con el resumen de la sesión grabada («Grabar sesión»), «Lo que hablamos» va
+// primero y lo decidido, lo de la Recomendación Profesional y los próximos pasos se suman a su sección. Cierra con una
+// línea corta y SIN firma (la pone el correo del asesor). Ningún número largo completo: los de 6 dígitos o más quedan
+// con sus últimos 4.
 
 /** Cómo trata el correo al cliente */
 export type Tratamiento = 'usted' | 'tu';
@@ -24,14 +26,18 @@ export const TEXTOS_CORREO = {
   saludo: (nombre: string) => (nombre ? `Hola, ${nombre}:` : 'Hola:'),
   intro: (journey: string) =>
     `Gracias por su tiempo hoy. Le comparto el resumen de nuestra conversación sobre «${journey}».`,
+  hablado: 'Lo que hablamos',
   resumen: 'Resumen de la conversación',
   decidido: 'Lo que decidimos',
   recomendacion: 'Su Recomendación Profesional',
   proximos: 'Próximos pasos',
   avisos: 'Avisos importantes',
   cierre: 'Quedo a su disposición para cualquier pregunta.',
+  ultimaRp: 'Su última Recomendación Profesional',
   rpVinculada: 'La decisión de hoy quedó respaldada con su Recomendación Profesional',
   rpPendiente: 'Para hacer este cambio, haremos con usted una Recomendación Profesional.',
+  fueraDePerfil:
+    'La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que usted deja constancia de que se aparta de la recomendación de Skandia para su perfil y asume ese riesgo.',
   reunion: 'Reunión de seguimiento',
 } as const;
 
@@ -48,8 +54,11 @@ export const TEXTOS_CORREO_TU: TextosCorreo = {
     `Gracias por tu tiempo hoy. Te comparto el resumen de nuestra conversación sobre «${journey}».`,
   recomendacion: 'Tu Recomendación Profesional',
   cierre: 'Quedo a tu disposición para cualquier pregunta.',
+  ultimaRp: 'Tu última Recomendación Profesional',
   rpVinculada: 'La decisión de hoy quedó respaldada con tu Recomendación Profesional',
   rpPendiente: 'Para hacer este cambio, haremos contigo una Recomendación Profesional.',
+  fueraDePerfil:
+    'La estrategia elegida está por fuera de tu perfil de riesgo. Para registrarla, haremos una Recomendación Profesional en la que dejas constancia de que te apartas de la recomendación de Skandia para tu perfil y asumes ese riesgo.',
 };
 
 /** Los textos del correo según el trato */
@@ -80,6 +89,17 @@ export interface BloqueCorreo {
   puntos: readonly (string | PuntoCorreo)[];
 }
 
+/**
+ * El resumen con IA de la sesión grabada («Grabar sesión»), si el asesor lo pidió. Sus alertas no van al correo: son
+ * para el asesor, y los avisos al cliente son los ya validados
+ */
+export interface ResumenSesionCorreo {
+  hablado: readonly string[];
+  decidido: readonly string[];
+  recomendacionProfesional: string | null;
+  proximosPasos: readonly string[];
+}
+
 export interface EntradaCorreo {
   /** El nombre del cliente: el saludo usa solo el primero */
   nombreCliente: string;
@@ -88,15 +108,52 @@ export interface EntradaCorreo {
   bloques: readonly BloqueCorreo[];
   /** De usted (por defecto) o de tú: lo elige el asesor */
   tratamiento?: Tratamiento | null;
+  /** El resumen de la sesión grabada, si se pidió */
+  resumenSesion?: ResumenSesionCorreo | null;
 }
 
 const punto = (p: string | PuntoCorreo): PuntoCorreo => (typeof p === 'string' ? { texto: p } : p);
 const limpio = (s: string) => ocultarNumeros(s.trim());
 
+/**
+ * Los bloques con el resumen de la sesión: «Lo que hablamos» primero y lo demás al final de su sección (que se crea si
+ * no estaba), en el orden del correo: hablado, resumen, decidido, Recomendación Profesional, próximos pasos y avisos.
+ * Sin resumen, los bloques quedan como llegan
+ */
+export function conResumenSesion(
+  bloques: readonly BloqueCorreo[],
+  s: ResumenSesionCorreo | null | undefined,
+  x: TextosCorreo,
+): readonly BloqueCorreo[] {
+  if (!s) return bloques;
+  const extra = new Map<string, readonly string[]>([
+    [x.hablado, s.hablado],
+    [x.decidido, s.decidido],
+    [x.recomendacion, s.recomendacionProfesional ? [s.recomendacionProfesional] : []],
+    [x.proximos, s.proximosPasos],
+  ]);
+  const orden = [x.hablado, x.resumen, x.decidido, x.recomendacion, x.proximos, x.avisos];
+  // Un bloque con otro título va donde va el resumen de la conversación
+  const lugar = (t: string) => (orden.includes(t) ? orden.indexOf(t) : orden.indexOf(x.resumen));
+  const todos = [
+    ...bloques,
+    ...[...extra.keys()]
+      .filter((t) => !bloques.some((b) => b.titulo === t))
+      .map((titulo) => ({ titulo, puntos: [] })),
+  ];
+  return todos
+    .map((b, i) => ({
+      b: { titulo: b.titulo, puntos: [...b.puntos, ...(extra.get(b.titulo) ?? [])] },
+      i,
+    }))
+    .sort((p, q) => lugar(p.b.titulo) - lugar(q.b.titulo) || p.i - q.i)
+    .map((p) => p.b);
+}
+
 /** El texto del correo: saludo, introducción, una sección por bloque con sus puntos («- …») y el cierre */
 export function textoCorreo(e: EntradaCorreo): string {
   const x = textosCorreo(e.tratamiento);
-  const bloques = e.bloques
+  const bloques = conResumenSesion(e.bloques, e.resumenSesion, x)
     .map((b) => ({
       titulo: b.titulo,
       puntos: b.puntos

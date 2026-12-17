@@ -1,6 +1,7 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { guardarLocal, leerLocal } from '@core/utils/safe-storage';
 import { HOY } from '../../data/conversaciones.mock';
+import { claveSesion } from '../../state/sesion-grabada.store';
 import {
   DECISIONES,
   DIAS_OBSERVACION,
@@ -197,6 +198,8 @@ export class EstrategiaStore {
   readonly viendo = this._viendo.asReadonly();
   /** La conversación que se ve en el journey */
   readonly st = computed(() => this._lista()[this._viendo()] ?? estadoInicial());
+  /** La grabación de esta conversación («Grabar sesión»): la lista crece por delante, así la cuenta desde el final */
+  readonly claveSesion = computed(() => claveSesion('estrategia', this._lista().length - this._viendo()));
 
   readonly mision = computed(() => this.st().mision);
   readonly actual = computed(() => this.st().actual);

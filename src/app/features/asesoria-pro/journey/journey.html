@@ -3,6 +3,8 @@
     <header class="jm-top">
       <button #salir type="button" class="jm-salir" (click)="cerrarJourney()"><svg ncIcono="regresar"></svg>Salir</button>
       <h2 id="jm-tit" class="jm-tit">{{ titulo }}</h2>
+      <!-- «Grabar sesión», como en el laboratorio de Lovable (grabación ficticia) -->
+      <nc-grabar-sesion [clave]="claveSesion()" [soloLectura]="ro()" />
     </header>
     <div class="jw-cab">
       <h3 class="jw-intro">{{ intro }}</h3>

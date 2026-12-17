@@ -1,0 +1,250 @@
+// «Grabar sesión» en el encabezado oscuro de los journeys (.jm-top), a la derecha del título.
+:host {
+  flex: none;
+  margin-left: auto;
+  position: relative;
+  max-width: 100%;
+}
+
+.gs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-family: var(--sk-font-body);
+}
+
+.gs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--lk, var(--sk-color-primary));
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--lk, var(--sk-color-primary));
+  font-family: var(--sk-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.gs-btn--sec {
+  border-color: var(--bd2, rgba(255, 255, 255, 0.18));
+  color: var(--tx, #fff);
+}
+
+// Grabando: la píldora roja con el punto, el estado, el reloj y las acciones
+.gs-grab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 4px 0 12px;
+  border: 1px solid rgba(229, 56, 59, 0.5);
+  border-radius: 9999px;
+  background: rgba(229, 56, 59, 0.12);
+  color: var(--tx, #fff);
+}
+
+.gs-punto {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sk-color-mission-text-2);
+
+  &--on {
+    background: var(--sk-color-danger);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--sk-color-danger);
+      animation: gsLatido 1.4s ease-out infinite;
+    }
+  }
+}
+
+@keyframes gsLatido {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.gs-estado {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gs-tiempo {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tx2, var(--sk-color-mission-text-2));
+}
+
+.gs-escudo {
+  margin-left: 2px;
+  color: var(--tx2, var(--sk-color-mission-text-2));
+}
+
+.gs-ac {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--tx, #fff);
+  font-family: var(--sk-font-body);
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.gs-ac--det {
+  color: #ff8a8c;
+}
+
+.gs-lleno {
+  fill: currentColor;
+}
+
+.gs-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--tx2, var(--sk-color-mission-text-2));
+}
+
+.gs-giro {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--lk, var(--sk-color-primary));
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gsGiro 0.8s linear infinite;
+}
+
+@keyframes gsGiro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// El aviso bajo el control («La grabación se detuvo al salir del journey»)
+.gs-aviso {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(352px, calc(100vw - 32px));
+  padding: 12px 36px 12px 12px;
+  border: 1px solid rgba(240, 181, 74, 0.5);
+  border-radius: 12px;
+  background: #3a3a3a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-mission-text);
+
+  p {
+    margin: 0;
+  }
+}
+
+.gs-aviso-t {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 700;
+  color: #fff;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--sk-color-warning);
+  }
+}
+
+.gs-aviso-d {
+  padding-left: 24px;
+  margin-top: 4px !important;
+  color: var(--sk-color-mission-text-2);
+}
+
+.gs-aviso-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--sk-color-mission-text-2);
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+}
+
+.gs-btn:focus-visible,
+.gs-ac:focus-visible,
+.gs-aviso-x:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+// Angosto: el estado y las acciones quedan en el punto, el reloj y los íconos (con su nombre para el lector)
+@media (max-width: 1100px) {
+  .gs-ac-tx--ancho {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .gs-ac-tx,
+  .gs-escudo {
+    display: none;
+  }
+  .gs-estado:not(.gs-estado--fijo) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-punto--on::after,
+  .gs-giro {
+    animation: none;
+  }
+}

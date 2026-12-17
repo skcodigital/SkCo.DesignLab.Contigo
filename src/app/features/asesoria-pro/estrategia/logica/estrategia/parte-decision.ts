@@ -68,6 +68,22 @@ export const TEXTO_PENDIENTE_RP =
   'Queda pendiente de Recomendación Profesional: haz la recomendación en Contigo y vincúlala aquí antes de cualquier cambio de asignación.';
 
 /**
+ * La nota del Cierre cuando la estrategia elegida está por fuera del perfil (decisión de producto del 16 de diciembre
+ * de 2026: avisa, nunca bloquea). Va junto a «Registrar la decisión», que sigue habilitado
+ */
+export const TEXTO_FUERA_DE_PERFIL =
+  'La estrategia elegida está por fuera de su perfil de riesgo. Para registrarla, haz en Contigo la Recomendación Profesional en la que el cliente deja constancia de que se aparta de la recomendación de Skandia para su perfil y asume ese riesgo.';
+
+/**
+ * Fuera de su perfil en el Cierre: lo mismo que dice la alerta de «Armar la estrategia», solo en Autogestión (en las
+ * mezclas Invested no se alerta) y con la lectura de la distribución que se armó
+ */
+export const fueraDePerfil = (
+  camino: string | null | undefined,
+  estado: string | null | undefined,
+) => camino === 'autogestion' && estado === 'no-coincide';
+
+/**
  * Las fuentes del análisis quedan en la decisión para el resumen de cierre: las nuevas, o null si no hay que cambiar
  * nada (solo lectura, decisión ya registrada, saldos aún consultándose o las mismas de antes)
  */

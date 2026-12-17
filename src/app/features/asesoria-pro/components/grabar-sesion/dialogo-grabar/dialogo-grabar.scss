@@ -1,0 +1,125 @@
+// La anatomía de la modal de misión de prueba (velo, caja de 502px, opciones y pie) con lo propio de «Grabar sesión».
+@use '../../../estrategia/marco/mision-prueba-modal/mision-prueba-modal';
+
+.dg {
+  align-items: stretch;
+
+  h2 {
+    padding: 0 16px;
+  }
+}
+
+.dg-acepta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 21px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--sk-color-primary);
+  }
+
+  &.on {
+    border-color: var(--sk-color-primary);
+    background: var(--sk-color-brand-light);
+  }
+
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--sk-color-primary);
+    cursor: pointer;
+  }
+}
+
+.dg-mismo {
+  color: var(--sk-color-text-2);
+}
+
+.dg-leg {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dg-op {
+  align-items: flex-start;
+
+  input {
+    margin-top: 2px;
+  }
+}
+
+.dg-op-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  small {
+    font-size: 13px;
+    line-height: 19px;
+    font-weight: 400;
+    color: var(--sk-color-text-2);
+  }
+}
+
+.pp-md-ok:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dg-acepta input:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+// Grafito, como el journey desde el que se abre
+:host-context(#jm-velo),
+:host-context(.modo-mision) {
+  .pp-md-velo {
+    background:
+      radial-gradient(90% 60% at 85% 0%, rgba(56, 56, 56, 0.9) 0%, rgba(56, 56, 56, 0) 60%),
+      rgba(43, 43, 43, 0.96);
+  }
+  .pp-md {
+    border: 1px solid var(--sk-color-text-4);
+    background: #363636;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color: var(--sk-color-mission-text);
+  }
+  .pp-md h2,
+  .pp-md-op,
+  .dg-leg {
+    color: var(--sk-color-surface);
+  }
+  .pp-md-op,
+  .dg-acepta {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .pp-md-op.on,
+  .dg-acepta.on {
+    border-color: var(--sk-color-primary);
+    background: rgba(0, 199, 61, 0.12);
+  }
+  .dg-mismo,
+  .dg-op-tx small {
+    color: var(--sk-color-mission-text-2);
+  }
+  .pp-md-ok {
+    color: var(--sk-color-mission-bg);
+  }
+  .pp-md-sec {
+    color: var(--sk-color-primary);
+  }
+  .pp-md-sec:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}

@@ -1,0 +1,70 @@
+@if (abierto()) {
+  <div
+    class="pp-md-velo"
+    (click)="clicVelo($event)"
+    (keydown)="atraparFoco($event)"
+    (keydown.escape)="escape($event)"
+  >
+    <div
+      #caja
+      class="pp-md dg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dg-tit"
+      aria-describedby="dg-d"
+      tabindex="-1"
+    >
+      <button type="button" class="pp-md-x" aria-label="Cerrar" (click)="cerrar()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <h2 id="dg-tit">{{ modoFijo() ? t.tituloSeguir : t.tituloGrabar }}</h2>
+      <p id="dg-d">{{ t.descripcion }}</p>
+
+      <label class="dg-acepta" [class.on]="acepta()">
+        <input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())" />
+        <span>{{ consentimiento }}</span>
+      </label>
+
+      @if (modoFijo(); as m) {
+        <p class="dg-mismo">{{ t.mismoModo(m) }}</p>
+      } @else {
+        <fieldset class="pp-md-ops dg-modos">
+          <legend class="dg-leg">{{ t.comoEs }}</legend>
+          @for (o of modos; track o.modo) {
+            <label class="pp-md-op dg-op" [class.on]="modo() === o.modo">
+              <input
+                type="radio"
+                name="dg-modo"
+                [value]="o.modo"
+                [checked]="modo() === o.modo"
+                (change)="modo.set(o.modo)"
+              />
+              <span class="dg-op-tx"
+                ><b>{{ o.titulo }}</b
+                ><small>{{ o.detalle }}</small></span
+              >
+            </label>
+          }
+        </fieldset>
+      }
+
+      <div class="pp-md-pie">
+        <button type="button" class="pp-md-sec" (click)="cerrar()">{{ t.cancelar }}</button>
+        <button type="button" class="pp-md-ok" [disabled]="!listo()" (click)="confirmar()">
+          {{ t.empezar }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
