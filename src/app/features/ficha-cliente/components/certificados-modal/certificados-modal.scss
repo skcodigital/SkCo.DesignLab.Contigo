@@ -257,14 +257,78 @@
   outline-offset: 2px;
 }
 
+// Móvil: el formulario a pantalla completa con los botones abajo; la confirmación sigue como tarjeta centrada
 @media (max-width: 575.98px) {
   .cc-velo {
     padding: 0;
   }
-  .cc {
+  .cc:not(.cc--ok) {
     height: 100dvh;
-    max-height: 100dvh;
+    padding: 56px 16px 0;
     overflow-y: auto;
     border-radius: 0;
+    box-shadow: none;
+
+    .cc-pie {
+      position: sticky;
+      bottom: 0;
+      z-index: 6;
+      margin-top: auto;
+      padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
+      background: #fff;
+    }
+
+    // Sin botones todavía: deja aire al final para que la lista abierta se pueda ver
+    .cc-campos:last-child {
+      padding-bottom: 24px;
+    }
+  }
+  .cc--ok {
+    width: calc(100% - 32px);
+    padding: 32px 16px 24px;
+
+    // Botones uno debajo del otro para que «Volver a generar» quepa en un renglón
+    .cc-pie {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cc h2 {
+    margin-top: 16px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .cc-sub {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .cc-ok-txt {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .cc-campos {
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .cc-btn-sel {
+    padding: 8px 40px 8px 16px;
+  }
+  .cc-valor,
+  .cc-btn-sel .c4-fila {
+    padding-left: 0;
+  }
+  .cc-chev {
+    right: 14px;
+  }
+  .cc-lista--simple li {
+    padding: 10px 16px;
+  }
+  .cc-saldo {
+    min-height: 64px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+  .cc-pie {
+    gap: 12px;
   }
 }

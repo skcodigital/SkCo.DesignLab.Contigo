@@ -75,7 +75,7 @@
                   }
                   @if (c.nombre) {
                     <span>{{ c.nombre }}@if (c.emoji) { {{ c.emoji }}}</span>
-                    <span class="c4-n">| {{ c.contrato }}</span>
+                    <span class="c4-n"><span class="c4-pipe">| </span>{{ c.contrato }}</span>
                   } @else {
                     <!-- Sin nombre personalizado: el número hace de título -->
                     <span>{{ c.contrato }}</span>
