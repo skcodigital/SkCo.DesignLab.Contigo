@@ -27,19 +27,23 @@
     @for (v of vinculaciones(); track v.id) {
       <li>
         <article class="vin-card" [attr.aria-labelledby]="'vin-' + v.id">
-          <img class="vin-foto" [src]="v.foto" alt="" width="960" height="480" loading="lazy" />
+          <img class="vin-foto" [src]="v.foto" [style.object-position]="v.enfoque" alt="" width="300" height="470" loading="lazy" />
+          <span class="vin-arco" [class]="'vin-arco vin-arco--' + v.arco" aria-hidden="true"></span>
+          <span class="vin-velo" aria-hidden="true"></span>
           <span class="vin-linea">{{ nombreLinea[v.linea] }}</span>
-          <h2 class="vin-card-t" [id]="'vin-' + v.id">{{ v.titulo }}</h2>
-          <p class="vin-card-d">{{ v.descripcion }}</p>
-          <div class="vin-acciones">
-            @for (a of v.acciones; track a.texto) {
-              <button type="button" class="vin-btn" [class.sec]="a.tipo === 'secundaria'" (click)="accion(v, a)">
-                @if (a.mas) {
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-                }
-                {{ a.texto }}
-              </button>
-            }
+          <div class="vin-cuerpo">
+            <h2 class="vin-card-t" [id]="'vin-' + v.id">{{ v.titulo }}</h2>
+            <p class="vin-card-d">{{ v.descripcion }}</p>
+            <div class="vin-acciones">
+              @for (a of v.acciones; track a.texto) {
+                <button type="button" class="vin-btn" [class.sec]="a.tipo === 'secundaria'" (click)="accion(v, a)">
+                  @if (a.mas) {
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                  }
+                  {{ a.texto }}
+                </button>
+              }
+            </div>
           </div>
         </article>
       </li>

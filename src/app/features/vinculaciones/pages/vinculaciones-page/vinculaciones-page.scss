@@ -1,4 +1,5 @@
-// Vinculaciones Digitales (menú Afiliaciones): mismo diseño que Simuladores (Figma «Portal Contigo»).
+// Vinculaciones Digitales (menú Afiliaciones): cabecera y filtros como Simuladores (Figma «Portal Contigo»);
+// tarjetas como «¿Qué plan se adapta a ti?» de skandia.co.
 // Tokens --sk-* cuando coinciden.
 :host {
   display: block;
@@ -103,97 +104,164 @@
   color: #fff;
 }
 
-// Tarjetas: son cuatro productos, así que van de a dos por fila
+// Tarjetas como «¿Qué plan se adapta a ti?» de skandia.co: foto vertical a todo el alto, arco verde de marca
+// y el texto en blanco sobre un velo oscuro. Cuatro por fila si caben; si no, dos; en móvil, una.
 .vin-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@container vin (min-width: 520px) {
+  .vin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container vin (min-width: 980px) {
+  .vin-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.vin {
+  container: vin / inline-size;
 }
 .vin-grid > li {
   display: flex;
 }
 .vin-card {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 12px 24px;
+  justify-content: flex-end;
+  min-height: 560px;
   border-radius: 16px;
-  background: #fff;
+  background: #1f1f1f;
   box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
   text-align: center;
   transition: box-shadow 0.15s;
 }
 .vin-card:hover {
-  box-shadow: 0 0 8px 0 rgba(0, 200, 60, 0.3);
+  box-shadow: 0 0 12px 0 rgba(0, 200, 60, 0.35);
 }
-// Foto a todo el ancho, como en la tarjeta de Contigo
 .vin-foto {
-  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -3;
   width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 1;
-  border-radius: 12px;
+  height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease-out;
 }
-// Línea de producto (la pestaña de Contigo), sobre la foto
+.vin-card:hover .vin-foto {
+  transform: scale(1.04);
+}
+// Arco grueso de marca: un anillo que se sale de la tarjeta, así solo se ve un trozo. Cada producto lo
+// lleva en un sitio distinto (esquinas de arriba o un costado), lejos de la cara de la foto.
+.vin-arco {
+  position: absolute;
+  z-index: -2;
+  width: 240px;
+  aspect-ratio: 1;
+  border: 16px solid var(--sk-color-primary);
+  border-radius: 50%;
+}
+.vin-arco--arriba-izq {
+  top: -120px;
+  left: -120px;
+}
+.vin-arco--arriba-der {
+  top: -120px;
+  right: -120px;
+}
+.vin-arco--izq {
+  top: 40px;
+  left: -205px;
+  width: 280px;
+}
+.vin-arco--der {
+  top: 40px;
+  right: -150px;
+  width: 280px;
+}
+// Velo: la foto se lee arriba y el texto queda sobre oscuro abajo
+.vin-velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 32%, rgba(17, 17, 17, 0.8) 56%, rgba(17, 17, 17, 0.94) 100%);
+}
+.vin-cuerpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px 24px;
+}
+// Línea de producto como tag del DS (anatomía de sk-tag: radio 4px, 12px, peso 600; relleno de éxito),
+// arriba a la izquierda sobre la foto
 .vin-linea {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
+  top: 16px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--sk-color-primary-soft);
   font-family: var(--sk-font-body);
   font-size: 12px;
-  line-height: 20px;
-  font-weight: 700;
+  line-height: 16px;
+  font-weight: 600;
   color: var(--sk-color-primary-dark);
+  text-align: left;
 }
 .vin-card-t {
-  margin: 8px 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px; // dos líneas: los títulos de una línea quedan a la misma altura
+  margin: 0;
   font-family: var(--sk-font-heading);
   font-size: 18px;
   line-height: 26px;
   font-weight: 700;
-  color: var(--sk-color-text);
+  color: #fff;
 }
 .vin-card-d {
-  flex: 1;
-  margin: 0 12px;
-  max-width: 420px;
+  min-height: 66px; // tres líneas, para que los botones queden alineados entre tarjetas
+  margin: 0 0 8px;
   font-family: var(--sk-font-body);
   font-size: 14px;
   line-height: 22px;
-  color: var(--sk-color-text);
+  color: rgba(255, 255, 255, 0.88);
 }
 
-// Acciones: botón verde de Contigo; la secundaria con borde
+// Acciones a todo el ancho, una debajo de otra; la secundaria con borde blanco sobre el velo
 .vin-acciones {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: flex-end;
+  min-height: 108px; // cabe una acción o dos; con una, el botón queda abajo
+  gap: 12px;
 }
 .vin-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 200px;
-  padding: 12px 24px;
+  padding: 10px 24px;
   border: 2px solid var(--sk-color-primary);
   border-radius: 32px;
   background: var(--sk-color-primary);
   font-family: var(--sk-font-heading);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 14px;
+  line-height: 22px;
   font-weight: 700;
   color: #fff;
   cursor: pointer;
@@ -206,11 +274,12 @@
   background: var(--sk-color-primary-hover);
 }
 .vin-btn.sec {
-  background: #fff;
-  color: var(--sk-color-primary-dark);
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
 }
 .vin-btn.sec:hover {
-  background: var(--sk-color-primary-soft);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .vin-btn:focus-visible,
@@ -221,11 +290,6 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 900px) {
-  .vin-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 600px) {
   .vin {
     gap: 24px;
@@ -241,14 +305,23 @@
   .vin-grid {
     gap: 16px;
   }
-  .vin-btn {
-    flex: 1;
-    min-width: 0;
+  .vin-card {
+    min-height: 400px;
+  }
+  // En una sola columna no hay que alinear entre tarjetas: sin altos mínimos, la tarjeta queda más baja
+  .vin-card-t,
+  .vin-card-d,
+  .vin-acciones {
+    min-height: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .vin-card,
+  .vin-foto,
   .vin-btn {
     transition: none;
+  }
+  .vin-card:hover .vin-foto {
+    transform: none;
   }
 }
