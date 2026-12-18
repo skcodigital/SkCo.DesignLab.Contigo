@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ResumenPanel } from '@features/radiografia/components/con-pac/comun/resumen-panel/resumen-panel';
-import { KPIS_RESUMEN_ODA } from '@features/radiografia/data/piloto.mock';
+import { KPIS_RESUMEN_ODA, PRODUCTOS_BLOQUEADOS_PILOTO } from '@features/radiografia/data/piloto.mock';
 import { KPIS_RESUMEN_FP_SP, PRODUCTOS_BLOQUEADOS_SP } from '@features/radiografia/data/resumen.mock';
 import { RadiografiaStore } from '@features/radiografia/state/radiografia.store';
 
@@ -8,7 +8,7 @@ import { RadiografiaStore } from '@features/radiografia/state/radiografia.store'
 @Component({
   selector: 'nc-rx-resumen-fp-sin-pac',
   imports: [ResumenPanel],
-  template: `<nc-rx-resumen-panel [kpis]="kpis()" [productos]="productos" idProductos="products-fp-sp" sufijo="-fp-sp" [avisoBloqueo]="aviso()" />`,
+  template: `<nc-rx-resumen-panel [kpis]="kpis()" [productos]="productos()" idProductos="products-fp-sp" sufijo="-fp-sp" [avisoBloqueo]="aviso()" />`,
   styles: ':host { display: block; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -16,7 +16,8 @@ export class ResumenFpSinPac {
   private readonly store = inject(RadiografiaStore);
   /** Piloto, director de otra agencia: los indicadores son los de los clientes de su agencia. */
   protected readonly kpis = computed(() => (this.store.directorOtra() ? KPIS_RESUMEN_ODA : KPIS_RESUMEN_FP_SP));
-  protected readonly productos = PRODUCTOS_BLOQUEADOS_SP;
+  /** Piloto: sin el nombre de la agencia asignada. */
+  protected readonly productos = computed(() => (this.store.piloto() ? PRODUCTOS_BLOQUEADOS_PILOTO : PRODUCTOS_BLOQUEADOS_SP));
   /** En el piloto, el producto de la empresa lo atiende la agencia asignada. */
   protected readonly aviso = computed(() =>
     this.store.directorOtra()

@@ -33,17 +33,19 @@
       <span>{{ vista() === 'fp' ? 'Agencia Centro' : 'Agencia Norte' }}</span>
     </span>
   } @else {
-    <!-- Piloto: agencia de quien mira (si no es la asignada), agencia asignada y fecha de corte de los datos -->
+    <!-- Piloto: quien no es de la agencia asignada no ve cuál es; solo su agencia y la fecha de corte -->
     @if (vista() === 'fp') {
       <span class="identity-item">
         <ng-container *ngTemplateOutlet="pin" />
         <span>Tu agencia: <b>{{ pilotoDatos.agenciaOtra }}</b></span>
       </span>
     }
-    <span class="identity-item">
-      <ng-container *ngTemplateOutlet="pin" />
-      <span>Agencia asignada: <b>{{ pilotoDatos.agenciaAsignada }}</b>@if (vista() === 'director') { · tu agencia}</span>
-    </span>
+    @if (vista() === 'director') {
+      <span class="identity-item">
+        <ng-container *ngTemplateOutlet="pin" />
+        <span>Agencia asignada: <b>{{ pilotoDatos.agenciaAsignada }}</b> · tu agencia</span>
+      </span>
+    }
     <span class="identity-item">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
       <span>Datos con corte al {{ pilotoDatos.corte }}</span>

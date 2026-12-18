@@ -12,7 +12,7 @@ import { Icono } from '@features/radiografia/components/con-pac/clientes-comun/i
       <div class="sk-alert__content">
         <p class="sk-alert__title">Esta empresa no tiene un plan corporativo con Skandia</p>
         @if (store.directorOtra()) {
-          <p class="sk-alert__desc">Es una oportunidad para la empresa y sus empleados. Si crees que podría interesarse, coordínalo con el director de Agencia Norte, la agencia asignada.</p>
+          <p class="sk-alert__desc">Es una oportunidad para la empresa y sus empleados. La empresa tiene una agencia asignada que gestiona la relación: si crees que podría interesarse, escala la oportunidad con tu líder comercial.</p>
         } @else {
           <p class="sk-alert__desc">Es una oportunidad para la empresa y sus empleados. Si crees que podría interesarse, coordínalo con tu director comercial para que la empresa tenga un solo interlocutor.</p>
         }

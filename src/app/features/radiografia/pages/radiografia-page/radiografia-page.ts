@@ -93,7 +93,6 @@ export class RadiografiaPage {
   protected readonly empresa = computed(() =>
     this.store.piloto() ? EMPRESA_PILOTO.nombre : this.store.sinPac() ? 'Empresa XYZ S.A.S.' : 'Empresa ABC S.A.',
   );
-  protected readonly empresaPiloto = EMPRESA_PILOTO;
   /** Paneles en pantalla: el activo, o todos los de la vista mientras se imprime el informe. */
   protected readonly paneles = computed(() =>
     (this.imprimiendo() ? this.store.tabsVisibles() : [this.store.tab()]).map((id) => ({

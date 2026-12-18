@@ -1,5 +1,5 @@
 import { lineaFp } from '@features/radiografia/data/relacion.mock';
-import { KpiResumen, RelacionIntegral } from '@features/radiografia/interfaces/resumen';
+import { GrupoProductos, KpiResumen, RelacionIntegral } from '@features/radiografia/interfaces/resumen';
 import { ParAnual } from '@features/radiografia/interfaces/sin-pac';
 
 /**
@@ -24,6 +24,15 @@ export const EMPRESA_PILOTO = {
 /** En el piloto, el desglose deja de ser relativo a quien mira («Tu agencia») y pasa a «Agencia asignada». */
 export const rotuloAgencia = (texto: string, piloto: boolean): string =>
   piloto ? texto.replace('Tu agencia', 'Agencia asignada') : texto;
+
+/** Producto de la empresa para quien no es de la agencia asignada: sin saldo y sin decir qué agencia lo atiende. */
+export const PRODUCTOS_BLOQUEADOS_PILOTO: readonly GrupoProductos[] = [
+  {
+    titulo: 'Ahorro e inversión',
+    icono: 'savings',
+    productos: [{ nombre: 'Tesorería | #301000527714', meta: 'Fondo De Inversión Colectiva Skandia Efectivo · Lo atiende la agencia asignada' }],
+  },
+];
 
 // ── Director de otra agencia (Agencia Centro): solo los 4 clientes de su agencia ──
 

@@ -7,8 +7,8 @@ type RolPiloto = 'director' | 'oda' | 'fp';
 
 /** Roles del piloto sin plan (no hay FP Asignado porque no hay plan). */
 const VISTAS_PILOTO: readonly { readonly rol: RolPiloto; readonly nombre: string }[] = [
-  { rol: 'director', nombre: 'Director agencia asignada' },
-  { rol: 'oda', nombre: 'Director otra agencia' },
+  { rol: 'director', nombre: 'Director, socio o agencia asignada' },
+  { rol: 'oda', nombre: 'Director, socio o otra agencia' },
   { rol: 'fp', nombre: 'Asesor' },
 ];
 
