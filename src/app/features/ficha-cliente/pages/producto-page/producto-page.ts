@@ -31,6 +31,7 @@ import { MQ_FICHA_MOVIL } from '@features/ficha-cliente/constants/pestanas';
 import { DURACION_GUIA_MS } from '@features/ficha-cliente/constants/pipeline';
 import { TEXTOS_FICHA } from '@features/ficha-cliente/constants/textos';
 import { CUENTAS_CPA, RETENCIONES_CPA, DETALLES_CPA, DETALLES_MF, INGRESOS_CPA, INMUEBLES_CPA, MOVIMIENTOS_CPA, MOVIMIENTOS_FIC } from '@features/ficha-cliente/data/productos.mock';
+import { REPORTE_FV_MF } from '@features/ficha-cliente/data/reporte-fv.mock';
 import { PestanaProductoId } from '@features/ficha-cliente/interfaces/pestanas';
 import { FuncionPipelineId } from '@features/ficha-cliente/interfaces/pipeline';
 import { TipoProducto } from '@features/ficha-cliente/interfaces/productos';
@@ -84,6 +85,7 @@ export class ProductoPage {
   protected readonly ingresos = INGRESOS_CPA;
   protected readonly detallesCpa = DETALLES_CPA;
   protected readonly detallesMf = DETALLES_MF;
+  protected readonly reporteFv = REPORTE_FV_MF;
   protected readonly cuentasCpa = CUENTAS_CPA;
   protected readonly retencionesCpa = RETENCIONES_CPA;
   protected readonly etiqueta = computed(() => TEXTOS_FICHA.producto.fichaDe(this.ficha.producto().nombre));

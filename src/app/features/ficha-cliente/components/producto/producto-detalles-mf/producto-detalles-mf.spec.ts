@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductoDetallesMf } from './producto-detalles-mf';
 import { DETALLES_MF } from '@features/ficha-cliente/data/productos.mock';
+import { REPORTE_FV_MF } from '@features/ficha-cliente/data/reporte-fv.mock';
 
 describe('ProductoDetallesMf', () => {
   function crear(detalles = DETALLES_MF) {
@@ -33,6 +34,40 @@ describe('ProductoDetallesMf', () => {
     const el = crear({ ...DETALLES_MF, beneficiarios: undefined });
     expect(el.querySelector('#dm-beneficiarios')).toBeNull();
     expect(el.querySelector('.dm-campo--ancho')).toBeNull();
+  });
+
+  it('sin datos del reporte no muestra el botón', () => {
+    expect(crear().querySelector('.dm-reporte')).toBeNull();
+  });
+
+  it('«Reporte de fuerza de ventas» abre el reporte en el visor', () => {
+    const f = TestBed.createComponent(ProductoDetallesMf);
+    f.componentRef.setInput('detalles', DETALLES_MF);
+    f.componentRef.setInput('reporte', REPORTE_FV_MF);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const boton = el.querySelector('.dm-reporte') as HTMLButtonElement;
+    expect(boton.textContent?.trim()).toBe('Reporte de fuerza de ventas (antiguo)');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    boton.click();
+    f.detectChanges();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('.rv-nombre')?.textContent?.trim()).toMatch(/^reporte-fuerza-de-ventas-\d+_\d{6}\.pdf$/);
+    f.destroy();
+    expect(document.querySelector('.rv-velo')).toBeNull();
+  });
+
+  it('el segundo botón abre el mismo reporte con el diseño nuevo', () => {
+    const f = TestBed.createComponent(ProductoDetallesMf);
+    f.componentRef.setInput('detalles', DETALLES_MF);
+    f.componentRef.setInput('reporte', REPORTE_FV_MF);
+    f.detectChanges();
+    const botones = (f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.dm-reporte');
+    expect([...botones].map((b) => b.textContent?.trim())).toEqual(['Reporte de fuerza de ventas (antiguo)', 'Reporte de fuerza de ventas (nuevo)']);
+    botones[1].click();
+    f.detectChanges();
+    expect(document.querySelector<HTMLIFrameElement>('.rv-doc')?.srcdoc).toContain('class="deco"');
+    f.destroy();
   });
 
   it('un campo sin valor dice «No disponible» con el ícono de información', () => {

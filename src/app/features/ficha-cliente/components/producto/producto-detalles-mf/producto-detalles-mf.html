@@ -18,7 +18,22 @@
 </ng-template>
 
 <section class="dm-caja" aria-labelledby="dm-contrato">
-  <h3 id="dm-contrato">Más detalles del contrato</h3>
+  <div class="dm-cab">
+    <h3 id="dm-contrato">Más detalles del contrato</h3>
+    @if (reporte()) {
+      <div class="dm-reportes">
+        <button type="button" class="dm-reporte" aria-haspopup="dialog" (click)="abrirReporte('actual')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+          Reporte de fuerza de ventas (antiguo)
+        </button>
+        <!-- Mismo reporte con el diseño nuevo de los documentos de Skandia -->
+        <button type="button" class="dm-reporte dm-reporte--nuevo" aria-haspopup="dialog" (click)="abrirReporte('nuevo')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+          Reporte de fuerza de ventas (nuevo)
+        </button>
+      </div>
+    }
+  </div>
   <ng-container [ngTemplateOutlet]="campos" [ngTemplateOutletContext]="{ $implicit: d.contrato }" />
 
   <h3 id="dm-coberturas">Coberturas del seguro</h3>
@@ -44,3 +59,7 @@
     </dl>
   }
 </section>
+
+@if (reporte()) {
+  <nc-reporte-visor-modal [(abierta)]="visor" [html]="reporteHtml()" [nombre]="nombreReporte()" />
+}
