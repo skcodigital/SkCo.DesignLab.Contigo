@@ -1,4 +1,4 @@
-import { ClienteCartera, IdOportunidad, Portafolio, Rango, Segmento } from '../data/mis-clientes.mock';
+import { ClienteCartera, IdOportunidad, PerfilRiesgo, Portafolio, Rango, Segmento } from '../data/mis-clientes.mock';
 
 /** Nombre del producto MFund en la lista de contratos del cliente. */
 const MFUND = 'Multifund';
@@ -19,6 +19,10 @@ export interface FiltroCartera {
   readonly texto: string;
   readonly oportunidad: IdOportunidad | null;
   readonly segmento: 'Todos' | Segmento;
+  /** Perfiles de riesgo marcados en «Más filtros» (vacío = todos). */
+  readonly riesgos?: ReadonlySet<PerfilRiesgo>;
+  /** «Tiene MFund»: 'si', 'no' o ambos (vacío = todos). */
+  readonly mfund?: ReadonlySet<'si' | 'no'>;
 }
 
 /** Filtra por oportunidad, segmento y texto (nombre, correo, celular o cédula con o sin puntos), sin importar tildes. */
@@ -29,6 +33,8 @@ export function filtrarClientes(clientes: readonly ClienteCartera[], f: FiltroCa
     (c) =>
       (!f.oportunidad || c.oportunidades.includes(f.oportunidad)) &&
       (f.segmento === 'Todos' || c.segmento === f.segmento) &&
+      (!f.riesgos?.size || f.riesgos.has(c.perfilRiesgo)) &&
+      (!f.mfund?.size || f.mfund.has(tieneMfund(c) ? 'si' : 'no')) &&
       (!q ||
         normalizar(c.nombre).includes(q) ||
         c.correo.toLowerCase().includes(q) ||

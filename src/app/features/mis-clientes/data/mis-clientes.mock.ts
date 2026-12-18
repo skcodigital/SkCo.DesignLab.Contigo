@@ -69,16 +69,22 @@ export interface Oportunidad {
   readonly titulo: string;
   readonly clientes: number;
   readonly tono: Tono;
+  /** La señal en una frase, después del número de clientes: «49 clientes pidieron retiro…». */
+  readonly senal: string;
+  /** Dato extra opcional debajo de la señal. */
+  readonly nota?: string;
+  /** Pide atención primero: se destaca y va de primera. */
+  readonly urgente?: boolean;
 }
 
 export const SEGMENTOS: readonly ('Todos' | Segmento)[] = ['Todos', 'Finanzas Personales', 'Privilegio', 'Elite', 'Wealth'];
 
 export const OPORTUNIDADES: readonly Oportunidad[] = [
-  { id: 'ret', tipo: 'Retención', titulo: 'Pidieron retiro, traslado o tienen una queja', clientes: 49, tono: 'warning' },
-  { id: 'cum', tipo: 'Cumpleaños', titulo: 'Cumplen años este mes', clientes: 596, tono: 'brand' },
-  { id: 'camp', tipo: 'Campaña', titulo: 'Campaña tributaria 2026', clientes: 514, tono: 'info' },
-  { id: 'pen', tipo: 'Pensión obligatoria', titulo: 'Cerca de la edad de pensión', clientes: 128, tono: 'violeta' },
-  { id: 'cross', tipo: 'Cross-sell', titulo: 'Con un solo producto', clientes: 25124, tono: 'teal' },
+  { id: 'ret', tipo: 'Retención', titulo: 'Pidieron retiro, traslado o tienen una queja', clientes: 49, tono: 'warning', senal: 'pidieron retiro, traslado o tienen una queja', nota: 'Contáctalos primero', urgente: true },
+  { id: 'cum', tipo: 'Cumpleaños', titulo: 'Cumplen años este mes', clientes: 596, tono: 'brand', senal: 'cumplen años este mes', nota: '23 esta semana' },
+  { id: 'camp', tipo: 'Campaña', titulo: 'Campaña tributaria 2026', clientes: 514, tono: 'info', senal: 'aplican a la campaña tributaria 2026' },
+  { id: 'pen', tipo: 'Pensión obligatoria', titulo: 'Cerca de la edad de pensión', clientes: 128, tono: 'violeta', senal: 'están cerca de la edad de pensión' },
+  { id: 'cross', tipo: 'Cross-sell', titulo: 'Con un solo producto', clientes: 25124, tono: 'teal', senal: 'tienen un solo producto' },
 ];
 
 export const TOTAL_CLIENTES = 43318;

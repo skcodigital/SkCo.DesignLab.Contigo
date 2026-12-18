@@ -92,3 +92,30 @@
     border-right-color: #000;
   }
 }
+
+// «Plain Tooltip» de varias líneas de la librería Componentes 2.0 (Figma Portal Clientes 2.0, 62109:42141):
+// fondo Feedback/Standby/Dark #444, texto Texts/Light blanco en Body 2 (Open Sans 14/22), 250px de ancho,
+// relleno 4px 8px, esquinas de 4px, sin flecha. Se separa 8px del ícono.
+:host(.guia) {
+  opacity: 1;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+
+  .interior {
+    box-sizing: border-box;
+    width: 250px;
+    max-width: calc(100vw - 24px);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: var(--sk-color-standby-dark);
+    color: var(--sk-color-surface);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .flecha {
+    display: none;
+  }
+}

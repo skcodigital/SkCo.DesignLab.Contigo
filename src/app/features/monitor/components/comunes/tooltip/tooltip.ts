@@ -23,6 +23,8 @@ export class Tooltip {
   readonly texto = input<string | null | undefined>(undefined, { alias: 'ncMonTooltip' });
   readonly posicion = input<PosicionTooltip>('top', { alias: 'tooltipPosicion' });
   readonly ancho = input(false, { alias: 'tooltipAncho' });
+  /** Estilo de la guía del Design System (fondo gris claro, Open Sans 12px) en vez del negro de producción. */
+  readonly guia = input(false, { alias: 'tooltipGuia' });
 
   private readonly vcr = inject(ViewContainerRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -38,10 +40,15 @@ export class Tooltip {
       return;
     }
     const r = this.host.nativeElement.getBoundingClientRect();
-    this.burbuja ??= this.vcr.createComponent(BurbujaTooltip);
+    if (!this.burbuja) {
+      this.burbuja = this.vcr.createComponent(BurbujaTooltip);
+      // El de la guía va en el <body>: dentro del contenido quedaba debajo de la cabecera fija del portal.
+      if (this.guia()) this.host.nativeElement.ownerDocument.body.appendChild(this.burbuja.location.nativeElement);
+    }
     this.burbuja.setInput('texto', texto);
     this.burbuja.setInput('posicion', this.posicion());
     this.burbuja.setInput('ancha', this.ancho());
+    this.burbuja.setInput('guia', this.guia());
     this.burbuja.setInput('ancla', { top: r.top, left: r.left, width: r.width, height: r.height });
   }
 

@@ -9,6 +9,16 @@ describe('Mis clientes · cartera', () => {
     expect(filtrarClientes(CLIENTES, todos).length).toBe(CLIENTES.length);
   });
 
+  it('filtra por perfil de riesgo y por tener MFund («Más filtros»)', () => {
+    const cons = filtrarClientes(CLIENTES, { ...todos, riesgos: new Set(['Conservador'] as const) });
+    expect(cons.length).toBeGreaterThan(0);
+    expect(cons.every((c) => c.perfilRiesgo === 'Conservador')).toBe(true);
+    const sin = filtrarClientes(CLIENTES, { ...todos, mfund: new Set(['no'] as const) });
+    expect(sin.every((c) => !tieneMfund(c))).toBe(true);
+    const ambos = filtrarClientes(CLIENTES, { ...todos, mfund: new Set(['si', 'no'] as const), riesgos: new Set() });
+    expect(ambos.length).toBe(CLIENTES.length);
+  });
+
   it('filtra por oportunidad y segmento a la vez', () => {
     const r = filtrarClientes(CLIENTES, { ...todos, oportunidad: 'ret', segmento: 'Finanzas Personales' });
     expect(r.map((c) => c.nombre)).toEqual(['Natalia Cárdenas Ruiz', 'Mauricio Pinzón Vélez']);

@@ -89,4 +89,18 @@
   // Layout del shell
   --sk-rail-width: 112px;
   --sk-header-height: 80px;
+
+  // Feedback y complementarios de la librería «Componentes 2.0» (tags y estados)
+  --sk-color-success-light: #ecfdf3; // Feedback/Success/Light
+  --sk-color-success-stroke: #87f491; // Feedback/Success/Dark · Stroke/Success
+  --sk-color-warning-stroke: #ffae08; // Feedback/Warning/Dark · Stroke/Warning
+  --sk-color-info-stroke: #0099de; // Feedback/Info/Dark · Stroke/Info
+  --sk-color-error-light: #fff5f4; // Feedback/Error/Light
+  --sk-color-error-stroke: #e03430; // Feedback/Error/Dark · Stroke/Error
+  --sk-color-standby-light: #f5f5f5; // Feedback/Standby/Light
+  --sk-color-standby-dark: #444; // Feedback/Standby/Dark
+  --sk-color-complementary-light: #edfefa; // SecondaryBlueComplementary/L05
+  --sk-color-complementary: #4ae6c3; // SecondaryBlueComplementary/D01 · Text/Complementary
+  --sk-color-neutral-l02: #f6f6f6; // Neutral/L02
+  --sk-color-grey-11: #ededed; // Grises/Gris11 (riel del scroll)
 }
