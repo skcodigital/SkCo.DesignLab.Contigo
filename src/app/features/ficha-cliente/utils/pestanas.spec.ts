@@ -46,7 +46,7 @@ describe('secciones del producto', () => {
   it('Movimientos solo tiene panel en el FIC', () => {
     expect(panelDeProducto('composicion', 'mf')).toBe('composicion');
     expect(panelDeProducto('movimientos', 'fic')).toBe('movimientos');
-    expect(panelDeProducto('movimientos', 'mf')).toBe('otros');
+    expect(panelDeProducto('movimientos', 'mf')).toBe('movimientos-mf');
     expect(panelDeProducto('retenciones', 'fic')).toBe('otros');
   });
 

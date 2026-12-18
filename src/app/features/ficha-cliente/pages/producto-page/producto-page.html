@@ -32,6 +32,11 @@
         <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" [guia]="guia()" /></div>
       </div>
     }
+    @case ('movimientos-mf') {
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <div class="pf-caja pf-caja--gris"><nc-producto-movimientos-mf [movimientos]="movimientosMf" [contrato]="producto.contrato" /></div>
+      </div>
+    }
     @case ('inmuebles') {
       <div #panel class="pf-panel" data-pf-panel="inmuebles">
         <nc-producto-inmuebles [inmuebles]="inmuebles" />

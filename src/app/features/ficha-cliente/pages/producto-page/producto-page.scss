@@ -77,4 +77,10 @@
     padding: 0;
     border-radius: 0;
   }
+  // Movimientos de Multifund sí conserva el contenedor gris: sin él no se ven los recuadros blancos de la tabla
+  :host-context(.m-pf-sec) .pf-caja.pf-caja--gris {
+    background: var(--sk-color-surface-3);
+    padding: 16px;
+    border-radius: 16px;
+  }
 }

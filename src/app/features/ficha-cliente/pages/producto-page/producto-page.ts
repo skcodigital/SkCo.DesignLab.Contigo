@@ -24,6 +24,7 @@ import { ProductoDetallesCpa } from '@features/ficha-cliente/components/producto
 import { ProductoDetallesMf } from '@features/ficha-cliente/components/producto/producto-detalles-mf/producto-detalles-mf';
 import { ProductoIngresos } from '@features/ficha-cliente/components/producto/producto-ingresos/producto-ingresos';
 import { ProductoInmuebles } from '@features/ficha-cliente/components/producto/producto-inmuebles/producto-inmuebles';
+import { ProductoMovimientosMf } from '@features/ficha-cliente/components/producto/producto-movimientos-mf/producto-movimientos-mf';
 import { ProductoMovimientosCpa } from '@features/ficha-cliente/components/producto/producto-movimientos-cpa/producto-movimientos-cpa';
 import { ProductoTabs } from '@features/ficha-cliente/components/producto/producto-tabs/producto-tabs';
 import { ProductoTarjetas } from '@features/ficha-cliente/components/producto/producto-tarjetas/producto-tarjetas';
@@ -31,6 +32,7 @@ import { MQ_FICHA_MOVIL } from '@features/ficha-cliente/constants/pestanas';
 import { DURACION_GUIA_MS } from '@features/ficha-cliente/constants/pipeline';
 import { TEXTOS_FICHA } from '@features/ficha-cliente/constants/textos';
 import { CUENTAS_CPA, RETENCIONES_CPA, DETALLES_CPA, DETALLES_MF, INGRESOS_CPA, INMUEBLES_CPA, MOVIMIENTOS_CPA, MOVIMIENTOS_FIC } from '@features/ficha-cliente/data/productos.mock';
+import { MOVIMIENTOS_MF } from '@features/ficha-cliente/data/movimientos-mf.mock';
 import { REPORTE_FV_MF } from '@features/ficha-cliente/data/reporte-fv.mock';
 import { PestanaProductoId } from '@features/ficha-cliente/interfaces/pestanas';
 import { FuncionPipelineId } from '@features/ficha-cliente/interfaces/pipeline';
@@ -53,7 +55,7 @@ const ESPERA_FOCO_MS = 150;
  */
 @Component({
   selector: 'nc-producto-page',
-  imports: [ProductoMovil, ProductoTarjetas, ProductoTabs, ProductoComposicion, ProductoMovimientos, ProductoMovimientosCpa, ProductoInmuebles, ProductoIngresos, ProductoDetallesCpa, ProductoDetallesMf, ProductoCuentasCpa, ProductoRetencionesCpa],
+  imports: [ProductoMovil, ProductoTarjetas, ProductoTabs, ProductoComposicion, ProductoMovimientos, ProductoMovimientosCpa, ProductoMovimientosMf, ProductoInmuebles, ProductoIngresos, ProductoDetallesCpa, ProductoDetallesMf, ProductoCuentasCpa, ProductoRetencionesCpa],
   providers: [ProductoStore],
   templateUrl: './producto-page.html',
   styleUrl: './producto-page.scss',
@@ -81,6 +83,7 @@ export class ProductoPage {
 
   protected readonly movimientos = MOVIMIENTOS_FIC;
   protected readonly movimientosCpa = MOVIMIENTOS_CPA;
+  protected readonly movimientosMf = MOVIMIENTOS_MF;
   protected readonly inmuebles = INMUEBLES_CPA;
   protected readonly ingresos = INGRESOS_CPA;
   protected readonly detallesCpa = DETALLES_CPA;

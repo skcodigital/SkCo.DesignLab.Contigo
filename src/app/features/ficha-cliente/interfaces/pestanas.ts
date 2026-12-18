@@ -38,4 +38,4 @@ export interface PestanaProducto {
 }
 
 /** Panel de la ficha del producto: las secciones sin contenido comparten el panel vacío. */
-export type PanelProducto = 'inmuebles' | 'ingresos' | 'detalles-cpa' | 'detalles-mf' | 'cuentas-cpa' | 'retenciones-cpa' | 'composicion' | 'movimientos' | 'movimientos-cpa' | 'otros';
+export type PanelProducto = 'inmuebles' | 'ingresos' | 'detalles-cpa' | 'detalles-mf' | 'cuentas-cpa' | 'retenciones-cpa' | 'composicion' | 'movimientos' | 'movimientos-cpa' | 'movimientos-mf' | 'otros';

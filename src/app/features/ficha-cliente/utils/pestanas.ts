@@ -35,7 +35,7 @@ export function panelDeProducto(id: PestanaProductoId, tipo: TipoProducto): Pane
   if (id === 'retenciones' && tipo === 'cpa') return 'retenciones-cpa';
   if (id !== 'movimientos') return 'otros';
   if (tipo === 'fic') return 'movimientos';
-  return tipo === 'cpa' ? 'movimientos-cpa' : 'otros';
+  return tipo === 'cpa' ? 'movimientos-cpa' : 'movimientos-mf';
 }
 
 /** Sección con la que abre cada producto: el CPA no tiene Composición y saldos, abre en Inmuebles. */
