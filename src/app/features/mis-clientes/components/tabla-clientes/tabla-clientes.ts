@@ -15,6 +15,7 @@ import { RUTAS } from '@core/constants/rutas';
 import { AvisoStore } from '@core/state/aviso.store';
 import { ColumnasPanel } from '@features/mis-clientes/components/columnas-panel/columnas-panel';
 import { ProductosModal } from '@features/mis-clientes/components/productos-modal/productos-modal';
+import { Tooltip } from '@features/monitor/components/comunes/tooltip/tooltip';
 import { COLUMNAS, COLUMNAS_POR_DEFECTO, ColumnaVista, IdColumna } from '@features/mis-clientes/data/columnas';
 import {
   CLIENTES,
@@ -31,8 +32,10 @@ import {
   diasParaCumple,
   edad,
   fechaCorta,
+  fechaVinculacion,
   filtrarClientes,
   pesos,
+  porcentaje,
   portafolios,
   tieneMfund,
 } from '@features/mis-clientes/utils/cartera';
@@ -76,7 +79,7 @@ function copiarConSeleccion(texto: string): boolean {
 /** «Mis clientes» · vista tabla: oportunidades, filtros, selección múltiple y la cartera. */
 @Component({
   selector: 'nc-tabla-clientes',
-  imports: [RouterLink, ProductosModal, ColumnasPanel],
+  imports: [RouterLink, ProductosModal, ColumnasPanel, Tooltip],
   templateUrl: './tabla-clientes.html',
   styleUrl: './tabla-clientes.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,7 +107,7 @@ export class TablaClientes {
       .map((c, i) => {
         const d = DEF.get(c.id)!;
         const clase = [d.alinear ?? '', d.bloque && i > 0 ? 'mc-ini' : '', 'nw'].filter(Boolean).join(' ');
-        return { id: c.id, titulo: d.titulo, clase };
+        return { id: c.id, titulo: d.titulo, clase, ayuda: d.ayuda };
       }),
   );
   private readonly btnColumnas = viewChild<ElementRef<HTMLButtonElement>>('btnColumnas');
@@ -131,6 +134,8 @@ export class TablaClientes {
         edad: edad(c.nacimiento, this.hoy),
         cumple: avisoCumple(diasParaCumple(c.nacimiento, this.hoy)),
         mfund: tieneMfund(c),
+        vinculo: fechaVinculacion(c),
+        tir: porcentaje(c.tirMfund),
         portafolios: portafolios(c),
       }),
     ),

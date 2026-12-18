@@ -605,3 +605,32 @@
     color: #0070a3;
   }
 }
+
+// Ícono de ayuda en el título de una columna (p. ej. TIR consolidada Mfund)
+.mc-ayuda {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sk-color-text-2);
+  vertical-align: -4px;
+  cursor: help;
+}
+.mc-ayuda:hover {
+  color: var(--sk-color-primary-dark);
+}
+.mc-ayuda:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 1px;
+}
+.mc-tir {
+  font-weight: 600;
+}
+.mc-tir.neg {
+  color: color-mix(in srgb, var(--sk-color-danger), black 22%); // contraste AA; el signo − también lo dice
+}

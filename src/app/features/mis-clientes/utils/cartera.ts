@@ -83,6 +83,18 @@ function partes(fecha: string): [number, number, number] {
   return [a, m - 1, d];
 }
 
+/** Fecha de vinculación: la del contrato más antiguo, como «AAAA/MM/DD». */
+export function fechaVinculacion(c: ClienteCartera): string {
+  const primera = c.productos.map((p) => p.inicio).sort()[0];
+  return primera ? primera.replace(/-/g, '/') : '—';
+}
+
+/** «9.84» → «9,84 %»; sin dato, «—». */
+export function porcentaje(valor: number | undefined): string {
+  if (valor === undefined) return '—';
+  return `${valor.toFixed(2).replace('.', ',').replace('-', '−')} %`;
+}
+
 /** «1978-03-14» → «14 mar 1978». */
 export function fechaCorta(fecha: string): string {
   const [a, m, d] = partes(fecha);

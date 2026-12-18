@@ -18,8 +18,10 @@ export type IdColumna =
   | 'saldo'
   | 'productos'
   | 'mfund'
+  | 'tir'
   | 'portafolios'
-  | 'retiros';
+  | 'retiros'
+  | 'vinculacion';
 
 export interface DefColumna {
   readonly id: IdColumna;
@@ -27,6 +29,8 @@ export interface DefColumna {
   readonly alinear?: 'num' | 'cen';
   /** Abre un bloque de columnas relacionadas (línea divisoria a la izquierda). */
   readonly bloque?: boolean;
+  /** Ayuda del título (tooltip con el ícono de información). */
+  readonly ayuda?: string;
 }
 
 /** Orden por defecto: identificación · contacto · datos personales · residencia · perfil · pensión · portafolio. */
@@ -45,9 +49,17 @@ export const COLUMNAS: readonly DefColumna[] = [
   { id: 'invested', titulo: 'Invest-ed', alinear: 'cen' },
   { id: 'semanas', titulo: 'Semanas cotizadas', alinear: 'num', bloque: true },
   { id: 'reforma', titulo: 'Grupo reforma' },
-  { id: 'saldo', titulo: 'Saldo total (AUM)', alinear: 'num', bloque: true },
+  { id: 'vinculacion', titulo: 'Vinculado el', bloque: true },
+  { id: 'saldo', titulo: 'Saldo total (AUM)', alinear: 'num' },
   { id: 'productos', titulo: 'Productos', alinear: 'cen' },
   { id: 'mfund', titulo: 'Tiene MFund', alinear: 'cen' },
+  {
+    id: 'tir',
+    titulo: 'TIR consolidada Mfund',
+    alinear: 'num',
+    ayuda:
+      'Tasa Interna de Retorno (TIR): Corresponde a la rentabilidad anualizada calculada con base en todos los flujos de caja (aportes, retiros y rendimientos) registrados en los productos de ahorro e inversión desde el inicio de la relación. Esta tasa permite medir el desempeño real de la inversión a lo largo del tiempo.',
+  },
   { id: 'portafolios', titulo: 'Portafolios' },
   { id: 'retiros', titulo: 'Retiro en curso', alinear: 'cen' },
 ];

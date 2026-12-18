@@ -1,6 +1,6 @@
 import { CLIENTES, CLIENTES_SEGMENTO, EDADES, OPORTUNIDADES, PRODUCTOS_POR_CLIENTE, SALDO_ACTUAL, TOTAL_CLIENTES } from '../data/mis-clientes.mock';
 import { BASE_CARTERA } from './proyeccion';
-import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, filtrarClientes, milMillones, pesos, portafolios, serieSaldo, tieneMfund, variacion } from './cartera';
+import { avisoCumple, celular, diasParaCumple, edad, fechaCorta, fechaVinculacion, filtrarClientes, milMillones, pesos, porcentaje, portafolios, serieSaldo, tieneMfund, variacion } from './cartera';
 
 describe('Mis clientes · cartera', () => {
   const todos = { texto: '', oportunidad: null, segmento: 'Todos' as const };
@@ -78,5 +78,20 @@ describe('Mis clientes · cartera', () => {
     for (const c of CLIENTES) {
       for (const p of c.productos) expect(Boolean(p.portafolio)).toBe(p.nombre === 'Multifund');
     }
+  });
+
+  it('la fecha de vinculación es la del contrato más antiguo, como AAAA/MM/DD', () => {
+    const laura = CLIENTES.find((c) => c.cc === '52413185')!;
+    expect(fechaVinculacion(laura)).toBe('2004/08/02');
+  });
+
+  it('la TIR se muestra con coma decimal y signo menos; sin MFund, raya', () => {
+    expect(porcentaje(9.84)).toBe('9,84 %');
+    expect(porcentaje(-1.24)).toBe('−1,24 %');
+    expect(porcentaje(undefined)).toBe('—');
+  });
+
+  it('solo los clientes con MFund tienen TIR consolidada', () => {
+    for (const c of CLIENTES) expect(c.tirMfund !== undefined).toBe(tieneMfund(c));
   });
 });
