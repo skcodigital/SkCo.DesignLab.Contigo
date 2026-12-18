@@ -16,6 +16,35 @@ describe('RadiografiaStore', () => {
     expect(store.tabsVisibles()).toEqual(['resumen', 'dueno', 'clientes', 'relacion', 'plan', 'ruta']);
   });
 
+  it('piloto sin plan: sin Ruta comercial y solo con plan=sin', () => {
+    store.configurar('sin', 'director', 'ruta', true);
+    expect(store.piloto()).toBe(true);
+    expect(store.tabsVisibles()).toEqual(['resumen', 'dueno', 'clientes', 'relacion', 'plan']);
+    expect(store.tab()).toBe('resumen');
+    store.configurar('con', 'director', null, true);
+    expect(store.piloto()).toBe(false);
+    store.configurar('sin', 'director', null);
+    expect(store.piloto()).toBe(false);
+    expect(store.tabsVisibles()).toContain('ruta');
+  });
+
+  it('piloto: el director de otra agencia usa la vista de asesor con las pestañas de su agencia', () => {
+    store.configurar('sin', 'fp', null, true, true);
+    expect(store.directorOtra()).toBe(true);
+    expect(store.tabsVisibles()).toEqual(['resumen', 'clientes', 'relacion', 'plan']);
+    store.seleccionarTab('clientes');
+    expect(store.nombreTab()).toBe('Clientes de tu agencia');
+    store.seleccionarTab('relacion');
+    expect(store.nombreTab()).toBe('Líneas de tu agencia');
+    // Fuera del piloto, o como asesor, no aplica
+    store.configurar('sin', 'fp', null, false, true);
+    expect(store.directorOtra()).toBe(false);
+    store.configurar('sin', 'fp', null, true, false);
+    expect(store.directorOtra()).toBe(false);
+    store.seleccionarTab('clientes');
+    expect(store.nombreTab()).toBe('Tus clientes');
+  });
+
   it('las pestañas dependen de la vista', () => {
     store.configurar('con', 'dueno', null);
     expect(store.tabsVisibles()).toEqual(['resumen', 'clientes', 'relacion', 'plan', 'ruta']);

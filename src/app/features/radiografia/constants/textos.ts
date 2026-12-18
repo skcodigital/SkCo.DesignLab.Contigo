@@ -2,16 +2,17 @@
 import { PlanEmpresa, TabId, Vista } from '@features/radiografia/interfaces/radiografia';
 
 /** Nombre de cada pestaña (título de "volver a las secciones" en celular y del informe PDF). */
-export function nombrePestana(id: TabId, vista: Vista, plan: PlanEmpresa): string {
+/** `agencia`: piloto, director de otra agencia (ve los clientes de su agencia). */
+export function nombrePestana(id: TabId, vista: Vista, plan: PlanEmpresa, agencia = false): string {
   switch (id) {
     case 'resumen':
       return 'Resumen';
     case 'dueno':
       return plan === 'sin' ? 'Asesores en la empresa' : 'Equipo asignado';
     case 'clientes':
-      return vista === 'fp' ? 'Tus clientes' : 'Clientes';
+      return agencia ? 'Clientes de tu agencia' : vista === 'fp' ? 'Tus clientes' : 'Clientes';
     case 'relacion':
-      return vista === 'fp' ? 'Tus líneas' : 'Relación integral';
+      return agencia ? 'Líneas de tu agencia' : vista === 'fp' ? 'Tus líneas' : 'Relación integral';
     case 'plan':
       return 'Plan corporativo';
     case 'ruta':

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IconoSpView } from '@features/radiografia/components/sin-pac/icono-sp/icono-sp';
+import { RadiografiaStore } from '@features/radiografia/state/radiografia.store';
 
 /** Plan corporativo cuando la empresa no lo tiene: invitación a proponerlo a Gestión Humana. */
 @Component({
@@ -9,4 +10,6 @@ import { IconoSpView } from '@features/radiografia/components/sin-pac/icono-sp/i
   styleUrl: './plan-sin-pac.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PlanSinPac {}
+export class PlanSinPac {
+  protected readonly store = inject(RadiografiaStore);
+}

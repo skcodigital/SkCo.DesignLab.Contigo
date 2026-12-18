@@ -134,7 +134,7 @@ export const RELACION_DUENO: RelacionIntegral = {
 };
 
 /** Línea del asesor: solo lo suyo, con el número de clientes como nota. */
-function lineaFp(nombre: string, valor: string, ancho: number, conValor: boolean, clientes = 1): LineaNegocio {
+export function lineaFp(nombre: string, valor: string, ancho: number, conValor: boolean, clientes = 1): LineaNegocio {
   const nota = clientes === 1 ? '1 cliente' : `${clientes} clientes`;
   return {
     nombre,

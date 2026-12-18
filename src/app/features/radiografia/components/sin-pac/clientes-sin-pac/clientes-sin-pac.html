@@ -22,12 +22,12 @@
         <span class="kpi-value--big num stat-brand">9,2%</span>
       </div>
       <div class="stack" role="img" aria-label="De 120 empleados: 7 clientes de tu agencia, 4 de otras agencias y 109 sin relación con Skandia.">
-        @for (t of oportunidad; track t.clase) {
+        @for (t of oportunidad(); track t.clase) {
           <span [class]="'stack-seg ' + t.clase" [style.width.%]="t.ancho" [ncRxChartTip]="t.tip">@if (t.texto) {<span class="stack-val stack-val--muted">{{ t.texto }}</span>}</span>
         }
       </div>
       <div class="legend-inline">
-        <span><i class="sw sw--agencia"></i>Tu agencia · 7</span>
+        <span><i class="sw sw--agencia"></i>{{ ag() }} · 7</span>
         <span><i class="sw sw--otras"></i>Otras agencias · 4</span>
         <span><i class="sw sw--vacio"></i>Sin relación · 109</span>
       </div>

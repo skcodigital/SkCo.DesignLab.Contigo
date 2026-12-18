@@ -27,6 +27,10 @@ export class RadiografiaStore {
   // ── Vista, empresa y pestañas ──
   private readonly _plan = signal<PlanEmpresa>('con');
   private readonly _vista = signal<Vista>('director');
+  /** Piloto sin plan corporativo con la regla de agencia asignada (Empresa LMN S.A.S.). */
+  private readonly _piloto = signal(false);
+  /** Piloto: director de una agencia que no es la asignada (vista de asesor con los clientes de su agencia). */
+  private readonly _directorOtra = signal(false);
   private readonly _tabPedida = signal<TabId>('resumen');
   /** Celular: dentro del detalle de una sección (`body.m-detalle` del prototipo). */
   private readonly _mDetalle = signal(false);
@@ -35,16 +39,24 @@ export class RadiografiaStore {
   readonly vista = this._vista.asReadonly();
   readonly mDetalle = this._mDetalle.asReadonly();
   readonly sinPac = computed(() => this._plan() === 'sin');
+  /** Sin plan, piloto de agencia asignada: la empresa la gestiona la agencia con más contratos en 24 meses. */
+  readonly piloto = computed(() => this.sinPac() && this._piloto());
+  /** Piloto, director de otra agencia: usa la vista de asesor (`fp`) con los clientes de su agencia. */
+  readonly directorOtra = computed(() => this.piloto() && this._vista() === 'fp' && this._directorOtra());
 
   /** Pestañas que ve la vista actual, en orden. */
   readonly tabsVisibles = computed<readonly TabId[]>(() =>
-    PESTANAS[this._plan()].filter((p) => p.vistas.includes(this._vista())).map((p) => p.id),
+    PESTANAS[this._plan()]
+      .filter((p) => p.vistas.includes(this._vista()))
+      // Piloto: la Ruta comercial está en stopper y no sale
+      .filter((p) => !(this.piloto() && p.id === 'ruta'))
+      .map((p) => p.id),
   );
   /** Pestaña activa: la pedida si la vista la ve; si no, Resumen. */
   readonly tab = computed<TabId>(() =>
     this.tabsVisibles().includes(this._tabPedida()) ? this._tabPedida() : 'resumen',
   );
-  readonly nombreTab = computed(() => nombrePestana(this.tab(), this._vista(), this._plan()));
+  readonly nombreTab = computed(() => nombrePestana(this.tab(), this._vista(), this._plan(), this.directorOtra()));
   private readonly _productosPedidos = signal(false);
   /** Pendiente: el Resumen debe desplazarse a "Productos de la empresa" y enfocarlo. */
   readonly productosPedidos = this._productosPedidos.asReadonly();
@@ -97,7 +109,9 @@ export class RadiografiaStore {
   readonly fpAsignado = this._fpAsignado.asReadonly();
 
   /** Aplica lo que llega por la URL. Sin plan corporativo no hay FP Asignado: `rol=dueno` entra como director. */
-  configurar(plan: PlanEmpresa, vista: Vista, tab: TabId | null): void {
+  configurar(plan: PlanEmpresa, vista: Vista, tab: TabId | null, piloto = false, directorOtra = false): void {
+    this._piloto.set(plan === 'sin' && piloto);
+    this._directorOtra.set(plan === 'sin' && piloto && vista === 'fp' && directorOtra);
     const vistaFinal: Vista = plan === 'sin' && vista === 'dueno' ? 'director' : vista;
     if (plan !== this._plan()) {
       this._plan.set(plan);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ChartTip } from '@features/radiografia/components/comunes/chart-tip/chart-tip.directive';
 import { Variacion } from '@features/radiografia/components/comunes/variacion/variacion';
 import { IconoSpView } from '@features/radiografia/components/sin-pac/icono-sp/icono-sp';
@@ -10,6 +10,7 @@ import {
   PRODUCTOS_POR_CLIENTE_SP,
   SEGMENTOS_SP,
 } from '@features/radiografia/data/sin-pac.mock';
+import { rotuloAgencia } from '@features/radiografia/data/piloto.mock';
 import { RadiografiaStore } from '@features/radiografia/state/radiografia.store';
 import { pct } from '@features/radiografia/utils/formato';
 import {
@@ -41,7 +42,10 @@ export class ClientesSinPac {
   protected readonly store = inject(RadiografiaStore);
   protected readonly total = TOTAL;
 
-  protected readonly oportunidad = OPORTUNIDAD_SP.map((t) => ({ ...t, tip: tipOportunidad(t) }));
+  protected readonly ag = computed(() => (this.store.piloto() ? 'Agencia asignada' : 'Tu agencia'));
+  protected readonly oportunidad = computed(() =>
+    OPORTUNIDAD_SP.map((t) => ({ ...t, leyenda: rotuloAgencia(t.leyenda, this.store.piloto()) })).map((t) => ({ ...t, tip: tipOportunidad(t) })),
+  );
 
   protected readonly evolucion = EVOLUCION_SP.map((p) => {
     const neto = netoPar(p);

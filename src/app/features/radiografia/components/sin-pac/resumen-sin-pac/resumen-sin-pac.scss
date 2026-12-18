@@ -31,6 +31,7 @@
 .product-fic-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 6px; }
 .product-fic-name { font: 400 14.5px/1.4 var(--sk-font-body); color: var(--texts-strong); }
 .product-fic-name b { font-weight: 700; }
+.product-nota { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--sk-color-surface-2, #f7f7f7); font: 400 13px/1.45 var(--sk-font-body); color: var(--sk-color-text-2); }
 .product-fic-mas { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0; border: 0; background: none; font: 400 14px/1 var(--sk-font-body); color: var(--sk-color-info); cursor: pointer; }
 .products button.acc-head { cursor: pointer; border-radius: 8px; }
 .products button.acc-head:focus-visible { outline: 2px solid var(--sk-color-primary); outline-offset: 4px; }

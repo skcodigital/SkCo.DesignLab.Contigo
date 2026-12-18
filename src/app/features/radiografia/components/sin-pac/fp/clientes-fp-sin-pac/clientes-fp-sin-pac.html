@@ -1,27 +1,30 @@
 <div class="clients-grid">
   <section class="card block" aria-labelledby="evol-title-fp-sp">
     <div class="block-head block-head--space">
-      <h2 class="block-title" id="evol-title-fp-sp">Evolución de tus clientes en la empresa</h2>
+      <h2 class="block-title" id="evol-title-fp-sp">{{ d().titulo }}</h2>
     </div>
     <div class="card-body">
       <div class="card-head">
         <p class="card-sub">Clientes nuevos y perdidos por año</p>
         <div class="legend-inline"><span><i class="sw sw--nuevos"></i>Nuevos</span><span><i class="sw sw--perdidos"></i>Perdidos</span></div>
       </div>
-      <nc-rx-pares-clientes [anios]="evolucion" [minimo]="0" />
-      <div class="sk-alert sk-alert--info sk-alert--in-card" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono /></span><div class="sk-alert__content"><p class="sk-alert__desc">Acumulado: 2 nuevos, 0 perdidos, neto +2. * 2026 hasta octubre.</p></div></div>
+      <nc-rx-pares-clientes [anios]="d().evolucion" [minimo]="0" />
+      <div class="sk-alert sk-alert--info sk-alert--in-card" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono /></span><div class="sk-alert__content"><p class="sk-alert__desc">{{ d().acumulado }}</p></div></div>
     </div>
   </section>
 
   <section class="card block" aria-labelledby="prod-title-fp-sp">
     <div class="block-head block-head--space">
       <h2 class="block-title" id="prod-title-fp-sp">Productos por cliente</h2>
-      <span class="block-meta"><b class="num">50,0%</b> con 2 o más</span>
+      <span class="block-meta"><b class="num">{{ d().pct2 }}</b> con 2 o más</span>
     </div>
     <div class="card-body">
-      <div class="card-head"><p class="card-sub">Distribución de 2 clientes en la empresa, según sus productos</p></div>
-      <nc-rx-productos-cliente [conteos]="productos" [total]="total" [aria1p]="aria1p" etiqueta="1 producto 50%, 2 productos 50%." />
-      <div class="sk-alert sk-alert--info sk-alert--in-card" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono /></span><div class="sk-alert__content"><p class="sk-alert__desc"><b>Juliana Patiño</b> tiene un solo producto con Skandia. Ya confía en ti: es la vía más rápida al segundo producto.</p><button class="link-btn" (click)="store.abrirLista('monoproducto')">Ver los clientes monoproducto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+      <div class="card-head"><p class="card-sub">Distribución de {{ d().base }}, según sus productos</p></div>
+      <nc-rx-productos-cliente [conteos]="d().productos" [total]="d().total" [aria1p]="aria1p" [etiqueta]="d().etiqueta" />
+      <!-- La especificación no trae esta sugerencia para el director de otra agencia -->
+      @if (!d().agencia) {
+        <div class="sk-alert sk-alert--info sk-alert--in-card" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono /></span><div class="sk-alert__content"><p class="sk-alert__desc"><b>Juliana Patiño</b> tiene un solo producto con Skandia. Ya confía en ti: es la vía más rápida al segundo producto.</p><button class="link-btn" (click)="store.abrirLista('monoproducto')">Ver los clientes monoproducto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+      }
     </div>
   </section>
 </div>
@@ -29,12 +32,12 @@
 <div class="clients-grid segmentos">
   <section class="card block" aria-labelledby="seg-title-fp-sp">
     <h2 class="block-title block-title--space" id="seg-title-fp-sp">Clientes por segmento</h2>
-    <p class="card-sub">Distribución de 2 clientes en la empresa, según su segmento</p>
-    <nc-rx-dona-segmentos [valores]="segmentos" [total]="total" />
+    <p class="card-sub">Distribución de {{ d().base }}, según su segmento</p>
+    <nc-rx-dona-segmentos [valores]="d().segmentos" [total]="d().total" />
   </section>
   <section class="card block" aria-labelledby="edad-title-fp-sp">
     <h2 class="block-title block-title--space" id="edad-title-fp-sp">Clientes por rango de edad</h2>
-    <p class="card-sub">Distribución de 2 clientes en la empresa, según su edad</p>
-    <nc-rx-barras-edad [valores]="edad" [total]="total" />
+    <p class="card-sub">Distribución de {{ d().base }}, según su edad</p>
+    <nc-rx-barras-edad [valores]="d().edad" [total]="d().total" />
   </section>
 </div>

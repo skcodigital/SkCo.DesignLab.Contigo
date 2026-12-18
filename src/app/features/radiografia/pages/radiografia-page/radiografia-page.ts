@@ -31,6 +31,7 @@ import { DescartarMetaModal } from '@features/radiografia/components/ruta-accion
 import { EditarMetaModal } from '@features/radiografia/components/ruta-accion/editar-meta-modal/editar-meta-modal';
 import { AsignarFpModal } from '@features/radiografia/components/sin-pac/asignar-fp-modal/asignar-fp-modal';
 import { TARJETAS_POSICION_VISIBLES } from '@features/radiografia/constants/ajustes';
+import { EMPRESA_PILOTO } from '@features/radiografia/data/piloto.mock';
 import { TAB_IDS } from '@features/radiografia/constants/pestanas';
 import { nombrePestana } from '@features/radiografia/constants/textos';
 import { PlanEmpresa, TabId, Vista } from '@features/radiografia/interfaces/radiografia';
@@ -40,7 +41,7 @@ const esTab = (t: string | undefined): t is TabId => !!t && (TAB_IDS as readonly
 
 /**
  * Radiografía de empresa (Empresa ABC S.A. con plan corporativo, o Empresa XYZ S.A.S. sin plan).
- * Query params: `?plan=sin`, `?rol=dueno|fp` (por defecto director) y `?tab=…` (por defecto resumen).
+ * Query params: `?plan=sin` (con `&piloto=si`, el piloto de agencia asignada), `?rol=dueno|fp` (por defecto director) y `?tab=…` (por defecto resumen).
  * Orquesta migas, encabezado, identidad, pestañas, el panel activo, modales y el informe PDF.
  */
 @Component({
@@ -75,9 +76,11 @@ const esTab = (t: string | undefined): t is TabId => !!t && (TAB_IDS as readonly
 export class RadiografiaPage {
   /** `sin` = empresa sin Plan de Ahorro Corporativo (siempre vista director). */
   readonly plan = input<string>();
-  /** `dueno` | `fp`; cualquier otro valor = director. */
+  /** `dueno` | `fp` | `oda` (piloto: director de otra agencia); cualquier otro valor = director. */
   readonly rol = input<string>();
   readonly tab = input<string>();
+  /** `si` (con `plan=sin`) = piloto de agencia asignada. */
+  readonly piloto = input<string>();
 
   protected readonly store = inject(RadiografiaStore);
   private readonly router = inject(Router);
@@ -87,12 +90,15 @@ export class RadiografiaPage {
 
   protected readonly tarjetasPosicion = TARJETAS_POSICION_VISIBLES;
   protected readonly imprimiendo = signal(false);
-  protected readonly empresa = computed(() => (this.store.sinPac() ? 'Empresa XYZ S.A.S.' : 'Empresa ABC S.A.'));
+  protected readonly empresa = computed(() =>
+    this.store.piloto() ? EMPRESA_PILOTO.nombre : this.store.sinPac() ? 'Empresa XYZ S.A.S.' : 'Empresa ABC S.A.',
+  );
+  protected readonly empresaPiloto = EMPRESA_PILOTO;
   /** Paneles en pantalla: el activo, o todos los de la vista mientras se imprime el informe. */
   protected readonly paneles = computed(() =>
     (this.imprimiendo() ? this.store.tabsVisibles() : [this.store.tab()]).map((id) => ({
       id,
-      titulo: nombrePestana(id, this.store.vista(), this.store.plan()),
+      titulo: nombrePestana(id, this.store.vista(), this.store.plan(), this.store.directorOtra()),
     })),
   );
 
@@ -104,10 +110,12 @@ export class RadiografiaPage {
     effect(() => {
       const plan: PlanEmpresa = this.plan() === 'sin' ? 'sin' : 'con';
       const rol = this.rol();
-      const vista: Vista = rol === 'dueno' || rol === 'fp' ? rol : 'director';
+      // `oda` (piloto): director de otra agencia, con la vista de asesor
+      const vista: Vista = rol === 'dueno' || rol === 'fp' ? rol : rol === 'oda' ? 'fp' : 'director';
       const tab = this.tab();
+      const piloto = this.piloto() === 'si';
       untracked(() => {
-        this.store.configurar(plan, vista, esTab(tab) ? tab : null);
+        this.store.configurar(plan, vista, esTab(tab) ? tab : null, piloto, rol === 'oda');
         // Enlace directo a una pestaña en celular: entra a su detalle
         if (this.primeraCarga && esTab(tab) && this.store.tab() === tab && this.movil()) this.store.entrarDetalle();
         this.primeraCarga = false;
