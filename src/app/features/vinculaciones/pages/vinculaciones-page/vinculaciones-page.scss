@@ -106,6 +106,8 @@
 
 // Tarjetas como «¿Qué plan se adapta a ti?» de skandia.co: foto vertical a todo el alto, arco verde de marca
 // y el texto en blanco sobre un velo oscuro. Cuatro por fila si caben; si no, dos; en móvil, una.
+// Regla: cuando las tarjetas arman más de una fila, se acortan para no alargar el scroll
+// (4 por fila: 560 px; 2 por fila: 460 px; 1 por fila: 360 px y sin altos mínimos del texto).
 .vin-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -113,16 +115,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-@container vin (min-width: 520px) {
-  .vin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container vin (min-width: 980px) {
-  .vin-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 .vin {
   container: vin / inline-size;
@@ -138,7 +130,7 @@
   flex: 1;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 560px;
+  min-height: 360px;
   border-radius: 16px;
   background: #1f1f1f;
   box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
@@ -224,7 +216,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px; // dos líneas: los títulos de una línea quedan a la misma altura
   margin: 0;
   font-family: var(--sk-font-heading);
   font-size: 18px;
@@ -233,7 +224,6 @@
   color: #fff;
 }
 .vin-card-d {
-  min-height: 66px; // tres líneas, para que los botones queden alineados entre tarjetas
   margin: 0 0 8px;
   font-family: var(--sk-font-body);
   font-size: 14px;
@@ -247,7 +237,6 @@
   flex-direction: column;
   align-self: stretch;
   justify-content: flex-end;
-  min-height: 108px; // cabe una acción o dos; con una, el botón queda abajo
   gap: 12px;
 }
 .vin-btn {
@@ -290,6 +279,33 @@
   outline-offset: 2px;
 }
 
+// Alto de la tarjeta según cuántas caben por fila (va después de las reglas base para ganarles)
+@container vin (min-width: 520px) {
+  .vin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vin-card {
+    min-height: 460px;
+  }
+  // Varias tarjetas por fila: altos mínimos para que títulos y botones queden alineados entre ellas
+  .vin-card-t {
+    min-height: 52px; // dos líneas: los títulos de una línea quedan a la misma altura
+  }
+  .vin-card-d {
+    min-height: 66px; // tres líneas, para que los botones queden alineados entre tarjetas
+  }
+  .vin-acciones {
+    min-height: 108px; // cabe una acción o dos; con una, el botón queda abajo
+  }
+}
+@container vin (min-width: 980px) {
+  .vin-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vin-card {
+    min-height: 560px;
+  }
+}
 @media (max-width: 600px) {
   .vin {
     gap: 24px;
@@ -304,15 +320,6 @@
   }
   .vin-grid {
     gap: 16px;
-  }
-  .vin-card {
-    min-height: 400px;
-  }
-  // En una sola columna no hay que alinear entre tarjetas: sin altos mínimos, la tarjeta queda más baja
-  .vin-card-t,
-  .vin-card-d,
-  .vin-acciones {
-    min-height: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
