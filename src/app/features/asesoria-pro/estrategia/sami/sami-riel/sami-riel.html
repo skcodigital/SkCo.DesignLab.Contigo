@@ -1,0 +1,33 @@
+<div class="smr">
+  <button type="button" class="smr-avatar" [class.activo]="activo()" [attr.aria-label]="etiquetaAvatar()" [title]="textos.tituloMostrar" (click)="desplegar.emit()">
+    <span class="smr-anillo" aria-hidden="true"></span>
+    <span class="smr-cara"><img src="assets/sami-cabeza.png" alt="" width="36" height="36" /></span>
+    @if (nuevos() > 0) {
+      <span class="smr-insignia">{{ insignia() }}</span>
+    }
+  </button>
+
+  <span class="smr-acompana"><span class="smr-punto" [class.activo]="activo()"></span>{{ textos.acompana }}</span>
+
+  <div class="smr-espacio"></div>
+
+  <button type="button" class="smr-abrir" [title]="textos.tituloMostrar" (click)="desplegar.emit()">
+    <svg ncIcono="panel-izq-abrir"></svg>
+    <kbd>{{ textos.atajo }}</kbd>
+  </button>
+
+  @if (asomo(); as m) {
+    <div class="smr-asomo" role="status">
+      <div class="smr-asomo-cab">
+        @if (m.naturaleza; as n) {
+          <span class="smr-tag" [class.smr-tag--dato]="n === 'dato'" [class.smr-tag--interp]="n === 'interpretacion'">{{ etiquetas[n] }}</span>
+        } @else {
+          <span></span>
+        }
+        <button type="button" class="smr-descartar" [attr.aria-label]="textos.descartar" (click)="descartar.emit()"><svg ncIcono="cerrar"></svg></button>
+      </div>
+      <p class="smr-asomo-texto">{{ m.texto }}</p>
+      <button type="button" class="smr-ver" (click)="desplegar.emit()">{{ textos.verEnSami(nuevos()) }}</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,123 @@
+// Fichas de contrato de la etapa Opciones: mismos estilos que las fichas del acompañamiento en el retiro en modo misión
+// (etapa-situacion.scss y _controles.scss con :host-context(#jm-velo)). Usa las variables del velo: --sf2, --bd, --bd2,
+// --lk, --tx, --tx2, --tx3, --vd y --sel.
+:host{display:block;font-family:var(--sk-font-body)}
+p{margin:0}
+
+// Contador y flechas, a la derecha sobre las fichas
+.fc-per{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
+.fc-per-tit{font-size:12px;line-height:16px;font-weight:600;color:var(--tx2)}
+// Mismo selector de periodo que «Cómo le fue» (es-clf-rg)
+.fc-per-rg{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--border);border-radius:20px;background:var(--background)}
+.fc-per-rg button{padding:4px 10px;border:0;border-radius:9999px;background:transparent;white-space:nowrap;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color .15s,background-color .15s}
+.fc-per-rg button:hover{color:var(--foreground)}
+.fc-per-rg button.on{background:var(--primary);color:var(--primary-foreground)}
+.fc-per-rg button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+@media (min-width:640px){.fc-per-rg button{padding:4px 12px}}
+.fc-per-fechas{display:flex;flex-wrap:wrap;gap:8px 12px}
+.fc-per-fechas label{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-per-fechas input{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground);font:inherit;font-size:13px;color-scheme:dark}
+.fc-per-fechas input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.fc-per-aviso{flex-basis:100%;margin:0;font-size:12px;line-height:16px;color:#ff6b66}
+.fc-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.fc-pos{margin-right:4px;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-nav-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--lk);border-radius:50%;background:transparent;color:var(--lk);cursor:pointer;transition:background-color .15s}
+.fc-nav-btn svg{width:18px;height:18px}
+.fc-nav-btn .fc-izq{transform:rotate(180deg)}
+.fc-nav-btn:hover:not(:disabled){background:var(--sel)}
+.fc-nav-btn:disabled{border-color:var(--bd2);color:var(--sk-color-mission-text-3);opacity:.5;cursor:default}
+.fc-nav-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+
+// Carrusel: una fila con desplazamiento horizontal; se asoma la siguiente ficha (≈3,2 en escritorio)
+.fc-pista{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 2px;padding:2px;margin:-2px;scrollbar-width:none}
+.fc-pista::-webkit-scrollbar{display:none}
+.fc-pista>.fc-ficha{flex:0 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
+@media (max-width:1180px) and (min-width:901px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 2 * 12px) / 2.2)}}
+@media (max-width:900px){.fc-pista>.fc-ficha{flex-basis:calc((100% - 12px) / 1.15)}}
+// En móvil, con un solo contrato la ficha ocupa todo el ancho de la sección (no hay otra que asomar)
+@media (max-width:900px){.fc-pista>.fc-ficha:only-of-type{flex-basis:100%}}
+
+// Ficha: oscuro suave; activa sin fondo de color, solo con el borde verde y el radio
+.fc-ficha{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf2);box-shadow:none;color:var(--tx);cursor:pointer;transition:border-color .15s,background-color .15s}
+.fc-ficha:hover{border-color:var(--lk)}
+.fc-ficha:has(input:checked){background:var(--sf2);border-color:var(--lk);box-shadow:0 0 0 1px var(--lk) inset}
+.fc-ficha:has(input:focus-visible){outline:2px solid var(--sk-color-info);outline-offset:2px}
+@media (hover:none){.fc-ficha:hover{border-color:var(--bd)}.fc-ficha:has(input:checked):hover{border-color:var(--lk)}}
+
+.fc-top{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.fc-top input{appearance:none;width:18px;height:18px;margin:2px 0 0;border:1.5px solid var(--tx3);border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer}
+.fc-top input:checked{border-color:var(--lk)}
+.fc-top input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--sk-color-primary)}
+.fc-top input:disabled{cursor:default}
+.fc-candado{width:16px;height:16px;margin-top:3px;color:var(--tx3)}
+.fc-nom{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-family:var(--sk-font-heading);font-size:16px;line-height:22px;font-weight:700;color:var(--tx)}
+.fc-sep{font-weight:400;color:var(--tx3)}
+.fc-num{font-family:var(--sk-font-body);font-size:14px;font-weight:400;color:var(--tx3)}
+
+// Saldo a la izquierda; tags apilados a la derecha, en el espacio libre
+.fc-saldos{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fc-saldo{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-saldo b{font-family:var(--sk-font-heading);font-size:20px;line-height:28px;color:var(--tx)}
+.fc-saldo small{font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-tags{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:2px}
+.fc-tg{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid transparent;border-radius:4px;background:rgba(255,255,255,.06);font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--tx2);cursor:default}
+.fc-tg--mas{background:rgba(0,199,61,.16);color:var(--vd)}
+.fc-tg--menos{background:rgba(232,155,0,.16);color:var(--sk-color-warning)}
+
+.fc-meta{display:flex;flex-wrap:wrap;gap:4px 6px}
+.fc-prog{padding:2px 8px;border:1px solid var(--bd2);border-radius:4px;font-size:11px;font-weight:500;line-height:15px;color:var(--tx2)}
+.fc-detalle,.fc-motivo{font-size:12px;line-height:16px;color:var(--tx2)}
+
+// Barra de distribución (colores de gráficas de la librería): 8px, redondeada, 2px entre tramos
+.fc-dist{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:rgba(255,255,255,.03)}
+.fc-dist-h{margin:0;font-size:12px;line-height:16px;color:var(--tx2)}
+.fc-barra{display:flex;gap:2px;height:8px;border-radius:9999px;overflow:hidden;background:var(--sk-color-text-4)}
+.fc-barra i{display:block;height:100%;min-width:2px;transition:filter .15s}
+.fc-barra{cursor:pointer}
+.fc-barra i:hover,.fc-barra i.fc-barra-on{filter:brightness(1.25)}
+// Familias en 0 %: marca fija de 6px con su color, como los conceptos en $0 del retiro, para que todas las fichas muestren los mismos colores
+.fc-barra .fc-barra-cero{flex:0 0 6px}
+.fc-dist-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;margin-top:0;padding:2px 0;border:0;background:transparent;font-family:var(--sk-font-body);font-size:12px;line-height:16px;font-weight:600;color:var(--lk);cursor:pointer}
+.fc-dist-btn svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .15s}
+.fc-dist-btn.abierta svg{transform:rotate(-90deg)}
+.fc-dist-btn:hover{text-decoration:underline}
+.fc-dist-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px;border-radius:4px}
+.fc-ley{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--tx2)}
+.fc-ley li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:6px;align-items:start;line-height:16px}
+.fc-ley b{text-align:right;color:var(--tx);font-weight:600}
+.fc-ley li{transition:opacity .15s}
+.fc-ley--foco li{opacity:.45}
+.fc-ley--foco li.on{opacity:1;color:var(--tx)}
+.fc-cuad{width:9px;height:9px;margin-top:3px;border-radius:2px}
+
+// Tres cifras: una fila por concepto, valor a la derecha (como Recibe · Descuentos · Valor total del retiro)
+.fc-res{margin:0;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--bd);font-size:14px;line-height:20px;color:var(--tx)}
+.fc-res div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fc-res dt{font-size:14px;line-height:20px;color:var(--tx2)}
+.fc-res dd{margin:0;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;white-space:nowrap;color:var(--tx)}
+.fc-res .fc-res-tot{padding-top:6px;border-top:1px solid var(--bd)}
+.fc-res .fc-res-tot dt{color:var(--tx);font-weight:600}
+.fc-res .fc-res-tot dd{font-size:16px}
+
+// Rentabilidad con su flecha (Figma Portal Contigo, 20337:70559): píldora de radio 100, padding 2×6, fondo claro de
+// éxito o error y el ícono de 15×9; la de baja es el mismo ícono girado 180°
+.fc-rent{display:inline-flex;align-items:center;gap:6px;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;line-height:20px;white-space:nowrap;color:var(--tx);cursor:default}
+// Flecha de la rentabilidad sin fondo: el ícono se pinta con el color (máscara) para tener buen contraste sobre la
+// tarjeta oscura. Sube en lima (≈9:1) y baja en un rojo aclarado (≈4,7:1; el #E03430 original daba ≈2,3:1)
+$fc-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 9'%3E%3Cpath d='M13.4674 2.66307L10.0383 6.12311C9.59132 6.57667 9.04853 6.80346 8.40996 6.80346C7.77139 6.80346 7.22861 6.57667 6.78161 6.12311L5.88123 5.2095C5.74074 5.06696 5.56194 4.99568 5.34483 4.99568C5.12771 4.99568 4.94891 5.06696 4.80843 5.2095L1.28352 8.78618C1.14304 8.92873 0.96424 9 0.747126 9C0.530013 9 0.351213 8.92873 0.210728 8.78618C0.0702427 8.64363 0 8.4622 0 8.2419C0 8.0216 0.0702427 7.84017 0.210728 7.69762L3.73563 4.12095C4.18263 3.66739 4.72542 3.4406 5.36398 3.4406C6.00255 3.4406 6.54534 3.66739 6.99234 4.12095L7.87356 5.01512C8.02682 5.17063 8.20881 5.24838 8.41954 5.24838C8.63027 5.24838 8.81226 5.17063 8.96552 5.01512L12.3755 1.55508H11.1686C10.9515 1.55508 10.7695 1.48056 10.6226 1.33153C10.4757 1.18251 10.4023 0.99784 10.4023 0.777538C10.4023 0.557235 10.4757 0.37257 10.6226 0.223542C10.7695 0.074514 10.9515 0 11.1686 0H14.2337C14.4508 0 14.6328 0.074514 14.7797 0.223542C14.9266 0.37257 15 0.557235 15 0.777538V3.88769C15 4.10799 14.9266 4.29266 14.7797 4.44168C14.6328 4.59071 14.4508 4.66523 14.2337 4.66523C14.0166 4.66523 13.8346 4.59071 13.6877 4.44168C13.5409 4.29266 13.4674 4.10799 13.4674 3.88769V2.66307Z'/%3E%3C/svg%3E");
+.fc-trend{flex:0 0 18px;display:inline-block;width:18px;height:11px;background:currentColor;-webkit-mask:$fc-flecha center/contain no-repeat;mask:$fc-flecha center/contain no-repeat}
+.fc-trend--sube{color:var(--sk-color-lime,#8fe000)}
+.fc-trend--baja{color:#ff6b66;transform:scaleY(-1)}
+// El % EA del mismo color que su flecha (texto 14px: ambos pasan 4,5:1 sobre la tarjeta oscura)
+.fc-rent--sube{color:var(--sk-color-lime,#8fe000)}
+.fc-rent--baja{color:#ff6b66}
+
+// CTA secundario (jw-btn jw-btn--sec jw-sel-cta): contorno verde; elegida → «Seleccionada», sin cambiar de fondo
+.fc-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:stretch;margin-top:auto;height:36px;padding:0 20px;border:1px solid var(--sk-color-primary);border-radius:9999px;background:transparent;font-family:var(--sk-font-heading);font-size:14px;font-weight:700;color:var(--lk);cursor:pointer;transition:background-color .15s}
+.fc-cta svg{width:16px;height:16px}
+.fc-cta:hover:not(:disabled){background:var(--sel)}
+.fc-cta.on{cursor:default}
+.fc-cta:disabled:not(.on){opacity:.5;cursor:default}
+.fc-cta:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){.fc-nav-btn,.fc-ficha,.fc-barra i,.fc-dist-btn svg,.fc-cta{transition:none}}

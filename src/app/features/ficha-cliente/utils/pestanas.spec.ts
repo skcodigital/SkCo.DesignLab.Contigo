@@ -19,6 +19,7 @@ describe('pestañas de la ficha', () => {
   it('las pestañas sin contenido usan el panel vacío', () => {
     expect(panelDePestana('copiloto')).toBe('copiloto');
     expect(panelDePestana('productos')).toBe('productos');
+    expect(panelDePestana('recomendacion')).toBe('recomendacion');
     expect(panelDePestana('casos')).toBe('otros');
   });
 });
@@ -45,7 +46,13 @@ describe('secciones del producto', () => {
   it('Movimientos solo tiene panel en el FIC', () => {
     expect(panelDeProducto('composicion', 'mf')).toBe('composicion');
     expect(panelDeProducto('movimientos', 'fic')).toBe('movimientos');
-    expect(panelDeProducto('movimientos', 'mf')).toBe('otros');
+    expect(panelDeProducto('movimientos', 'mf')).toBe('movimientos-mf');
     expect(panelDeProducto('retenciones', 'fic')).toBe('otros');
+  });
+
+  it('Detalles tiene panel propio en Multifund y en el CPA', () => {
+    expect(panelDeProducto('detalles', 'mf')).toBe('detalles-mf');
+    expect(panelDeProducto('detalles', 'cpa')).toBe('detalles-cpa');
+    expect(panelDeProducto('detalles', 'fic')).toBe('otros');
   });
 });

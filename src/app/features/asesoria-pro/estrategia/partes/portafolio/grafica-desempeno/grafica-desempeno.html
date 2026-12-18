@@ -1,0 +1,147 @@
+<!-- Flechas de los movimientos (lucide ArrowUp y ArrowDown, como en el Monitor) -->
+<ng-template #flecha let-tipo>
+  @if (tipo === 'aporte') {
+    <svg:path d="m5 12 7-7 7 7" /><svg:path d="M12 19V5" />
+  } @else {
+    <svg:path d="M12 5v14" /><svg:path d="m19 12-7 7-7-7" />
+  }
+</ng-template>
+<!-- El ícono redondo de un tipo (leyenda, tooltip y burbuja): IconoMovimiento del Monitor -->
+<ng-template #icono let-tipo>
+  <span class="gd-mov" [style.border-color]="'var(--mov-' + tipo + ')'" [style.color]="'var(--mov-' + tipo + ')'" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+      <ng-container *ngTemplateOutlet="flecha; context: { $implicit: tipo }" />
+    </svg>
+  </span>
+</ng-template>
+
+@if (lineas().length) {
+  <p class="gd-t">{{ titulo() }}</p>
+  <!-- Leyenda que compara: cada portafolio se muestra u oculta (como la leyenda de la gráfica del Monitor) -->
+  <ul class="gd-ley" aria-label="Portafolios de la gráfica" [title]="ayudaLeyenda">
+    @for (l of lineas(); track l.id) {
+      @let on = !ocultos().has(l.id);
+      <li>
+        <button type="button" [class.off]="!on" [attr.aria-pressed]="on" (click)="alternar(l.id)">
+          <i [class.gd-punt]="l.punteada" [style.background]="l.punteada ? null : l.color" [style.border-color]="l.color" aria-hidden="true"></i>{{ l.nombre }}
+        </button>
+      </li>
+    }
+  </ul>
+  <!-- «Marcar en la gráfica»: los aportes y retiros del periodo se marcan o no, por tipo -->
+  @if (presentes().length) {
+    <div class="gd-marcar">
+      <span>{{ textosMarcas.marcar }}</span>
+      @for (t of presentes(); track t) {
+        @let on = tipos().has(t);
+        <button type="button" [class.off]="!on" [attr.aria-pressed]="on" [attr.aria-label]="etiquetaInterruptor(t)" (click)="alternarTipo(t)">
+          <ng-container *ngTemplateOutlet="icono; context: { $implicit: t }" />{{ etiquetaTipo[t] }}
+        </button>
+      }
+    </div>
+  }
+  <div class="gd-area" [style.height.px]="alto">
+    @if (g(); as g) {
+      <svg class="gd-svg" [attr.width]="g.x1 + 8" [attr.height]="alto" role="img" [attr.aria-label]="titulo()"
+        (pointermove)="mover($event)" (pointerdown)="mover($event)" (pointerleave)="salir()">
+        @for (m of g.marcasY; track m.valor) {
+          <line class="gd-rej" [attr.x1]="g.x0" [attr.x2]="g.x1" [attr.y1]="m.y" [attr.y2]="m.y" />
+          <text class="gd-eje" [attr.x]="g.x0 - 8" [attr.y]="m.y" dy="0.355em" text-anchor="end">{{ fmtEje(m.valor) }}</text>
+        }
+        @for (m of g.marcasX; track m.i) {
+          <text class="gd-eje" [attr.x]="m.x" [attr.y]="g.y1 + 8" dy="0.71em" text-anchor="middle">{{ etiquetaX(m.i) }}</text>
+        }
+        @if (y100(); as y) {
+          <line class="gd-cero" [attr.x1]="g.x0" [attr.x2]="g.x1" [attr.y1]="y" [attr.y2]="y" />
+        }
+        @for (l of visibles(); track l.id) {
+          <path class="gd-linea" [class.gd-dest]="l.destacada" [class.gd-punt]="l.punteada" [attr.d]="g.rutas[l.id]" [style.stroke]="l.color" />
+        }
+        <!-- Las marcas van sobre las líneas y debajo del cursor, como en el Monitor -->
+        @let t = tam();
+        @for (m of puntos(); track m.clave) {
+          <g class="gd-marca">
+            @if (t.conIcono) {
+              <g opacity="0.9">
+                <circle [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="t.r" fill="var(--background)" [attr.stroke]="m.color" stroke-opacity="0.8" stroke-width="1" />
+                <svg [attr.x]="m.x - (t.r * 1.2) / 2" [attr.y]="m.y - (t.r * 1.2) / 2" [attr.width]="t.r * 1.2" [attr.height]="t.r * 1.2" viewBox="0 0 24 24" fill="none" [attr.stroke]="m.color" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <ng-container *ngTemplateOutlet="flecha; context: { $implicit: m.tipo }" />
+                </svg>
+              </g>
+            } @else {
+              <circle [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="t.r" [attr.fill]="m.color" fill-opacity="0.6" stroke="var(--background)" stroke-width="1" />
+            }
+            <circle class="gd-toque" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="radioToque(t.r)" role="button" tabindex="0"
+              [attr.aria-label]="m.etiqueta" (click)="abrir(m.clave, $event)" (keydown.enter)="abrir(m.clave, $event)" (keydown.space)="abrir(m.clave, $event)" />
+          </g>
+        }
+        @if (activo(); as a) {
+          <line class="gd-cursor" [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="g.y0" [attr.y2]="g.y1" />
+        }
+      </svg>
+    }
+    @if (posTip(); as pos) {
+      @if (filaActiva(); as f) {
+        <div #tip class="gd-tip" [style.left.px]="pos.izq" [style.top.px]="pos.arriba">
+          <p class="gd-tip-f">{{ fmtFecha(f.fecha) }}</p>
+          @for (v of f.valores; track v.id) {
+            <p class="gd-tip-v"><span><i [style.background]="v.color"></i>{{ v.nombre }}</span><b>{{ v.texto }}</b></p>
+          }
+          @for (m of f.movimientos; track m.clave) {
+            <p class="gd-tip-m">
+              <ng-container *ngTemplateOutlet="icono; context: { $implicit: m.tipo }" />
+              <span>{{ etiquetaTipoUno[m.tipo] }} · {{ m.nombre }}</span>
+              <b>{{ fmtPesos(m.monto) }}</b>
+            </p>
+          }
+        </div>
+      }
+    }
+    <!-- La burbuja de la marca tocada: el detalle de la transacción (BurbujaMovimiento del Monitor) -->
+    @if (burbuja(); as b) {
+      <div #burbuja class="gd-bur" role="dialog" tabindex="-1" data-no-exportar [attr.aria-label]="textosMarcas.dialogo"
+        [style.left.px]="b.pos.izq" [style.width.px]="b.pos.ancho" [style.top.px]="b.pos.arriba" [style.bottom.px]="b.pos.abajo">
+        <div class="gd-bur-cab">
+          <p class="gd-bur-t"><ng-container *ngTemplateOutlet="icono; context: { $implicit: b.tipo }" />{{ b.titulo }}</p>
+          <button type="button" class="gd-bur-x" [attr.aria-label]="textosMarcas.cerrar" (click)="cerrar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </div>
+        <div class="gd-bur-cuerpo">
+          <p class="gd-mut">{{ b.d.portafolio }}</p>
+          @if (b.d.valorUnidad !== null) {
+            <p class="gd-mut">{{ textosMarcas.valorUnidad }} <b class="gd-num">{{ fmtValorUnidad(b.d.valorUnidad) }}</b></p>
+          }
+          @for (c of b.d.contratos; track c.contrato) {
+            <div class="gd-bur-contrato" [class.gd-bur-caja]="b.varios">
+              @if (b.varios) {
+                <p class="gd-bur-k">{{ nombreContrato(c.contrato) }}</p>
+              }
+              <p class="gd-mut">{{ b.v.aqui }} <b class="gd-bur-monto">{{ fmtPesos(c.monto) }}</b></p>
+              @if (c.unidades !== null) {
+                <p class="gd-mut gd-num">{{ fmtUnidades(c.unidades) }} unidades a <b>{{ fmtValorUnidad(c.valorUnidad) }}</b> cada una</p>
+              }
+              @if (c.otras.length) {
+                <p class="gd-mut gd-mt2">Es el {{ fmtPct(c.pct) }} de {{ b.v.uno }} de <b class="gd-num">{{ fmtPesos(c.total) }}</b> {{ b.v.total }}, {{ b.v.otras }}:</p>
+                <ul class="gd-partes">
+                  @for (o of c.otras; track o.nombre) {
+                    <li>
+                      <div class="gd-parte"><span [title]="o.nombre">{{ o.nombre }}</span><b>{{ fmtPesos(o.monto) }}</b></div>
+                      <div class="gd-pct">
+                        <span class="gd-pista"><span [style.width.%]="max(2, o.pct * 100)"></span></span>
+                        <span>{{ fmtPct(o.pct) }}</span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="gd-mut gd-mt1">{{ b.v.todo }} {{ b.v.total }} fue en este portafolio.</p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  <p class="gd-nota">{{ nota() }}@if (puntos().length) { {{ textosMarcas.nota }}}</p>
+}

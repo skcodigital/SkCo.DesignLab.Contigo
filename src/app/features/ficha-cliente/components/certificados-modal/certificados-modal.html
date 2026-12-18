@@ -1,0 +1,172 @@
+@if (abierta()) {
+  <div #velo class="cc-velo" (click)="clicVelo($event)" (keydown)="atraparFoco($event)">
+    <div #caja class="cc" [class.cc--ok]="generado()" role="dialog" aria-modal="true" aria-labelledby="cc-tit" [attr.aria-describedby]="generado() ? 'cc-desc-ok' : 'cc-desc'">
+      <button type="button" class="cc-x" aria-label="Cerrar" (click)="cerrar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+
+      @if (!generado()) {
+        <span class="cc-ico" aria-hidden="true">
+          <!-- Documento con firma -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7" /><path d="M14 3v4a1 1 0 0 0 1 1h4v2" /><path d="M8 16c1-2 2-2 2.5-.5S12 17 13 15" /><path d="m20.5 12.5-5 5L14 21l3.5-1.5 5-5a1.4 1.4 0 0 0-2-2Z" /></svg>
+        </span>
+        <h2 #titulo id="cc-tit" tabindex="-1">Generar certificados</h2>
+        <p id="cc-desc" class="cc-sub">(afiliaciones, retiros, pensionados)</p>
+
+        <div class="cc-campos">
+          <!-- Contrato: la lista de la carta 4x1000 (fila de Productos) -->
+          <div class="cc-campo" [class.abierto]="lista() === 'contrato'" (focusout)="salirFoco($event, 'contrato')">
+            <button
+              id="cc-btn-contrato"
+              type="button"
+              class="cc-btn-sel"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="lista() === 'contrato'"
+              aria-labelledby="cc-lbl-contrato cc-val-contrato"
+              (click)="alternar('contrato')"
+              (keydown)="teclaBoton($event, 'contrato')"
+            >
+              <span id="cc-lbl-contrato" class="cc-flota">Selecciona el contrato</span>
+              @if (contratoElegido(); as c) {
+                <span id="cc-val-contrato" class="c4-sr">{{ c.etiqueta }}</span>
+                <ng-container *ngTemplateOutlet="filaContrato; context: { $implicit: c }" />
+              } @else {
+                <span id="cc-val-contrato" class="cc-valor"></span>
+              }
+              <ng-container *ngTemplateOutlet="chevron" />
+            </button>
+            @if (lista() === 'contrato') {
+              <ul
+                #listaEl
+                class="c4-sel-lista cc-lista"
+                role="listbox"
+                tabindex="-1"
+                aria-labelledby="cc-lbl-contrato"
+                [attr.aria-activedescendant]="'cc-op-' + activa()"
+                (keydown)="teclaLista($event, 'contrato')"
+              >
+                @for (c of contratos; track c.numero) {
+                  <li
+                    [id]="'cc-op-' + $index"
+                    role="option"
+                    [attr.aria-selected]="c.numero === contrato()"
+                    [attr.aria-label]="c.etiqueta"
+                    [title]="c.etiqueta"
+                    [class.activa]="$index === activa()"
+                    (mouseenter)="activa.set($index)"
+                    (click)="elegir('contrato', $index)"
+                  >
+                    <ng-container *ngTemplateOutlet="filaContrato; context: { $implicit: c }" />
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if (contratoElegido()) {
+            <ng-container
+              *ngTemplateOutlet="campo; context: { l: 'tipo', etiqueta: 'Tipo de certificado', valor: tipoElegido()?.nombre, opciones: tipos }"
+            />
+          }
+          @if (tipoElegido()) {
+            <ng-container
+              *ngTemplateOutlet="campo; context: { l: 'dest', etiqueta: 'Selecciona el destinatario', valor: destElegido()?.nombre, opciones: destinatarios }"
+            />
+          }
+          @if (destElegido()) {
+            <label class="cc-saldo">
+              <span>Incluir Saldo</span>
+              <input type="checkbox" [checked]="incluirSaldo()" (change)="incluirSaldo.set(!incluirSaldo())" />
+            </label>
+          }
+        </div>
+
+        @if (tipoElegido()) {
+          <div class="cc-pie">
+            <button type="button" class="cc-btn cc-btn--sec" (click)="cerrar()">Regresar</button>
+            <button type="button" class="cc-btn cc-btn--pri" [disabled]="!listo()" (click)="generar()">Generar</button>
+          </div>
+        }
+      } @else {
+        <!-- Confirmación -->
+        <span class="cc-ico cc-ico--ok" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
+        </span>
+        <h2 #titulo id="cc-tit" tabindex="-1">¡Todo listo!</h2>
+        <p id="cc-desc-ok" class="cc-ok-txt">Se ha generado correctamente el documento, revisar tus descargas.</p>
+        <div class="cc-pie">
+          <button type="button" class="cc-btn cc-btn--sec" (click)="volverAGenerar()">Volver a generar</button>
+          <button type="button" class="cc-btn cc-btn--pri" (click)="cerrar()">Cerrar</button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Campo desplegable de Contigo (tipo de certificado, destinatario) -->
+<ng-template #campo let-l="l" let-etiqueta="etiqueta" let-valor="valor" let-opciones="opciones">
+  <div class="cc-campo" [class.abierto]="lista() === l" (focusout)="salirFoco($event, l)">
+    <button
+      [id]="'cc-btn-' + l"
+      type="button"
+      class="cc-btn-sel"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="lista() === l"
+      [attr.aria-labelledby]="'cc-lbl-' + l + ' cc-val-' + l"
+      (click)="alternar(l)"
+      (keydown)="teclaBoton($event, l)"
+    >
+      <span [id]="'cc-lbl-' + l" class="cc-flota">{{ etiqueta }}</span>
+      <span [id]="'cc-val-' + l" class="cc-valor">{{ valor ?? '' }}</span>
+      <ng-container *ngTemplateOutlet="chevron" />
+    </button>
+    @if (lista() === l) {
+      <ul
+        #listaEl
+        class="cc-lista cc-lista--simple"
+        role="listbox"
+        tabindex="-1"
+        [attr.aria-labelledby]="'cc-lbl-' + l"
+        [attr.aria-activedescendant]="'cc-op-' + activa()"
+        (keydown)="teclaLista($event, l)"
+      >
+        @for (o of opciones; track o.id) {
+          <li
+            [id]="'cc-op-' + $index"
+            role="option"
+            [attr.aria-selected]="o.nombre === valor"
+            [class.activa]="$index === activa()"
+            (mouseenter)="activa.set($index)"
+            (click)="elegir(l, $index)"
+          >
+            {{ o.nombre }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</ng-template>
+
+<ng-template #chevron>
+  <svg class="cc-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+</ng-template>
+
+<!-- Fila de contrato como en la carta 4x1000 / Productos -->
+<ng-template #filaContrato let-c>
+  <span class="c4-fila" aria-hidden="true">
+    <span class="c4-fila-t">
+      @if (c.edicion) {
+        <span class="c4-ed">{{ c.edicion }}</span>
+      }
+      @if (c.nombre) {
+        <span>{{ c.nombre }}@if (c.emoji) { {{ c.emoji }}}</span>
+        <span class="c4-n"><span class="c4-pipe">| </span>{{ c.contrato }}</span>
+      } @else {
+        <span>{{ c.contrato }}</span>
+      }
+    </span>
+    <span class="c4-fila-d">
+      <span>Saldo Total: <b>{{ c.saldo }}</b></span>
+    </span>
+  </span>
+</ng-template>

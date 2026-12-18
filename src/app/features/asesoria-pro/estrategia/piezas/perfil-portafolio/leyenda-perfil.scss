@@ -1,0 +1,6 @@
+@use 'punto';
+
+:host{display:block}
+.lp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--sk-color-text-2)}
+.lp-i{display:inline-flex;align-items:center;gap:6px}
+:host-context(#jm-velo) .lp{color:var(--tx2)}

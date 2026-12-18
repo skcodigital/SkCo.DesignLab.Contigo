@@ -10,5 +10,7 @@ export interface Cliente {
   readonly nombre: string;
   /** Texto del chip verde de la barra de identidad. */
   readonly chip: string;
+  /** Segmento del cliente (el mismo que muestra el buscador), con opción de copiarlo. */
+  readonly segmento?: string;
   readonly metas: readonly MetaCliente[];
 }

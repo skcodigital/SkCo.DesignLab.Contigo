@@ -54,3 +54,31 @@ const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 's
 export function fechaCorta(d: Date): string {
   return d.getDate() + ' ' + MESES_CORTOS[d.getMonth()];
 }
+
+/** `2 dic 2026`: el formato corto de la app, con el año y sin depender del navegador. */
+export function fechaConAnio(d: Date): string {
+  return fechaCorta(d) + ' ' + d.getFullYear();
+}
+
+/** Millones abreviados para líneas secundarias: 118175577 → «$118,2 M». */
+export function millones(n: number): string {
+  return '$' + (n / 1e6).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M';
+}
+
+const MESES: Readonly<Record<string, string>> = {
+  ene: 'enero', feb: 'febrero', mar: 'marzo', abr: 'abril', may: 'mayo', jun: 'junio',
+  jul: 'julio', ago: 'agosto', sep: 'septiembre', oct: 'octubre', nov: 'noviembre', dic: 'diciembre',
+};
+
+/** Fecha de apertura de los contratos: «16 de mar de 2006» → «marzo del 2006». */
+export function mesAnio(desde: string): string {
+  const m = desde.match(/de (\w+) de (\d{4})/);
+  return m ? `${MESES[m[1]] ?? m[1]} del ${m[2]}` : desde;
+}
+
+/** `14:30` → `2:30 p. m.` */
+export function horaTxt(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  const h12 = h % 12 || 12;
+  return h12 + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.');
+}

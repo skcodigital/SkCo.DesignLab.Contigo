@@ -1,0 +1,82 @@
+@if (abierto()) {
+  <div
+    class="pp-md-velo"
+    (click)="clicVelo($event)"
+    (keydown)="atraparFoco($event)"
+    (keydown.escape)="escape($event)"
+  >
+    <div
+      #caja
+      class="pp-md dg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dg-tit"
+      aria-describedby="dg-d"
+      tabindex="-1"
+    >
+      <button type="button" class="pp-md-x" aria-label="Cerrar" (click)="cerrar()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <h2 id="dg-tit">{{ formaFija() ? t.tituloSeguir : t.tituloGrabar }}</h2>
+      <p id="dg-d">{{ t.descripcion }}</p>
+
+      <label class="dg-acepta" [class.on]="acepta()">
+        <input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())" />
+        <span>{{ consentimiento }}</span>
+      </label>
+
+      @if (formaFija(); as f) {
+        <p class="dg-mismo">{{ t.mismoModo(f) }}</p>
+      } @else {
+        <fieldset class="pp-md-ops dg-modos">
+          <legend class="dg-leg">{{ t.comoEs }}</legend>
+          @for (o of formas; track o.forma) {
+            <label class="pp-md-op dg-op" [class.on]="forma() === o.forma">
+              <input
+                type="radio"
+                name="dg-modo"
+                [value]="o.forma"
+                [checked]="forma() === o.forma"
+                (change)="forma.set(o.forma)"
+              />
+              <span class="dg-op-tx"
+                ><b>{{ o.titulo }}</b
+                ><small>{{ o.detalle }}</small></span
+              >
+            </label>
+          }
+        </fieldset>
+      }
+
+      @if (pasos(); as p) {
+        <section class="dg-pasos" aria-labelledby="dg-pasos-tit">
+          <h3 id="dg-pasos-tit">{{ t.pasosTitulo }}</h3>
+          <ol>
+            @for (paso of p.pasos; track paso) {
+              <li>{{ paso }}</li>
+            }
+          </ol>
+          <p>{{ p.nota }}</p>
+        </section>
+      }
+
+      <div class="pp-md-pie">
+        <button type="button" class="pp-md-sec" (click)="cerrar()">{{ t.cancelar }}</button>
+        <button type="button" class="pp-md-ok" [disabled]="!listo()" (click)="confirmar()">
+          {{ t.empezar }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

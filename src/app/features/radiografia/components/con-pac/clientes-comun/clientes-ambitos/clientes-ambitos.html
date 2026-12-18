@@ -35,7 +35,7 @@
     </div>
     <div class="card-body">
       <div class="card-head">
-        <p class="card-sub">{{ textos.prodSub(prod()) }}</p>
+        <p class="card-sub">{{ textos.prodSub(ambitoProd(), prod()) }}</p>
         <span class="block-meta"><b class="num">{{ dosOMas() }}</b> con 2 o más</span>
       </div>
       <nc-rx-productos-cliente [conteos]="prod().prod" [total]="prod().total" [aria1p]="aria1p()" />
@@ -53,12 +53,12 @@
 <div class="clients-grid segmentos">
   <section class="card block" [attr.aria-labelledby]="'seg-title' + sufijo()">
     <div class="block-head block-head--space"><h2 class="block-title" [id]="'seg-title' + sufijo()">Clientes por segmento</h2><div class="segmented segmented--sm" role="radiogroup" aria-label="Ver Clientes por segmento para"><label><input type="radio" [name]="grupo + '-seg'" value="skandia" [checked]="ambitoSeg() === 'skandia'" (change)="ambitoSeg.set('skandia')"><span>Skandia</span></label><label><input type="radio" [name]="grupo + '-seg'" value="agencia" [checked]="ambitoSeg() === 'agencia'" (change)="ambitoSeg.set('agencia')"><span>Agencia Norte</span></label></div></div>
-    <p class="card-sub">{{ textos.segSub[ambitoSeg()] }}</p>
+    <p class="card-sub">{{ textos.segSub(ambitoSeg(), seg()) }}</p>
     <nc-rx-dona-segmentos [valores]="seg().seg" [total]="seg().total" />
   </section>
   <section class="card block" [attr.aria-labelledby]="'edad-title' + sufijo()">
     <div class="block-head block-head--space"><h2 class="block-title" [id]="'edad-title' + sufijo()">Clientes por rango de edad</h2><div class="segmented segmented--sm" role="radiogroup" aria-label="Ver Clientes por rango de edad para"><label><input type="radio" [name]="grupo + '-edad'" value="skandia" [checked]="ambitoEdad() === 'skandia'" (change)="ambitoEdad.set('skandia')"><span>Skandia</span></label><label><input type="radio" [name]="grupo + '-edad'" value="agencia" [checked]="ambitoEdad() === 'agencia'" (change)="ambitoEdad.set('agencia')"><span>Agencia Norte</span></label></div></div>
-    <p class="card-sub">{{ textos.edadSub[ambitoEdad()] }}</p>
+    <p class="card-sub">{{ textos.edadSub(ambitoEdad(), edad()) }}</p>
     <nc-rx-barras-edad [valores]="edad().edad" [total]="edad().total" />
   </section>
 </div>

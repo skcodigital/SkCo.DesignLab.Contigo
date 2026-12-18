@@ -1,0 +1,5 @@
+@use '../../../../styles/rx-base';
+
+:host { display: block; }
+/* Ícono centrado con el título y el texto */
+.sk-alert { align-items: center; }

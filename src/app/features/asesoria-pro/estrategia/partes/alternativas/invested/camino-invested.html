@@ -1,0 +1,90 @@
+<nc-es-seccion [titulo]="titulo">
+  <nc-es-etiqueta extra tono="marca">{{ etiquetaInvestEd }}</nc-es-etiqueta>
+  <p class="ci-ref">{{ texto() }}</p>
+  <ul class="ci-mezclas" role="radiogroup" aria-label="Mezcla Invested">
+    @for (x of opciones(); track x.id) {
+      <li>
+        <button
+          type="button"
+          role="radio"
+          class="ci-mezcla"
+          [class.on]="elegida() === x.id"
+          [attr.aria-checked]="elegida() === x.id"
+          [disabled]="soloLectura()"
+          (click)="elegir(x.id, x.nombre)"
+        >
+          <span class="ci-mezcla-cab">
+            <!-- Radio como el de las fichas de contrato del paso 1: se elige una mezcla -->
+            <span class="ci-mezcla-nr"><span class="ci-radio" aria-hidden="true"></span><span class="ci-mezcla-n">{{ x.nombre }}</span></span>
+            @if (x.rp) {
+              <nc-es-etiqueta tono="marca">{{ suUltimaRp }}</nc-es-etiqueta>
+            }
+          </span>
+          @if (x.clase; as clase) {
+            <span class="ci-mezcla-barra">
+              <nc-es-barra-reparto [reparto]="clase" dimension="clase" [etiqueta]="x.etiqueta" />
+            </span>
+          } @else {
+            <span class="ci-mezcla-sin">{{ sinPesos }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (m(); as m) {
+    <div class="ci-elegida">
+      @if (m.pesos.estado === 'ok') {
+        <!-- Los portafolios de la mezcla, siempre visibles y como en el paso 2 («Por portafolio»): la misma dona, los
+             seis más grandes con su color y «Otros portafolios» con los que incluye; sin pesos, solo el % de la mezcla -->
+        <section class="ci-det" aria-labelledby="ci-det-tit">
+          <h4 id="ci-det-tit" class="ci-det-tit">{{ verPortafolios() }}</h4>
+          <div class="ci-cmp">
+            <nc-es-dona-composicion [c]="composicion()" [activa]="activa()" [conPesos]="false" (activar)="activa.set($event)" />
+            <ul class="ci-cmp-l" aria-label="Portafolios de la mezcla">
+              @for (p of composicion().partes; track p.id) {
+                <li [class.apagada]="activa() !== null && activa() !== p.id" (mouseenter)="activa.set(p.id)" (mouseleave)="activa.set(null)">
+                  <span class="ci-cmp-pt" [style.background]="p.color" aria-hidden="true"></span>
+                  <span class="ci-cmp-nom" [title]="p.nombre">{{ p.nombre }}</span>
+                  <span class="ci-cmp-pct">{{ fmtP0(p.pct * 100) }}</span>
+                  @if (p.incluye?.length) {
+                    <ul class="ci-cmp-inc">
+                      @for (x of p.incluye; track x.id) {
+                        <li><span class="ci-cmp-nom" [title]="x.nombre">{{ x.nombre }}</span><span>{{ fmtP0(x.pct * 100) }}</span></li>
+                      }
+                    </ul>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      } @else {
+        <nc-es-sin-dato [texto]="textoSinPesos()" />
+      }
+      @if (sinId(); as s) {
+        <p class="ci-sin-id">{{ s }}</p>
+      }
+      @if (conPesos()) {
+        <nc-resultado-propuesta
+          [d]="d()"
+          [hoy]="hoy()"
+          [saldos]="saldos()"
+          [saldoAl]="saldoAl()"
+          [propuesta]="pesos()"
+          [titulo]="m.nombre"
+          [ventana]="ventana()"
+          [nombres]="nombres()"
+          [alertaPerfil]="false"
+          camino="invested"
+          (cambiarVentana)="cambiar.emit({ ventana: $event })"
+        />
+      }
+      <nc-es-fuente
+        [texto]="fuente"
+        [fecha]="d().datos?.pesosAl ?? null"
+        [prefijo]="prefijoFuente"
+      />
+    </div>
+  }
+</nc-es-seccion>

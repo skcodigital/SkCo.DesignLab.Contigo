@@ -1,0 +1,99 @@
+@if (encabezado(); as e) {
+  <nc-es-seccion class="ancha" [titulo]="e.titulo" [ayuda]="e.ayuda">
+    @let t = tabla();
+    <div class="dpf-marco">
+      <table [class.con-vol]="t.conVol">
+        <thead>
+          <tr>
+            <th rowspan="2" class="dpf-periodo">Periodo</th>
+            <th [attr.colspan]="t.conRef ? 2 : 1" class="dpf-grupo">Rentabilidad (E.A.)</th>
+            @if (t.conVol) {
+              <th colspan="2" class="dpf-grupo">Volatilidad</th>
+            }
+          </tr>
+          <tr class="dpf-sub">
+            <th class="dpf-l">Portafolio</th>
+            @if (t.conRef) {
+              <th>{{ t.ref }}</th>
+            }
+            @if (t.conVol) {
+              <th class="dpf-l">Portafolio</th>
+              <th>Índice</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of t.filas; track f.periodo) {
+            <tr>
+              <td class="dpf-periodo">{{ f.etiqueta }}</td>
+              <td class="dpf-l dpf-rent" [class.neg]="f.negativa">
+                {{ f.rentabilidad }}
+                @if (f.gana; as g) {
+                  <span
+                    class="dpf-gana"
+                    [class.peor]="g.simbolo === '▼'"
+                    [attr.aria-label]="g.etiqueta"
+                    >{{ g.simbolo }}</span
+                  >
+                }
+              </td>
+              @if (t.conRef) {
+                <td class="dpf-ref">{{ f.referencia }}</td>
+              }
+              @if (t.conVol) {
+                <td class="dpf-l dpf-vol">{{ f.volatilidad }}</td>
+                <td class="dpf-ref">{{ f.volatilidadReferencia }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (ficha().notaRentabilidad; as n) {
+      <p class="dpf-nota">{{ n }}</p>
+    }
+  </nc-es-seccion>
+}
+
+<nc-es-seccion titulo="Política de inversión">
+  <div class="dpf-politica">
+    @if (ficha().objetivo; as o) {
+      <p class="dpf-tx"><b>Objetivo.</b> {{ o }}</p>
+    }
+    @if (estrategia(); as e) {
+      <p class="dpf-tx">
+        <b>Estrategia.</b> {{ e.texto }}
+        @if (e.larga) {
+          <button
+            type="button"
+            class="dpf-mas"
+            (click)="estrategiaAbierta.set(!estrategiaAbierta())"
+          >
+            {{ estrategiaAbierta() ? 'Ver menos' : 'Ver más' }}
+          </button>
+        }
+      </p>
+    }
+    @for (x of politica(); track x.etiqueta) {
+      <div class="dpf-dato">
+        <span>{{ x.etiqueta }}</span><b>{{ x.valor ?? '—' }}</b>
+      </div>
+    }
+  </div>
+</nc-es-seccion>
+
+@let dp = datos();
+<nc-es-seccion [titulo]="dp.titulo" [ayuda]="dp.ayuda">
+  @for (x of dp.datos; track x.etiqueta) {
+    <div class="dpf-dato">
+      <span>{{ x.etiqueta }}</span><b>{{ x.valor ?? '—' }}</b>
+    </div>
+  }
+  @if (!informe() && ficha().costos.ejemplo; as ej) {
+    <p class="dpf-nota">
+      Con {{ pesos(ej.inicial) }} durante un año: rendimientos brutos de
+      {{ pesos(ej.rendimientos) }}, gastos y comisiones de {{ pesos(ej.gastos) }} y saldo final de
+      <b>{{ pesos(ej.final) }}</b>.
+    </p>
+  }
+</nc-es-seccion>

@@ -12,7 +12,9 @@ import { Router } from '@angular/router';
 import { RUTAS } from '@core/constants/rutas';
 import { UiStore } from '@core/state/ui.store';
 import { injectMediaQuery } from '@core/utils/media-query';
+import { RpHistorial } from '@features/recomendacion/components/historial/historial';
 import { CopilotoPanel } from '@features/asesoria-pro/components/copiloto-panel/copiloto-panel';
+import { DocumentosPanel } from '@features/ficha-cliente/components/documentos-panel/documentos-panel';
 import { FichaTabs } from '@features/ficha-cliente/components/ficha-tabs/ficha-tabs';
 import { ProductosPanel } from '@features/ficha-cliente/components/productos-panel/productos-panel';
 import { SaldosResumen } from '@features/ficha-cliente/components/saldos-resumen/saldos-resumen';
@@ -21,13 +23,14 @@ import { CATEGORIAS_PRODUCTOS } from '@features/ficha-cliente/data/productos.moc
 import { SALDOS_OSCAR } from '@features/ficha-cliente/data/saldos.mock';
 import { PestanaFichaId } from '@features/ficha-cliente/interfaces/pestanas';
 import { TipoProducto } from '@features/ficha-cliente/interfaces/productos';
+import { ApagadoPipelineStore } from '@features/ficha-cliente/state/apagado-pipeline.store';
 import { FichaStore } from '@features/ficha-cliente/state/ficha.store';
 import { normalizarPestana } from '@features/ficha-cliente/utils/pestanas';
 
 /** Ficha del cliente: saldos, pestañas y el panel de la pestaña activa (`/ficha?tab=…`). */
 @Component({
   selector: 'nc-ficha-page',
-  imports: [SaldosResumen, FichaTabs, ProductosPanel, CopilotoPanel],
+  imports: [SaldosResumen, FichaTabs, ProductosPanel, CopilotoPanel, RpHistorial, DocumentosPanel],
   templateUrl: './ficha-page.html',
   styleUrl: './ficha-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,8 +38,11 @@ import { normalizarPestana } from '@features/ficha-cliente/utils/pestanas';
 export class FichaPage implements OnInit {
   /** Query param `?tab=copiloto|productos|datos|…` (enlace directo o desde el dashboard). */
   readonly tab = input<string>();
+  /** Query param `?rp=` (con `tab=recomendacion`): abre esa recomendación, p. ej. desde una notificación. */
+  readonly rp = input<string>();
 
   protected readonly store = inject(FichaStore);
+  protected readonly pipeline = inject(ApagadoPipelineStore);
   protected readonly ui = inject(UiStore);
   private readonly router = inject(Router);
   private readonly ventana = inject(DOCUMENT).defaultView;
@@ -81,7 +87,7 @@ export class FichaPage implements OnInit {
     }
   }
 
-  /** El Multifund es `/ficha/producto`; el FIC, `/ficha/producto?tipo=fic`. */
+  /** El Multifund es `/ficha/producto`; el FIC, `?tipo=fic`; el CPA, `?tipo=cpa`. */
   protected abrirProducto(tipo: TipoProducto): void {
     void this.router.navigate(['/', RUTAS.ficha, RUTAS.producto], tipo === 'mf' ? {} : { queryParams: { tipo } });
   }

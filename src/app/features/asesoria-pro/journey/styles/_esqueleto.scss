@@ -1,0 +1,7 @@
+// Esqueleto de una cifra mientras llega la simulación de Skandia (fichas, caja del retiro y panel de detalle)
+$v: ':host-context(#jm-velo)';
+
+.jw-esq{display:inline-block;width:96px;max-width:100%;height:14px;border-radius:4px;vertical-align:middle;background:linear-gradient(90deg,var(--sk-color-surface-5) 25%,var(--sk-color-surface-3) 50%,var(--sk-color-surface-5) 75%);background-size:200% 100%;animation:jwEsq 1.2s ease-in-out infinite}
+@keyframes jwEsq{from{background-position:100% 0}to{background-position:-100% 0}}
+#{$v} .jw-esq{background-image:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 75%)}
+@media (prefers-reduced-motion:reduce){.jw-esq{animation:none}}

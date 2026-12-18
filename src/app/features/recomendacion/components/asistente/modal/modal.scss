@@ -1,0 +1,76 @@
+// `.modal` / `.modal-dialog.modal-dialog-centered` / `.modal-content` de Bootstrap 5.3 con las clases de producción
+// `modal-contigo-backdrop` y `modal-contigo-dialog`, sobre un `<dialog>` modal.
+
+:host {
+  display: block;
+}
+
+// `.modal`: ocupa la ventana y hace scroll si el contenido no cabe
+.ventana {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+
+// `.modal-backdrop.modal-contigo-backdrop`: blanco al 90 %
+.ventana::backdrop {
+  background-color: rgb(255 255 255 / 0.9);
+}
+
+.dialogo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-height: calc(100% - 1rem);
+  margin: 0.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 576px) {
+  .dialogo {
+    max-width: 500px;
+    min-height: calc(100% - 3.5rem);
+    margin: 1.75rem auto;
+  }
+}
+
+// `size: 'lg'` y `size: 'xl'`
+@media (min-width: 992px) {
+  .tamano-lg,
+  .tamano-xl {
+    max-width: 800px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tamano-xl {
+    max-width: 1140px;
+  }
+}
+
+// `.modal-content` con `modal-contigo-dialog`
+.contenido {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  pointer-events: auto;
+  background-color: var(--sk-color-surface);
+  background-clip: padding-box;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0px 0px 4px 0px #3d4b5c26;
+  outline: 0;
+}

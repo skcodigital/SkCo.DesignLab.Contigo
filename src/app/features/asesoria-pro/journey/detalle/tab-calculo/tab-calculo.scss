@@ -1,5 +1,6 @@
 @use '../../styles/controles';
 @use '../../styles/datos';
+@use '../../styles/esqueleto';
 
 $v: ':host-context(#jm-velo)';
 
@@ -15,3 +16,18 @@ $v: ':host-context(#jm-velo)';
 #{$v} .jw-pasos-calc>div+div{border-color:var(--bd)}
 #{$v} .jw-calc-h{display:flex;flex-direction:column;gap:2px}
 #{$v} .jw-calc-h span{font-size:12px;color:var(--tx3)}
+
+// ===== Simulación de Skandia =====
+// «Sale del contrato: capital … y rendimientos …», bajo los pasos
+.jw-calc-sale{margin:0;font-size:13px;line-height:20px;color:var(--sk-color-text-2)}
+#{$v} .jw-calc-sale{color:var(--tx2)}
+nc-linea-fuente{margin-top:-6px}
+// Tabla de aportes: se desplaza dentro de su caja, nunca saca el panel ni la página de su ancho
+.jw-caja{min-width:0}
+.jw-tabla-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--sk-color-border-2);border-radius:10px}
+.jw-tabla-wrap:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.jw-tabla-wrap .jw-tabla td:first-child{white-space:nowrap}
+// Aporte que cumple pronto el beneficio o la permanencia (también va en el aviso de abajo)
+.jw-pronto-cel{font-weight:700;color:color-mix(in srgb,var(--sk-color-warning),black 45%)}
+#{$v} .jw-tabla-wrap{border-color:var(--bd)}
+#{$v} .jw-pronto-cel{color:var(--sk-color-warning)}

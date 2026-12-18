@@ -1,0 +1,29 @@
+<nav class="wizard-rail" aria-label="Progreso de la recomendación">
+  @for (paso of visibles(); track paso; let ultimo = $last) {
+    <button
+      type="button"
+      class="wizard-rail__step"
+      [class.is-current]="actual() === paso"
+      [class.is-done]="hecho(paso)"
+      [class.is-error]="conError(paso)"
+      [class.is-locked]="!clicables().has(paso)"
+      [disabled]="!clicables().has(paso)"
+      [attr.aria-current]="actual() === paso ? 'step' : null"
+      (click)="ir.emit(paso)"
+    >
+      <span class="wizard-rail__node">
+        @if (conError(paso)) {
+          <nc-rp-icono-asistente nombre="circulo-x" />
+        } @else if (hecho(paso)) {
+          <nc-rp-icono-asistente nombre="circulo-check" />
+        } @else {
+          <nc-rp-icono-asistente [nombre]="iconos[paso]" />
+        }
+      </span>
+      <span class="wizard-rail__label">{{ nombres[paso] }}</span>
+    </button>
+    @if (!ultimo) {
+      <span class="wizard-rail__connector" [class.is-filled]="!incompletos().has(paso)"></span>
+    }
+  }
+</nav>

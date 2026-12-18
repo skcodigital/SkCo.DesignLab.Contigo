@@ -8,15 +8,10 @@ export const TEXTOS_CLIENTES = {
     skandia: 'Clientes nuevos y perdidos por año en la empresa',
     agencia: 'Clientes nuevos y perdidos por año, Agencia Norte (FP Asignado y demás asesores)',
   },
-  prodSub: (d: DatosAmbito): string => `Base: ${d.total} clientes de ${d.nombre}`,
-  segSub: {
-    skandia: 'Los 412 clientes de Skandia en la empresa, según su segmento',
-    agencia: 'Los 201 clientes de Agencia Norte en la empresa, según su segmento',
-  },
-  edadSub: {
-    skandia: 'Los 412 clientes de Skandia en la empresa, por edad',
-    agencia: 'Los 201 clientes de Agencia Norte en la empresa, por edad',
-  },
+  /** «Distribución de 412 clientes de Skandia en la empresa, según sus productos» (con selector Skandia / Agencia) */
+  prodSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'sus productos', a),
+  segSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'su segmento', a),
+  edadSub: (a: Ambito, d: DatosAmbito): string => distribucion(d.total, 'su edad', a),
   aria1p: {
     director: '1 producto (1P): ver los clientes monoproducto de tu agencia',
     dueno: '1 producto (1P): ver tus clientes monoproducto',
@@ -35,21 +30,33 @@ export const TEXTOS_CLIENTES = {
   netoAlerta: 'Alerta: perdió más clientes de los que trajo',
 } as const;
 
-/** Alerta bajo "Evolución de clientes" según el ámbito. */
+/** Nombre del ámbito en la alerta de Evolución: el mismo que muestra el selector. */
+const NOMBRE_SELECTOR: Readonly<Record<Ambito, string>> = { skandia: 'Skandia', agencia: 'Agencia Norte' };
+
+/**
+ * Subtítulo de las gráficas de Clientes: «Distribución de N cliente(s) [de Skandia | de Agencia X] en la empresa, según …».
+ * Sin ámbito (vistas sin selector) no nombra a quién pertenecen.
+ */
+export function distribucion(total: number, criterio: string, a?: Ambito): string {
+  const de = a ? ` de ${NOMBRE_SELECTOR[a]}` : '';
+  return `Distribución de ${total} ${total === 1 ? 'cliente' : 'clientes'}${de} en la empresa, según ${criterio}`;
+}
+
+/**
+ * Alerta bajo "Evolución de clientes": la misma frase para los dos ámbitos, con el nombre del selector.
+ * «En 2026, Skandia ganó 12 clientes y perdió 11. El neto se desacelera: +13 en 2024, +7 en 2025 y +1 en 2026.»
+ */
 export function alertaEvolucion(a: Ambito, d: DatosAmbito): readonly ParteTexto[] {
-  const neto = d.evol.map((e) => signo(e.nuevos - e.perdidos));
+  const netos = d.evol.map((e) => e.nuevos - e.perdidos);
+  const neto = netos.map(signo);
   const e3 = d.evol[2];
-  return a === 'skandia'
-    ? [
-        { t: 'En 2026, ' },
-        { t: `la empresa ganó ${e3.nuevos} clientes y perdió ${e3.perdidos}.`, b: true },
-        { t: ` El neto se desacelera: ${neto[0]} en 2024, ${neto[1]} en 2025 y ${neto[2]} en 2026.` },
-      ]
-    : [
-        { t: 'En 2026, ' },
-        { t: `Agencia Norte ganó ${e3.nuevos} clientes y perdió ${e3.perdidos}.`, b: true },
-        { t: ` El neto pasó de ${neto[0]} en 2024 a ${neto[2]} en 2026.` },
-      ];
+  const clientes = (n: number) => `${n} ${n === 1 ? 'cliente' : 'clientes'}`;
+  const desacelera = netos.every((n, i) => i === 0 || n < netos[i - 1]);
+  return [
+    { t: 'En 2026, ' },
+    { t: `${NOMBRE_SELECTOR[a]} ganó ${clientes(e3.nuevos)} y perdió ${e3.perdidos}.`, b: true },
+    { t: ` ${desacelera ? 'El neto se desacelera' : 'El neto'}: ${neto[0]} en 2024, ${neto[1]} en 2025 y ${neto[2]} en 2026.` },
+  ];
 }
 
 /** Alerta bajo "Productos por cliente" según el ámbito (92 monoproducto son del FP Asignado). */

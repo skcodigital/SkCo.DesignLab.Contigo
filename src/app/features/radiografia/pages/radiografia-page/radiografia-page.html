@@ -2,7 +2,7 @@
 
 <nc-rx-encabezado [empresa]="empresa()" [vista]="store.vista()" (info)="store.abrirInfo()" (pdf)="descargarPdf()" />
 
-<nc-rx-identidad [vista]="store.vista()" [plan]="store.plan()" [fpAsignado]="store.fpAsignado()" />
+<nc-rx-identidad [vista]="store.vista()" [plan]="store.plan()" [fpAsignado]="store.fpAsignado()" [piloto]="store.piloto()" [directorOtra]="store.directorOtra()" />
 
 @if (tarjetasPosicion) {
   <nc-rx-tarjetas-posicion />
@@ -18,6 +18,7 @@
   [activa]="store.tab()"
   [vista]="store.vista()"
   [plan]="store.plan()"
+  [agencia]="store.directorOtra()"
   (seleccionar)="seleccionarTab($event)"
 />
 
@@ -38,6 +39,9 @@
   </div>
   <span class="footer-copy">2026 © Skandia</span>
 </footer>
+
+<!-- Control del prototipo: empresa con / sin plan corporativo y vista por rol -->
+<nc-rx-selector-vista [plan]="store.plan()" [vista]="store.vista()" [piloto]="store.piloto()" [directorOtra]="store.directorOtra()" />
 
 @if (store.infoAbierta()) {
   <nc-rx-info-vista [vista]="store.vista()" [plan]="store.plan()" (cerrar)="store.cerrarInfo()" />

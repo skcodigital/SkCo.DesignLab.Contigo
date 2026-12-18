@@ -1,0 +1,151 @@
+<section class="pc" aria-labelledby="pc-t">
+  <div class="pc-cab">
+    <div>
+      <h2 id="pc-t">Proyección de tu cartera <span class="pc-chip">Modelo predictivo</span></h2>
+      <p>Qué puede pasar con el saldo y tus clientes si haces seguimiento o no, según sus aportes y retiros.</p>
+    </div>
+    <div class="pc-horiz" role="group" aria-label="Horizonte de la proyección">
+      @for (h of horizontes; track h) {
+        <button type="button" [attr.aria-pressed]="horizonte() === h" (click)="elegirHorizonte(h)">{{ h }} meses</button>
+      }
+    </div>
+  </div>
+
+  <!-- Cifras clave al final del horizonte -->
+  <div class="pc-cifras">
+    <div class="pc-cifra">
+      <span class="pc-cifra-e"><span class="pc-sw con" aria-hidden="true"></span>Con seguimiento</span>
+      <strong>{{ fmt(resumen().con) }}</strong>
+      <span class="pc-cifra-n">{{ resumen().deltaCon >= 0 ? '+' : '−' }}{{ fmt(abs(resumen().deltaCon)) }} en {{ horizonte() }} meses</span>
+    </div>
+    <div class="pc-cifra">
+      <span class="pc-cifra-e"><span class="pc-sw sin" aria-hidden="true"></span>Sin seguimiento</span>
+      <strong>{{ fmt(resumen().sin) }}</strong>
+      <span class="pc-cifra-n">{{ resumen().deltaSin >= 0 ? '+' : '−' }}{{ fmt(abs(resumen().deltaSin)) }} en {{ horizonte() }} meses</span>
+    </div>
+    <div class="pc-cifra pc-juego">
+      <span class="pc-cifra-e">En juego con tu seguimiento</span>
+      <strong>{{ fmt(resumen().enJuego) }}</strong>
+      <span class="pc-cifra-n">de saldo administrado</span>
+    </div>
+  </div>
+
+  <!-- Leyenda -->
+  <ul class="pc-leyenda" aria-label="Leyenda">
+    <li><span class="pc-ley real" aria-hidden="true"></span>Saldo real</li>
+    <li><span class="pc-ley con" aria-hidden="true"></span>Con seguimiento</li>
+    <li><span class="pc-ley sin" aria-hidden="true"></span>Sin seguimiento</li>
+  </ul>
+
+  <!-- Gráfica -->
+  <div class="pc-graf">
+    <div
+      class="pc-area"
+      tabindex="0"
+      role="img"
+      [attr.aria-label]="'Saldo real de los últimos 6 meses y proyección a ' + horizonte() + ' meses: con seguimiento ' + fmt(resumen().con) + ', sin seguimiento ' + fmt(resumen().sin) + '. Usa las flechas para recorrer los meses.'"
+      (pointermove)="mover($event)"
+      (pointerleave)="foco.set(null)"
+      (keydown)="teclado($event)"
+      (blur)="foco.set(null)">
+      <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+        <path class="pc-banda" [attr.d]="grafica().banda" />
+        <line class="pc-hoy" [attr.x1]="grafica().hoyX * 6" [attr.x2]="grafica().hoyX * 6" y1="0" y2="240" vector-effect="non-scaling-stroke" />
+        <path class="pc-l-real" [attr.d]="grafica().real" vector-effect="non-scaling-stroke" />
+        <path class="pc-l-con" [attr.d]="grafica().con" vector-effect="non-scaling-stroke" />
+        <path class="pc-l-sin" [attr.d]="grafica().sin" vector-effect="non-scaling-stroke" />
+        @if (detalle(); as d) {
+          <line class="pc-cruz" [attr.x1]="d.left * 6" [attr.x2]="d.left * 6" y1="0" y2="240" vector-effect="non-scaling-stroke" />
+        }
+      </svg>
+      <div class="pc-eje-y" aria-hidden="true">
+        @for (v of grafica().ejeY; track $index) {
+          <span>{{ corto(v) }}</span>
+        }
+      </div>
+      <span class="pc-hoy-t" [style.left.%]="grafica().hoyX">Hoy</span>
+      <span class="pc-punto real" [style.left.%]="grafica().hoyX" [style.top.%]="grafica().yPct(base.saldo)"></span>
+      <!-- Etiquetas directas al final de cada escenario -->
+      <span class="pc-fin con" [style.top.%]="grafica().finCon">{{ corto(resumen().con) }}</span>
+      <span class="pc-fin sin" [style.top.%]="grafica().finSin">{{ corto(resumen().sin) }}</span>
+
+      @if (detalle(); as d) {
+        @if (d.p.real !== undefined) {
+          <span class="pc-punto real" [style.left.%]="d.left" [style.top.%]="grafica().yPct(d.p.real)"></span>
+        }
+        @if (d.p.con !== undefined) {
+          <span class="pc-punto con" [style.left.%]="d.left" [style.top.%]="grafica().yPct(d.p.con)"></span>
+          <span class="pc-punto sin" [style.left.%]="d.left" [style.top.%]="grafica().yPct(d.p.sin!)"></span>
+        }
+        <div class="pc-tip" [class.izq]="d.left > 60" [style.left.%]="d.left" role="status">
+          <strong>{{ d.i === 6 ? 'Hoy · ' + d.p.mes : d.p.mes }}</strong>
+          @if (d.p.real !== undefined) {
+            <span><i class="pc-sw real"></i>Saldo real <b>{{ fmt(d.p.real) }}</b></span>
+          }
+          @if (d.p.con !== undefined && d.i !== 6) {
+            <span><i class="pc-sw con"></i>Con seguimiento <b>{{ fmt(d.p.con) }}</b></span>
+            <span><i class="pc-sw sin"></i>Sin seguimiento <b>{{ fmt(d.p.sin!) }}</b></span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <div class="pc-eje-x" aria-hidden="true">
+    @for (m of ejeX(); track m.i) {
+      <span [style.left.%]="m.pct" [class.hoy]="m.mes === 'Hoy'">{{ m.mes }}</span>
+    }
+  </div>
+
+  <!-- Clientes -->
+  <div class="pc-clientes">
+    <div class="pc-cli">
+      <span class="pc-cli-ico riesgo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m17 8 5 5M22 8l-5 5" /></svg>
+      </span>
+      <p>
+        <strong>Clientes en riesgo de irse: {{ base.clientesEnRiesgo }}</strong>
+        Sin seguimiento podrías perder <b>{{ resumen().clientesSin.perdidos }}</b>; con seguimiento retienes <b>{{ resumen().clientesCon.retenidos }}</b> y se irían {{ resumen().clientesCon.perdidos }}.
+      </p>
+    </div>
+    <div class="pc-cli">
+      <span class="pc-cli-ico gana" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M16 11h6" /></svg>
+      </span>
+      <p>
+        <strong>Clientes con un solo producto: {{ base.clientesUnProducto.toLocaleString('es-CO') }}</strong>
+        Con seguimiento podrías sumar <b>{{ resumen().clientesCon.nuevosProductos }}</b> productos nuevos; sin seguimiento, {{ resumen().clientesSin.nuevosProductos }}.
+      </p>
+    </div>
+  </div>
+
+  <details class="pc-como">
+    <summary>¿Cómo se calcula?</summary>
+    <ul>
+      <li>Parte del saldo de hoy ({{ fmt(base.saldo) }}) y de los flujos promedio de tus clientes en los últimos 12 meses: aportes de {{ fmt(base.aportesMes) }} y retiros de {{ fmt(base.retirosMes) }} al mes, con un rendimiento promedio de 0,6% mensual.</li>
+      <li><b>Con seguimiento:</b> los aportes suben {{ pct(supuestos.con.aportes) }} y los retiros bajan {{ pct(supuestos.con.retiros) }}, porque contactas a tiempo a los clientes en riesgo.</li>
+      <li><b>Sin seguimiento:</b> los aportes bajan {{ pct(supuestos.sin.aportes) }} y los retiros suben {{ pct(supuestos.sin.retiros) }}.</li>
+      <li>La franja entre las dos líneas es lo que está en juego según tu gestión.</li>
+    </ul>
+  </details>
+
+  <details class="pc-tabla">
+    <summary>Ver los datos en tabla</summary>
+    <table>
+      <thead>
+        <tr><th scope="col">Mes</th><th scope="col" class="num">Saldo real</th><th scope="col" class="num">Con seguimiento</th><th scope="col" class="num">Sin seguimiento</th></tr>
+      </thead>
+      <tbody>
+        @for (p of puntos(); track $index) {
+          <tr>
+            <th scope="row">{{ $index === 6 ? 'Hoy · ' + p.mes : p.mes }}</th>
+            <td class="num">{{ p.real !== undefined ? fmt(p.real) : '—' }}</td>
+            <td class="num">{{ p.con !== undefined && $index !== 6 ? fmt(p.con) : '—' }}</td>
+            <td class="num">{{ p.sin !== undefined && $index !== 6 ? fmt(p.sin) : '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+
+  <p class="pc-nota">Proyección ilustrativa con datos de ejemplo. No es una promesa de resultados.</p>
+</section>

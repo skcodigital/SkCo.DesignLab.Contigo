@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { AvisoStore } from '@core/state/aviso.store';
 import { Cliente } from '@features/ficha-cliente/interfaces/cliente';
 
-/** Flecha + nombre (móvil), migas de pan y barra de identidad del cliente. */
+/** Flecha + nombre (móvil), migas de pan y barra de identidad del cliente (con el segmento, que se puede copiar). */
 @Component({
   selector: 'nc-ficha-cabecera',
   templateUrl: './ficha-cabecera.html',
@@ -17,6 +18,18 @@ export class FichaCabecera {
   readonly inicio = output<void>();
   readonly cerrarProducto = output<void>();
   readonly volver = output<void>();
+
+  private readonly aviso = inject(AvisoStore);
+
+  /** Copia el segmento del cliente y lo confirma con el aviso flotante. */
+  protected async copiarSegmento(segmento: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(segmento);
+      this.aviso.mostrar('Segmento copiado');
+    } catch {
+      this.aviso.mostrar('No se pudo copiar el segmento');
+    }
+  }
 
   protected alVolver(e: Event): void {
     e.preventDefault();

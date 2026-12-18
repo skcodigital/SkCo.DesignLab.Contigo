@@ -1,0 +1,8 @@
+// El punto del perfil de un portafolio (8 px, redondo). Los colores son tokens propios, no los de marca, estado o
+// gráficas. Sobre el grafito de los journeys (#jm-velo) lleva un anillo blanco de 1 px: el moderado y el agresivo no
+// llegan a 3:1 contra ese fondo y el anillo marca el punto sin cambiar los colores validados.
+.pp{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;vertical-align:middle}
+.pp--conservador{background:var(--sk-perfil-conservador)}
+.pp--moderado{background:var(--sk-perfil-moderado)}
+.pp--agresivo{background:var(--sk-perfil-agresivo)}
+:host-context(#jm-velo) .pp{box-shadow:0 0 0 1px var(--sk-color-surface)}

@@ -6,6 +6,7 @@ import {
   RX_NO,
   RX_SI,
   TASA_CREDITO,
+  CREDITO_MIN,
   TOPE_CREDITO,
 } from '../data/contratos.mock';
 import { HOY } from '../data/conversaciones.mock';
@@ -24,11 +25,14 @@ import {
 } from '../interfaces/calculo';
 import { Contrato } from '../interfaces/contrato';
 import { EstadoConversacion, Motivo, SimCredito } from '../interfaces/conversacion';
+import { EstadoSimulacion, SimulacionOficial } from '../interfaces/simulacion';
 import { deIso, iso, masDias, pesos } from './formato';
+import { claveSimulacion, conOficial } from './simulacion';
 
 type St = EstadoConversacion;
 
-export const enAlcance = (m: Motivo | null): boolean => m === 'liquidez' || m === 'vivienda' || m === 'objetivo';
+/** Motivos que siguen el acompañamiento. «Rendimientos o expectativas» termina aquí: aún no está esa funcionalidad. */
+export const enAlcance = (m: Motivo | null): boolean => m === 'liquidez' || m === 'vivienda' || m === 'objetivo' || m === 'otro';
 /** Condición especial (pensión o vivienda): sin retenciones. */
 export const esp = (st: St): boolean => st.motivo === 'vivienda' || st.pen === 'si';
 
@@ -44,7 +48,7 @@ export function calc(c: Contrato, R: number, e: boolean): Calculo {
     }
     const g = Math.round(R * 0.004);
     D = R + g;
-    return { R, D, g, rcA: 0, rrA: 0, cubre, ex: D, sr: 0, cc: 0 };
+    return { R, D, g, rcA: 0, rrA: 0, com: 0, cubre, ex: D, sr: 0, cc: 0 };
   }
   const base = c.ex + c.sr;
   let cubre = true;
@@ -74,13 +78,39 @@ export function calc(c: Contrato, R: number, e: boolean): Calculo {
   const ex = Math.min(D, c.ex);
   const sr = Math.min(D - ex, c.sr);
   const cc = Math.max(0, D - ex - sr);
-  return { R, D, g, rcA, rrA, cubre, ex, sr, cc };
+  return { R, D, g, rcA, rrA, com: 0, cubre, ex, sr, cc };
+}
+
+/**
+ * Estado de la simulación de Skandia del retiro de `c` por lo que necesita el cliente; null si no aplica (condición
+ * especial, otro producto o sin monto) o si no se pidió.
+ */
+export function estadoOficialDe(st: St, c: Contrato): EstadoSimulacion | null {
+  if (esp(st) || !c.simulacion || !(st.monto > 0)) return null;
+  return st.oficiales?.[claveSimulacion(c.id, st.monto)] ?? null;
+}
+
+function oficialDe(st: St, c: Contrato): SimulacionOficial | null {
+  const e = estadoOficialDe(st, c);
+  return e?.estado === 'ok' ? e.datos : null;
+}
+
+/** Simulaciones que faltan pedir: una por contrato que cubre lo que necesita (sin condición especial). */
+export function pedidosSimulacion(st: St): { clave: string; contrato: Contrato; valor: number }[] {
+  const R = st.monto || 0;
+  if (esp(st) || !(R > 0)) return [];
+  return CONTRATOS.filter((c) => c.simulacion && !st.oficiales?.[claveSimulacion(c.id, R)] && calc(c, R, false).cubre).map(
+    (c) => ({ clave: claveSimulacion(c.id, R), contrato: c, valor: R }),
+  );
 }
 
 /** Retiro por el monto que necesita (o el total disponible) con el posible impuesto. */
 export function retiro(st: St, c: Contrato, total = false): Retiro {
   const e = esp(st);
-  const k = calc(c, total ? Infinity : st.monto || 0, e);
+  const est = calc(c, total ? Infinity : st.monto || 0, e);
+  // Por lo que necesita, con la simulación de Skandia sus cifras reemplazan las del estimado (el retiro total sigue estimado)
+  const o = !total && est.cubre ? oficialDe(st, c) : null;
+  const k = o ? conOficial(est, o) : est;
   const exacto = !total && !e && k.cubre && st.monto === MONTO_REFERENCIA;
   const imp = e ? 0 : exacto && c.impExacto ? c.impExacto : Math.round(c.imp * Math.max(0, k.D - k.ex));
   const noEx = e ? 0 : Math.max(0, k.D - k.ex);
@@ -96,24 +126,39 @@ export function retiro(st: St, c: Contrato, total = false): Retiro {
   };
 }
 
-/** Fichas de contrato: primero las que cubren (menor descuento), luego las que no (mayor disponible). */
+/**
+ * Fichas de contrato: primero las que cubren (menor descuento), luego las que no (mayor disponible). Las cifras son las
+ * de la simulación de Skandia si ya llegó; el orden se calcula con ellas cuando todas las simulaciones terminaron.
+ */
 export function ordenFichas(st: St): Ficha[] {
   const R = st.monto || 0;
   const e = esp(st);
   const f = CONTRATOS.map((c) => {
-    const k = calc(c, R, e);
-    return { c, k, desc: k.D - k.R + (c.perm ? Math.round((c.perm * k.R) / MONTO_REFERENCIA) : 0) };
+    const est = calc(c, R, e);
+    const o = est.cubre ? oficialDe(st, c) : null;
+    const k = o ? conOficial(est, o) : est;
+    const perm = c.perm ? Math.round((c.perm * k.R) / MONTO_REFERENCIA) : 0;
+    return { c, k, desc: k.D - k.R + perm, descEst: est.D - est.R + perm, estado: estadoOficialDe(st, c) };
   });
+  // Mientras alguna simulación carga, el orden es el del estimado (las fichas no se mueven hasta que terminan)
+  const cargando = f.some((x) => x.estado?.estado === 'cargando');
+  const desc = (x: (typeof f)[number]): number => (cargando ? x.descEst : x.desc);
   return f
     .filter((x) => x.k.cubre)
-    .sort((a, b) => a.desc - b.desc)
-    .concat(f.filter((x) => !x.k.cubre).sort((a, b) => b.c.disp - a.c.disp));
+    .sort((a, b) => desc(a) - desc(b))
+    .concat(f.filter((x) => !x.k.cubre).sort((a, b) => b.c.disp - a.c.disp))
+    .map(({ c, k, desc: d, estado }) => ({ c, k, desc: d, estado }));
 }
 
 export const ctId = (st: St): string => st.ctConf || st.ctMarc || ordenFichas(st)[0].c.id;
 export const ctSel = (st: St): Contrato => contratoPorId(ctId(st));
 export const prefEsRetiro = (st: St): boolean => st.pref === 'retiro' || st.pref === 'total' || st.pref === 'combo';
-export const retiroPref = (st: St): Retiro => (st.pref === 'retiro' ? retiro(st, ctSel(st)) : retiro(st, ctSel(st), true));
+export const retiroPref = (st: St): Retiro =>
+  st.pref === 'retiro'
+    ? retiro(st, ctSel(st))
+    : st.pref === 'combo'
+      ? (combo(st, ctSel(st))?.kt ?? retiro(st, ctSel(st), true))
+      : retiro(st, ctSel(st), true);
 export const tocaNoExento = (st: St, k: Retiro): boolean => !esp(st) && k.noEx > 0.5;
 
 function bloqueos(resp: number): { bloq: Bloqueo[]; falta: number } {
@@ -126,7 +171,7 @@ function bloqueos(resp: number): { bloq: Bloqueo[]; falta: number } {
   return { bloq, falta };
 }
 
-/** Crédito puente por `M` con el plazo elegido (sin plazo, 12 meses). */
+/** Crédito Impulso por `M` con el plazo elegido (sin plazo, 12 meses). */
 export function credito(st: St, M: number): Credito {
   const meses = st.plazo && !st.noRepone ? st.plazo : 12;
   const dias = meses * 30;
@@ -142,21 +187,45 @@ export function credito(st: St, M: number): Credito {
   };
 }
 
-export const cred = (st: St): Credito => credito(st, Math.min(st.monto || 0, TOPE_CREDITO));
+/** Crédito de la caja Crédito Impulso: lo que necesita, con el mínimo a desembolsar y el tope preaprobado. */
+export const cred = (st: St): Credito =>
+  credito(st, st.monto > 0 ? Math.min(Math.max(st.monto, CREDITO_MIN), TOPE_CREDITO) : 0);
 
-/** Retiro + crédito puente: retira todo lo disponible y pide el crédito por lo que falta. */
+/** Paso del ajuste del crédito en la combinación. */
+export const PASO_CREDITO = 500000;
+
+/**
+ * Retiro + Crédito Impulso: retira lo disponible y pide el crédito por lo que falta. El crédito nunca baja del
+ * mínimo a desembolsar: si lo que falta es menor, el crédito queda en el mínimo y el retiro se ajusta (baja) para
+ * que entre los dos sumen exactamente lo que necesita el cliente.
+ */
 export function combo(st: St, c: Contrato): Combo | null {
-  const kt = retiro(st, c, true);
-  const falta = Math.round((st.monto || 0) - kt.R);
-  if (falta <= 0.5 || kt.R <= 0.5) return null;
-  const total = RESPALDO.reduce((a, x) => a + x.disp, 0);
+  const total = retiro(st, c, true);
+  const falta = Math.round((st.monto || 0) - total.R);
+  if (falta <= 0.5 || total.R <= 0.5) return null;
+  // Lo que se retira del contrato que respalda deja menos para bloquear: se descuenta del respaldo disponible
+  const totalResp = RESPALDO.reduce((a, x) => a + x.disp, 0);
   const ent = RESPALDO.find((x) => x.id === c.id);
-  const queda = total - Math.min(ent ? ent.disp : 0, kt.R + kt.g);
+  const queda = totalResp - Math.min(ent ? ent.disp : 0, total.R + total.g);
   const disp = Math.min(TOPE_CREDITO, Math.floor(queda / 1.3 / 1.004));
-  if (disp <= 0) return null;
-  const M = Math.min(falta, disp);
-  const cr = credito(st, M);
-  return { kt, falta, disp, M, cr, recibe: kt.R + M, cubre: M >= falta - 0.5 };
+  // Si el respaldo no alcanza ni para el crédito mínimo, no hay combinación
+  if (disp < CREDITO_MIN) return null;
+  const monto = st.monto || 0;
+  // Crédito base: lo que falta, nunca menos del mínimo; si el respaldo no alcanza, lo que alcance
+  const base = Math.min(Math.max(falta, CREDITO_MIN), disp);
+  if (base < falta - 0.5) {
+    // El respaldo no cubre lo que falta: retiro total y el crédito que alcance (no se puede subir)
+    return { kt: total, falta, disp, M: base, cr: credito(st, base), recibe: total.R + base, cubre: false,
+      minimo: false, mMin: base, mMax: base };
+  }
+  // El asesor puede subir el crédito hasta lo que permite el respaldo, dejando algo por retirar
+  const mMax = Math.max(base, Math.min(disp, Math.floor((monto - PASO_CREDITO) / PASO_CREDITO) * PASO_CREDITO));
+  const M = Math.min(Math.max(st.creditoCombo ?? base, base), mMax);
+  if (monto - M <= 0.5) return null; // con el crédito ya alcanza: no hay combinación con retiro
+  // Si el crédito es justo lo que falta, retiro total; si es más (mínimo o elegido), el retiro baja
+  const kt = Math.abs(M - falta) <= 0.5 ? total : retiro({ ...st, monto: Math.round(monto - M) }, c);
+  return { kt, falta, disp, M, cr: credito(st, M), recibe: kt.R + M, cubre: true,
+    minimo: M === CREDITO_MIN && falta < CREDITO_MIN, mMin: base, mMax };
 }
 
 export function aniosDe(c: Contrato, k: Calculo): [number, number][] {
@@ -231,7 +300,7 @@ export function cajas(st: St): Cajas {
 
 /** Caja de Opciones que lleva la pregunta de renta exenta. */
 export const cajaRx = (st: St, list: readonly TipoCaja[]): TipoCaja | undefined =>
-  prefEsRetiro(st) && st.pref ? st.pref : list.find((x) => x !== 'credito');
+  prefEsRetiro(st) && st.pref ? (st.pref as TipoCaja) : list.find((x) => x !== 'credito');
 
 /** Cajas que se pueden elegir (con algo que ofrecer). */
 export function elegibles(st: St, v: Cajas, cr: Credito): TipoCaja[] {

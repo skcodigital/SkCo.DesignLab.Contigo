@@ -1,0 +1,38 @@
+<div class="ic-cab">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+  <h2>Informes de tu cartera</h2>
+</div>
+<p class="ic-sub">Descárgalos para trabajar por fuera de Contigo. Generados con los datos del {{ actualizacion }}.</p>
+
+<ul class="ic-lista">
+  @for (inf of informes; track inf.id) {
+    <li class="ic-card">
+      <div class="ic-card-cab">
+        <span class="ic-ico" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
+        </span>
+        <div>
+          <h3 [id]="'ic-' + inf.id">{{ inf.titulo }}</h3>
+          <p class="ic-desc">{{ inf.descripcion }}</p>
+        </div>
+      </div>
+      <p class="ic-meta">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 7v5l3 2" /></svg>
+        {{ inf.frecuencia }}
+      </p>
+      <div class="ic-acc">
+        @if (inf.oportunidad) {
+          <button type="button" class="ic-link" (click)="verTabla.emit(inf.oportunidad)" [attr.aria-describedby]="'ic-' + inf.id">Ver en Detalle de clientes<span aria-hidden="true"> ›</span></button>
+        }
+        <span class="ic-desc-btns">
+          @for (f of inf.formatos; track f) {
+            <button type="button" class="ic-btn" (click)="descargar(inf, f)" [attr.aria-label]="'Descargar ' + inf.titulo + ' en ' + f">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+              {{ f }}
+            </button>
+          }
+        </span>
+      </div>
+    </li>
+  }
+</ul>

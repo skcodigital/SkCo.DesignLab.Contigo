@@ -1,0 +1,95 @@
+// Retenciones del CPA (Figma «Retenciones causadas»): celdas blancas sobre recuadro #FAFAFA.
+:host {
+  display: block;
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+.rc-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: 16px;
+  background: var(--sk-color-surface-2, #fafafa);
+
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 500;
+  }
+}
+
+.rc-scroll {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+// Celdas: caja blanca de 5px de radio, Open Sans 12/20 centrada; encabezados y total en bold
+.rc-tabla {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+
+  th,
+  td {
+    padding: 4px;
+    font-weight: 400;
+  }
+
+  thead th {
+    padding-bottom: 12px;
+    font-weight: 700;
+  }
+
+  th span,
+  td span {
+    display: block;
+    padding: 4px 8px;
+    border: 1px solid #fafafa;
+    border-radius: 5px;
+    background: #fff;
+    white-space: nowrap;
+  }
+
+  tfoot th,
+  tfoot td {
+    font-weight: 700;
+  }
+
+  // Hover de la fila: fondo verde claro #F3FCE3
+  tbody tr > * {
+    transition: background-color 0.15s;
+  }
+  tbody tr:hover > * {
+    background: #f3fce3;
+  }
+  tbody tr:hover > :first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  tbody tr:hover > :last-child {
+    border-radius: 0 8px 8px 0;
+  }
+}
+
+.rc-nota {
+  margin: 0;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+@media (max-width: 600px) {
+  .rc-caja {
+    padding: 16px 12px;
+  }
+}

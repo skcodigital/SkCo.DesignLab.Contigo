@@ -1,0 +1,91 @@
+@use '../../comunes/estilos/produccion' as prod;
+
+// `.distribution-box.d-flex.flex-column.gap-3`
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  background: var(--sk-color-surface);
+  border-radius: 16px;
+  box-shadow: prod.$sombra-caja;
+}
+
+// `d-flex flex-column gap-2`
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// `p.fw-semibold.m-0.text-body-2`
+.seccion__titulo {
+  @include prod.texto-cuerpo-2;
+  font-weight: 600;
+
+  // `p.m-0.text-body-2.bold` (FIC)
+  &--fic {
+    font-weight: 700;
+  }
+}
+
+// `align-items-center d-flex flex-column-reverse flex-sm-row gap-4`
+.fvp {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (min-width: 576px) {
+  .fvp {
+    flex-direction: row;
+  }
+}
+
+// `d-flex flex-column gap-2 w-100`
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+// `d-flex align-items-center gap-2`
+.porcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// `.legend-dot`
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+// `span.fw-bold.text-body-3`
+.porcion__valor {
+  @include prod.texto-cuerpo-3;
+  font-weight: 700;
+}
+
+// `.text-body-2`
+.porcion__nombre {
+  @include prod.texto-cuerpo-2;
+}
+
+// `sk-btn-primary-link align-self-start`
+.ver-mas {
+  @include prod.boton-enlace;
+  align-self: flex-start;
+}
+
+// `p.text-muted.small.m-0` de Bootstrap 5.3
+.sin-fvp {
+  color: rgba(33, 37, 41, 0.75);
+  font-size: 0.875em;
+}

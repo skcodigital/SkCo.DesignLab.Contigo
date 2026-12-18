@@ -1,0 +1,22 @@
+@use '../../estilos/tabla';
+
+// `widthColumns: ['14%', '24%', '18%', '28%', '16%']`
+.c-clase {
+  width: 14%;
+}
+
+.c-nombre {
+  width: 24%;
+}
+
+.c-renta {
+  width: 18%;
+}
+
+.c-especifico {
+  width: 28%;
+}
+
+.c-vincular {
+  width: 16%;
+}

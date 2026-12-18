@@ -1,0 +1,191 @@
+// Simuladores (Figma «Portal Contigo», pantalla simuladores). Valores del diseño; tokens --sk-* cuando coinciden.
+:host {
+  display: block;
+  color: var(--sk-color-text);
+}
+
+.sim {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 36px 0 48px;
+}
+
+// Título con flecha atrás + descripción
+.sim-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sim-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-tit h1 {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.sim-atras {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+.sim-desc {
+  margin: 0;
+  padding-bottom: 16px;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--sk-color-text);
+}
+
+// Chips de filtro: elegido verde brand con texto blanco en negrita; los demás verde muy claro
+.sim-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.sim-chip {
+  padding: 8px;
+  border: 0;
+  border-radius: 32px;
+  background: #f6fcf2;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.sim-chip:hover {
+  background: var(--sk-color-primary-soft);
+}
+.sim-chip[aria-pressed='true'] {
+  background: var(--sk-color-primary);
+  font-weight: 700;
+  color: #fff;
+}
+
+// Tarjetas: 3 por fila, 24 px entre ellas
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sim-grid > li {
+  display: flex;
+}
+.sim-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.sim-card:hover {
+  box-shadow: 0 0 8px 0 rgba(0, 200, 60, 0.3);
+}
+.sim-card:focus-visible,
+.sim-chip:focus-visible,
+.sim-atras:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+.sim-nuevo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--sk-color-info-light);
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-info);
+}
+.sim-ilu {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 66px;
+}
+.sim-ilu img {
+  display: block;
+  height: 65px;
+  width: auto;
+}
+// «Otros simuladores»: la ilustración tiene dos capas
+.sim-ilu .sim-ilu-frente {
+  position: absolute;
+  top: 0;
+  left: 11px;
+  height: 57px;
+}
+.sim-card-t {
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.sim-card-d {
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--sk-color-text);
+}
+
+@media (max-width: 1100px) {
+  .sim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .sim {
+    gap: 24px;
+    padding-top: 20px;
+  }
+  .sim-tit h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .sim-filtros {
+    gap: 8px;
+  }
+  .sim-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-card {
+    transition: none;
+  }
+}

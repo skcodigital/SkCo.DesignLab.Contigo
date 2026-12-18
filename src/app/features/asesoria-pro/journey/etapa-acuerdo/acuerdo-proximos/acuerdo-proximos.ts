@@ -1,21 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Icono } from '@features/asesoria-pro/components/icono/icono';
-import { TEXTOS, TEXTOS_OPCIONES_ACUERDO } from '../../../constants/textos';
-import { HOY } from '../../../data/conversaciones.mock';
-import { ProximoPaso } from '../../../interfaces/conversacion';
+import { TratoCorreo } from '../../../components/trato-correo/trato-correo';
+import { SesionGrabadaStore } from '../../../state/sesion-grabada.store';
+import { TratoCorreoStore } from '../../../state/trato-correo.store';
+import { AGENDA_NOM, TEXTOS } from '../../../constants/textos';
+import { HerramientaAgenda, ProximoPaso } from '../../../interfaces/conversacion';
 import { ConversacionesStore } from '../../../state/conversaciones.store';
-import { saleDe } from '../../../utils/acuerdo';
-import { cajas } from '../../../utils/calculos';
-import { iso, pesos } from '../../../utils/formato';
-import { textoCliente } from '../../../utils/texto-cliente';
+import { HOY } from '../../../data/conversaciones.mock';
+import { cuandoAgenda, detalleAgenda, icsSeguimiento, tituloAgenda, urlGoogle, urlTeams } from '../../../utils/agenda';
+import { iso } from '../../../utils/formato';
+import { correoCliente } from '../../../utils/texto-cliente';
 import { soloLectura } from '../../../utils/validaciones';
+import { descargarBlob } from '../../../utils/xlsx';
 
 const COPIADO_MS = 1500;
+/** Hora por defecto de la reunión de seguimiento. */
+const HORA_DEFECTO = '10:00';
 
-/** Próximos pasos, «Lo que está en juego» y el resumen para el cliente (Acuerdo). */
+/** Próximos pasos y el resumen para el cliente (Decisiones), con el trato del correo (usted o tú). */
 @Component({
   selector: 'nc-acuerdo-proximos',
-  imports: [Icono],
+  imports: [Icono, TratoCorreo],
   templateUrl: './acuerdo-proximos.html',
   styleUrl: './acuerdo-proximos.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,26 +30,13 @@ export class AcuerdoProximos {
 
   protected readonly st = this.store.st;
   protected readonly ro = computed(() => soloLectura(this.st()));
-  protected readonly hoy = iso(HOY);
-  private readonly v = computed(() => cajas(this.st()));
-  /** Lo que sale del contrato con la decisión (null si no se sabe). */
-  private readonly sale = computed(() => {
-    const dec = this.st().dec;
-    return dec ? saleDe(dec, this.v()) : null;
-  });
-  // La señal de Dali Oportunidades no trae el monto estimado: «En riesgo» queda en «—»
-  protected readonly enRiesgo = TEXTOS_OPCIONES_ACUERDO.enRiesgoSinSenal;
-  protected readonly desea = computed(() => pesos(this.st().monto));
-  protected readonly nombreContrato = computed(() => this.v().c.nom);
-  protected readonly sigue = computed(() => {
-    const s = this.sale();
-    return s == null ? TEXTOS_OPCIONES_ACUERDO.enRiesgoSinSenal : pesos(this.v().c.saldo - s);
-  });
-  protected readonly preservado = computed(() => {
-    const s = this.sale();
-    return s == null ? TEXTOS_OPCIONES_ACUERDO.enRiesgoSinSenal : pesos(Math.max(0, (this.st().monto || 0) - s));
-  });
-  protected readonly resumen = computed(() => textoCliente(this.st()));
+  /** De usted o de tú en el correo al cliente (lo elige el asesor bajo «Enviar resumen…») */
+  private readonly trato = inject(TratoCorreoStore).trato;
+  private readonly sesion = inject(SesionGrabadaStore);
+  /** «Ver resumen para el cliente»: el correo al cliente, de usted o de tú, con el resumen de la sesión grabada si lo hay */
+  protected readonly resumen = computed(() =>
+    correoCliente(this.st(), this.trato(), this.sesion.resumenPara(this.store.claveSesion())),
+  );
   protected readonly copiar = signal<string>(TEXTOS.copiar);
 
   private timer?: ReturnType<typeof setTimeout>;
@@ -57,8 +49,43 @@ export class AcuerdoProximos {
     this.store.marcarProximoPaso(k, (e.target as HTMLInputElement).checked);
   }
 
-  protected seguimiento(e: Event): void {
-    this.store.definirSeguimiento((e.target as HTMLInputElement).value);
+  // ---- Agendar la reunión de seguimiento: fecha y hora primero, luego la herramienta ----
+  protected readonly nombre = AGENDA_NOM;
+  protected readonly hoy = iso(HOY);
+  protected readonly horaDefecto = HORA_DEFECTO;
+  protected readonly cuando = cuandoAgenda;
+  protected readonly ag = computed(() => this.st().agenda);
+  /** Con fecha (la hora trae 10:00 por defecto) se habilitan las herramientas. */
+  protected readonly listo = computed(() => !!this.ag()?.fecha);
+  private readonly titulo = tituloAgenda();
+  private readonly detalle = computed(() => detalleAgenda(this.st()));
+  private readonly fh = computed(() => [this.ag()?.fecha ?? '', this.ag()?.hora || HORA_DEFECTO] as const);
+  protected readonly urlGoogle = computed(() => urlGoogle(this.titulo, this.detalle(), ...this.fh()));
+  protected readonly urlTeams = computed(() => urlTeams(this.titulo, this.detalle(), ...this.fh()));
+
+  protected fijar(campo: 'fecha' | 'hora', e: Event): void {
+    this.store.fijarAgenda(campo, (e.target as HTMLInputElement).value);
+  }
+
+  /** El enlace abre la herramienta en otra pestaña con la fecha y la hora; luego se pregunta si la agendó. */
+  protected agendar(via: HerramientaAgenda, e: Event): void {
+    if (!this.listo()) {
+      e.preventDefault();
+      return;
+    }
+    this.store.registrarAgenda(via);
+  }
+
+  /** «Otros» (móvil): descarga el evento (.ics) con la fecha y la hora para abrirlo en el calendario del celular. */
+  protected agendarIos(): void {
+    if (!this.listo()) return;
+    const ics = icsSeguimiento(this.titulo, this.detalle(), ...this.fh());
+    descargarBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'seguimiento-planeacion-pro.ics');
+    this.store.registrarAgenda('ios');
+  }
+
+  protected responder(si: boolean): void {
+    this.store.responderAgenda(si);
   }
 
   protected notas(e: Event): void {

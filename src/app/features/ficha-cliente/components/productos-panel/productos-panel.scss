@@ -42,6 +42,13 @@
 
 @include pf-pipeline;
 
+// «Ir a Pipeline» ocupa su propia fila sobre las dos columnas, alineado a la derecha como en producción.
+.ir-pipeline {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .monitor {
   background: var(--sk-color-mint);
   border-radius: 10px;
@@ -106,7 +113,6 @@
 }
 
 // Móvil: Productos como en Contigo (Ir a Pipeline, Monitor compacto arriba, categorías, disclaimer)
-.m-pipe,
 .m-legal,
 .mon-ir {
   display: none;
@@ -118,12 +124,10 @@
   gap: 12px;
 }
 @media (max-width: 600px) {
-  :host .m-pipe {
-    display: flex;
-    justify-content: flex-end;
+  :host .ir-pipeline {
     order: -2;
   }
-  :host .m-pipe .pf-pipeline {
+  :host .ir-pipeline .pf-pipeline {
     width: 100%;
     align-self: stretch;
     font-size: 14px;

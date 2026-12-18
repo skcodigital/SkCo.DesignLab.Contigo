@@ -1,0 +1,292 @@
+// ===== Módulo de Inicio «Lo nuevo en Contigo» (edición semanal) =====
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  overflow: hidden;
+  border: 1px solid #cdeec0;
+  border-radius: 16px;
+  background: var(--sk-color-brand-light);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+// Aros decorativos detrás del anillo
+.ln-aros {
+  position: absolute;
+  top: -56px;
+  right: -56px;
+  width: 210px;
+  height: 210px;
+  border: 1.5px solid rgba(0, 199, 61, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border: 1.5px solid rgba(0, 199, 61, 0.16);
+    border-radius: 50%;
+  }
+  &::before {
+    inset: 22px;
+  }
+  &::after {
+    inset: 44px;
+  }
+}
+
+.ln-h {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ln-tit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+    span {
+      display: block;
+      color: var(--sk-color-primary-strong);
+    }
+  }
+}
+
+.ln-edicion {
+  padding: 2px 8px;
+  border: 1px dashed var(--sk-color-primary);
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sk-color-primary-dark);
+}
+
+.ln-anillo {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+
+  circle:last-child {
+    transition: stroke-dashoffset 0.4s ease;
+  }
+}
+
+.ln-anillo-tx {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 10px;
+  color: var(--sk-color-text-2);
+  b {
+    font-family: var(--sk-font-heading);
+    font-size: 15px;
+    line-height: 18px;
+    color: var(--sk-color-ink);
+  }
+}
+
+// Novedad destacada
+.ln-dest {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border-radius: 12px;
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-card);
+
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+  }
+}
+
+.ln-dest-meta,
+.ln-mini-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ln-num {
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--sk-color-primary-strong);
+  .ln-dest & {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}
+
+.ln-donde {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--sk-color-text-2);
+}
+
+.ln-dest-tx {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--sk-color-text-2);
+}
+
+.ln-dest-acc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+
+.ln-guia {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: var(--sk-color-primary);
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-mission-bg);
+  text-decoration: none;
+  &:hover {
+    background: var(--sk-color-primary-hover);
+  }
+}
+
+.ln-probar,
+.ln-centro {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: none;
+  cursor: pointer;
+  span {
+    display: inline-block;
+    transition: transform 0.15s;
+  }
+  &:hover span {
+    transform: translateX(3px);
+  }
+}
+
+.ln-centro {
+  align-self: flex-start;
+}
+
+// Las demás de la semana
+.ln-otras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ln-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--sk-color-primary);
+  border-radius: 10px;
+  background: var(--sk-color-surface);
+  font-family: var(--sk-font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  .ln-mini-h {
+    justify-content: space-between;
+  }
+  &:hover {
+    background: var(--sk-color-primary-tint);
+  }
+  &.visto {
+    border-color: var(--sk-color-border-3);
+    .ln-num {
+      color: var(--sk-color-text-3);
+    }
+  }
+}
+
+.ln-mini-t {
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--sk-color-ink);
+}
+
+.ln-mini-e {
+  font-size: 11px;
+  color: var(--sk-color-text-2);
+}
+
+.ln-guia,
+.ln-probar,
+.ln-centro,
+.ln-mini {
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ln-otras {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (hover: none) {
+  .ln-probar:hover span,
+  .ln-centro:hover span {
+    transform: none;
+  }
+}

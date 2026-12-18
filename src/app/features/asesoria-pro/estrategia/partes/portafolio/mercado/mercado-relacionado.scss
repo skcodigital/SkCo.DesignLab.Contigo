@@ -1,0 +1,12 @@
+:host{display:block;min-width:0}
+.es-mr-nada{margin:0;font-size:14px;line-height:20px;color:var(--muted-foreground)}
+.es-mr-grupos{display:flex;flex-direction:column;gap:12px}
+.es-mr-grupo{padding:12px;border:1px solid var(--border);border-radius:20px}
+.es-mr-gh{display:flex;align-items:center;gap:12px}
+.es-mr-gh p{margin:0;font-size:14px;line-height:20px;color:var(--foreground)}
+.es-mr-med{flex:none;width:44px;height:44px}
+.es-mr-med text{fill:var(--foreground);font-size:10px;font-weight:600}
+.es-mr-grid{display:grid;gap:8px}
+.es-mr-grupo .es-mr-grid{margin-top:8px}
+@media (min-width:640px){.es-mr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.es-mr-nota{margin:8px 0 0;font-size:11px;line-height:16.5px;color:var(--muted-foreground)}

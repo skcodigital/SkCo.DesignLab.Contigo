@@ -13,13 +13,15 @@ export const PESTANAS_FICHA: readonly PestanaFicha[] = [
 ];
 
 export const PESTANAS_PRODUCTO: readonly PestanaProducto[] = [
-  { id: 'comportamiento', etiqueta: 'Comportamiento', solo: 'mf' },
-  { id: 'composicion', etiqueta: 'Composición y saldos' },
+  { id: 'inmuebles', etiqueta: 'Inmuebles', tipos: ['cpa'] },
+  { id: 'ingresos', etiqueta: 'Tus ingresos', tipos: ['cpa'] },
+  { id: 'comportamiento', etiqueta: 'Comportamiento', tipos: ['mf'] },
+  { id: 'composicion', etiqueta: 'Composición y saldos', tipos: ['mf', 'fic'] },
   { id: 'movimientos', etiqueta: 'Movimientos' },
-  { id: 'retenciones', etiqueta: 'Retenciones', solo: 'fic' },
+  { id: 'retenciones', etiqueta: 'Retenciones', tipos: ['fic', 'cpa'] },
   { id: 'detalles', etiqueta: 'Detalles' },
   { id: 'cuentas', etiqueta: 'Cuentas y débito' },
-  { id: 'actividad', etiqueta: 'Actividad' },
+  { id: 'actividad', etiqueta: 'Actividad', tipos: ['mf', 'fic'] },
 ];
 
 /** Media query de la ficha en móvil (el prototipo usa 600px para la navegación por niveles). */

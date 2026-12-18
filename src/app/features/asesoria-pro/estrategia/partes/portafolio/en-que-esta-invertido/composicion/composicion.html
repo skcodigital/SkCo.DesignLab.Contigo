@@ -1,0 +1,67 @@
+<div class="es-cmp">
+  <div class="es-cmp-g">
+    <nc-es-dona-composicion [c]="c()" [activa]="activa()" (activar)="activa.set($event)" />
+    <ul class="es-cmp-l" aria-label="Partes de la composición">
+      @for (p of c().partes; track p.id) {
+        <li [class.apagada]="apagada(p.id)" (mouseenter)="activa.set(p.id)" (mouseleave)="activa.set(null)">
+          <span class="es-cmp-pt" [style.background]="fondo(p)" aria-hidden="true"></span>
+          <span class="es-cmp-nom" [title]="p.nombre">{{ p.nombre }}</span>
+          <span class="es-cmp-pct">{{ pct(p.pct) }}</span>
+          <span class="es-cmp-val">{{ corto(p.valor) }}</span>
+          @if (p.incluye?.length) {
+            <ul class="es-cmp-inc">
+              @for (x of p.incluye; track x.id) {
+                <li>
+                  <span class="es-cmp-nom" [title]="x.nombre">{{ x.nombre }}</span>
+                  <span class="es-cmp-n">{{ pct(x.pct) }}</span>
+                  <span class="es-cmp-n es-cmp-sm">{{ corto(x.valor) }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  @if (conVarios()) {
+    <div class="es-cmp-pc">
+      <p class="es-cmp-pc-t">Por contrato</p>
+      @for (x of barras(); track x.numero) {
+        <div class="es-cmp-ct">
+          <div class="es-cmp-ct-h">
+            <span class="es-cmp-ct-n">
+              <span class="es-cmp-ct-pt" [style.background]="x.color" aria-hidden="true"></span>
+              <span class="es-cmp-trunc">{{ x.nombre }}</span>
+              <!-- Cuál está más y menos diversificado, y cuál tuvo mejor y menor desempeño en 12 meses -->
+              @for (t of x.etiquetas; track t.texto) {
+                <span class="es-cmp-tg" [class.es-cmp-tg--mas]="t.nivel === 'mas'" [class.es-cmp-tg--menos]="t.nivel === 'menos'" [title]="t.ayuda">{{ t.texto }}</span>
+              }
+            </span>
+            <span class="es-cmp-ct-v">{{ x.detalle }}</span>
+          </div>
+          <div class="es-cmp-barra" role="img" [attr.aria-label]="x.etiqueta" (mouseleave)="soltarBarra()">
+            @for (p of x.partes; track p.id) {
+              <span
+                [class.apagada]="apagada(p.id)"
+                [style.flex-grow]="p.valor"
+                [style.background]="fondo(p)"
+                (mouseenter)="ver(x.numero, p, true)"
+                (click)="ver(x.numero, p, false)"
+              ></span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (nota(); as n) {
+    <div class="es-cmp-nota">
+      @if (n.negativas) {
+        <p>{{ n.negativas }}</p>
+      }
+      <p>{{ n.texto }}</p>
+    </div>
+  }
+</div>

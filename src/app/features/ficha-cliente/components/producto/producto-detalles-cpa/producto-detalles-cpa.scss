@@ -1,0 +1,140 @@
+// Pestaña Detalles del CPA (Figma «FIC CPA DETALLES»).
+:host {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+}
+
+// Recuadros grises #FAFAFA, 16px de radio; títulos Montserrat Medium 18/26
+.dc-caja {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 16px 24px 24px;
+  border-radius: 16px;
+  background: var(--sk-color-surface-2, #fafafa);
+
+  h3 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 500;
+  }
+}
+
+dl {
+  margin: 0;
+}
+
+// «Más detalles»: campos en dos columnas
+.dc-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+// Ordenante / tercero: nombre a todo el ancho, identificación y fecha debajo
+.dc-persona {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.dc-hueco {
+  min-height: 0;
+}
+
+.dc-ancho {
+  grid-column: 1 / -1;
+}
+
+// Campo de solo lectura: tarjeta blanca, etiqueta 12/20 #A5A5A5 y valor Open Sans 14/22
+.dc-campo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff;
+  // box-shadow (no filter) para que el tooltip del «?» quede por encima de los campos vecinos
+  box-shadow: 0 0 3px rgba(61, 75, 92, 0.15);
+
+  dt {
+    font-size: 12px;
+    line-height: 20px;
+    color: #a5a5a5;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Título + descripción (Ordenantes)
+.dc-tit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Enlaces del Figma: Open Sans Bold 14 azul subrayado
+.dc-enlace {
+  font-weight: 700;
+  color: var(--sk-color-info);
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+
+
+// Tablet y móvil: los recuadros se apilan
+@media (max-width: 1100px) {
+  :host {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .dc-caja {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+  .dc-campos {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dc-hueco {
+    display: none;
+  }
+}

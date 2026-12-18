@@ -6,10 +6,13 @@
   margin-top: 32px;
 }
 .pf-panel {
+  // Al llegar desde la modal de Pipeline el panel queda debajo del header fijo.
+  scroll-margin-top: calc(var(--sk-header-height) + 16px);
   position: relative;
   z-index: 1;
   background: var(--sk-color-surface);
-  border-radius: 0 16px 16px 16px;
+  // Arriba sin redondeo: empata con las pestañas (abajo sí, 16px)
+  border-radius: 0 0 16px 16px;
   box-shadow: 0 0 4px 0 rgba(61, 75, 92, 0.15);
   padding: 16px 16px 32px 16px;
 }
@@ -73,5 +76,11 @@
     background: transparent;
     padding: 0;
     border-radius: 0;
+  }
+  // Movimientos de Multifund sí conserva el contenedor gris: sin él no se ven los recuadros blancos de la tabla
+  :host-context(.m-pf-sec) .pf-caja.pf-caja--gris {
+    background: var(--sk-color-surface-3);
+    padding: 16px;
+    border-radius: 16px;
   }
 }

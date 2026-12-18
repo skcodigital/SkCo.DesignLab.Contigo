@@ -1,0 +1,26 @@
+<div class="cm-velo" (click)="clicVelo($event)" (keydown)="atraparFoco($event)">
+  <div class="cm" role="dialog" aria-modal="true" aria-labelledby="cm-t">
+    <button #x type="button" class="cm-x" aria-label="Cerrar" (click)="cerrar.emit()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+    <div class="cm-cuerpo">
+      <h2 id="cm-t"><a class="cm-ficha" [routerLink]="ficha()" [attr.aria-label]="'Ver la ficha de ' + nombre()">{{ nombre() }}</a></h2>
+      <dl class="cm-datos">
+        @for (d of datos(); track d.etiqueta) {
+          <div class="cm-dato">
+            <dt>
+              {{ d.etiqueta }}
+              @if (d.ayuda) {
+                <button type="button" class="cm-ayuda" [ncMonTooltip]="d.ayuda" [tooltipGuia]="true" [attr.aria-label]="'Qué es ' + d.etiqueta" [attr.aria-description]="d.ayuda">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 2.5M12 16.8h.01" /></svg>
+                </button>
+              }
+            </dt>
+            <dd>{{ d.valor }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+    <button type="button" class="cm-regresar" (click)="cerrar.emit()">Regresar</button>
+  </div>
+</div>

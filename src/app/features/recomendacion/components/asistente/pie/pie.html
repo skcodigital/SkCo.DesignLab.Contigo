@@ -1,0 +1,49 @@
+<div class="wizard-footer">
+  <div class="wizard-progress">
+    <div
+      class="wizard-progress__track"
+      role="progressbar"
+      aria-label="Progreso de la recomendación"
+      [attr.aria-valuenow]="posicion()"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="total()"
+    >
+      @for (i of segmentos(); track i) {
+        <span class="wizard-progress__segment" [class.is-filled]="i < posicion()"></span>
+      }
+    </div>
+    <p class="contador">{{ posicion() }} de {{ total() }}</p>
+  </div>
+  <div class="botones">
+    @if (!esPrimero()) {
+      <button type="button" class="contorno" (click)="atras.emit()">Atrás</button>
+    }
+    @if (esUltimo()) {
+      @if (aprobable()) {
+        <!-- Revisión del asesor: guarda los cambios sin aprobar (sigue pendiente) o aprueba -->
+        <button type="button" class="contorno" [disabled]="!todoCompleto()" (click)="guardar.emit()">
+          Guardar
+        </button>
+        <button type="button" class="lleno" [disabled]="!todoCompleto()" (click)="aprobar.emit()">
+          Aprobar recomendación
+        </button>
+      } @else if (!soloVer()) {
+        <button
+          type="button"
+          class="contorno"
+          [disabled]="!todoCompleto()"
+          (click)="guardar.emit()"
+        >
+          Guardar
+        </button>
+        <button type="button" class="lleno" [disabled]="!todoCompleto()" (click)="finalizar.emit()">
+          {{ operativa() ? 'Enviar a aprobación' : 'Guardar y finalizar' }}
+        </button>
+      }
+    } @else {
+      <button type="button" class="lleno" [disabled]="!pasoCompleto()" (click)="continuar.emit()">
+        Continuar
+      </button>
+    }
+  </div>
+</div>

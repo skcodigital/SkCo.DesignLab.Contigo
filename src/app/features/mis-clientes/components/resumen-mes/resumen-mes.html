@@ -1,0 +1,166 @@
+<div class="rm-grid">
+  <!-- Columna izquierda: dos indicadores -->
+  <div class="rm-col">
+    <section class="rm-card rm-kpi" aria-labelledby="rm-cli-t">
+      <div class="rm-kpi-cab">
+        <div>
+          <h3 id="rm-cli-t" class="rm-kpi-e">Clientes en tu cartera en {{ nombreMes() }} {{ anio }}</h3>
+          <p class="rm-kpi-fila">
+            <span class="rm-kpi-v">{{ kpiClientes().valor }}</span>
+            <span class="rm-chip" tabindex="0" [class.sube]="kpiClientes().sube" [class.baja]="kpiClientes().baja" aria-describedby="rm-cli-tip">
+              <ng-container [ngTemplateOutlet]="flecha" [ngTemplateOutletContext]="{ sube: kpiClientes().sube, baja: kpiClientes().baja }" />{{ kpiClientes().variacion }}
+              <span id="rm-cli-tip" class="rm-tip" role="tooltip">% con respecto a {{ kpiClientes().contra }}</span>
+            </span>
+          </p>
+        </div>
+        <label class="rm-comparar">
+          <span class="sr">Comparar clientes en tu cartera con</span>
+          <select (change)="elegirContra(contraClientes, $any($event.target).value)">
+            <option value="anterior" [selected]="contraClientes() === 'anterior'">Frente al mes anterior</option>
+            <option value="anio" [selected]="contraClientes() === 'anio'">Frente a {{ etiquetaContra('anio') }}</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="rm-card rm-kpi" aria-labelledby="rm-nue-t">
+      <div class="rm-kpi-cab">
+        <div>
+          <h3 id="rm-nue-t" class="rm-kpi-e">Clientes nuevos en {{ nombreMes() }} {{ anio }}{{ parcial() ? ' (hasta hoy)' : '' }}</h3>
+          <p class="rm-kpi-fila">
+            <span class="rm-kpi-v">{{ kpiNuevos().valor }}</span>
+            <span class="rm-chip" tabindex="0" [class.sube]="kpiNuevos().sube" [class.baja]="kpiNuevos().baja" aria-describedby="rm-nue-tip">
+              <ng-container [ngTemplateOutlet]="flecha" [ngTemplateOutletContext]="{ sube: kpiNuevos().sube, baja: kpiNuevos().baja }" />{{ kpiNuevos().variacion }}
+              <span id="rm-nue-tip" class="rm-tip" role="tooltip">% con respecto a {{ kpiNuevos().contra }}</span>
+            </span>
+          </p>
+        </div>
+        <label class="rm-comparar">
+          <span class="sr">Comparar clientes nuevos con</span>
+          <select (change)="elegirContra(contraNuevos, $any($event.target).value)">
+            <option value="anterior" [selected]="contraNuevos() === 'anterior'">Frente al mes anterior</option>
+            <option value="anio" [selected]="contraNuevos() === 'anio'">Frente a {{ etiquetaContra('anio') }}</option>
+          </select>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <!-- Columna derecha: dona de segmentos (como en Radiografía) -->
+  <section class="rm-card rm-seg" aria-labelledby="rm-seg-t">
+    <div class="rm-seg-cab">
+      <h3 id="rm-seg-t" class="rm-h3">Tu cartera por segmento</h3>
+      <div class="rm-toggle" role="group" aria-label="Medir por">
+        <button type="button" [attr.aria-pressed]="medida() === 'clientes'" (click)="medida.set('clientes')">Clientes</button>
+        <button type="button" [attr.aria-pressed]="medida() === 'saldo'" (click)="medida.set('saldo')">Saldo (AUM)</button>
+      </div>
+    </div>
+    <div class="rm-dona-wrap">
+      <svg class="rm-dona" viewBox="0 0 180 180" role="img" [attr.aria-label]="segLabel()">
+        <g transform="rotate(-90 90 90)">
+          @for (s of segmentos(); track s.nombre) {
+            <circle class="rm-dona-seg" cx="90" cy="90" r="70" [attr.data-seg]="s.nombre" [attr.stroke-dasharray]="s.dash" [attr.stroke-dashoffset]="s.offset">
+              <title>{{ s.nombre }}: {{ s.texto }} · {{ s.pct }}%</title>
+            </circle>
+          }
+        </g>
+        <text x="90" y="88" text-anchor="middle" class="rm-dona-total">{{ centro().cifra }}</text>
+        <text x="90" y="108" text-anchor="middle" class="rm-dona-label">{{ centro().unidad }}</text>
+      </svg>
+      <ul class="rm-seg-lista">
+        @for (s of segmentos(); track s.nombre) {
+          <li>
+            <i class="rm-sw" [attr.data-seg]="s.nombre"></i>
+            <span>{{ s.nombre }}</span>
+            <b>{{ s.texto }}</b>
+            <span class="rm-pct">{{ s.pct }}%</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Saldo administrado del año -->
+  <section class="rm-card" aria-labelledby="rm-aum-t">
+    <div class="rm-kpi-cab">
+      <div>
+        <h3 id="rm-aum-t" class="rm-kpi-e">Saldo administrado (AUM) en {{ anio }}</h3>
+        <p class="rm-kpi-fila"><span class="rm-kpi-v">{{ linea().valorMes }}</span></p>
+      </div>
+      <label class="rm-comparar">
+        <span class="sr">Comparar el saldo administrado</span>
+        <select (change)="comparaAnio.set($any($event.target).value === 'si')">
+          <option value="no" [selected]="!comparaAnio()">Sin comparar</option>
+          <option value="si" [selected]="comparaAnio()">Frente a {{ anio - 1 }}</option>
+        </select>
+      </label>
+    </div>
+    @if (comparaAnio()) {
+      <ul class="rm-leyenda" aria-label="Leyenda">
+        <li><i class="rm-ley actual"></i>{{ anio }}</li>
+        <li><i class="rm-ley previo"></i>{{ anio - 1 }}</li>
+      </ul>
+    }
+    <div class="rm-linea-scroll">
+    <svg class="rm-linea" [attr.viewBox]="'0 0 ' + linea().ancho + ' ' + (linea().alto + 22)" role="img" [attr.aria-label]="'Saldo administrado por mes en ' + anio + '. ' + nombreMes() + ': ' + linea().valorMes + (comparaAnio() ? '. En ' + (anio - 1) + ': ' + linea().valorPrevio + ' (' + linea().variacion + ')' : '') + '. Los datos están en la tabla de abajo.'">
+      @for (t of linea().ticks; track t.texto) {
+        <line class="rm-grilla" [attr.x1]="linea().izq" [attr.x2]="linea().der" [attr.y1]="t.y" [attr.y2]="t.y" />
+        <text class="rm-eje-y" [attr.x]="linea().izq - 8" [attr.y]="t.y + 4" text-anchor="end">{{ t.texto }}</text>
+      }
+      @if (comparaAnio()) {
+        <path class="rm-l-previo" [attr.d]="linea().previo" />
+      }
+      <path class="rm-l-actual" [attr.d]="linea().actual" />
+      @for (p of linea().puntos; track p.mes) {
+        <circle class="rm-punto" [attr.cx]="p.x" [attr.cy]="p.y" r="3.5"><title>{{ p.mes }} {{ anio }}: {{ p.valor }}</title></circle>
+      }
+      <circle class="rm-punto sel" [attr.cx]="linea().sel.x" [attr.cy]="linea().sel.y" r="5.5" />
+      <g class="rm-globo-v" [attr.transform]="'translate(' + linea().sel.gx + ' ' + (linea().sel.y - 14) + ')'">
+        <rect x="-44" y="-22" width="88" height="22" rx="4" />
+        <text x="0" y="-7" text-anchor="middle">{{ linea().sel.texto }}</text>
+      </g>
+      @for (m of linea().ejeX; track m.t; let i = $index) {
+        <text class="rm-eje-x" [class.sel]="i === mes()" [attr.x]="m.x" [attr.y]="linea().alto + 16" text-anchor="middle">{{ m.t }}</text>
+      }
+    </svg>
+    </div>
+    <details class="rm-datos">
+      <summary>Ver los datos en tabla</summary>
+      <table>
+        <caption class="sr">Saldo administrado al cierre de cada mes</caption>
+        <thead>
+          <tr><th scope="col">Mes</th><th scope="col">{{ anio }}</th><th scope="col">{{ anio - 1 }}</th></tr>
+        </thead>
+        <tbody>
+          @for (f of filasAum(); track f.nombre) {
+            <tr><th scope="row">{{ f.nombre }}</th><td>{{ f.actual }}</td><td>{{ f.previo }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- Top 10 por saldo -->
+  <section class="rm-card" aria-labelledby="rm-top-t">
+    <h3 id="rm-top-t" class="rm-top-t">Top 10 clientes por saldo (AUM) · {{ nombreMes() }} {{ anio }}<span class="rm-top-sep" aria-hidden="true">|</span><span class="rm-top-sub">Clientes</span></h3>
+    <div class="rm-top" tabindex="0" role="region" aria-label="Top 10 clientes por saldo, desplázate para ver todos">
+      <ol class="rm-top-lista">
+        @for (c of top(); track c.nombre) {
+          <li class="rm-top-col">
+            <span class="rm-top-v">{{ c.texto }}</span>
+            <span class="rm-top-zona"><span class="rm-top-barra" [style.height.%]="c.alto" [title]="c.puesto + '. ' + c.nombre + ': ' + c.texto"></span></span>
+            <span class="rm-top-n"><span class="sr">{{ c.puesto }}. </span>{{ c.nombre }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+</div>
+
+<ng-template #flecha let-sube="sube" let-baja="baja">
+  @if (sube) {
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8" /><path d="M14 7h7v7" /></svg>
+  } @else if (baja) {
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 6 6 4-4 8 8" /><path d="M14 17h7v-7" /></svg>
+  }
+</ng-template>

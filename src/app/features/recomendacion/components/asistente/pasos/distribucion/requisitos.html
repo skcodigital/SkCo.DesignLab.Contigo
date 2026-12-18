@@ -1,0 +1,144 @@
+<section>
+  <p class="titulo">Clasificación resultante y requisitos aplicables</p>
+  <div
+    class="info-banner con-margen"
+    [class.info-banner--danger]="estado.clasificacion() === 'Complejo'"
+    [class.info-banner--warning]="estado.clasificacion() === 'Por clasificar'"
+    [class.info-banner--info]="
+      estado.clasificacion() !== 'Complejo' && estado.clasificacion() !== 'Por clasificar'
+    "
+  >
+    <span class="info-banner__icon"><nc-rp-icono-asistente nombre="balanza" /></span>
+    <p class="info-banner__text">
+      Ruta aplicable: <b>{{ estado.clasificacion() }}</b>
+    </p>
+  </div>
+
+  @if (estado.hayComplejos()) {
+    <div class="info-banner info-banner--danger con-margen">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+      <div class="info-banner__contenido">
+        <p class="info-banner__title">Ruta de producto complejo</p>
+        <ul class="info-banner__text">
+          <li>
+            Recomendación profesional <b>obligatoria para la vinculación</b> (Art. 3.1.4.1.3). Queda
+            satisfecha: se suministró y se documenta en este formato.
+          </li>
+          <li>
+            <b>Análisis de conveniencia exigible</b> (Art. 2.40.1.1.7). Incluido en la página 3 del
+            soporte.
+          </li>
+          <li>
+            <b>Análisis integral exigible</b> (Circular Externa 014 de 2025). Debe diligenciarse a
+            continuación.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="analisis con-margen">
+      <p class="analisis__titulo">Análisis integral del inversionista · productos complejos</p>
+      @for (campo of campos; track campo.key) {
+        <div class="analisis__campo">
+          <label class="etiqueta-sk" [for]="'rp-integral-' + campo.key">{{ campo.title }}</label>
+          <select
+            class="lista-sk"
+            [id]="'rp-integral-' + campo.key"
+            (change)="cambiarAnalisis(campo.key, $any($event.target).value)"
+          >
+            <option value="" [selected]="!estado.analisisIntegral()[campo.key]">Selecciona</option>
+            @for (opcion of campo.options; track opcion) {
+              <option [value]="opcion" [selected]="estado.analisisIntegral()[campo.key] === opcion">
+                {{ opcion }}
+              </option>
+            }
+          </select>
+          @if (campo.note) {
+            <div class="nota">{{ campo.note }}</div>
+          }
+        </div>
+      }
+      @if (desajustes().length) {
+        <div class="info-banner info-banner--warning">
+          <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+          <div class="info-banner__contenido">
+            <p class="info-banner__title">Alertas de desajuste con el perfil</p>
+            <ul class="info-banner__text alertas">
+              @for (d of desajustes(); track d) {
+                <li>{{ d }}</li>
+              }
+            </ul>
+            <label class="etiqueta" for="rp-justificacion">Justificación del asesor *</label>
+            <textarea
+              id="rp-justificacion"
+              class="campo"
+              rows="3"
+              [value]="estado.justificacion()"
+              (input)="cambiarJustificacion($any($event.target).value)"
+            ></textarea>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col" class="c-accion">
+            <div class="encabezado"><span></span></div>
+          </th>
+          <th scope="col" class="c-producto">
+            <div class="encabezado"><span>Producto</span></div>
+          </th>
+          <th scope="col" class="c-requisito">
+            <div class="encabezado"><span>Requisito</span></div>
+          </th>
+          <th scope="col" class="c-cumplido">
+            <div class="encabezado"><span>Cumplido</span></div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track $index) {
+          <tr>
+            <td class="c-accion">
+              <div class="celda">
+                <p
+                  class="celda__texto accion"
+                  [ncMonTooltip]="verProspecto"
+                  (click)="abrir(fila.url)"
+                >
+                  {{ fila.url ? verProspecto : '-' }}
+                </p>
+              </div>
+            </td>
+            <td class="c-producto">
+              <div class="celda inicio">
+                <p class="celda__texto">{{ fila.producto }}</p>
+              </div>
+            </td>
+            <td class="c-requisito">
+              <div class="celda inicio">
+                <p class="celda__texto">{{ fila.requisito }}</p>
+              </div>
+            </td>
+            <td class="c-cumplido">
+              <div class="celda">
+                <input
+                  type="checkbox"
+                  class="casilla-tabla"
+                  [attr.aria-label]="'Cumplido: ' + fila.requisito"
+                  [checked]="fila.cumplido"
+                  [disabled]="fila.fijo"
+                  (change)="marcar(fila, $any($event.target).checked)"
+                />
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

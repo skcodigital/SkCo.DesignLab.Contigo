@@ -22,12 +22,12 @@
         <span class="kpi-value--big num stat-brand">9,2%</span>
       </div>
       <div class="stack" role="img" aria-label="De 120 empleados: 7 clientes de tu agencia, 4 de otras agencias y 109 sin relación con Skandia.">
-        @for (t of oportunidad; track t.clase) {
+        @for (t of oportunidad(); track t.clase) {
           <span [class]="'stack-seg ' + t.clase" [style.width.%]="t.ancho" [ncRxChartTip]="t.tip">@if (t.texto) {<span class="stack-val stack-val--muted">{{ t.texto }}</span>}</span>
         }
       </div>
       <div class="legend-inline">
-        <span><i class="sw sw--agencia"></i>Tu agencia · 7</span>
+        <span><i class="sw sw--agencia"></i>{{ ag() }} · 7</span>
         <span><i class="sw sw--otras"></i>Otras agencias · 4</span>
         <span><i class="sw sw--vacio"></i>Sin relación · 109</span>
       </div>
@@ -74,7 +74,7 @@
     </div>
     <div class="card-body">
       <div class="card-head">
-        <p class="card-sub">Base: 11 clientes de la empresa</p>
+        <p class="card-sub">Distribución de 11 clientes en la empresa, según sus productos</p>
       </div>
       <div class="stack stack--prod" role="img" aria-label="1 producto 64%, 2 productos 27%, 3 productos 9%.">
         @for (g of productos; track g.color) {
@@ -102,7 +102,7 @@
 <div class="clients-grid segmentos">
   <section class="card block" aria-labelledby="seg-title-sp">
     <h2 class="block-title block-title--space" id="seg-title-sp">Clientes por segmento</h2>
-    <p class="card-sub">Los 11 clientes de Skandia en la empresa, según su segmento</p>
+    <p class="card-sub">Distribución de 11 clientes en la empresa, según su segmento</p>
     <div class="segmentos-body">
       <svg class="donut" viewBox="0 0 180 180" role="img" [attr.aria-label]="ariaDona">
         <g transform="rotate(-90 90 90)">
@@ -122,7 +122,7 @@
   </section>
   <section class="card block" aria-labelledby="edad-title-sp">
     <h2 class="block-title block-title--space" id="edad-title-sp">Clientes por rango de edad</h2>
-    <p class="card-sub">Los 11 clientes de Skandia en la empresa, por edad</p>
+    <p class="card-sub">Distribución de 11 clientes en la empresa, según su edad</p>
     <div class="bars bars--edad">
       @for (e of edades; track e.rango) {
         <div class="bar-col">

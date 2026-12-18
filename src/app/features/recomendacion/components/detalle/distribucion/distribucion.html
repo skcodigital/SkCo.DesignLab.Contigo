@@ -1,0 +1,39 @@
+<div class="seccion">
+  <p class="seccion__titulo">Fondo Voluntario de Pensión</p>
+  @if (datos().fvp.length) {
+    <div class="fvp">
+      <div class="lista">
+        @for (p of fvpVisibles(); track $index) {
+          <div class="porcion">
+            <span class="punto" [style.background-color]="p.color"></span>
+            <span class="porcion__valor">{{ p.valor }}%</span>
+            <span class="porcion__nombre">{{ p.nombre }}</span>
+          </div>
+        }
+        @if (datos().fvp.length > limite) {
+          <button type="button" class="ver-mas" (click)="todosFvp.set(!todosFvp())">
+            {{ todosFvp() ? 'Ver menos' : 'Ver más' }}
+          </button>
+        }
+      </div>
+      <nc-rp-dona [porciones]="datos().fvp" />
+    </div>
+  } @else {
+    <p class="sin-fvp">Sin portafolios del FVP en esta distribución.</p>
+  }
+</div>
+@if (datos().fic.length) {
+  <div class="seccion">
+    <p class="seccion__titulo seccion__titulo--fic">Fondo de Inversión Colectiva</p>
+    <div class="lista">
+      @for (nombre of ficVisibles(); track $index) {
+        <p class="porcion__nombre">{{ nombre }}</p>
+      }
+      @if (datos().fic.length > limite) {
+        <button type="button" class="ver-mas" (click)="todosFic.set(!todosFic())">
+          {{ todosFic() ? 'Ver menos' : 'Ver más' }}
+        </button>
+      }
+    </div>
+  </div>
+}

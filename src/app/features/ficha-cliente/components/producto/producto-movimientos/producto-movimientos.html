@@ -24,7 +24,13 @@
       @for (m of movimientos(); track $index) {
         <tr>
           <td>
-            <button type="button" class="pf-desc" [attr.aria-label]="'Ver detalle: ' + m.tipo + ' del ' + m.fecha">
+            <button
+              #detalle
+              type="button"
+              class="pf-desc"
+              [class.pf-guia]="guia() === 'aportes' && esAporte(m.tipo)"
+              [attr.aria-label]="'Ver detalle: ' + m.tipo + ' del ' + m.fecha"
+            >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00C73D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
             </button>
           </td>

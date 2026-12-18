@@ -1,3 +1,5 @@
+import { RegistroCifras, SimulacionesOficiales } from './simulacion';
+
 export type Etapa = 1 | 2 | 3 | 4;
 export type Motivo = 'liquidez' | 'vivienda' | 'objetivo' | 'rendimientos' | 'otro';
 export type Cuando = 'esta-semana' | 'este-mes' | 'en-meses';
@@ -6,7 +8,7 @@ export type OpcionCuando = Cuando | 'fecha';
 export type PreguntaEntender = 'motivo' | 'cuando';
 export type SiNo = 'si' | 'no';
 export type RespuestaRx = 'si' | 'no' | 'nosabe';
-export type Preferencia = 'retiro' | 'total' | 'credito' | 'combo';
+export type Preferencia = 'retiro' | 'total' | 'credito' | 'combo' | 'noretira';
 export type Decision = Preferencia | 'noretira' | 'pensara' | 'fuera';
 export type Tramite = 'portal' | 'especificado' | 'credito';
 export type EstadoConv = 'en-curso' | 'cerrada-seguimiento' | 'finalizada';
@@ -14,7 +16,26 @@ export type MetodoImpuesto = 'preguntas' | 'tarifa';
 export type VistaAportes = 'resumen' | 'tabla';
 export type PeriodoRent = 'inicio' | '12' | '6' | '3';
 export type OrigenConv = 'mision' | 'catalogo' | 'historial';
-export type ProximoPaso = 'resumen' | 'seguimiento';
+export type ProximoPaso = 'resumen';
+/** Herramienta donde el asesor agenda la reunión de seguimiento (con la fecha y la hora que ya eligió). */
+export type HerramientaAgenda = 'google' | 'teams' | 'ios';
+/**
+ * borrador (fecha y hora elegidas) → pendiente (abrió la herramienta: ¿la agendaste?) → «si» o «no».
+ * Si cambia la fecha o la hora después, vuelve a borrador: hay que agendarla de nuevo.
+ */
+export type EstadoAgenda = 'borrador' | 'pendiente' | 'si' | 'no';
+
+export interface AgendaSeguimiento {
+  /** Herramienta elegida; `null` mientras solo hay fecha y hora. */
+  via: HerramientaAgenda | null;
+  estado: EstadoAgenda;
+  /** `AAAA-MM-DD` y `HH:MM` que eligió el asesor (se envían a la herramienta). */
+  fecha: string;
+  hora: string;
+}
+
+/** Reunión con herramienta elegida. */
+export type AgendaConVia = AgendaSeguimiento & { via: HerramientaAgenda };
 
 export interface EstadoImpuestos {
   metodo: MetodoImpuesto;
@@ -43,7 +64,7 @@ export interface MensajeCierre {
   ok?: boolean;
 }
 
-/** Estado completo de una conversación «Acompañamiento en el retiro» (el `st` del prototipo). */
+/** Estado completo de una conversación «Acompañamiento al retirar» (el `st` del prototipo). */
 export interface EstadoConversacion {
   etapa: Etapa;
   visitadas: readonly Etapa[];
@@ -67,7 +88,8 @@ export interface EstadoConversacion {
   dec: Decision | null;
   tram: Tramite | null;
   np: Readonly<Record<ProximoPaso, boolean>>;
-  fseg: string;
+  /** Dónde se agendó la reunión de seguimiento (queda registrada aunque no se cierre el acompañamiento). */
+  agenda: AgendaSeguimiento | null;
   notas: string;
   validar: boolean;
   msg: MensajeCierre | null;
@@ -80,9 +102,18 @@ export interface EstadoConversacion {
   segundos: number;
   imp: EstadoImpuestos;
   cr: SimCredito | null;
+  /** Crédito que el asesor fijó en «Retiro + Crédito Impulso» (null = lo que falta o el mínimo). */
+  creditoCombo: number | null;
   apVista: VistaAportes;
   rentPer: PeriodoRent;
   verCalc: boolean;
+  /**
+   * Simulaciones de Skandia pedidas al llegar a las fichas, por contrato y monto. Con la conversación cerrada no se
+   * piden: se usan las que ya estaban.
+   */
+  oficiales?: SimulacionesOficiales;
+  /** Cifras del retiro decidido que quedaron en el registro del cierre. */
+  cifrasRetiro?: RegistroCifras | null;
 }
 
 export interface Conversacion {

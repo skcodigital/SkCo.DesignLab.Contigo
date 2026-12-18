@@ -1,0 +1,43 @@
+:host{display:contents;line-height:1.5}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ag-tipos{display:grid;gap:12px}
+.ag-tipo{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border:1px solid var(--border);border-radius:20px;background:transparent;font:inherit;text-align:center;cursor:pointer;transition:border-color .15s,background-color .15s}
+.ag-tipo:not(:disabled):hover{border-color:color-mix(in oklab,var(--primary) 50%,transparent)}
+.ag-tipo.on,.ag-tipo.on:not(:disabled):hover{border-color:var(--primary);background:color-mix(in oklab,var(--accent) 40%,transparent)}
+.ag-tipo:disabled{opacity:.6;cursor:default}
+.ag-icono{display:grid;width:48px;height:48px;place-items:center;border-radius:9999px;background:var(--accent);color:var(--resalte)}
+.ag-icono svg{width:24px;height:24px}
+.ag-tipo-n{font-size:14px;font-weight:600;line-height:20px;color:var(--foreground)}
+.ag-tipo-t{font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.ag-parcial{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ag-parcial button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:transparent;font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
+.ag-parcial button:not(:disabled):hover{border-color:color-mix(in oklab,var(--primary) 50%,transparent)}
+.ag-parcial button.on,.ag-parcial button.on:not(:disabled):hover{border-color:var(--primary);background:color-mix(in oklab,var(--accent) 40%,transparent)}
+.ag-parcial button:disabled{cursor:default}
+.ag-parcial-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--foreground)}
+.ag-parcial-d{flex:none;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.ag-resultado{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+@media (min-width:640px){.ag-parcial{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:768px){.ag-tipos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+// Tipos minimalistas: etiqueta, pastillas y la descripción del elegido
+.ag-tipo-sec{display:flex;flex-direction:column;gap:8px}
+.ag-lab{font-size:12px;font-weight:600;line-height:16px;letter-spacing:.02em;color:var(--muted-foreground)}
+.ag-tipos{display:flex;flex-wrap:wrap;gap:6px;grid-template-columns:none !important}
+.ag-tipo{flex-direction:row;gap:0;padding:6px 14px;border-radius:9999px;text-align:center}
+.ag-tipo.on,.ag-tipo.on:not(:disabled):hover{border-color:var(--primary);background:var(--primary)}
+.ag-tipo.on .ag-tipo-n{color:var(--primary-foreground)}
+.ag-tipo-n{font-size:13px;line-height:18px}
+.ag-tipo-tx{margin:0;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.ag-resultado{margin-top:0;padding-top:16px}
+
+// Gestión parcial: cada opción cabe en su columna (el nombre largo ya no empuja la tarjeta hacia afuera);
+// en móvil el nombre completo pasa a otra línea y el saldo queda debajo
+.ag-parcial{grid-template-columns:minmax(0,1fr)}
+.ag-parcial li{min-width:0}
+.ag-parcial button{box-sizing:border-box;min-width:0}
+@media (min-width:640px){.ag-parcial{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){
+  .ag-parcial button{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px}
+  .ag-parcial-n{white-space:normal;overflow-wrap:anywhere}
+}

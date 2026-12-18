@@ -1,0 +1,168 @@
+<div class="pila">
+  @if (estado.fastTrack()) {
+    <div class="info-banner info-banner--info">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-exclamacion" /></span>
+      <div>
+        <p class="info-banner__title">Ruta Fast Track · Simple Masivo</p>
+        <p class="info-banner__text">
+          Vinculación exclusiva a productos simples masivos. La distribución debe sumar 100% entre
+          los portafolios del FVP y los que agregues en "Otro".
+        </p>
+      </div>
+    </div>
+  } @else if (estado.bloqueada()) {
+    <div class="info-banner info-banner--success">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-check" /></span>
+      <div>
+        <p class="info-banner__title">Distribución bloqueada</p>
+        <p class="info-banner__text">
+          El cliente aceptó la recomendación, por lo que la distribución corresponde exactamente a
+          la mezcla sugerida y no es editable.
+        </p>
+      </div>
+    </div>
+  } @else if (estado.esPJ()) {
+    <div class="info-banner info-banner--warning">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+      <div>
+        <p class="info-banner__title">Persona Jurídica · productos de Fiduciaria</p>
+        <p class="info-banner__text">
+          Marca los productos a los que se vincula el cliente (por suscripción, no por porcentaje).
+        </p>
+      </div>
+    </div>
+  } @else {
+    <div class="info-banner info-banner--warning">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+      <div>
+        <p class="info-banner__title">Distribución libre por distanciamiento</p>
+        <p class="info-banner__text">
+          El cliente se apartó de la recomendación. Los portafolios del FVP con porcentaje deben
+          sumar exactamente 100%.
+        </p>
+      </div>
+    </div>
+  }
+
+  @if (!estado.esPJ()) {
+    <section>
+      <p class="titulo titulo--mb2">¿Para qué se realiza la vinculación / recomendación?</p>
+      <p class="ayuda ayuda--mb2">
+        Selecciona el ámbito. Las reglas de distribución y requisitos se conservan para lo que quede
+        en alcance.
+      </p>
+      <div class="chips">
+        <label class="sk-chip" [class.is-selected]="estado.alcance() === 'both'">
+          <input
+            type="radio"
+            name="rp-alcance"
+            [checked]="estado.alcance() === 'both'"
+            (change)="cambiarAlcance('both')"
+          />
+          <span class="sk-chip__title">Fondo Voluntario de Pensión y Skandia Fiduciaria</span>
+        </label>
+        <label class="sk-chip" [class.is-selected]="estado.alcance() === 'fvp'">
+          <input
+            type="radio"
+            name="rp-alcance"
+            [checked]="estado.alcance() === 'fvp'"
+            (change)="cambiarAlcance('fvp')"
+          />
+          <span class="sk-chip__title">Solo Fondo Voluntario de Pensión</span>
+        </label>
+        <label
+          class="sk-chip"
+          [class.is-selected]="estado.alcance() === 'fic'"
+          [class.is-disabled]="estado.bloqueada()"
+          [ncMonTooltip]="estado.bloqueada() ? textoAlcanceBloqueado : ''"
+        >
+          <input
+            type="radio"
+            name="rp-alcance"
+            [checked]="estado.alcance() === 'fic'"
+            [disabled]="estado.bloqueada()"
+            (change)="cambiarAlcance('fic')"
+          />
+          <span class="sk-chip__title">Solo Skandia Fiduciaria</span>
+        </label>
+      </div>
+    </section>
+  }
+
+  @if (filasFvp().length) {
+    <section>
+      <p class="titulo titulo--mb2">
+        Portafolios Fondo Voluntario de Pensión · Skandia AFP-ACCAI S.A.
+      </p>
+      <nc-rp-tabla-fvp [filas]="filasFvp()" />
+    </section>
+  }
+
+  @if (filasFic().length) {
+    <section>
+      <p class="titulo titulo--mb1">
+        Fondos de Inversión Colectiva / Capital Privado · Skandia Fiduciaria S.A.
+      </p>
+      <p class="ayuda ayuda--mb2">
+        Se vinculan por suscripción. No participan en la distribución porcentual.
+      </p>
+      <nc-rp-tabla-fic [filas]="filasFic()" />
+    </section>
+  }
+
+  <nc-rp-otros-productos />
+
+  <section>
+    @if (hayPool()) {
+      <div class="suma">
+        <span class="suma__texto">Suma de la distribución (FVP y otros portafolios)</span>
+        <b [class.suma--ok]="suma() === 100" [class.suma--error]="suma() !== 100">{{ suma() }}%</b>
+      </div>
+      @if (suma() !== 100) {
+        <div class="info-banner info-banner--danger con-margen">
+          <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-x" /></span>
+          <p class="info-banner__text">
+            La distribución de portafolios con porcentaje debe sumar exactamente 100%.
+          </p>
+        </div>
+      }
+    }
+    @if (ficMarcados() > 0) {
+      <div class="info-banner info-banner--info con-margen">
+        <span class="info-banner__icon"
+          ><nc-rp-icono-asistente nombre="circulo-exclamacion"
+        /></span>
+        <p class="info-banner__text">Productos de Fiduciaria a vincular: {{ ficMarcados() }}</p>
+      </div>
+    }
+    @if (!hayPool() && ficMarcados() === 0) {
+      <div class="info-banner info-banner--warning con-margen">
+        <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+        <p class="info-banner__text">
+          Asigna porcentaje a portafolios del FVP (deben sumar 100%) o marca al menos un producto de
+          Fiduciaria.
+        </p>
+      </div>
+    }
+  </section>
+
+  @if (estado.seleccionados().length) {
+    <nc-rp-requisitos />
+  }
+
+  @if (pendientes().length) {
+    <div class="info-banner info-banner--danger">
+      <span class="info-banner__icon"><nc-rp-icono-asistente nombre="circulo-x" /></span>
+      <div class="info-banner__contenido">
+        <p class="info-banner__title">
+          Faltan {{ pendientes().length }} elemento(s) para poder emitir el soporte
+        </p>
+        <ul class="info-banner__text">
+          @for (pendiente of pendientes(); track $index) {
+            <li>{{ pendiente.mensaje }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>

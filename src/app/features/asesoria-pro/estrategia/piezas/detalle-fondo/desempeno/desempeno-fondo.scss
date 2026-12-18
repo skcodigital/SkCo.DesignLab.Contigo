@@ -1,0 +1,25 @@
+:host{display:flex;flex-direction:column;gap:16px;min-width:0}
+.df-cliente{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:20px;background:color-mix(in oklab,var(--muted) 20%,transparent);font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.df-cliente b{font-weight:600;color:var(--foreground)}
+.df-enlace{display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--primary);text-decoration:none}
+.df-enlace:hover{text-decoration:underline}
+.df-enlace svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.df-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.df-periodos{display:flex;flex-wrap:wrap;padding:4px;border:1px solid var(--border);border-radius:1.25rem;background:var(--background,#2b2b2b)}
+.df-periodos button{padding:6px 12px;border:0;border-radius:9999px;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:16px;white-space:nowrap;color:var(--muted-foreground);cursor:pointer;transition:color .15s,background-color .15s}
+.df-periodos button:hover{color:var(--foreground)}
+.df-periodos button.on{background:var(--primary);color:var(--primary-foreground)}
+.df-cifras{display:flex;flex-direction:column;gap:6px}
+.df-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.df-kpi{padding:12px;border:1px solid var(--border);border-radius:20px;background:color-mix(in oklab,var(--muted) 30%,transparent)}
+.df-kpi-e{margin:0;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.df-kpi-v{margin:0;font-family:var(--sk-font-heading);font-size:18px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.df-kpi-v.mal{color:var(--destructive)}
+.df-indicadores{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;line-height:16px;color:var(--muted-foreground)}
+.df-grafica{position:relative;height:224px;padding:8px 4px;border:1px solid var(--border);border-radius:20px;background:var(--card)}
+.df-grafica nc-mon-grafica{height:100%}
+.df-sin-serie{display:grid;place-items:center;height:100%;margin:0;padding:0 16px;font-size:12px;line-height:16px;text-align:center;color:var(--muted-foreground)}
+.df-nota{margin:0;font-size:11px;line-height:16px;color:var(--muted-foreground)}
+nc-es-fuente{margin-top:-8px}
+@media (min-width:640px){.df-grafica{height:288px;padding:12px}}
+@media (min-width:768px){.df-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}

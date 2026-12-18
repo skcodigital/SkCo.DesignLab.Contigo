@@ -18,3 +18,7 @@
 />
 
 <router-outlet />
+
+@if (pipeline.abierta()) {
+  <nc-apagado-pipeline [navegable]="pipeline.origen() !== null" (cerrar)="pipeline.cerrar()" (ir)="irAFuncion($event)" (continuar)="continuarAPipeline()" />
+}

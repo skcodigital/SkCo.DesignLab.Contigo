@@ -41,6 +41,8 @@ export class LoginPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly slides = LOGIN_SLIDES;
+  /** Los íconos de SAMI siguen a la primera diapositiva (hoy, la del apagado de Pipeline) */
+  protected readonly decorSami = LOGIN_SLIDES[0]?.decor ?? 'general';
   /** ≤900px: se oculta el panel derecho y aparece el banner móvil. */
   protected readonly esMovil = injectMediaQuery('(max-width: 900px)');
   protected readonly resetAbierto = signal(false);

@@ -1,0 +1,77 @@
+<!-- Presentación para el cliente: la estrategia nueva frente a la actual, una idea por pantalla -->
+<button #ctaResumen type="button" class="rp-wrapped" aria-haspopup="dialog" [disabled]="sinCambios()" [attr.aria-describedby]="sinCambios() ? 'rp-sin-cambios' : null" (click)="verResultados(resumen, ctaResumen)">
+  <span class="rp-wrapped-ico" aria-hidden="true">✦</span>
+  <span class="rp-wrapped-txt"><b>{{ tituloResumen }}</b><small>{{ ayudaResumen }}</small></span>
+  <svg ncIcono="flecha"></svg>
+</button>
+@if (sinCambios()) {
+  <p id="rp-sin-cambios" class="rp-sin-cambios">{{ avisoSinCambios }}</p>
+}
+<nc-wrapped-portafolio #resumen [propias]="diapositivas()" [vacio]="sinDatos" [leyenda]="leyendaResumen" [oscuroInicial]="true" />
+
+<!-- Aviso de simulación oculto (conAviso = false); sigue en el resumen de la estrategia. Para volver a verlo, conAviso = true -->
+@if (conAviso) {
+  <nc-es-aviso-simulacion />
+}
+@if (alertaPerfil()) {
+  <nc-es-alerta-perfil
+    [lectura]="vista().lectura"
+    [volatilidad]="vista().volPropuesta"
+    [ventana]="ventana()"
+  />
+}
+
+<!-- Detalle oculto (conDetalle = false): el resumen de la estrategia lo presenta. Para volver a verlo, conDetalle = true -->
+@if (conDetalle) {
+<nc-es-bloque
+  [titulo]="bloqueComposicion.titulo"
+  [ayuda]="bloqueComposicion.ayuda"
+  [descargable]="true"
+>
+  <nc-es-composicion-comparada
+    [hoy]="vista().compHoy"
+    [propuesta]="vista().compPropuesta"
+    [tituloHoy]="tituloHoy()"
+    [titulo]="titulo()"
+    [conPesos]="conCambios()"
+    [pieHoy]="pieHoy()"
+    [piePropuesta]="piePropuesta()"
+  />
+</nc-es-bloque>
+
+@if (vista().mov; as mov) {
+  <nc-es-bloque [titulo]="bloqueMovimientos.titulo" [ayuda]="bloqueMovimientos.ayuda">
+    <nc-es-que-sale-que-entra [m]="mov" [nombres]="nombres()" [saldoAl]="saldoAl()" [cerrado]="cerrado()" />
+  </nc-es-bloque>
+}
+
+<nc-es-bloque [titulo]="bloqueRiesgo.titulo" [ayuda]="bloqueRiesgo.ayuda" [descargable]="true">
+  <nc-es-selector-ventana extra [ventana]="ventana()" (cambiar)="cambiarVentana.emit($event)" />
+  <div class="rp-riesgo">
+    <!-- Si a un portafolio le falta la serie, la gráfica dice por qué -->
+    @if (consultando()) {
+      <nc-es-cargando [texto]="calculandoRiesgo" />
+    } @else if (vista().armada) {
+      <div>
+        <p class="rp-vt">{{ tituloVolatilidad }}</p>
+        <nc-es-volatilidad-perfil
+          [lineas]="lineas()"
+          [metricas]="h().metricas"
+          [lectura]="vista().lectura"
+          idLectura="propuesta"
+          [alertar]="alertaPerfil()"
+        />
+      </div>
+      <nc-es-metricas-comparadas [lineas]="lineas()" [metricas]="h().metricas" />
+    }
+    <nc-es-grafica-historica
+      [lineas]="lineas()"
+      [h]="h()"
+      [nombres]="nombres()"
+      [consultando]="consultando()"
+    />
+  </div>
+</nc-es-bloque>
+
+<nc-es-fuente [texto]="fuente" [fecha]="saldoAl()" [prefijo]="prefijoFuente" />
+}

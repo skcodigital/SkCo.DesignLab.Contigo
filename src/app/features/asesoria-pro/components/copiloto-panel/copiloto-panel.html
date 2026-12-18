@@ -14,29 +14,38 @@
     </svg>
   </div>
   <div class="cop">
-    <nc-cop-cabecera [(vista)]="vista" [verSenal]="!gestionada()" [senal]="senal" [ultima]="ultima()" [hechas]="hechas()" />
+    <nc-cop-cabecera [(vista)]="vista" [verSenal]="!gestionada()" [senal]="senal" [ultima]="ultima()" [hechas]="hechas()" (queEs)="bienvenida.set(true)" />
+
+    @if (encuestaPendiente() && fase() === 'cerrado' && vista() === 'journeys') {
+      <div class="cop-encuesta" role="status">
+        <span class="cop-encuesta-ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+        </span>
+        <p>{{ textos.encuestaAlerta }}</p>
+        <button type="button" class="cop-encuesta-cta" aria-haspopup="dialog" (click)="abrirEncuesta(store.alertaId())">{{ textos.encuestaCta }}</button>
+        <button type="button" class="cop-encuesta-x" aria-label="Cerrar aviso" (click)="store.cerrarAlertaEncuesta()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
 
     @if (vista() === 'journeys') {
       <div class="cop-b">
         <div class="cop-mis">
-          <!-- Tarjeta de misión como en Angular: señal de Dali Oportunidades (oportunidad 32, OPPORTUNITY_BASE, prioridad Alta),
-               que hoy no trae monto ni probabilidad -->
-          @if (verTarjeta()) {
-            <article class="mis mis-urg" [class.mis--curso]="enCurso()" (click)="abrirMision()">
-              <span class="mis-cat">Necesita atención</span>
-              @if (enCurso()) {
-                <p class="mis-estado">{{ estadoMision() }}</p>
-              }
-              <h4 class="mis-t">Este cliente podría retirar su Fondo Voluntario de Pensión.</h4>
-              <p class="mis-d"><strong>Por qué:</strong> Señal de Fligoo: prioridad alta</p>
-              <button class="mis-btn" type="button" (click)="$event.stopPropagation(); abrirMision()">{{ enCurso() ? textos.continuar : textos.iniciar }}</button>
-              <p class="mis-conv">Conversación: <b>Acompañamiento en el retiro</b></p>
-              <!-- Como en Angular: no se descarta una misión iniciada -->
-              @if (!enCurso()) {
-                <button class="mis-desc" type="button" aria-haspopup="dialog" (click)="pedirDescarte($event)">Descartar</button>
-              }
-            </article>
-          }
+          <!-- Misión destacada: Revisión de estrategia de inversión. «Acompañamiento al retirar» queda en «Otras misiones».
+               Con una conversación en curso muestra su avance y la retoma -->
+          <article class="mis mis-urg" [class.mis--curso]="!!estadoEstrategia()" (click)="abrirEstrategia()">
+            <span class="mis-cat">Sugerido</span>
+            @if (estadoEstrategia(); as estado) {
+              <p class="mis-estado">{{ estado }}</p>
+            }
+            <div class="mis-guia">
+              <h4 class="mis-t">{{ textos.estrategiaTitulo(nombre) }}</h4>
+              <p class="mis-d">{{ textos.estrategiaTexto }}</p>
+            </div>
+            <button class="mis-btn" type="button" (click)="$event.stopPropagation(); abrirEstrategia()">{{ estadoEstrategia() ? textos.continuar : textos.iniciar }}</button>
+            <p class="mis-conv">Conversación: <b>{{ textos.estrategiaConversacion }}</b></p>
+          </article>
         </div>
         @if (descarte() && !gestionada()) {
           <div class="mis-descartada" role="status">
@@ -44,14 +53,11 @@
             <button type="button" (click)="deshacerDescarte()">Deshacer</button>
           </div>
         }
-        @if (gestionada()) {
-          <div class="cop-vacio cop-vacio--mis"><svg ncIcono="radar"></svg>No hay recomendaciones para este cliente hoy</div>
-        }
-        <nc-cop-otras [conRetiro]="gestionada() || !!descarte()" (abrirRetiro)="abrirCatalogo()" />
+        <nc-cop-otras (abrirRetiro)="abrirRetiro()" (abrirEstrategia)="abrirEstrategia()" />
       </div>
     } @else {
       <div class="cop-b">
-        <nc-cop-historial [conversaciones]="historial()" (abrir)="abrirHistorial($event)" />
+        <nc-cop-historial [conversaciones]="historial()" [otras]="historialEstrategia()" [sinCalificar]="sinCalificar()" (abrir)="abrirHistorial($event)" (abrirOtra)="abrirHistorialEstrategia($event)" (calificar)="abrirEncuesta($event)" (calificarOtra)="abrirEncuestaEstrategia($event)" />
       </div>
     }
   </div>
@@ -63,3 +69,18 @@
   @case ('cargando') { <nc-journey-carga (lista)="fase.set('abierto')" /> }
   @case ('abierto') { <nc-journey (cerrar)="cerrarJourney($event)" /> }
 }
+
+<!-- Journey del laboratorio: misión de prueba, carga y «Revisión de estrategia de inversión» -->
+<nc-mision-prueba-modal [(abierta)]="misionPruebaAbierta" (crear)="crearMisionPrueba($event)" />
+@switch (faseEstrategia()) {
+  @case ('cargando') { <nc-journey-carga (lista)="faseEstrategia.set('abierto')" /> }
+  @case ('abierto') { <nc-estrategia (cerrar)="cerrarEstrategia($event)" (calificar)="abrirEncuestaEstrategia($event)" /> }
+}
+
+<nc-encuesta-experiencia-modal [(abierta)]="encuestaAbierta" [journey]="journeyEncuesta()" (enviar)="enviarEncuesta($event)" />
+
+<!-- Resumen paso a paso de un acompañamiento de Planeación Pro ya registrado (desde el historial) -->
+<nc-resumen-acompanamiento [estado]="estadoResumen()" (cerrar)="resumenDe.set(null)" (verConversacion)="verConversacionEstrategia(resumenDe())" />
+
+<!-- Intro «¿Qué es Planeación Pro?»: sola la primera vez; luego desde la cabecera -->
+<nc-intro-planeacion [(abierta)]="bienvenida" />

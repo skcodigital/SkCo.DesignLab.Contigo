@@ -17,9 +17,11 @@ export interface PestanaFicha {
 }
 
 /** Panel que se pinta debajo de las pestañas: las que no tienen contenido muestran el panel vacío. */
-export type PanelFicha = 'copiloto' | 'productos' | 'otros';
+export type PanelFicha = 'copiloto' | 'productos' | 'recomendacion' | 'documentos' | 'otros';
 
 export type PestanaProductoId =
+  | 'inmuebles'
+  | 'ingresos'
   | 'comportamiento'
   | 'composicion'
   | 'movimientos'
@@ -31,9 +33,9 @@ export type PestanaProductoId =
 export interface PestanaProducto {
   readonly id: PestanaProductoId;
   readonly etiqueta: string;
-  /** Sección que solo tiene un tipo de producto (Comportamiento: Multifund; Retenciones: FIC). */
-  readonly solo?: TipoProducto;
+  /** Productos que tienen la sección (sin la lista, todos). */
+  readonly tipos?: readonly TipoProducto[];
 }
 
 /** Panel de la ficha del producto: las secciones sin contenido comparten el panel vacío. */
-export type PanelProducto = 'composicion' | 'movimientos' | 'otros';
+export type PanelProducto = 'inmuebles' | 'ingresos' | 'detalles-cpa' | 'detalles-mf' | 'cuentas-cpa' | 'retenciones-cpa' | 'composicion' | 'movimientos' | 'movimientos-cpa' | 'movimientos-mf' | 'otros';

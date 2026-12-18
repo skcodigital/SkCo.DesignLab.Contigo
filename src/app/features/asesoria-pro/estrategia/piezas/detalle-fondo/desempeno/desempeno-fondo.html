@@ -1,0 +1,76 @@
+@if (delCliente(); as c) {
+  <p class="df-cliente">
+    <!-- Sin espacios entre las piezas: la TIR va en negrilla solo si la hay y el punto pegado -->
+    <span
+      >{{ textos.delCliente }}<b>{{ c.saldo }}</b
+      >{{ c.parte ?? '' }}{{ c.prefijoTir ?? '' }}<b>{{ c.tir ?? '' }}</b
+      >.</span
+    >
+    <a class="df-enlace" routerLink="/ficha/monitor" target="_blank" rel="noreferrer">
+      {{ textos.enlace }}
+      <!-- ExternalLink (lucide) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </svg>
+    </a>
+  </p>
+}
+
+<div class="df-fila">
+  <div role="radiogroup" aria-label="Periodo" class="df-periodos">
+    @for (p of periodos; track p.id) {
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="periodo() === p.id"
+        [class.on]="periodo() === p.id"
+        [attr.title]="p.etiqueta"
+        (click)="periodo.set(p.id)"
+      >
+        {{ p.corta }}
+      </button>
+    }
+  </div>
+  <nc-es-chip-periodo [v]="d().ventana" />
+</div>
+
+<div class="df-cifras">
+  <div class="df-kpis">
+    @for (k of kpis(); track k.e) {
+      <div class="df-kpi">
+        <p class="df-kpi-e">{{ k.e }}</p>
+        <p class="df-kpi-v" [class.mal]="k.mal">{{ k.v }}</p>
+      </div>
+    }
+  </div>
+  <div class="df-indicadores">
+    <nc-es-chip-periodo [v]="d().ventanaMonitor" [que]="textos.indicadores" />
+    @if (d().avisoIndicadores; as a) {
+      <span>{{ a }}</span>
+    }
+  </div>
+</div>
+
+<div class="df-grafica">
+  @if (consultando()) {
+    <p class="df-sin-serie">{{ textos.consultando }}</p>
+  } @else if (d().serie.length < 2) {
+    <p class="df-sin-serie">{{ sinSerie() }}</p>
+  } @else {
+    <nc-mon-grafica [opciones]="opciones()" />
+  }
+</div>
+
+@if (!consultando()) {
+  @if (tabla(); as t) {
+    <nc-es-tabla-comparativa
+      [titulo]="t.titulo"
+      [que]="t.que"
+      [ventana]="t.ventana"
+      [filas]="t.filas"
+    />
+  }
+}
+
+<p class="df-nota">{{ textos.nota }}</p>
+<nc-es-fuente [texto]="textos.fuente" [fecha]="fin()" [prefijo]="textos.prefijoFuente" />

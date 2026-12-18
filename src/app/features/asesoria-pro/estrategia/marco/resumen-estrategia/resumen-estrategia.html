@@ -1,0 +1,28 @@
+<aside class="jw-res" aria-label="Resumen de la conversación" aria-live="polite">
+  <h2 class="jw-res-t">Resumen</h2>
+  @for (s of secciones(); track s.id) {
+    <section [class]="'jw-res-sec ' + s.est" [attr.aria-label]="s.nombre">
+      <p class="jw-res-h">
+        <span class="jw-res-n" aria-hidden="true">{{ s.ok ? '✓' : s.n }}</span>
+        <button type="button" class="jw-res-nom" [attr.aria-current]="s.on ? 'step' : null" (click)="ir(s.id)">
+          {{ s.nombre }}<span class="jw-sr">{{ s.sr }}</span>
+        </button>
+        @if (s.ok) {
+          <button type="button" class="jw-res-ed" [attr.aria-label]="s.editar" [title]="s.editar" (click)="ir(s.id)">
+            <svg ncIcono="lapiz"></svg>
+          </button>
+        }
+      </p>
+      @if (s.filas.length) {
+        <dl>
+          @for (f of s.filas; track f.etiqueta) {
+            <div>
+              <dt>{{ f.etiqueta }}</dt>
+              <dd [class.vacio]="f.valor === null" [attr.title]="f.valor">{{ f.valor ?? porDefinir }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  }
+</aside>

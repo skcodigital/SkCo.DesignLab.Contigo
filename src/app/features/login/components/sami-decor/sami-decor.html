@@ -1,30 +1,79 @@
 <div class="lg-sami-fig">
-  <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
-    <line x1="-30" y1="62" x2="40" y2="62" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-    <rect x="-24" y="44" width="10" height="18" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-    <rect x="-9" y="33" width="10" height="29" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-    <rect x="6" y="21" width="10" height="41" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-    <rect x="21" y="9" width="10" height="53" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-    <polyline points="-26 34 -10 22 4 12 22 -6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-    <polyline points="14 -6 22 -6 22 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
+  @if (variante() === 'pipeline') {
+    <!-- Pipeline: un mundo (la coyuntura global de ciberseguridad), protagonista a la izquierda -->
+    <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
+      <g transform="rotate(-12 -24 40)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="-24" cy="40" r="24" fill="rgba(255,255,255,.14)" stroke-width="2.6" />
+        <path d="M-24 16 a11 24 0 0 0 0 48 a11 24 0 0 0 0 -48 Z" stroke-width="2.2" />
+        <line x1="-48" y1="40" x2="0" y2="40" stroke-width="2.2" />
+        <path d="M-45 28 H-3 M-45 52 H-3" stroke-width="2.2" />
+        <ellipse cx="-24" cy="40" rx="36" ry="9" stroke="var(--sk-color-lime, #8fe000)" stroke-width="2.8" />
+      </g>
+    </svg>
+    <!-- Antes: el calendario con el 15 se ocultó (16-dic-2026) porque el apagado ya pasó; para mostrarlo, cambiar false por true -->
+    @if (false) {
+    <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
+      <g transform="rotate(-8 -24 42)">
+        <rect x="-48" y="18" width="46" height="46" rx="6" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
+        <path d="M-48 31 H-2 V24 a6 6 0 0 0 -6 -6 H-42 a6 6 0 0 0 -6 6 Z" fill="var(--sk-color-lime, #8fe000)" stroke="none" />
+        <rect x="-48" y="18" width="46" height="46" rx="6" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
+        <line x1="-48" y1="31" x2="-2" y2="31" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
+        <line x1="-37" y1="12" x2="-37" y2="23" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" />
+        <line x1="-13" y1="12" x2="-13" y2="23" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" />
+        <text x="-25" y="57" text-anchor="middle" fill="#fff" font-family="Montserrat, sans-serif" font-size="22" font-weight="800">15</text>
+      </g>
+    </svg>
+    }
+  } @else {
+    <svg class="lg-detras" viewBox="0 0 150 110" aria-hidden="true">
+      <line x1="-30" y1="62" x2="40" y2="62" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="-24" y="44" width="10" height="18" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+      <rect x="-9" y="33" width="10" height="29" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+      <rect x="6" y="21" width="10" height="41" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+      <rect x="21" y="9" width="10" height="53" rx="2" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+      <polyline points="-26 34 -10 22 4 12 22 -6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="14 -6 22 -6 22 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  }
   <img src="assets/sami-grande.png" alt="" width="640" height="469" aria-hidden="true" />
-  <svg class="lg-diadema" viewBox="0 0 150 110" aria-hidden="true">
-    <g transform="rotate(14 158 70)">
-      <rect x="140" y="34" width="36" height="66" rx="8" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.6" />
-      <line x1="152" y1="40" x2="164" y2="40" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
-      <polyline points="147 82 154 74 160 78 169 66" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <polyline points="164 66 169 66 169 71" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <line x1="148" y1="91" x2="168" y2="91" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" />
-    </g>
-    <g>
-      <circle cx="-16" cy="88" r="13" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-      <line x1="-16" y1="79" x2="-16" y2="97" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M-11.5 82.5H-18a3.2 3.2 0 0 0 0 6.4h4a3.2 3.2 0 0 1 0 6.4h-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-    <g>
-      <circle cx="138" cy="10" r="11" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
-      <path d="M138 15.5l-4.6-4.5a2.8 2.8 0 0 1 4-4l.6.6.6-.6a2.8 2.8 0 0 1 4 4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-  </svg>
+  @if (variante() === 'pipeline') {
+    <svg class="lg-diadema" viewBox="0 0 150 110" aria-hidden="true">
+      <!-- Escudo con check: la información de los clientes, cuidada -->
+      <g transform="rotate(10 160 64)">
+        <path d="M160 36 L179 44 V61 C179 76 171 86 160 92 C149 86 141 76 141 61 V44 Z" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
+        <polyline points="151 63 158 70 170 55" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
+      </g>
+      <!-- La ventana de Pipeline y la flecha que entra hacia SAMI -->
+      <g>
+        <rect x="122" y="-12" width="30" height="24" rx="3" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
+        <line x1="122" y1="-5.5" x2="152" y2="-5.5" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+        <circle cx="126.5" cy="-8.8" r="1" fill="#fff" />
+        <circle cx="130" cy="-8.8" r="1" fill="#fff" />
+        <circle cx="133.5" cy="-8.8" r="1" fill="#fff" />
+        <line x1="127" y1="0" x2="146" y2="0" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" opacity=".85" />
+        <line x1="127" y1="5.5" x2="140" y2="5.5" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" opacity=".85" />
+        <path d="M120 2 C 110 0, 103 4, 100 13" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+        <polyline points="96.5 7.5 99.8 14 106 11" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+      </g>
+    </svg>
+  } @else {
+    <svg class="lg-diadema" viewBox="0 0 150 110" aria-hidden="true">
+      <g transform="rotate(14 158 70)">
+        <rect x="140" y="34" width="36" height="66" rx="8" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.6" />
+        <line x1="152" y1="40" x2="164" y2="40" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+        <polyline points="147 82 154 74 160 78 169 66" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline points="164 66 169 66 169 71" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="148" y1="91" x2="168" y2="91" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" />
+      </g>
+      <g>
+        <circle cx="-16" cy="88" r="13" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+        <line x1="-16" y1="79" x2="-16" y2="97" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M-11.5 82.5H-18a3.2 3.2 0 0 0 0 6.4h4a3.2 3.2 0 0 1 0 6.4h-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g>
+        <circle cx="138" cy="10" r="11" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="2.4" />
+        <path d="M138 15.5l-4.6-4.5a2.8 2.8 0 0 1 4-4l.6.6.6-.6a2.8 2.8 0 0 1 4 4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </svg>
+  }
 </div>

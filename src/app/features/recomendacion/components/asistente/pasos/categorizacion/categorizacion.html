@@ -1,0 +1,104 @@
+<div class="pila">
+  <section>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"
+        ><nc-rp-icono-asistente nombre="usuario-escudo"
+      /></span>
+      <p class="step-section-title__texto">Categorización del inversionista</p>
+    </div>
+    <div class="opciones">
+      <label
+        class="choice-card"
+        [class.is-selected]="estado.categoria() === 'Inversionista profesional'"
+      >
+        <input
+          type="radio"
+          name="rp-categoria"
+          [checked]="estado.categoria() === 'Inversionista profesional'"
+          (change)="elegirCategoria('Inversionista profesional')"
+        />
+        <div class="choice-card__cuerpo">
+          <p class="choice-card__title">Inversionista Profesional</p>
+          <p class="choice-card__desc">{{ definicionProfesional }}</p>
+          <div class="requisitos">
+            <div class="requisito con-saltos">{{ requisitos1 }}</div>
+            <div class="requisito con-saltos">{{ requisitos2 }}</div>
+          </div>
+          <p class="nota">{{ notaUvt }}</p>
+        </div>
+      </label>
+
+      <label
+        class="choice-card"
+        [class.is-selected]="estado.categoria() === 'Cliente inversionista'"
+      >
+        <input
+          type="radio"
+          name="rp-categoria"
+          [checked]="estado.categoria() === 'Cliente inversionista'"
+          (change)="elegirCategoria('Cliente inversionista')"
+        />
+        <div class="choice-card__cuerpo">
+          <p class="choice-card__title">Cliente Inversionista</p>
+          <p class="choice-card__desc">{{ legal.cliDef }}</p>
+        </div>
+      </label>
+    </div>
+
+    @if (estado.esPJ()) {
+      <div class="info-banner info-banner--warning aviso-pj">
+        <span class="info-banner__icon"><nc-rp-icono-asistente nombre="triangulo-alerta" /></span>
+        <div>
+          <p class="info-banner__title">Cliente Persona Jurídica (NIT)</p>
+          <p class="info-banner__text">
+            Para persona jurídica solo se ofrecen productos administrados por Skandia Fiduciaria
+            S.A. (FIC/FCP). El Fondo Voluntario de Pensión aplica únicamente para persona natural.
+          </p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section #seccionRuta>
+    <div class="step-section-title">
+      <span class="step-section-title__icon"><nc-rp-icono-asistente nombre="balanza" /></span>
+      <p class="step-section-title__texto">Ruta de vinculación</p>
+    </div>
+    <p class="pregunta">
+      ¿Desea realizar una recomendación profesional o adquirir un producto Simple Masivo? *
+    </p>
+    <div class="opciones">
+      <label class="choice-card" [class.is-selected]="estado.ruta() === 'Normal'">
+        <input
+          type="radio"
+          name="rp-ruta"
+          [checked]="estado.ruta() === 'Normal'"
+          (change)="elegirRuta('Normal')"
+        />
+        <div>
+          <p class="choice-card__title">Recomendación profesional</p>
+          <p class="choice-card__desc">
+            Flujo completo con perfil, plazo, objetivo y mezcla sugerida. Requerido para productos
+            simples y complejos.
+          </p>
+        </div>
+      </label>
+      <label class="choice-card" [class.is-selected]="estado.ruta() === 'FastTrack'">
+        <input
+          type="radio"
+          name="rp-ruta"
+          [checked]="estado.ruta() === 'FastTrack'"
+          (change)="elegirRuta('FastTrack')"
+        />
+        <div>
+          <p class="choice-card__title">Producto Simple Masivo (Fast Track)</p>
+          <p class="choice-card__desc">
+            Para vinculaciones exclusivamente a productos simples masivos puedes usar la ruta
+            rápida: se omite la recomendación profesional (no exigible para simples masivos, Art.
+            2.40.2.1.4) y solo se muestran productos autorizados para esa ruta.
+          </p>
+        </div>
+      </label>
+    </div>
+  </section>
+</div>

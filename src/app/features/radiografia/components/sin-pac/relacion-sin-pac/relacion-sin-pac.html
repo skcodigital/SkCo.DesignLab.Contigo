@@ -2,10 +2,10 @@
   <div class="block-head block-head--space">
     <div>
       <h2 class="block-title" id="lineas-title-sp">Activos administrados por línea de negocio</h2>
-      <p class="card-sub">Lo de tu agencia frente a lo de otras agencias, línea por línea.</p>
+      <p class="card-sub">Lo de {{ store.piloto() ? 'la agencia asignada' : 'tu agencia' }} frente a lo de otras agencias, línea por línea.</p>
     </div>
     <div class="legend-inline">
-      <span><i class="sw sw--agencia"></i>Tu agencia (Agencia Norte)</span>
+      <span><i class="sw sw--agencia"></i>{{ ag() }} (Agencia Norte)</span>
       <span><i class="sw sw--otras"></i>Otras agencias</span>
     </div>
   </div>
@@ -20,15 +20,15 @@
           }
         </div>
         <div class="line-detail">
-          <span><i class="sw sw--agencia"></i>Tu agencia: <b>{{ l.valAgencia }}</b> · {{ l.pctAgencia }}%</span>
+          <span><i class="sw sw--agencia"></i>{{ ag() }}: <b>{{ l.valAgencia }}</b> · {{ l.pctAgencia }}%</span>
           @if (l.otras > 0) {
             <span><i class="sw sw--otras"></i>Otras agencias: <b>{{ l.valOtras }}</b></span>
           } @else {
-            <span class="line-note">Solo clientes de tu agencia</span>
+            <span class="line-note">Solo clientes de {{ store.piloto() ? 'la agencia asignada' : 'tu agencia' }}</span>
           }
         </div>
       </div>
     }
   </div>
-  <div class="sk-alert sk-alert--info" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono-sp nombre="info" /></span><div class="sk-alert__content"><p class="sk-alert__title">Hallazgo</p><p class="sk-alert__desc">Tu agencia administra el <b>64%</b> de los activos de Skandia en la empresa. Además de lo de sus empleados, la empresa tiene un <b>Fondo de Inversión Colectiva</b> con Skandia ($1.245 M): hoy es la única relación directa con la empresa.</p></div></div>
+  <div class="sk-alert sk-alert--info" role="note"><span class="sk-alert__icon" aria-hidden="true"><nc-rx-icono-sp nombre="info" /></span><div class="sk-alert__content"><p class="sk-alert__title">Hallazgo</p>@if (store.piloto()) {<p class="sk-alert__desc">En <b>pensión obligatoria</b> es donde más pesa lo de otras agencias (<b>$300 M</b>).</p>} @else {<p class="sk-alert__desc">Tu agencia administra el <b>64%</b> de los activos de Skandia en la empresa. Además de lo de sus empleados, la empresa tiene un <b>Fondo de Inversión Colectiva</b> con Skandia ($1.245 M): hoy es la única relación directa con la empresa.</p>}</div></div>
 </section>

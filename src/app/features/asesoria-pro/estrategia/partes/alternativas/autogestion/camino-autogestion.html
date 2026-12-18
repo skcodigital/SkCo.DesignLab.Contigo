@@ -1,0 +1,79 @@
+<nc-es-detalle-fondo [abierto]="detalle()" (cerrar)="detalle.set(null)" />
+
+<div class="ag-tipo-sec">
+  <span class="ag-lab">{{ textos.tipo }}</span>
+  <div class="ag-tipos" role="radiogroup" [attr.aria-label]="textos.tipo">
+    @for (t of tipos; track t.id) {
+      <button
+        type="button"
+        role="radio"
+        class="ag-tipo"
+        [class.on]="gestion() === t.id"
+        [attr.aria-checked]="gestion() === t.id"
+        [disabled]="soloLectura()"
+        (click)="elegirGestion(t.id)"
+      >
+        <span class="ag-tipo-n">{{ t.nombre }}</span>
+      </button>
+    }
+  </div>
+  @if (textoTipo(); as t) {
+    <p class="ag-tipo-tx">{{ t }}</p>
+  }
+</div>
+
+@if (gestion() === 'parcial') {
+  <nc-es-seccion [titulo]="textos.parcial" [ayuda]="textos.ayudaParcial">
+    <ul class="ag-parcial" role="radiogroup" [attr.aria-label]="textos.ariaParcial">
+      @for (o of opciones(); track o.id) {
+        <li>
+          <button
+            type="button"
+            role="radio"
+            [class.on]="parcial() === o.id"
+            [attr.aria-checked]="parcial() === o.id"
+            [disabled]="soloLectura()"
+            (click)="elegirParcial(o.id)"
+          >
+            <span class="ag-parcial-n">{{ o.nombre }}</span>
+            <span class="ag-parcial-d">{{ o.detalle }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nc-es-seccion>
+}
+
+@if (listo()) {
+  <nc-es-monitor-estrategia
+    [d]="d()"
+    [hoy]="hoy()"
+    [lista]="propuesta()"
+    [nueva]="nuevaMonitor()"
+    [nombres]="nombres()"
+    [soloLectura]="soloLectura()"
+    [permitirVacia]="gestion() === 'parcial'"
+    (cambiar)="cambiarLista($event)"
+    (cambiarFechas)="fechasMonitor.set($event)"
+  />
+}
+<!-- El resultado y su presentación en todas las gestiones (en la parcial, aun sin elegir portafolio) -->
+@if (resultado(); as r) {
+    <div class="ag-resultado">
+      <nc-resultado-propuesta
+        [d]="d()"
+        [hoy]="hoy()"
+        [saldos]="saldos()"
+        [saldoAl]="d().diagnostico.pos.hasta"
+        [propuesta]="r.propuesta"
+        [titulo]="r.titulo"
+        [tituloHoy]="r.tituloHoy"
+        [conCambios]="r.conCambios"
+        [sinCambios]="sinCambios()"
+        [ventana]="ventana()"
+        [nombres]="nombres()"
+        [rango]="fechasMonitor()"
+        (cambiarVentana)="cambiar.emit({ ventana: $event })"
+      />
+    </div>
+}

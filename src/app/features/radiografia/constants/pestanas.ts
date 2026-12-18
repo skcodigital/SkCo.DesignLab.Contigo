@@ -18,13 +18,14 @@ export const PESTANAS: Readonly<Record<PlanEmpresa, readonly DefPestana[]>> = {
     { id: 'plan', vistas: TODAS },
     { id: 'ruta', vistas: ['director', 'dueno'] },
   ],
+  // Sin plan corporativo no hay FP Asignado: director y asesor (otro FP)
   sin: [
     { id: 'resumen', vistas: TODAS },
     { id: 'dueno', vistas: ['director'] },
     { id: 'clientes', vistas: TODAS },
     { id: 'relacion', vistas: TODAS },
     { id: 'plan', vistas: TODAS },
-    { id: 'ruta', vistas: TODAS },
+    { id: 'ruta', vistas: ['director'] },
   ],
 };
 

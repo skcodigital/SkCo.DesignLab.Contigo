@@ -1,0 +1,77 @@
+// Tema del journey de estrategia: las variables del laboratorio de Lovable (modo oscuro de Planeación Pro) que usan la
+// lógica portada (colores de clases de activo, portafolios y contratos) y las partes. Se declaran en el :host de
+// `nc-estrategia`, así que alcanzan a todo lo que se pinta dentro del journey (incluido el panel de detalle).
+@mixin variables {
+  // Superficies y texto
+  --background: #2b2b2b;
+  --foreground: #ffffff;
+  --card: #363636;
+  --card-foreground: #ffffff;
+  --popover: #383838;
+  --popover-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --accent-foreground: #8fe000;
+  --destructive-foreground: #1b1b1b;
+  --success-foreground: #1b1b1b;
+  --warning-foreground: #1b1b1b;
+  // Anillo de foco de los campos
+  --ring: #00c73d;
+  // Cajas dentro de una tarjeta (opciones, contratos, preguntas)
+  --superficie-2: rgba(255, 255, 255, 0.04);
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #a3a8ac;
+  --secondary-foreground: #e3e5e7;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.18);
+  // Radio base de Lovable (rounded-lg); rounded-md es 2px menos y rounded-xl 4px más
+  --radius: 0.75rem;
+  // Fondo suave de marca (SAMI), barras de desplazamiento y botón deshabilitado
+  --brand-soft: rgba(0, 199, 61, 0.12);
+  --barra: #5a5a5a;
+  --boton-deshabilitado: #4a4a4a;
+  // Interacción y estados
+  --primary: #00c73d;
+  --primary-foreground: #1b1b1b;
+  --accent: rgba(0, 199, 61, 0.12);
+  // Verde lima: rótulos de sección, cifras clave y el texto de lo elegido
+  --resalte: #8fe000;
+  --destructive: #ff6b6e;
+  --success: #00c73d;
+  --warning: #f0b54a;
+  --info: #7cc7f0;
+  // Gráficas: paleta de gráficas de la librería (--sk-charts-c01…c08); el hex es solo respaldo
+  --chart-1: var(--sk-charts-c01, #00c73d);
+  --chart-2: var(--sk-charts-c02, #0099de);
+  --chart-3: var(--sk-charts-c03, #8fe000);
+  --chart-4: var(--sk-charts-c04, #f0b54a);
+  --chart-5: var(--sk-charts-c08, #a3a8ac);
+  --inflacion: var(--sk-charts-c08, #b9a4ff);
+  --portafolio-solo: var(--sk-charts-c08, #a3a8ac);
+  --comparar-1: var(--sk-charts-c01, #fde68a);
+  --comparar-2: var(--sk-charts-c02, #93c5fd);
+  --comparar-3: var(--sk-charts-c03, #fdba74);
+  --comparar-4: var(--sk-charts-c04, #a7f3d0);
+  --comparar-5: var(--sk-charts-c05, #f0abfc);
+  --comparar-6: var(--sk-charts-c07, #e3e5e7);
+  --contrato-3: var(--sk-charts-c05, #2dd4bf);
+  --contrato-4: var(--sk-charts-c06, #ff9ecb);
+  // Marcas de aportes y retiros sobre las gráficas (las del Monitor del laboratorio de Lovable)
+  --mov-aporte: var(--sk-color-lime, #8fe000);
+  --mov-retiro: var(--sk-color-warning, #f0b54a);
+  // Grupos de clases de activo de la ficha técnica
+  --clase-rf-publica: var(--sk-charts-c02, #3d9df2);
+  --clase-rf-privada: var(--sk-charts-c03, #33c27f);
+  --clase-rf-internacional: var(--sk-charts-c05, #a9d4ff);
+  --clase-rv-local: var(--sk-charts-c04, #f29f3d);
+  --clase-rv-internacional: var(--sk-charts-c06, #f06a8c);
+  --clase-alternativos: var(--sk-charts-c08, #b38cf5);
+  --clase-liquidez: var(--sk-charts-c01, #c7ccd1);
+  --clase-otros: var(--sk-charts-c07, #8d969e);
+  // «En qué está invertido» por portafolio: seis colores en orden fijo
+  --portafolio-1: var(--sk-charts-c01, #338ced);
+  --portafolio-2: var(--sk-charts-c02, #e76624);
+  --portafolio-3: var(--sk-charts-c03, #9887ef);
+  --portafolio-4: var(--sk-charts-c04, #00a888);
+  --portafolio-5: var(--sk-charts-c05, #d28e05);
+  --portafolio-6: var(--sk-charts-c06, #e24d8b);
+}

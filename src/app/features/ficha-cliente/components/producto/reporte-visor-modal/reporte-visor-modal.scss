@@ -1,0 +1,148 @@
+// Visor del reporte, con los colores del visor de PDF del navegador (barra #323639, fondo #525659).
+.rv-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.rv {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(900px, 100%);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #525659;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.rv-barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 12px 0 16px;
+  background: #323639;
+  color: #f1f1f1;
+  font-family: var(--sk-font-family, 'Open Sans', Arial, sans-serif);
+}
+
+.rv-ico {
+  display: inline-flex;
+  flex: none;
+}
+
+.rv-nombre {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-centro,
+.rv-der {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.rv-der {
+  flex: 1 1 0;
+  justify-content: flex-end;
+}
+
+.rv-pag {
+  font-size: 14px;
+}
+
+.rv-num,
+.rv-zoom {
+  display: inline-block;
+  min-width: 28px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  background: #191b1c;
+  text-align: center;
+  font-size: 14px;
+}
+
+.rv-zoom {
+  min-width: 56px;
+}
+
+.rv-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 8px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.rv-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.rv-doc {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #525659;
+}
+
+@media (max-width: 767px) {
+  .rv-velo {
+    padding: 0;
+  }
+
+  .rv {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .rv-barra {
+    gap: 4px;
+    padding: 0 4px 0 12px;
+  }
+
+  // En celular solo quedan nombre, descargar, imprimir y cerrar.
+  .rv-centro,
+  .rv-der .rv-sep {
+    display: none;
+  }
+
+  .rv-der {
+    flex: none;
+  }
+}

@@ -1,0 +1,37 @@
+<section class="sim" aria-labelledby="sim-t">
+  <div class="sim-cab">
+    <div class="sim-tit">
+      <button type="button" class="sim-atras" aria-label="Volver" (click)="volver()">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 16H7M14 23l-7-7 7-7" /></svg>
+      </button>
+      <h1 id="sim-t">Simuladores</h1>
+    </div>
+    <p class="sim-desc">Descubre herramientas de simulación que te permitirán tener una asesoría más personalizada con tus clientes.</p>
+  </div>
+
+  <div class="sim-filtros" role="group" aria-label="Filtrar simuladores">
+    @for (f of filtros; track f[0]) {
+      <button type="button" class="sim-chip" [attr.aria-pressed]="filtro() === f[0]" (click)="filtro.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+
+  <ul class="sim-grid">
+    @for (s of simuladores(); track s.id) {
+      <li>
+        <button type="button" class="sim-card" (click)="abrir(s)">
+          @if (s.nuevo) {
+            <span class="sim-nuevo">¡Nuevo!</span>
+          }
+          <span class="sim-ilu" aria-hidden="true">
+            <img [src]="s.ilustracion" alt="" />
+            @if (s.ilustracionFrente) {
+              <img class="sim-ilu-frente" [src]="s.ilustracionFrente" alt="" />
+            }
+          </span>
+          <span class="sim-card-t">{{ s.titulo }}</span>
+          <span class="sim-card-d">{{ s.descripcion }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,245 @@
+@let f = filtros();
+@let cuenta = conteo();
+<div class="mv">
+  <div class="mv-cab">
+    <h3 class="mv-tit">Movimientos</h3>
+    <button type="button" class="mv-sami" (click)="enConstruccion('SamiGPT')">
+      <img src="assets/sami-cabeza.png" width="24" height="17" alt="" />Analiza con SamiGPT
+    </button>
+  </div>
+
+  <div class="mv-aviso" role="note">
+    <img src="assets/mov/circle-exclamation.svg" width="32" height="32" alt="" class="mv-aviso-ico" />
+    <div class="mv-aviso-tx">
+      <p class="mv-aviso-t">Saldo disponible sin perder beneficio de permanencia: $0</p>
+      <button type="button" class="mv-aviso-link" (click)="enConstruccion('Créditos preaprobados')">
+        Si tu cliente necesita liquidez, recuerda que tiene un <b>crédito preaprobado de: $13.000.000</b>
+      </button>
+    </div>
+  </div>
+
+  <div class="mv-barra">
+    <div class="mv-tipos" role="group" aria-label="Tipo de movimiento">
+      <label class="mv-tipos-lbl" for="mv-tipo-sel">Tipo de movimiento</label>
+      <span class="mv-sel-w mv-tipo-selw">
+        <select id="mv-tipo-sel" [value]="f.tipo" (change)="elegirTipo($any($event.target).value)">
+          @for (t of tipos; track t.id) {
+            <option [value]="t.id" [selected]="t.id === f.tipo">{{ t.nombre }} ({{ cuenta[t.id] }})</option>
+          }
+        </select>
+        <img src="assets/mov/arrow-up.svg" width="16" height="16" alt="" class="mv-chev" />
+      </span>
+      @for (t of tipos; track t.id) {
+        <button type="button" class="mv-tipo" [attr.aria-pressed]="t.id === f.tipo" (click)="elegirTipo(t.id)">
+          <svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          {{ t.nombre }} <span class="mv-cuenta">{{ cuenta[t.id] }}</span>
+        </button>
+      }
+    </div>
+    <div class="mv-acc">
+      <button type="button" class="mv-filtrar" aria-haspopup="dialog" (click)="abrirFiltros(false)">
+        <img src="assets/mov/filter.svg" width="16" height="16" alt="" />Más filtros
+        @if (activos()) {
+          <span class="mv-filtrar-n">{{ activos() }}</span>
+        }
+      </button>
+      <button type="button" class="mv-ico mv-ico--verde" aria-label="Descargar movimientos" title="Descargar" (click)="descargar()">
+        <img src="assets/mov/download.svg" width="16" height="16" alt="" />
+      </button>
+      <button type="button" class="mv-ico mv-ico--verde" aria-label="Copiar tabla" title="Copiar tabla" (click)="copiar()">
+        <img src="assets/mov/copy.svg" width="16" height="16" alt="" />
+      </button>
+      <button type="button" class="mv-ico mv-ico--azul" aria-label="Personalizar columnas" title="Personalizar columnas" aria-haspopup="dialog" (click)="abrirFiltros(true)">
+        <img src="assets/mov/list-radio.svg" width="16" height="16" alt="" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mv-estado">
+    <p class="mv-mostrando" aria-live="polite">
+      <span class="mv-sr">Mostrando {{ filas().length }} de {{ lista().length }} movimientos</span>
+      @if (f.tipo !== 'todos') {
+        <span class="mv-chip">
+          <span class="mv-chip-tx">{{ nombreTipo() }}</span>
+          <button type="button" [attr.aria-label]="'Quitar filtro: ' + nombreTipo()" (click)="elegirTipo('todos')">
+            <img src="assets/mov/circle-xmark.svg" width="16" height="16" alt="" />
+          </button>
+        </span>
+      }
+      @if (f.tipo !== 'todos' || activos() > 0) {
+        <button type="button" class="mv-limpiar" (click)="limpiar()">Limpiar filtros</button>
+      }
+    </p>
+    <label class="mv-pag-sel">
+      <span class="mv-sel-w">
+        <select aria-label="Movimientos por página" (change)="cambiarTamano($any($event.target).value)">
+          <option value="todos" selected>Todos</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+        <img src="assets/mov/arrow-up.svg" width="16" height="16" alt="" class="mv-chev" />
+      </span>
+    </label>
+  </div>
+
+  <div class="mv-wrap" [class.mv-wrap--extra]="extra()">
+    <table class="mv-tabla" [class.mv-tabla--extra]="extra()" [style.--mv-n]="columnas().length">
+      <thead>
+        <tr>
+          <th scope="col" class="mv-det">Detalles</th>
+          @for (c of columnas(); track c.id) {
+            @let on = orden().col === c.id;
+            <th scope="col" [attr.data-col]="c.id" [attr.aria-sort]="on ? (orden().dir > 0 ? 'ascending' : 'descending') : null">
+              <button type="button" class="mv-ord" [class.asc]="on && orden().dir > 0" [class.desc]="on && orden().dir < 0" [attr.aria-label]="'Ordenar por ' + c.titulo" (click)="ordenar(c.id)">
+                <span>{{ c.titulo }}</span>
+                <svg class="mv-ord-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#00C73D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="o-up"><path d="M5 13V3" /><path d="M2 6l3-3 3 3" /></g><g class="o-down"><path d="M11 3v10" /><path d="M8 10l3 3 3-3" /></g></svg>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of filas(); track $index) {
+          <tr>
+            <td class="mv-det">
+              <button type="button" class="mv-ojo" [attr.aria-haspopup]="tieneDetalle(m) ? 'dialog' : null" (click)="verDetalle(m)" [attr.aria-label]="'Ver detalle: ' + tipoVisible(m.tipo) + ' del ' + m.fecha">
+                <img src="assets/mov/eye.svg" width="65" height="28" alt="" />
+              </button>
+            </td>
+            @for (c of columnas(); track c.id) {
+              <td [attr.data-col]="c.id">
+                {{ c.valor(m) }}
+                @if (c.id === 'tipo' && m.vigente) {
+                  <span class="mv-vig">Vigente</span>
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="columnas().length + 1" class="mv-vacio">No hay movimientos con estos filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <nav class="mv-pags" aria-label="Paginación de movimientos">
+      <button type="button" class="mv-flecha" aria-label="Página anterior" [disabled]="pagina() === 1" (click)="irA(pagina() - 1)">
+        <img src="assets/mov/pag-prev.svg" width="24" height="24" alt="" class="mv-prev" />
+      </button>
+      <span class="mv-nums">
+        @for (n of numeros(); track $index) {
+          @if (n === null) {
+            <span aria-hidden="true">...</span>
+          } @else {
+            <button type="button" [attr.aria-current]="n === pagina() ? 'page' : null" [attr.aria-label]="'Página ' + n" (click)="irA(n)">{{ n }}</button>
+          }
+        }
+      </span>
+      <button type="button" class="mv-flecha" aria-label="Página siguiente" [disabled]="pagina() === totalPaginas()" (click)="irA(pagina() + 1)">
+        <img src="assets/mov/pag-next.svg" width="24" height="24" alt="" class="mv-next" />
+      </button>
+    </nav>
+  }
+</div>
+
+@if (panelAbierto()) {
+  <div #velo class="mvf-velo" (click)="clicVelo($event)">
+    <aside #panel class="mvf" role="dialog" aria-modal="true" aria-labelledby="mvf-tit" (keydown)="atraparFoco($event)">
+      <button type="button" class="mvf-x" aria-label="Cerrar filtros" (click)="cerrarFiltros()">
+        <img src="assets/mov/xmark.svg" width="32" height="32" alt="" />
+      </button>
+      <div class="mvf-cuerpo">
+        <h2 class="mvf-tit" id="mvf-tit">Filtrar</h2>
+
+        <div class="mvf-sec">
+          <label class="mvf-lbl" for="mvf-tipo">Tipo de movimiento</label>
+          <span class="mvf-sel mvf-sel--tipo">
+            <select id="mvf-tipo" (change)="elegirTipoBorrador($any($event.target).value)">
+              @for (t of tipos; track t.id) {
+                <option [value]="t.id" [selected]="t.id === bTipo()">{{ t.nombre }}</option>
+              }
+            </select>
+            <img src="assets/mov/chevron-down.svg" width="16" height="16" alt="" />
+          </span>
+          <div class="mvf-tags" role="group" aria-label="Tipo de movimiento">
+            @for (t of tipos; track t.id) {
+              <button type="button" class="mv-tipo" [attr.aria-pressed]="t.id === bTipo()" (click)="elegirTipoBorrador(t.id)">
+                <svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                {{ t.nombre }} <span class="mv-cuenta">{{ cuenta[t.id] }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="mvf-sec">
+          <label class="mvf-lbl" for="mvf-periodo">Periodo</label>
+          <span class="mvf-sel mvf-sel--sangria">
+            <select id="mvf-periodo" (change)="bPeriodo.set($any($event.target).value)">
+              @for (p of periodos; track p.id) {
+                <option [value]="p.id" [selected]="p.id === bPeriodo()">{{ p.nombre }}</option>
+              }
+            </select>
+            <img src="assets/mov/chevron-down.svg" width="16" height="16" alt="" />
+          </span>
+          @if (bPeriodo() === 'custom') {
+            <div class="mvf-rango">
+              <label>Desde<input type="date" min="2020-01-01" max="2026-11-30" [value]="bDesde()" (change)="bDesde.set($any($event.target).value)" /></label>
+              <label>Hasta<input type="date" min="2020-01-01" max="2026-11-30" [value]="bHasta()" (change)="bHasta.set($any($event.target).value)" /></label>
+            </div>
+          }
+        </div>
+
+        @if (bEsAporte()) {
+          <fieldset class="mvf-sec mvf-sec--gap">
+            <legend class="mvf-lbl">Tipo de aporte</legend>
+            <div class="mvf-caja mvf-lista-der">
+              @for (o of opcionesAporte; track o.id) {
+                <label class="mvf-cb"><input type="checkbox" [checked]="bOpc().has(o.id)" (change)="alternar(bOpc, o.id)" /><span>{{ o.nombre }}</span></label>
+              }
+            </div>
+            <label class="mvf-caja mvf-todo-sw"><span>Seleccionar todo</span><input type="checkbox" role="switch" [checked]="todasOpc()" (change)="todas(bOpc, idsAporte, $any($event.target).checked)" /></label>
+          </fieldset>
+        }
+
+        @if (bTipo() === 'retiros') {
+          <fieldset class="mvf-sec mvf-sec--gris">
+            <legend class="mvf-lbl">Opciones de retiros</legend>
+            <label class="mvf-cb"><input type="checkbox" [checked]="todasOpcr()" [indeterminate]="!todasOpcr() && bOpcr().size > 0" (change)="todas(bOpcr, idsRetiro, $any($event.target).checked)" /><span>Seleccionar todos</span></label>
+            @for (g of opcionesRetiro; track g.titulo) {
+              <div class="mvf-subgrupo">
+                <p class="mvf-sublbl">{{ g.titulo }}</p>
+                <div class="mvf-grid">
+                  @for (o of g.opciones; track o.id) {
+                    <label class="mvf-cb"><input type="checkbox" [checked]="bOpcr().has(o.id)" (change)="alternar(bOpcr, o.id)" /><span>{{ o.nombre }}</span></label>
+                  }
+                </div>
+              </div>
+            }
+          </fieldset>
+        }
+
+        <fieldset #seccionCols class="mvf-sec mvf-sec--gap">
+          <legend class="mvf-lbl">Personalizar columnas</legend>
+          <div class="mvf-lista mvf-caja mvf-lista-der">
+            @for (c of bGrupoCols(); track c.id) {
+              <label class="mvf-cb"><input type="checkbox" [checked]="bCols().has(c.id)" (change)="alternar(bCols, c.id)" /><span>{{ c.titulo }}</span></label>
+            }
+          </div>
+          <label class="mvf-caja mvf-todo-sw"><span>Seleccionar todo</span><input type="checkbox" role="switch" [checked]="todasCols()" (change)="todas(bCols, idsColumnas(), $any($event.target).checked)" /></label>
+        </fieldset>
+      </div>
+      <div class="mvf-pie">
+        <button type="button" class="mvf-aplicar" (click)="aplicar()">Aplicar filtro</button>
+        <button type="button" class="mvf-salir" (click)="cerrarFiltros()">Salir</button>
+      </div>
+    </aside>
+  </div>
+}
+
+@if (detalle(); as d) {
+  <nc-movimiento-detalle-modal [mov]="d" [contrato]="contrato()" (cerrar)="detalle.set(null)" />
+}

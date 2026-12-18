@@ -1,9 +1,16 @@
+import { BaseSimulacion } from './simulacion';
+
 /** Portafolio de un contrato: nombre, saldo, participación (texto) y rentabilidad E.A. (null si no se conoce). */
 export interface Portafolio {
   nombre: string;
   saldo: number;
   participacion: string;
   rentabilidad: number | null;
+  /**
+   * Marca de venta de Contigo: true, hoy se pueden vender sus unidades; false, cerrado; null o ausente, sin marca (se
+   * sigue por el nombre; ver `valorados-a-mercado.ts` de la revisión de estrategia).
+   */
+  disponible?: boolean | null;
 }
 
 /** Tramos de aportes según la retención que generan al retirar. */
@@ -53,9 +60,14 @@ export interface Contrato {
   impExacto?: number;
   /** Rentabilidad de los últimos 12 meses ("14,15"). */
   rentTxt: string;
+  /**
+   * Datos de la simulación de Skandia del retiro; «sin-respuesta» si la simulación no responde (queda el estimado). Sin
+   * ellos no aplica, como en otro producto.
+   */
+  simulacion?: BaseSimulacion | 'sin-respuesta';
 }
 
-/** Contrato que respalda el crédito puente y su disponible para bloquear. */
+/** Contrato que respalda el Crédito Impulso y su disponible para bloquear. */
 export interface Respaldo {
   id: string;
   disp: number;

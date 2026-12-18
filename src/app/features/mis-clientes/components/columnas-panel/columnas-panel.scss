@@ -1,0 +1,148 @@
+// Panel desplegable bajo el botón «Columnas».
+:host {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 18px 16px 14px;
+  border: 1px solid var(--sk-color-border-3);
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: 0 8px 24px rgba(61, 75, 92, 0.22);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+  text-align: left;
+}
+.cp-cab {
+  h2 {
+    margin: 0;
+    font-family: var(--sk-font-heading);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--sk-color-ink);
+  }
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--sk-color-text-2);
+  }
+}
+.cp-fija {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--sk-color-surface-2);
+  font-size: 13px;
+  color: var(--sk-color-text-2);
+}
+.cp-lista {
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 4px 0 6px;
+    border-radius: 8px;
+    &:hover {
+      background: var(--sk-color-primary-tint);
+    }
+    &.oculta label {
+      color: var(--sk-color-text-3);
+    }
+  }
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--sk-color-primary-strong);
+    cursor: pointer;
+  }
+  label {
+    flex: 1;
+    font-size: 14px;
+    color: var(--sk-color-ink);
+    cursor: pointer;
+  }
+}
+.cp-mover {
+  display: flex;
+  gap: 2px;
+  button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--sk-color-primary-dark);
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--sk-color-primary-soft);
+    }
+    &:disabled {
+      color: var(--sk-color-border);
+      cursor: default;
+    }
+  }
+}
+.cp-pie {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sk-color-border-3);
+}
+.cp-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.cp-listo {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--sk-color-primary);
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-hover);
+  }
+}
+.cp-lista input:focus-visible,
+.cp-mover button:focus-visible,
+.cp-link:focus-visible,
+.cp-listo:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}

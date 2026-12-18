@@ -2,29 +2,15 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { MisionesStore } from '@core/state/misiones.store';
 import { PREF_A_DECISION } from '../constants/textos';
 import { CLIENTE, CONVERSACION_ANTERIOR, HOY, nuevaConversacion } from '../data/conversaciones.mock';
-import {
-  Conversacion,
-  Cuando,
-  Decision,
-  Etapa,
-  EstadoConv,
-  EstadoConversacion,
-  MetodoImpuesto,
-  OrigenConv,
-  PeriodoRent,
-  Preferencia,
-  PreguntaEntender,
-  ProximoPaso,
-  RespuestaRx,
-  SiNo,
-  SimCredito,
-  Tramite,
-  VistaAportes,
-  Motivo,
-} from '../interfaces/conversacion';
-import { validarCierre } from '../utils/acuerdo';
+import { Conversacion, Cuando, Decision, EstadoConv, EstadoConversacion, Etapa, HerramientaAgenda, MetodoImpuesto, Motivo, OrigenConv, PeriodoRent, Preferencia, PreguntaEntender, ProximoPaso, RespuestaRx, SimCredito, SiNo, Tramite, VistaAportes } from '../interfaces/conversacion';
+import { EstadoSimulacion } from '../interfaces/simulacion';
+import { cifrasDecision, validarCierre } from '../utils/acuerdo';
 import { enAlcance, ordenFichas, simCredito } from '../utils/calculos';
 import { iso, masDias } from '../utils/formato';
+import { claveSesion } from './sesion-grabada.store';
+
+/** Hora por defecto de la reunión de seguimiento. */
+const HORA_AGENDA = '10:00';
 import { etapa1Completa, etapasCompletas } from '../utils/validaciones';
 
 type St = EstadoConversacion;
@@ -36,7 +22,7 @@ export const estadoDe = (cv: Conversacion): EstadoConv =>
 const PESO_HISTORIAL: Readonly<Record<EstadoConv, number>> = { 'en-curso': 0, 'cerrada-seguimiento': 1, finalizada: 2 };
 
 /**
- * Conversaciones «Acompañamiento en el retiro» de la sesión (misión, catálogo e historial) y la que está abierta.
+ * Conversaciones «Acompañamiento al retirar» de la sesión (misión, catálogo e historial) y la que está abierta.
  * Vive en root para que la pestaña Planeación Pro conserve las conversaciones al cambiar de pestaña, como el prototipo.
  * Cero I/O: todo es estado-cliente; los cálculos están en `utils/`.
  */
@@ -52,6 +38,8 @@ export class ConversacionesStore {
   readonly activa = computed(() => this._convs().find((c) => c.id === this._activaId()) ?? null);
   /** Estado de la conversación abierta. */
   readonly st = computed<St>(() => this.activa()?.st ?? nuevaConversacion());
+  /** La grabación de la conversación abierta («Grabar sesión»). */
+  readonly claveSesion = computed(() => claveSesion('retiro', this.activa()?.id ?? 0));
 
   readonly mision = computed(() => this._convs().find((c) => c.origen === 'mision') ?? null);
   /** La misión ya se gestionó (cierre registrado). */
@@ -62,6 +50,47 @@ export class ConversacionesStore {
     return m ? etapasCompletas(m.st) : 0;
   });
   /** Hay conversaciones nuevas en la sesión (la telemetría muestra «Última conversación» de hoy). */
+  /** Conversaciones cuya encuesta de experiencia ya se respondió. */
+  private readonly _calificadas = signal<ReadonlySet<number>>(new Set());
+  /** Conversación de la alerta «Completaste…» (la del último cierre registrado); null si se cerró la alerta. */
+  private readonly _alertaId = signal<number | null>(null);
+  readonly alertaId = this._alertaId.asReadonly();
+  readonly encuestaPendiente = computed(() => {
+    const id = this._alertaId();
+    return id !== null && !this._calificadas().has(id);
+  });
+  /** Con cierre registrado en la sesión y sin encuesta: en el historial muestran «Calificar experiencia». */
+  readonly sinCalificar = computed<ReadonlySet<number>>(
+    () =>
+      new Set(
+        this._convs()
+          .filter((c) => c.origen !== 'historial' && c.st.cerrado && !c.st.fuera && !this._calificadas().has(c.id))
+          .map((c) => c.id),
+      ),
+  );
+
+  cerrarAlertaEncuesta(): void {
+    this._alertaId.set(null);
+  }
+
+  calificar(id: number): void {
+    this._calificadas.update((s) => new Set(s).add(id));
+  }
+
+  /** «Calificar experiencia» en la modal de cierre: la encuesta se abre apenas se sale del journey. */
+  private encuestaAlSalir = false;
+
+  pedirEncuestaAlSalir(): void {
+    this.encuestaAlSalir = true;
+  }
+
+  /** `true` una sola vez si se pidió abrir la encuesta al salir. */
+  tomarEncuestaAlSalir(): boolean {
+    const r = this.encuestaAlSalir;
+    this.encuestaAlSalir = false;
+    return r;
+  }
+
   readonly hayNuevas = computed(() => this._convs().some((c) => c.origen !== 'historial'));
   /** Historial: abiertas primero, luego en seguimiento y al final las completadas. */
   readonly historial = computed(() =>
@@ -143,6 +172,13 @@ export class ConversacionesStore {
     this.cerrarConversacion(true);
   }
 
+  /** «Volver a editar»: reabre un acompañamiento finalizado como fuera de alcance para cambiar el motivo. */
+  reabrirFueraDeAlcance(): void {
+    if (!this.st().fuera) return;
+    this.patch(() => ({ dec: null, cerrado: false, fuera: false, estado: 'en-curso', segHasta: '', msg: null }));
+    this.sincronizar();
+  }
+
   cambiar(q: PreguntaEntender): void {
     this.patch(() => ({ abierta: q, eligeFecha: false }));
   }
@@ -180,6 +216,11 @@ export class ConversacionesStore {
   }
 
   // ---- Opciones ----
+  /** Monto del crédito en «Retiro + Crédito Impulso»: al subirlo, el retiro baja en la misma medida. */
+  fijarCreditoCombo(m: number): void {
+    this.patchEditable(() => ({ creditoCombo: m }));
+  }
+
   elegirPlazo(m: number): void {
     this.patchEditable(() => ({ plazo: m, cr: null }));
   }
@@ -219,8 +260,23 @@ export class ConversacionesStore {
     this.patch((s) => ({ np: { ...s.np, [k]: on } }));
   }
 
-  definirSeguimiento(fecha: string): void {
-    this.patch(() => ({ fseg: fecha }));
+  // ---- Reunión de seguimiento (también con el acompañamiento cerrado o sin cerrar) ----
+  /** Fecha u hora elegidas (primero se eligen, luego la herramienta). Si ya se había agendado, hay que agendarla de nuevo. */
+  fijarAgenda(campo: 'fecha' | 'hora', valor: string): void {
+    this.patch((s) => {
+      const base = s.agenda ?? { via: null, estado: 'borrador' as const, fecha: '', hora: HORA_AGENDA };
+      return { agenda: { ...base, [campo]: valor, via: null, estado: 'borrador' as const } };
+    });
+  }
+
+  /** Abrió la herramienta con la fecha y la hora elegidas: queda pendiente confirmar si la agendó. */
+  registrarAgenda(via: HerramientaAgenda): void {
+    this.patch((s) => (s.agenda?.fecha ? { agenda: { ...s.agenda, via, estado: 'pendiente' } } : {}));
+  }
+
+  /** ¿La agendaste? Sí → queda agendada; No → se puede intentar de nuevo. */
+  responderAgenda(si: boolean): void {
+    this.patch((s) => (s.agenda?.via ? { agenda: { ...s.agenda, estado: si ? 'si' : 'no' } } : {}));
   }
 
   anotarNotas(txt: string): void {
@@ -240,8 +296,10 @@ export class ConversacionesStore {
       this.patch(() => ({ msg: { t: r.error } }));
       return false;
     }
-    this.patch(() => ({ msg: { ok: true, t: r.ok } }));
+    // El registro de la decisión guarda las cifras del retiro elegido (de la simulación de Skandia o estimadas)
+    this.patch((s) => ({ msg: { ok: true, t: r.ok }, cifrasRetiro: cifrasDecision(s) }));
     this.cerrarConversacion(false);
+    this._alertaId.set(this._activaId());
     return true;
   }
 
@@ -254,9 +312,24 @@ export class ConversacionesStore {
 
   private cerrarConversacion(fuera: boolean): void {
     this.patch((s) => ({
-      cerrado: true, fuera, estado: 'cerrada-seguimiento', segHasta: s.fseg || iso(masDias(30)), abierta: null,
+      cerrado: true, fuera, estado: 'cerrada-seguimiento', segHasta: iso(masDias(30)), abierta: null,
     }));
     this.sincronizar();
+  }
+
+  // ---- Simulación de Skandia ----
+  /** Estado de una simulación pedida (cargando, sus cifras o el error), por su clave. */
+  registrarSimulacion(clave: string, estado: EstadoSimulacion): void {
+    this.patch((s) => ({ oficiales: { ...s.oficiales, [clave]: estado } }));
+  }
+
+  /** Olvida las simulaciones que no alcanzaron a llegar (se cerró el journey): se piden de nuevo al volver. */
+  descartarSimulacionesPendientes(): void {
+    this.patch((s) =>
+      s.oficiales && Object.values(s.oficiales).some((e) => e.estado === 'cargando')
+        ? { oficiales: Object.fromEntries(Object.entries(s.oficiales).filter(([, e]) => e.estado !== 'cargando')) }
+        : {},
+    );
   }
 
   // ---- Panel de detalle ----

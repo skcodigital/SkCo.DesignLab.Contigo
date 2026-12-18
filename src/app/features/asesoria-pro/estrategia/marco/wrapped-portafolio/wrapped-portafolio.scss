@@ -1,0 +1,251 @@
+// «Resumen del portafolio»: presentación para el cliente. Estándar de modales: velo blanco 94 %, caja con radio 16 y
+// sombra suave, X verde de 24px, botones píldora Montserrat 14/22; centrada también en móvil. Cada diapositiva va en
+// dos columnas (texto y gráfica) y en móvil se apila. Colores de las gráficas: paleta de la librería (--sk-charts-*).
+@use '../../styles/tema';
+
+:host{display:contents}
+// Va al body: trae los colores de las clases de activo del tema (la dona de «En qué está invertido»)
+@page presentacion{size:A4 landscape;margin:10mm}
+.wr-velo,.wr-pdf{@include tema.variables}
+
+.wr-velo{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(255,255,255,.94)}
+.wr-caja{position:relative;display:flex;flex-direction:column;gap:16px;width:min(1040px,100%);max-height:calc(100dvh - 32px);padding:20px 32px 24px;border-radius:16px;background:#fff;box-shadow:0 0 30px rgba(61,75,92,.15);overflow:auto}
+.wr-caja:fullscreen{width:100%;max-height:none;height:100%;padding:32px 48px;border-radius:0;justify-content:center}
+.wr-caja:fullscreen .wr-diap{flex:1}
+@media (max-width:640px){.wr-caja{padding:16px 16px 16px}}
+
+// Barra superior: progreso, pantalla completa y X
+.wr-barra-sup{display:flex;align-items:center;gap:12px}
+.wr-progreso{display:flex;flex:1;gap:4px;margin:0;padding:0;list-style:none}
+.wr-progreso li{flex:1}
+.wr-seg{display:block;width:100%;height:6px;padding:0;border:0;border-radius:9999px;background:#e6eaee;cursor:pointer}
+.wr-seg--hecho{background:#3d4b5c}
+.wr-seg--on{background:var(--sk-color-primary,#00c73d)}
+.wr-icono{display:flex;padding:4px;border:0;border-radius:8px;background:none;color:#3d4b5c;cursor:pointer}
+.wr-icono:hover{background:#f1f4f6}
+.wr-x{display:flex;padding:0;border:0;background:none;color:var(--sk-color-primary,#00c73d);cursor:pointer}
+.wr-x:focus-visible,.wr-seg:focus-visible,.wr-btn:focus-visible,.wr-icono:focus-visible{outline:2px solid var(--sk-color-info,#0a6ed1);outline-offset:2px}
+
+// La diapositiva: fondo claro con una forma de marca, texto a la izquierda y gráfica a la derecha
+.wr-diap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:40px;min-height:440px;padding:40px 48px;border-radius:16px;background:linear-gradient(135deg,#f3fbf5 0%,#ffffff 55%);overflow:hidden;cursor:pointer;user-select:none}
+.wr-diap::before{content:'';position:absolute;top:-120px;left:-120px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,199,61,.12),rgba(0,199,61,0) 70%);pointer-events:none}
+.wr-diap--inicio,.wr-diap--cierre{background:linear-gradient(135deg,#0f3d2a 0%,#00873a 100%);color:#fff}
+.wr-diap--inicio::before,.wr-diap--cierre::before{background:radial-gradient(circle,rgba(161,221,112,.35),rgba(161,221,112,0) 70%)}
+@media (max-width:760px){.wr-diap{grid-template-columns:1fr;gap:24px;min-height:0;padding:28px 20px}}
+
+.wr-texto{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;animation:wr-entra .5s ease-out both}
+.wr-visual{position:relative;z-index:1;display:flex;justify-content:center;min-width:0;animation:wr-entra .5s .12s ease-out both}
+@keyframes wr-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.wr-eb{margin:0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;line-height:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00873a}
+.wr-cifra{margin:4px 0 0;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:72px;line-height:76px;font-weight:800;letter-spacing:-.03em;color:#0f3d2a;animation:wr-cifra .6s .1s ease-out both}
+@keyframes wr-cifra{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.wr-tit{margin:0;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:24px;line-height:32px;font-weight:700;color:#191919}
+.wr-tit--grande{font-size:36px;line-height:44px}
+.wr-txt{margin:8px 0 0;max-width:46ch;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:16px;line-height:26px;color:#4a5562}
+.wr-nota{margin:12px 0 0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:12px;line-height:16px;color:#6b7683}
+.wr-diap--inicio .wr-eb,.wr-diap--cierre .wr-eb{color:#a1dd70}
+.wr-diap--inicio .wr-cifra,.wr-diap--inicio .wr-tit,.wr-diap--cierre .wr-tit{color:#fff}
+.wr-diap--inicio .wr-txt,.wr-diap--cierre .wr-txt{color:rgba(255,255,255,.85)}
+@media (max-width:760px){.wr-cifra{font-size:52px;line-height:56px}.wr-tit--grande{font-size:28px;line-height:36px}}
+
+// KPIs (portada y cierre)
+.wr-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;margin:0;padding:0;list-style:none}
+.wr-kpis li{display:flex;flex-direction:column;gap:4px;padding:24px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.wr-kpis b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:44px;line-height:48px;font-weight:800;color:#fff}
+.wr-kpis--muchos b{font-size:30px;line-height:36px}
+.wr-kpis span{font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:rgba(255,255,255,.85)}
+.wr-kpis small{font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:12px;line-height:16px;color:rgba(255,255,255,.7)}
+.wr-kpis .wr-kpi--texto b{font-size:20px;line-height:26px}
+
+// Dona de composición con leyenda directa (nombre y %)
+.wr-dona{display:flex;align-items:center;gap:28px;margin:0;flex-wrap:wrap;justify-content:center}
+.wr-dona svg{width:240px;height:240px;transform:rotate(-90deg)}
+.wr-dona-pista{fill:none;stroke:#eef1f4;stroke-width:34}
+.wr-dona-arco{fill:none;stroke-width:34;animation:wr-dona .9s ease-out both}
+@keyframes wr-dona{from{opacity:0}to{opacity:1}}
+.wr-leyenda{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.wr-leyenda li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;min-width:220px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:15px;line-height:22px;color:#191919}
+.wr-leyenda i{width:14px;height:14px;border-radius:4px}
+.wr-leyenda b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:18px}
+
+// Cuadrícula de 100 puntos (liquidez)
+.wr-puntos{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0}
+.wr-puntos svg{width:260px;height:260px}
+.wr-punto{fill:var(--sk-charts-c07,#dddfd0);animation:wr-punto .3s ease-out both}
+.wr-punto--on{fill:var(--sk-charts-c01,#a1dd70)}
+@keyframes wr-punto{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.wr-puntos svg rect{transform-box:fill-box;transform-origin:center}
+.wr-puntos figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;color:#191919}
+.wr-puntos small{flex-basis:100%;text-align:center;font-size:12px;color:#6b7683}
+.wr-leyenda-punto{display:inline-flex;align-items:center;gap:6px}
+.wr-leyenda-punto i{width:12px;height:12px;border-radius:3px}
+.wr-i-on{background:var(--sk-charts-c01,#a1dd70)}
+.wr-i-off{background:var(--sk-charts-c07,#dddfd0)}
+
+// Barras horizontales (una serie; la destacada en verde oscuro)
+.wr-barras{width:100%;margin:0}
+.wr-barras figcaption{margin-bottom:14px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#6b7683}
+.wr-barras ul{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.wr-barras li{display:flex;flex-direction:column;gap:4px;font-family:var(--sk-font-body,'Open Sans',sans-serif)}
+.wr-b-et{font-size:14px;line-height:20px;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-b-fila{display:grid;grid-template-columns:1fr 84px;align-items:center;gap:12px}
+.wr-b-pista{height:14px;border-radius:9999px;background:#eef1f4;overflow:hidden}
+.wr-b-val{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sk-charts-c02,#a4d7e1);transform-origin:left;animation:wr-barra .8s ease-out both}
+.wr-b--dest .wr-b-val{background:var(--sk-charts-c03,#60a9a6)}
+.wr-b--dest .wr-b-et{font-weight:700}
+@keyframes wr-barra{from{transform:scaleX(0)}to{transform:none}}
+.wr-b-num{text-align:right;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:16px;color:#191919}
+
+// Qué sale (color de la actual) y qué entra (color de la nueva): nunca rojo ni verde
+.wr-b--sale .wr-b-val{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-b--entra .wr-b-val{background:var(--sk-charts-c03,#60a9a6)}
+
+// Pares: actual y nueva por clase de activo
+.wr-pares{width:100%;margin:0}
+.wr-pares figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#191919}
+.wr-pares ul{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.wr-pares li{display:flex;flex-direction:column;gap:3px;font-family:var(--sk-font-body,'Open Sans',sans-serif)}
+.wr-pares .wr-b-pista{height:10px}
+.wr-p-a .wr-b-val{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-p-b .wr-b-val{background:var(--sk-charts-c03,#60a9a6)}
+.wr-p-num{font-size:14px;font-weight:600;color:#5f6b7a}
+.wr-i-a{background:var(--wr-actual,var(--sk-charts-c08,#6a7491))}
+.wr-i-b{background:var(--sk-charts-c03,#60a9a6)}
+
+// Líneas en base 100 y la tabla de cifras
+.wr-lineas{display:flex;flex-direction:column;gap:12px;width:100%;margin:0}
+.wr-lineas svg{width:100%;height:180px;overflow:visible}
+.wr-l{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.wr-l-punt{stroke-width:2;stroke-dasharray:6 4}
+.wr-lineas figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#191919}
+.wr-lineas figcaption i{border:2px solid transparent;box-sizing:border-box}
+.wr-i-punt{background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px);border:0!important;height:3px!important;width:16px!important;border-radius:0!important;color:var(--wr-actual,#6a7491)}
+.wr-tabla{width:100%;border-collapse:collapse;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;color:#191919}
+.wr-tabla th,.wr-tabla td{padding:6px 8px;border-bottom:1px solid #eef1f4;text-align:right}
+.wr-tabla th[scope=row]{font-weight:400;text-align:left;color:#4a5562}
+.wr-tabla thead th{font-size:12px;font-weight:700;color:#5f6b7a}
+.wr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+// Advertencia de desviación de perfil: ícono + texto
+.wr-alerta{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border:1px solid #d9822b;border-radius:12px;background:#fff6ec;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:#191919}
+.wr-alerta svg{flex:none;color:#b35c00}
+.wr-diap--cierre .wr-nota{color:rgba(255,255,255,.75)}
+.wr-legal{margin:-4px 0 0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:11px;line-height:16px;color:#6b7683;text-align:center}
+
+// Termómetro de volatilidad con las bandas de perfil
+.wr-bandas{position:relative;width:100%;margin:0;padding-top:96px;font-family:var(--sk-font-body,'Open Sans',sans-serif)}
+.wr-bd-marcas{position:absolute;inset:0 0 auto 0;height:96px}
+.wr-bd-marca{position:absolute;bottom:8px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);white-space:nowrap}
+.wr-bd-marca:nth-child(2){bottom:52px}
+.wr-bd-marca b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:18px;color:#191919}
+.wr-bd-marca small{font-size:12px;color:#4a5562;border-bottom:3px solid var(--c)}
+.wr-bd-pista{position:relative;height:22px}
+.wr-bd-banda{position:absolute;top:0;bottom:0;border-right:2px solid #fff}
+.wr-bd-0{background:#e8f0f7;border-radius:9999px 0 0 9999px}
+.wr-bd-1{background:#d4e2ee}
+.wr-bd-2{background:#bccfe0;border-radius:0 9999px 9999px 0;border-right:0}
+.wr-bd-cli{box-shadow:inset 0 0 0 2px #3d4b5c}
+.wr-bd-pin{position:absolute;top:-6px;width:6px;height:34px;border-radius:3px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.wr-bd-etq{position:relative;height:24px;margin-top:6px}
+.wr-bd-etq span{position:absolute;text-align:center;font-size:13px;color:#4a5562}
+.wr-bd-cli-t{font-weight:700;color:#191919!important}
+.wr-bandas figcaption{margin-top:8px;font-size:13px;color:#4a5562}
+
+// Pie: Anterior · n/total · Siguiente
+.wr-pie{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wr-fin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wr-cont{font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;color:#5f6b7a}
+.wr-btn{min-width:80px;padding:4px 16px;border:1px solid var(--sk-color-primary,#00c73d);border-radius:50px;background:var(--sk-color-primary,#00c73d);font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:14px;line-height:22px;font-weight:700;color:#fff;cursor:pointer}
+.wr-btn--sec{background:#fff;color:#00873a}
+.wr-btn:disabled{opacity:.45;cursor:not-allowed}
+
+// Portada de resultados: dos donas (actual y nueva) y la tabla de portafolios con sus colores
+.wr-donas{display:flex;flex-direction:column;gap:16px;width:100%;margin:0}
+.wr-donas-fila{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.wr-dn{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wr-dn svg{width:170px;height:170px;transform:rotate(-90deg)}
+.wr-dn-t{display:flex;flex-direction:column;align-items:center;margin:0;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:14px;line-height:20px;color:#fff}
+.wr-dn-t span{font-size:12px;opacity:.8}
+.wr-diap--inicio .wr-dona-pista{stroke:rgba(255,255,255,.12)}
+.wr-dn-ley{width:100%;border-collapse:collapse;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:13px;line-height:18px;color:#fff}
+.wr-dn-ley th,.wr-dn-ley td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.18);text-align:right;white-space:nowrap}
+.wr-dn-ley th[scope=row]{display:flex;align-items:center;gap:8px;font-weight:400;text-align:left;white-space:normal}
+.wr-dn-ley thead th{font-size:11px;font-weight:700;opacity:.8}
+.wr-dn-ley i{flex:none;width:12px;height:12px;border-radius:3px}
+// En las diapositivas claras (y en el PDF) las donas y su tabla van en tinta oscura; en modo oscuro, en blanco
+.wr-diap:not(.wr-diap--inicio) .wr-dn-t,.wr-diap:not(.wr-diap--inicio) .wr-dn-ley{color:#191919}
+.wr-diap:not(.wr-diap--inicio) .wr-dn-ley th,.wr-diap:not(.wr-diap--inicio) .wr-dn-ley td{border-bottom-color:rgba(0,0,0,.12)}
+.wr-diap:not(.wr-diap--inicio) .wr-dona-pista{stroke:#e6eaee}
+.wr-oscuro .wr-diap .wr-dn-t,.wr-oscuro .wr-diap .wr-dn-ley{color:#fff}
+.wr-oscuro .wr-diap .wr-dn-ley th,.wr-oscuro .wr-diap .wr-dn-ley td{border-bottom-color:rgba(255,255,255,.18)}
+.wr-oscuro .wr-diap .wr-dona-pista{stroke:rgba(255,255,255,.12)}
+
+// Modo oscuro: los colores del journey (styles/_tema.scss). La estrategia actual pasa a c05 para contrastar con el fondo
+.wr-oscuro{--wr-actual:var(--sk-charts-c05,#8ba2c1);background:rgba(20,20,20,.94)}
+.wr-oscuro .wr-caja{background:#2b2b2b;box-shadow:0 0 30px rgba(0,0,0,.5);color:#fff}
+.wr-oscuro .wr-seg{background:rgba(255,255,255,.14)}
+.wr-oscuro .wr-seg--hecho{background:#a3a8ac}
+.wr-oscuro .wr-icono{color:#e3e5e7}
+.wr-oscuro .wr-icono:hover{background:rgba(255,255,255,.06)}
+.wr-oscuro .wr-diap{background:linear-gradient(135deg,#1f3a2a 0%,#2f2f2f 60%)}
+.wr-oscuro .wr-diap--inicio,.wr-oscuro .wr-diap--cierre{background:linear-gradient(135deg,#0f3d2a 0%,#00873a 100%)}
+.wr-oscuro .wr-eb{color:#8fe000}
+.wr-oscuro .wr-cifra,.wr-oscuro .wr-tit{color:#fff}
+.wr-oscuro .wr-txt{color:#c9cdd1}
+.wr-oscuro .wr-nota,.wr-oscuro .wr-legal,.wr-oscuro .wr-cont{color:#a3a8ac}
+.wr-oscuro .wr-alerta{border-color:#f0b54a;background:rgba(240,181,74,.12);color:#fff}
+.wr-oscuro .wr-alerta svg{color:#f0b54a}
+.wr-oscuro .wr-leyenda li,.wr-oscuro .wr-b-et,.wr-oscuro .wr-b-num,.wr-oscuro .wr-pares figcaption,.wr-oscuro .wr-lineas figcaption,.wr-oscuro .wr-puntos figcaption,.wr-oscuro .wr-tabla,.wr-oscuro .wr-bd-marca b,.wr-oscuro .wr-bd-cli-t{color:#fff!important}
+.wr-oscuro .wr-dona-pista{stroke:rgba(255,255,255,.08)}
+.wr-oscuro .wr-b-pista{background:rgba(255,255,255,.08)}
+.wr-oscuro .wr-barras figcaption,.wr-oscuro .wr-p-num,.wr-oscuro .wr-puntos small,.wr-oscuro .wr-tabla thead th{color:#a3a8ac}
+.wr-oscuro .wr-tabla th,.wr-oscuro .wr-tabla td{border-bottom-color:rgba(255,255,255,.1)}
+.wr-oscuro .wr-tabla th[scope=row],.wr-oscuro .wr-bd-marca small,.wr-oscuro .wr-bd-etq span,.wr-oscuro .wr-bandas figcaption{color:#c9cdd1}
+.wr-oscuro .wr-bd-0{background:rgba(255,255,255,.08)}
+.wr-oscuro .wr-bd-1{background:rgba(255,255,255,.14)}
+.wr-oscuro .wr-bd-2{background:rgba(255,255,255,.22)}
+.wr-oscuro .wr-bd-banda{border-right-color:#2f2f2f}
+.wr-oscuro .wr-bd-cli{box-shadow:inset 0 0 0 2px #fff}
+.wr-oscuro .wr-bd-pin{box-shadow:0 0 0 2px #2f2f2f}
+.wr-oscuro .wr-btn{color:#1b1b1b}
+.wr-oscuro .wr-btn--sec{background:transparent;color:#00c73d}
+
+@media (prefers-reduced-motion:reduce){.wr-texto,.wr-visual,.wr-cifra,.wr-b-val,.wr-punto,.wr-dona-arco{animation:none}}
+
+// PDF: fuera de pantalla mientras se prepara; al imprimir, una diapositiva por página en horizontal
+.wr-pdf{position:fixed;left:-10000px;top:0;display:block;width:1040px;padding:0;background:#fff}
+@media print{
+  .wr-pdf{position:static;width:auto;page:presentacion}
+  .wr-pdf .wr-diap{min-height:0;height:170mm;margin:0;break-after:page;page-break-after:always;cursor:default;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wr-pdf .wr-diap *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+  // La última no fuerza otra página (quedaba una en blanco al final); la nota legal va debajo de ella
+  // Donas un poco más pequeñas para que la tabla quepa en la página
+  .wr-pdf .wr-dn svg{width:130px;height:130px}
+  .wr-pdf .wr-donas{gap:10px}
+  .wr-pdf .wr-diap:last-of-type{break-after:auto;page-break-after:auto}
+  .wr-pdf .wr-legal{margin:4mm 0 0;break-before:avoid;page-break-before:avoid;font-size:10px}
+}
+// Al imprimir desde la presentación abierta, solo salen las páginas del PDF (no la tarjeta en pantalla)
+@media print{.wr-velo{display:none!important}}
+
+// En móvil: la barra de arriba y el pie quedan fijos; si la diapositiva no cabe, ella sola hace scroll vertical
+@media (max-width:760px){
+  .wr-caja:not(:fullscreen){height:calc(100dvh - 32px);overflow:hidden}
+  .wr-caja .wr-diap{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;align-content:start;overscroll-behavior:contain;scrollbar-width:thin}
+  .wr-barra-sup,.wr-pie,.wr-legal{flex:none}
+}
+// Móvil: un poco menos de relleno para que las diapositivas medianas quepan sin un scroll mínimo
+@media (max-width:760px){.wr-caja .wr-diap{padding:24px 18px;gap:20px}}
+
+// Pantalla completa (ampliar): menos margen en la caja y en la diapositiva para dar más espacio a la información
+.wr-caja:fullscreen{padding:12px 16px;gap:10px}
+.wr-caja:fullscreen .wr-diap{padding:24px 28px;gap:28px;min-height:0}
+@media (max-width:760px){
+  .wr-caja:fullscreen{padding:8px 8px 10px;overflow:hidden}
+  .wr-caja:fullscreen .wr-diap{padding:16px 12px;gap:16px;min-height:0;overflow-x:hidden;overflow-y:auto}
+}
+
+// Ampliada dentro del teléfono de la vista previa: llena la pantalla del teléfono, como la pantalla completa en móvil
+.wr-caja.wr-caja--ampliada{position:fixed;inset:0;z-index:1;width:100%;height:100%;max-height:none;padding:8px 8px 10px;gap:10px;border-radius:0;overflow:hidden}
+.wr-caja--ampliada .wr-diap{flex:1 1 auto;min-height:0;padding:16px 12px;gap:16px;overflow-x:hidden;overflow-y:auto}

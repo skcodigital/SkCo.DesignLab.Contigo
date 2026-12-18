@@ -25,12 +25,14 @@ export class Pestanas {
   readonly activa = input.required<TabId>();
   readonly vista = input.required<Vista>();
   readonly plan = input.required<PlanEmpresa>();
+  /** Piloto, director de otra agencia: «Clientes de tu agencia» y «Líneas de tu agencia». */
+  readonly agencia = input(false);
   readonly seleccionar = output<TabId>();
 
   private readonly botones = viewChildren<ElementRef<HTMLButtonElement>>('tab');
 
   protected readonly items = computed(() =>
-    this.tabs().map((id) => ({ id, nombre: nombrePestana(id, this.vista(), this.plan()) })),
+    this.tabs().map((id) => ({ id, nombre: nombrePestana(id, this.vista(), this.plan(), this.agencia()) })),
   );
 
   protected alTeclear(e: KeyboardEvent, i: number): void {

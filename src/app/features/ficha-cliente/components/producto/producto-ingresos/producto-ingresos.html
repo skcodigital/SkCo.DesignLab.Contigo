@@ -1,0 +1,42 @@
+<div class="ig-alerta" role="note">
+  <!-- «circle-exclamation» de la iconografía Skandia -->
+  <svg class="ig-alerta-ico" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#404040" d="M16 4C22.6094 4 28 9.39062 28 16C28 22.6562 22.6094 28 16 28C9.34375 28 4 22.6562 4 16C4 9.39062 9.34375 4 16 4ZM16 25.75C21.3438 25.75 25.75 21.3906 25.75 16C25.75 10.6562 21.3438 6.25 16 6.25C10.6094 6.25 6.25 10.6562 6.25 16C6.25 21.3906 10.6094 25.75 16 25.75ZM16 18.25C15.3438 18.25 14.875 17.7812 14.875 17.125V11.125C14.875 10.5156 15.3438 10 16 10C16.6094 10 17.125 10.5156 17.125 11.125V17.125C17.125 17.7812 16.6094 18.25 16 18.25ZM16 19.8438C16.7969 19.8438 17.4531 20.5 17.4531 21.2969C17.4531 22.0938 16.7969 22.75 16 22.75C15.1562 22.75 14.5 22.0938 14.5 21.2969C14.5 20.5 15.1562 19.8438 16 19.8438Z" /></svg>
+  <p>
+    Estos son los pagos trimestrales que tu cliente ha recibido de rendimientos y/o la devolución de aportes durante los últimos 3 años de su
+    inversión. Si necesitas la información de pagos anteriores contáctanos a
+    <button type="button" class="ig-correo" [attr.aria-label]="'Copiar el correo ' + correo" (click)="copiarCorreo()">{{ correo }}</button>
+    <span class="ig-copiado" role="status">
+      @if (copiado()) {
+        Correo copiado
+      }
+    </span>
+  </p>
+</div>
+
+<div class="ig-cuerpo">
+  <h3>Ingresos que ya recibió</h3>
+  <div class="ig-scroll" tabindex="0" role="region" aria-label="Ingresos que ya recibió">
+    <table class="ig-tabla">
+      <thead>
+        <tr>
+          <th scope="col"><span># Ingreso</span></th>
+          <th scope="col"><span>Fecha de pago</span></th>
+          <th scope="col"><span>Valor bruto</span></th>
+          <th scope="col"><span>Valor neto</span></th>
+          <th scope="col"><span>Destino</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of ingresos(); track i.n) {
+          <tr>
+            <td>{{ i.n }}</td>
+            <td>{{ i.fecha }}</td>
+            <td>{{ i.bruto }}</td>
+            <td>{{ i.neto }}</td>
+            <td>{{ i.destino }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

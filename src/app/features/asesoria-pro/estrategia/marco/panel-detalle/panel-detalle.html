@@ -1,0 +1,19 @@
+<div class="jw-velo-det" (click)="cerrar()"></div>
+<section class="jw-det" role="dialog" aria-modal="true" aria-labelledby="jw-det-t" (keydown.escape)="escape($event)">
+  <div class="jw-det-h">
+    <h4 class="jw-det-t" id="jw-det-t">Detalle</h4>
+    <button #cerrarBtn type="button" class="jw-det-x" aria-label="Cerrar el detalle" (click)="cerrar()">
+      <svg ncIcono="cerrar"></svg>
+    </button>
+  </div>
+  <div class="jw-det-tabs" role="tablist" aria-label="Detalle">
+    @for (t of pestanas; track t.id) {
+      <button type="button" role="tab" [id]="'jw-det-tab-' + t.id" [attr.aria-controls]="'jw-det-panel-' + t.id" [attr.aria-selected]="t.id === ui.pestana()" (click)="ui.elegirPestana(t.id)">{{ t.nombre }}</button>
+    }
+  </div>
+  <div class="jw-det-b" role="tabpanel" [id]="'jw-det-panel-' + ui.pestana()" [attr.aria-labelledby]="'jw-det-tab-' + ui.pestana()">
+    @switch (ui.pestana()) {
+      @case ('mercado') { <nc-pestana-mercado /> }
+    }
+  </div>
+</section>

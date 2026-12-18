@@ -1,0 +1,48 @@
+<input
+  #campo
+  type="text"
+  autocomplete="off"
+  role="combobox"
+  aria-autocomplete="list"
+  [attr.aria-expanded]="resultados().length > 0"
+  [class.campo-formulario]="variante() === 'formulario'"
+  [class.campo-tabla]="variante() === 'tabla'"
+  [class.invalido]="invalido()"
+  [placeholder]="placeholder()"
+  [disabled]="deshabilitado()"
+  [value]="valor()"
+  (input)="alEscribir(campo.value)"
+  (keydown)="alTeclear($event)"
+  (blur)="alSalir()"
+/>
+@if (ubicacion(); as u) {
+  <div
+    class="sugerencias"
+    role="listbox"
+    [style.top.px]="u.top"
+    [style.left.px]="u.left"
+    [style.width.px]="u.width"
+  >
+    @for (resultado of resultados(); track resultado; let i = $index) {
+      <button
+        type="button"
+        class="sugerencia"
+        role="option"
+        tabindex="-1"
+        [class.activa]="i === activo()"
+        [attr.aria-selected]="i === activo()"
+        (mousedown)="$event.preventDefault()"
+        (mouseenter)="activo.set(i)"
+        (click)="elegir(resultado)"
+      >
+        @for (t of trozos(resultado); track $index) {
+          @if (t.resaltado) {
+            <span class="resaltado">{{ t.texto }}</span>
+          } @else {
+            {{ t.texto }}
+          }
+        }
+      </button>
+    }
+  </div>
+}

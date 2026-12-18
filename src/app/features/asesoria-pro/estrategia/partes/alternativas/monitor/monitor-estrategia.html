@@ -1,0 +1,158 @@
+<div class="me-cab">
+  <h4 class="me-t">{{ titulo }}</h4>
+</div>
+
+<div class="me-panel">
+  @if (!soloLectura()) {
+    <div class="me-agregar">
+      <label class="me-campo">
+        <span class="me-lab">Agregar portafolio</span>
+        <select [value]="elegido()" [class.me-invita-sel]="vacia()" (change)="elegir($event)">
+          <option value="">Elige un portafolio</option>
+          @for (g of gruposCandidatos(); track g.titulo) {
+            <optgroup [label]="g.titulo">
+              @for (c of g.items; track c.id) {
+                <!-- El punto del perfil solo se pinta con el select personalizable; el texto ya nombra el perfil -->
+                <option [value]="c.id" [disabled]="c.cerrado"><i [class]="c.punto ? 'pp pp--' + c.punto : 'pp'" [attr.title]="c.punto ? tituloPerfil(c.punto) : null" aria-hidden="true"></i>{{ c.nombre }} · {{ c.cerrado ? 'cerrado, no se puede elegir' : c.perfil }}{{ !c.cerrado && c.fuera ? ' · por encima de su perfil' : '' }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <button type="button" class="me-btn" [disabled]="!elegido()" (click)="agregar()">Agregar</button>
+    </div>
+    <p class="me-regla">{{ reglaPerfil() }}</p>
+    <nc-es-leyenda-perfil class="me-leyenda" />
+  }
+
+  <span class="me-lab me-lab-nueva">Estrategia nueva</span>
+  @if (vacia() && !soloLectura()) {
+    <p class="me-invita" role="status">Quitaste el portafolio. Agrega arriba el portafolio por el que lo vas a cambiar: entra con el 100 %.</p>
+  }
+  <ul class="me-chips" aria-label="Portafolios de la estrategia nueva">
+    @for (c of chips(); track c.id) {
+      <li class="me-chip" [style.border-color]="c.color">
+        <i [style.background]="c.color" aria-hidden="true"></i>
+        <span class="me-chip-n" [title]="c.nombre">{{ c.nombre }}</span>
+        <span class="me-chip-pct">
+          <input
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            [value]="c.valor"
+            [disabled]="soloLectura() || c.cerrado"
+            [attr.aria-label]="'Porcentaje de ' + c.nombre"
+            (change)="poner(c.id, $event)"
+            (keydown.enter)="$any($event.target).blur()"
+          />%
+        </span>
+        @if (c.cerrado) {
+          <span class="me-cerrado" [title]="c.tituloCerrado"><svg ncIcono="candado" [tam]="12" [grosor]="2"></svg>Cerrado<span class="sr">: {{ c.tituloCerrado }}</span></span>
+        } @else if (!soloLectura()) {
+          <button type="button" class="me-x" [attr.aria-label]="'Quitar ' + c.nombre" (click)="quitar(c.id)">×</button>
+        }
+      </li>
+    }
+  </ul>
+  <p class="me-ayuda-pct">
+    {{ ayudaPct }}
+    <span class="me-suma" [class.ok]="suma() === 100">Suman {{ suma() }} %</span>
+    @if (!soloLectura() && chips().length > 1) {
+      <button type="button" class="me-link" (click)="repartirIgual()">Repartir por igual</button>
+    }
+  </p>
+
+  @if (iguales()) {
+    <p class="me-igual">Por ahora la estrategia nueva es igual a la actual: cambia un porcentaje o agrega un portafolio para ver la diferencia.</p>
+  }
+
+  <div class="me-periodos">
+    <div>
+      <span class="me-lab">Periodo</span>
+      <!-- Los mismos periodos de la gráfica de portafolios actuales (paso 2) -->
+      <div class="me-pills" role="radiogroup" aria-label="Periodo del monitor">
+        @for (p of periodos; track p.id) {
+          <button type="button" role="radio" [class.on]="!personalizado() && periodo() === p.id" [attr.aria-checked]="!personalizado() && periodo() === p.id" [title]="p.etiqueta" (click)="elegirPeriodo(p.id)">
+            {{ p.corta }}
+          </button>
+        }
+        <button type="button" role="radio" [class.on]="personalizado()" [attr.aria-checked]="personalizado()" title="Elegir fechas" (click)="elegirPersonalizado()">Personalizado</button>
+      </div>
+    </div>
+    @if (personalizado()) {
+    <div class="me-fechas">
+      <label class="me-campo">
+        <span class="me-lab">Desde</span>
+        <input type="date" [value]="fechas().desde" [max]="fechas().hasta" (change)="ponerFecha('desde', $event)" />
+      </label>
+      <label class="me-campo">
+        <span class="me-lab">Hasta</span>
+        <input type="date" [value]="fechas().hasta" [max]="maxFecha" (change)="ponerFecha('hasta', $event)" />
+      </label>
+    </div>
+    }
+  </div>
+</div>
+
+<div class="me-ver">
+  <span class="me-ley"><i class="me-ley-act" aria-hidden="true"></i>Estrategia actual: lo que tiene hoy</span>
+  <span class="me-ley"><i class="me-ley-nue" aria-hidden="true"></i>Estrategia nueva: la que estás armando</span>
+  <button type="button" class="me-sw" role="switch" [attr.aria-checked]="verPortafolios()" (click)="verPortafolios.set(!verPortafolios())">
+    <span class="me-sw-pista" aria-hidden="true"><span class="me-sw-bola"></span></span>Ver cada portafolio
+  </button>
+</div>
+
+<nc-es-grafica-desempeno [filas]="series()" [titulo]="tituloGrafica" [nota]="nota" />
+
+<div class="me-tabla">
+  <table>
+    <caption class="sr">Desempeño de los portafolios en el periodo</caption>
+    <thead>
+      <tr>
+        @for (col of columnas; track col.etiqueta; let i = $index) {
+          <th scope="col" [attr.title]="col.ayuda ?? null" [class.izq]="i < 2">{{ col.etiqueta }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of tabla(); track r.m.id) {
+        <tr>
+          <th scope="row" class="izq">
+            <span class="me-n">
+              <i [style.background]="r.m.color" aria-hidden="true"></i>
+              <span class="me-nombre" [title]="r.m.nombre">{{ r.m.nombre }}</span>
+              @if (r.m.entra) {
+                <span class="me-tag me-entra">Entra</span>
+              }
+              @if (r.m.sale) {
+                <span class="me-tag me-sale">Sale</span>
+              }
+            </span>
+          </th>
+          <td class="izq">
+            <span class="me-unidad">
+              <nc-es-minigrafica [serie]="r.f.serie" [ancho]="56" [etiqueta]="r.etiqueta" />
+              <span class="me-vu">
+                <span>{{ r.x.valorUnidad }}</span>
+                <span class="me-var" [class.neg]="r.x.negVariacion">{{ r.x.variacion }}</span>
+              </span>
+            </span>
+          </td>
+          <td>
+            <span class="me-saldo">
+              <span>{{ r.x.saldo }}</span>
+              @if (r.x.parte) {
+                <span class="me-parte">{{ r.x.parte }}</span>
+              }
+            </span>
+          </td>
+          <td class="me-mut">{{ r.x.aportes }}</td>
+          <td class="me-mut">{{ r.x.retiros }}</td>
+          <td [class.neg]="r.x.negGanancia">{{ r.x.ganancia }}</td>
+          <td [class.neg]="r.x.negTir">{{ r.x.tir }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

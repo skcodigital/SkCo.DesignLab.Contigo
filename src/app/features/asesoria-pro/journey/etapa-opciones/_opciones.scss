@@ -1,4 +1,4 @@
-// Cajas de la etapa Opciones (`article.jw-o3`): retiro, crédito puente, combinación y si no retira.
+// Cajas de la etapa Opciones (`article.jw-o3`): retiro, Crédito Impulso, combinación y si no retira.
 // Lo usan los componentes de cada caja (la encapsulación no comparte estilos entre componentes).
 $v: ':host-context(#jm-velo)';
 
@@ -6,7 +6,8 @@ $v: ':host-context(#jm-velo)';
 :host{display:contents}
 .jw-o3{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--sk-color-border-2);border-radius:12px;background:#fff;transition:border-color .15s,background-color .15s,opacity .15s}
 .jw-o3.elegida{border-color:var(--sk-color-primary);background:var(--sk-color-brand-light);box-shadow:0 0 0 1px var(--sk-color-primary) inset}
-.jw-o3.off .jw-o3-cuerpo{opacity:.45}
+// Opción no disponible: atenuada pero legible (AA); antes .45 quedaba en 3,6:1
+.jw-o3.off .jw-o3-cuerpo{opacity:.75}
 .jw-o3 h4{margin:0;font-family:var(--sk-font-heading);font-size:16px;font-weight:700;color:var(--sk-color-text)}
 .jw-o3 dl{margin:0;display:flex;flex-direction:column;gap:6px}
 .jw-o3-cuerpo{display:flex;flex-direction:column;gap:8px;flex:1}
@@ -21,17 +22,96 @@ $v: ':host-context(#jm-velo)';
 .jw-o3-nota{margin:0;font-size:11px;line-height:16px;color:var(--sk-color-text-3)}
 
 #{$v} .jw-o3{background:var(--sf2);border-color:var(--bd);box-shadow:none}
-#{$v} .jw-o3.elegida{background:var(--sel);border-color:var(--lk);box-shadow:0 0 0 1px var(--lk) inset}
+// Elegida como en Situación: sin fondo de color, solo borde verde y radio
+#{$v} .jw-o3.elegida{background:var(--sf2);border-color:var(--lk);box-shadow:0 0 0 1px var(--lk) inset}
 #{$v} .jw-o3 h4,#{$v} .jw-o3 .tot dt{color:var(--tx)}
-#{$v} .jw-o3 dd{color:var(--sk-color-line)}
+#{$v} .jw-o3 dd{color:var(--sk-color-mission-text)}
 #{$v} .jw-o3 dt{color:var(--tx2)}
 #{$v} .jw-o3 dt small,#{$v} .jw-o3-nota{color:var(--tx3)}
-#{$v} .jw-o3 .tot.verde dd{color:var(--vd)}
+#{$v} .jw-o3 .tot.verde dd{color:var(--sk-color-primary)}
 #{$v} .jw-o3 .tot{border-color:var(--bd)}
 #{$v} .jw-o3,#{$v} .jw-o3-cuerpo{min-width:0}
 #{$v} .jw-o3-sub{margin:4px 0 0;font-size:12px;font-weight:700;color:#fff}
 #{$v} .jw-o3 dd{font-variant-numeric:tabular-nums}
 #{$v} .jw-imp-nota{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
-#{$v} .jw-imp-nota .jw-link{padding:0;font-size:11px}
+#{$v} .jw-imp-nota .jw-link{padding:0;font-size:13px}
 #{$v} .jw-dian{padding:0 5px;border:1px solid var(--bd2);border-radius:4px;background:transparent;font-family:var(--sk-font-heading);font-size:9px;font-weight:700;letter-spacing:.04em;line-height:14px;color:var(--tx2);cursor:help}
 #{$v} .jw-o3-nota b{color:#fff}
+
+// ===== Cajas seleccionables con radio (misma anatomía que las fichas de contrato de Situación) =====
+.jw-o3-top{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.jw-o3--sel{cursor:pointer}
+.jw-o3--sel:hover{border-color:var(--sk-color-primary)}
+.jw-o3--sel:has(input:focus-visible){outline:2px solid var(--sk-color-info);outline-offset:2px}
+.jw-o3--sel:has(input:disabled){cursor:default}
+.jw-o3 input[type=radio]{appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--sk-color-placeholder);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
+.jw-o3 input[type=radio]:checked{border-color:var(--sk-color-primary)}
+.jw-o3 input[type=radio]:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--sk-color-primary)}
+.jw-o3 input[type=radio]:disabled{cursor:default;opacity:.6}
+@media (hover:none){.jw-o3--sel:hover{border-color:var(--sk-color-border-2)}.jw-o3--sel.elegida:hover{border-color:var(--sk-color-primary)}}
+#{$v} .jw-o3--sel:hover{border-color:var(--lk)}
+#{$v} .jw-o3 input[type=radio]{background:transparent;border-color:var(--sk-color-mission-text-3)}
+#{$v} .jw-o3 input[type=radio]:checked{border-color:var(--lk)}
+@media (hover:none){#{$v} .jw-o3--sel:hover{border-color:var(--bd)}#{$v} .jw-o3--sel.elegida:hover{border-color:var(--lk)}}
+
+// ===== Narrativa de la caja Retiro: Recibe + Descuentos de hoy = Valor total del retiro =====
+.jw-o3 .jw-o3-recibe dt{font-weight:700;color:var(--sk-color-text)}
+.jw-o3 .jw-o3-recibe dd{font-family:var(--sk-font-heading);font-size:18px;font-weight:700;color:var(--sk-color-primary-dark)}
+.jw-o3 .jw-o3-recibe--sub dd{font-size:15px}
+.jw-o3 .jw-o3-desc dt,.jw-o3 .jw-o3-desc dd{font-weight:600;color:var(--sk-color-text)}
+// Desglose de los descuentos: sangría y texto secundario
+.jw-o3 .jw-o3-det dt{padding-left:12px;font-size:12px;line-height:16px}
+.jw-o3 .jw-o3-det dd{font-size:12px;font-weight:400;color:var(--sk-color-text-2)}
+.jw-o3 .tot--sub dd{font-size:15px}
+#{$v} .jw-o3 .jw-o3-recibe dt,#{$v} .jw-o3 .jw-o3-desc dt,#{$v} .jw-o3 .jw-o3-desc dd{color:var(--tx)}
+#{$v} .jw-o3 .jw-o3-recibe dd{color:var(--sk-color-primary)}
+#{$v} .jw-o3 .jw-o3-det dd{color:var(--tx2)}
+
+// «+ Descuentos de hoy» como botón que despliega el desglose
+.jw-o3-desp{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+.jw-o3-desp svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .15s}
+.jw-o3-desp.abierto svg{transform:rotate(-90deg)}
+.jw-o3-desp:hover{text-decoration:underline}
+.jw-o3-desp:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.jw-o3-desp svg{transition:none}}
+
+// «Ver detalle del crédito» dentro de la caja
+.jw-o3-detalle{align-self:flex-start;padding:0;font-size:13px}
+
+// Tooltip del posible impuesto: anclado a la fila, se abre encima dentro del ancho de la caja
+.jw-o3 .jw-o3-imp{position:relative}
+// Título en línea: el ⓘ queda pegado a la última palabra aunque el título se parta en dos líneas
+.jw-o3-imp-t{display:inline}
+.jw-o3-imp-t .jw-tip{vertical-align:middle;margin-left:2px}
+.jw-tip{position:static;display:inline-flex}
+.jw-tip-btn{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sk-color-text-3);cursor:help}
+.jw-tip-btn svg{width:14px;height:14px}
+.jw-tip-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:1px}
+.jw-tip-txt{position:absolute;z-index:5;left:0;right:0;bottom:calc(100% + 6px);padding:8px 10px;border-radius:8px;background:var(--sk-color-graphite-2);color:#fff;font-size:12px;line-height:16px;font-weight:400;text-align:left;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.jw-tip:hover .jw-tip-txt,.jw-tip-btn:focus-visible+.jw-tip-txt{opacity:1;visibility:visible}
+#{$v} .jw-tip-btn{color:var(--tx2)}
+#{$v} .jw-tip-txt{background:#ffffff;color:var(--sk-color-mission-bg)}
+@media (prefers-reduced-motion:reduce){.jw-tip-txt{transition:none}}
+.jw-o3-cierre{margin-top:auto;padding-top:8px}
+
+// Fila de datos del posible impuesto: DIAN · nota · Ajustar, en una línea que se parte como unidad
+.jw-o3 .jw-o3-imp{align-items:flex-start}
+.jw-o3 .jw-o3-imp dd{padding-top:1px}
+.jw-o3 dt .jw-imp-nota{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:4px}
+.jw-imp-nota .jw-link{padding:0;font-size:13px;white-space:nowrap}
+.jw-imp-sep{color:var(--sk-color-text-3)}
+#{$v} .jw-imp-nota{gap:2px 6px;margin-top:4px}
+#{$v} .jw-imp-nota .jw-link{font-size:13px}
+#{$v} .jw-imp-sep{color:var(--tx3)}
+.jw-imp-grupo{display:inline;white-space:normal}
+.jw-imp-grupo .jw-link{display:inline;vertical-align:baseline}
+
+.jw-o3-cierre + .jw-sel-cta{margin-top:8px}
+
+// ===== Aire interno de las cajas de opciones (revisión 2026-11-24) =====
+// 16–18px de margen, 14px entre bloques de la caja y 8px entre filas de cifras
+.jw-o3{padding:16px 18px;gap:14px}
+.jw-o3-cuerpo{gap:14px}
+.jw-o3 dl{gap:8px}
+.jw-o3 .tot{padding-top:10px}
+.jw-o3-plazo{gap:8px}

@@ -1,0 +1,231 @@
+// «Mis clientes» con la estructura del diseño «resumen asesores» (Figma · Portal Contigo).
+:host {
+  display: block;
+  color: var(--sk-color-text);
+  font-family: var(--sk-font-body);
+  // Paleta ampliada de gráficos (la misma de Radiografía de empresa)
+  --charts-c08: #6a7491;
+  --charts-c12: #bc6995;
+  --charts-c18: #368cb5;
+}
+.mcp {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px 0 48px;
+}
+
+// ── Encabezado ──
+.mcp-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mcp-tit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  h1 {
+    margin: 0;
+    font: 700 28px/36px var(--sk-font-heading);
+    color: var(--sk-color-ink);
+  }
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--sk-color-text-2);
+  }
+}
+// ── Pestañas a todo el ancho, pegadas al contenedor ──
+.mcp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.mcp-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--sk-color-surface-3);
+  font: 700 16px/24px var(--sk-font-heading);
+  color: var(--sk-color-text);
+  cursor: pointer;
+  svg {
+    flex: none;
+  }
+  &:hover {
+    background: var(--sk-color-surface-5);
+  }
+  &[aria-selected='true'] {
+    background: var(--sk-color-primary);
+    color: #fff;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+.mcp-cont {
+  padding: 16px;
+  border: 1px solid var(--sk-color-surface-5);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--sk-color-surface);
+}
+.mcp-panel {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--sk-color-surface-3);
+}
+
+// ── Pie ──
+.mcp-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: -8px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sk-color-text);
+  svg {
+    color: var(--sk-color-info);
+  }
+}
+
+@media (max-width: 600px) {
+  .mcp {
+    padding-top: 20px;
+  }
+  .mcp-tit h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .mcp-tabs {
+    gap: 8px;
+  }
+  .mcp-tab {
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    svg {
+      display: none;
+    }
+  }
+  .mcp-cont,
+  .mcp-panel {
+    padding: 8px;
+  }
+}
+
+// ── Móvil: menú de ítems en lugar de pestañas (Figma Portal Contigo 36591:78345) y «Volver» en cada vista ──
+.mcp-menu,
+.mcp-vista-cab {
+  display: none;
+}
+@media (max-width: 600px) {
+  .mcp-tabs {
+    display: none;
+  }
+  :host(.en-menu) .mcp-vista,
+  :host(:not(.en-menu)) .mcp-menu {
+    display: none;
+  }
+  .mcp-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--sk-color-surface);
+    box-shadow: 0 0 2px rgba(68, 68, 68, 0.15);
+  }
+  .mcp-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--sk-color-surface);
+    box-shadow: 0 0 2px rgba(68, 68, 68, 0.15);
+    font: 700 14px/22px var(--sk-font-body);
+    color: var(--sk-color-text-2);
+    text-align: left;
+    cursor: pointer;
+    svg {
+      flex: none;
+    }
+    span {
+      flex: 1;
+      min-width: 0;
+    }
+    &:hover {
+      box-shadow: 0 0 4px rgba(68, 68, 68, 0.3);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--sk-color-info);
+      outline-offset: 2px;
+    }
+  }
+  .mcp-item-ch {
+    fill: var(--sk-color-primary);
+  }
+  .mcp-vista-cab {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 16px;
+    h2 {
+      margin: 0;
+      font: 700 20px/28px var(--sk-font-heading);
+      color: var(--sk-color-text);
+      text-align: center;
+    }
+  }
+  .mcp-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 700 14px/22px var(--sk-font-body);
+    color: var(--sk-color-primary-dark);
+    cursor: pointer;
+    svg {
+      color: var(--sk-color-primary);
+    }
+    &:focus-visible {
+      border-radius: 4px;
+      outline: 2px solid var(--sk-color-info);
+      outline-offset: 2px;
+    }
+  }
+  .mcp-cont {
+    border-top: 1px solid var(--sk-color-surface-5);
+    border-radius: 16px;
+  }
+}
+@media (max-width: 600px) {
+  // Detalle de clientes en móvil sin contenedores, para dejarle todo el ancho a la información
+  .mcp-cont-detalle {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .mcp-panel-detalle {
+    padding: 0;
+    background: none;
+  }
+}

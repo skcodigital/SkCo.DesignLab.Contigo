@@ -32,6 +32,8 @@ export class ProductosEmpresa {
   /** id de la sección (`products` / `products-own`): destino de "Ver detalles del plan". */
   readonly idSeccion = input.required<string>();
   readonly bloqueados = input(false);
+  /** Texto del aviso de los productos bloqueados (quién los atiende). */
+  readonly avisoBloqueo = input('Estos productos los atiende el FP Asignado. Puedes ver cuáles tiene la empresa, pero no ingresar a ellos ni ver sus saldos.');
 
   private readonly store = inject(RadiografiaStore);
   private readonly seccion = viewChild.required<ElementRef<HTMLElement>>('seccion');

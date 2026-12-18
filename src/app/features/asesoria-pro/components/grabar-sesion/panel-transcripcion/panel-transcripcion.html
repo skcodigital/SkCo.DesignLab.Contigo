@@ -1,0 +1,176 @@
+<div class="pt-velo" (click)="cerrar.emit()"></div>
+<section
+  class="pt"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pt-t"
+  aria-describedby="pt-sub"
+  tabindex="-1"
+  (keydown.escape)="escape($event)"
+>
+  <div class="pt-h">
+    <div class="pt-h-tx">
+      <h4 class="pt-t" id="pt-t">{{ t.tituloPanel }}</h4>
+      <p class="pt-sub" id="pt-sub">{{ subtitulo() }}</p>
+    </div>
+    <button
+      #cerrarBtn
+      type="button"
+      class="pt-x"
+      [attr.aria-label]="t.cerrarPanel"
+      (click)="cerrar.emit()"
+    >
+      <svg ncIcono="cerrar"></svg>
+    </button>
+  </div>
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.pestanaTranscripcion">
+    @for (p of pestanas; track p.id) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'pt-tab-' + p.id"
+        [attr.aria-controls]="'pt-panel'"
+        [attr.aria-selected]="pestana() === p.id"
+        (click)="pestana.set(p.id)"
+      >
+        {{ p.nombre }}
+      </button>
+    }
+  </div>
+
+  <div class="pt-b" role="tabpanel" id="pt-panel" [attr.aria-labelledby]="'pt-tab-' + pestana()">
+    @if (pestana() === 'transcripcion') {
+      <div class="pt-fila">
+        <p class="pt-suave">{{ t.automatica }}</p>
+        <button
+          type="button"
+          class="pt-btn pt-btn--sec"
+          [disabled]="!segmentos().length"
+          (click)="copiarTranscripcion()"
+        >
+          <svg ncIcono="copiar"></svg>{{ t.copiar }}
+        </button>
+      </div>
+      @if (!segmentos().length) {
+        <p class="pt-vacio">{{ vacio() }}</p>
+      } @else {
+        <ol
+          class="pt-segs"
+          [attr.aria-label]="t.pestanaTranscripcion"
+          (wheel)="siguiendo.set(false)"
+          (touchmove)="siguiendo.set(false)"
+        >
+          @for (s of segmentos(); track s.linea) {
+            <li class="pt-seg">
+              <span class="pt-min">{{ formatoTiempo(s.inicio) }}</span>
+              <div class="pt-seg-tx">
+                <span
+                  class="pt-quien"
+                  [class.pt-quien--asesor]="s.hablante === 'Asesor'"
+                  [class.pt-quien--cliente]="s.hablante === 'Cliente'"
+                  >{{ s.hablante }}</span
+                >
+                <p>{{ s.texto }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+      @if (!siguiendo() && enVivo() && segmentos().length) {
+        <button type="button" class="pt-btn pt-btn--sec pt-ir" (click)="siguiendo.set(true)">
+          {{ t.irAlFinal }}
+        </button>
+      }
+      <div #fin></div>
+    } @else {
+      @switch (resumen().estado) {
+        @case ('sin-pedir') {
+          <p>{{ t.introResumen }}</p>
+          <p class="pt-suave">{{ t.marcadores }}</p>
+        }
+        @case ('pidiendo') {
+          <p class="pt-cargando" aria-live="polite">
+            <span class="pt-giro" aria-hidden="true"></span>{{ t.resumiendo }}
+          </p>
+        }
+      }
+      @if (resumen(); as r) {
+        @if (r.estado === 'listo' && !r.vigente) {
+          <p class="pt-nota pt-nota--aviso"><svg ncIcono="alerta"></svg>{{ t.desactualizado }}</p>
+        }
+        @if (r.estado !== 'pidiendo') {
+          <div class="pt-acciones">
+            @if (r.estado !== 'listo' || !r.vigente) {
+              <button type="button" class="pt-btn" [disabled]="!puede()" (click)="resumir()">
+                <svg [ncIcono]="r.estado === 'sin-pedir' ? 'chispa' : 'recargar'"></svg
+                >{{ r.estado === 'sin-pedir' ? t.resumir : t.actualizar }}
+              </button>
+            }
+            @if (datos()) {
+              <button type="button" class="pt-btn pt-btn--sec" (click)="copiarResumen()">
+                <svg ncIcono="copiar"></svg>{{ t.copiarResumen }}
+              </button>
+            }
+          </div>
+          @if (!puede()) {
+            <p class="pt-suave">{{ porQueNo() }}</p>
+          }
+        }
+      }
+      @if (vistaResumen().length) {
+        <div class="pt-res">
+          @for (s of vistaResumen(); track s.campo) {
+            <section class="pt-sec">
+              <h5 [class.pt-sec-alerta]="s.alerta">
+                @if (s.alerta) {
+                  <svg ncIcono="alerta"></svg>
+                }
+                {{ s.titulo }}
+              </h5>
+              @if (!s.items.length) {
+                <p class="pt-suave">{{ sinContenido }}</p>
+              } @else if (s.parrafo) {
+                <p>{{ s.items[0] }}</p>
+              } @else {
+                <ul>
+                  @for (x of s.items; track $index) {
+                    <li>{{ x }}</li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+          <p class="pt-suave">{{ t.notaResumen }}</p>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="pt-pie">
+    <p class="pt-legal"><svg ncIcono="escudo" [tam]="14"></svg>{{ t.pie }}</p>
+    @if (segmentos().length && !confirmarBorrar()) {
+      <button type="button" class="pt-borrar" (click)="confirmarBorrar.set(true)">
+        <svg ncIcono="papelera"></svg>{{ t.borrar }}
+      </button>
+    }
+    @if (confirmarBorrar()) {
+      <div
+        class="pt-conf"
+        role="alertdialog"
+        aria-labelledby="pt-conf-t"
+        aria-describedby="pt-conf-d"
+      >
+        <p class="pt-conf-t" id="pt-conf-t">{{ t.borrarTitulo }}</p>
+        <p class="pt-conf-d" id="pt-conf-d">{{ t.borrarTexto }}</p>
+        <div class="pt-conf-pie">
+          <button type="button" class="pt-btn pt-btn--sec" (click)="confirmarBorrar.set(false)">
+            {{ t.cancelar }}
+          </button>
+          <button type="button" class="pt-btn pt-btn--peligro" (click)="borrar()">
+            {{ t.borrarOk }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>

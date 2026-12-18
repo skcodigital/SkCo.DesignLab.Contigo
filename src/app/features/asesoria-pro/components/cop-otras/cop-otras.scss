@@ -16,6 +16,9 @@ button.jy:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2p
 .cop-otras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .cop-otras .jy{padding:14px 40px 14px 16px;border-radius:12px;box-shadow:none;border:1px solid #eee;gap:4px}
 .cop-otras .jy .jy-t{font-family:var(--sk-font-heading);font-weight:700;font-size:14px}
+// Qué es el journey, bajo su nombre (mismo estilo que el detalle de las filas del historial)
+.jy-d{font-size:13px;line-height:18px;color:var(--sk-color-text-2)}
+:host-context(.panel-cop) .jy-d{color:var(--sk-color-border-4)}
 @media (max-width:960px){.cop-otras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.cop-otras{grid-template-columns:1fr}}
 @media (max-width:600px){:host-context(.panel-cop) .cop-otras{grid-template-columns:1fr}}
@@ -33,3 +36,11 @@ button.jy:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2p
 :host-context(.panel-cop) .cop-otras .jy.jy-prox{opacity:.55;cursor:default}
 :host-context(.panel-cop) .cop-otras .jy.jy-prox:hover{transform:none;border-color:var(--sk-color-text-4);box-shadow:none}
 :host-context(.panel-cop) .jy-badge{background:rgba(255,255,255,.08);color:var(--sk-color-border-4)}
+
+// Aviso «Muy pronto…»: mismo estilo punteado que «No hay recomendaciones para este cliente hoy»
+.cop-otras-h+.cop-otras,.cop-otras-h+.cop-pronto{margin-top:12px}
+.cop-otras+.cop-pronto{margin-top:12px}
+.cop-pronto{display:flex;align-items:center;gap:12px;margin:0;padding:20px;border:1px dashed var(--sk-color-border-3);border-radius:12px;background:var(--sk-color-surface-2);font-size:15px;color:var(--sk-color-text-2)}
+.cop-pronto svg{color:var(--sk-color-text-3);flex:none}
+:host-context(.panel-cop) .cop-pronto{background:transparent;border-color:var(--sk-color-text-4);color:var(--sk-color-border-4);font-size:14px}
+:host-context(.panel-cop) .cop-pronto svg{color:var(--sk-color-mission-text-2)}

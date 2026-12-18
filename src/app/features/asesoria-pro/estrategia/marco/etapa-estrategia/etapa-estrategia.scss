@@ -1,0 +1,53 @@
+// La tarjeta de etapa y los controles del journey del DesignLab (con su variante oscura dentro de `#jm-velo`)
+@use '../../../journey/styles/controles';
+@use '../../../journey/styles/etapa';
+
+$v: ':host-context(#jm-velo)';
+
+// Los accesos bajo la pregunta: «Ver detalle» (el panel, nivel 3) y «Pregúntale a SAMI»
+.es-accesos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;align-self:flex-start;margin-top:-14px}
+.es-ver-detalle{display:inline-flex;align-items:center;gap:4px;padding:2px 0;border:0;background:none;font-family:var(--sk-font-body);font-size:12px;font-weight:500;color:var(--sk-color-primary-strong-2);cursor:pointer}
+.es-ver-detalle:hover{text-decoration:underline;text-underline-offset:2px}
+.es-ver-detalle:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.es-ver-detalle svg{width:14px;height:14px}
+#{$v} .es-ver-detalle{color:var(--lk)}
+.es-preguntale img{width:16px;height:16px;object-fit:contain}
+
+// Situación: subtítulo de lo que viene de Portafolio, separado de los chips del motivo
+.es-sub{margin:16px 0 0}
+.es-sub + .es-ver-detalle{margin-top:-8px}
+
+// CTA del resumen interactivo del portafolio (wrapped)
+.es-reporte{margin-top:12px}
+.es-wrapped{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--sk-color-primary);border-radius:16px;background:linear-gradient(120deg,rgba(0,199,61,.14),rgba(161,221,112,.10));font-family:var(--sk-font-body);text-align:left;color:var(--sk-color-text);cursor:pointer}
+.es-wrapped:hover{background:linear-gradient(120deg,rgba(0,199,61,.22),rgba(161,221,112,.16))}
+.es-wrapped:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.es-wrapped-ico{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--sk-color-primary);font-size:18px;color:#fff}
+.es-wrapped-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.es-wrapped-txt b{font-family:var(--sk-font-heading);font-size:14px;line-height:22px}
+.es-wrapped-txt small{font-size:12px;line-height:16px;opacity:.8}
+.es-wrapped svg{flex:none;width:18px;height:18px;color:var(--sk-color-primary)}
+#{$v} .es-wrapped{color:var(--tx)}
+
+// Solo «Atrás» (la conversación cerrada no ofrece «Continuar»): a la izquierda
+.es-pie--solo-atras{justify-content:flex-start}
+
+.es-pend-res{margin-left:auto;align-self:center;font-family:var(--sk-font-body);font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.jw-pie .jw-btn:disabled{opacity:.45;cursor:not-allowed}
+
+// «Cargando» con SAMI al cambiar de paso (si tarda más de 3 s): cubre el paso con un velo y SAMI en el centro
+.jw-etapa.es-con-sami{position:relative;min-height:320px}
+.es-sami-carga{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:72px 24px 24px;border-radius:inherit;background:rgba(30,30,30,.92);text-align:center;color:#fff;animation:esSamiEntra .2s ease-out}
+.es-sami-carga b{margin-top:10px;font-family:var(--sk-font-heading);font-size:16px;line-height:24px}
+.es-sami-carga small{font-size:13px;line-height:18px;color:var(--tx2,#bdbdbd)}
+.es-sami-orb{position:relative;display:grid;place-items:center;width:112px;height:112px}
+.es-sami-anillo{position:absolute;inset:0;border:1px dashed rgba(255,255,255,.28);border-radius:50%;animation:esSamiGira 1.2s linear infinite}
+.es-sami-anillo i{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--sk-color-primary)}
+.es-sami-orb img{width:68px;height:auto;animation:esSamiFlota .9s ease-in-out infinite alternate;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+@keyframes esSamiGira{to{transform:rotate(360deg)}}
+@keyframes esSamiFlota{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes esSamiEntra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.es-sami-anillo,.es-sami-orb img,.es-sami-carga{animation:none}}
+
+// En móvil, aire bajo el pie para que el botón flotante «Prototipo» no tape «Atrás» ni «Continuar»
+@media (max-width:900px){:host{display:block;padding-bottom:56px}}

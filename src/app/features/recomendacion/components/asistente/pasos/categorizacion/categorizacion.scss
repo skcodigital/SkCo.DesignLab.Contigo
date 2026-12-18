@@ -1,0 +1,65 @@
+// Paso 3: `d-flex flex-column gap-4` con tarjetas de elección (`choice-card`) y el aviso de persona jurídica.
+@use '../../estilos/produccion' as prod;
+@use '../../estilos/avisos';
+@use '../../estilos/tarjetas';
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// `d-flex flex-column gap-2`
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.choice-card__cuerpo {
+  width: 100%;
+}
+
+// `row g-2 mt-1` con dos `col-md-6 text-body-3 text-grey-sk` (`mt-1` gana al margen negativo de la fila)
+.requisitos {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
+}
+
+.requisito {
+  @include prod.texto-cuerpo-3;
+  color: var(--sk-color-placeholder);
+  flex-shrink: 0;
+  width: 100%;
+  padding: 0 0.25rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .requisito {
+    flex: 0 0 auto;
+    width: 50%;
+  }
+}
+
+// `text-body-3 text-grey-sk mb-0 mt-1`
+.nota {
+  @include prod.texto-cuerpo-3;
+  color: var(--sk-color-placeholder);
+  margin-top: 0.25rem;
+}
+
+// `mt-3`
+.aviso-pj {
+  margin-top: 1rem;
+}
+
+// `text-body-2 fw-bold mb-2`
+.pregunta {
+  @include prod.texto-cuerpo-2;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}

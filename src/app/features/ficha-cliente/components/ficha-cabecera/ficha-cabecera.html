@@ -15,6 +15,12 @@
 <div class="idbar">
   <h1>{{ cliente().nombre }}</h1>
   <span class="chip">{{ cliente().chip }}</span>
+  @if (cliente().segmento; as segmento) {
+    <button type="button" class="meta seg" [attr.aria-label]="'Segmento ' + segmento + '. Copiar'" title="Copiar segmento" (click)="copiarSegmento(segmento)">
+      <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+      {{ segmento }}
+    </button>
+  }
   @for (meta of cliente().metas; track meta.texto) {
     <span class="meta">
       @switch (meta.icono) {

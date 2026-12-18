@@ -6,21 +6,25 @@ import {
   computed,
   DestroyRef,
   DOCUMENT,
+  effect,
   ElementRef,
   inject,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { UiStore } from '@core/state/ui.store';
+import { GrabarSesion } from '../components/grabar-sesion/grabar-sesion';
 import { Icono } from '../components/icono/icono';
 import { ESTADO_CONV, PARTES, TEXTOS } from '../constants/textos';
+import { etiquetaContrato } from '../data/contratos.mock';
 import { CLIENTE } from '../data/conversaciones.mock';
 import { Etapa } from '../interfaces/conversacion';
 import { ConversacionesStore } from '../state/conversaciones.store';
 import { ctSel, enAlcance } from '../utils/calculos';
 import { deIso, fCorta, pesos } from '../utils/formato';
-import { completa, ETAPAS, habilitada, soloLectura } from '../utils/validaciones';
+import { completa, etapa1Completa, ETAPAS, habilitada, soloLectura } from '../utils/validaciones';
 import { DetallePanel } from './detalle/detalle-panel';
 import { EtapaAcuerdo } from './etapa-acuerdo/etapa-acuerdo';
 import { EtapaEntender } from './etapa-entender/etapa-entender';
@@ -28,18 +32,19 @@ import { EtapaOpciones } from './etapa-opciones/etapa-opciones';
 import { EtapaSituacion } from './etapa-situacion/etapa-situacion';
 import { JourneyUiStore } from './journey-ui.store';
 import { Resumen } from './resumen/resumen';
+import { SimuladorRetiro } from './simulador-retiro';
 
 /**
- * Journey «Acompañamiento en el retiro» (v5, cuatro partes) a pantalla del área de contenido: conserva header y menú
+ * Journey «Acompañamiento al retirar» (v5, cuatro partes) a pantalla del área de contenido: conserva header y menú
  * lateral. Al abrir pone `jw-abierto` y bloquea el scroll de la página; al cerrar emite los segundos que estuvo abierto.
  */
 @Component({
   selector: 'nc-journey',
-  imports: [Icono, Resumen, EtapaEntender, EtapaSituacion, EtapaOpciones, EtapaAcuerdo, DetallePanel],
+  imports: [Icono, Resumen, EtapaEntender, EtapaSituacion, EtapaOpciones, EtapaAcuerdo, DetallePanel, GrabarSesion],
   templateUrl: './journey.html',
   styleUrl: './journey.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [JourneyUiStore],
+  providers: [JourneyUiStore, SimuladorRetiro],
   host: {
     '(document:keydown.escape)': 'escape()',
     '(window:resize)': 'encajar()',
@@ -50,14 +55,19 @@ export class Journey {
   private readonly uiPagina = inject(UiStore);
   private readonly doc = inject(DOCUMENT);
   protected readonly ui = inject(JourneyUiStore);
+  private readonly simulador = inject(SimuladorRetiro);
 
   /** Segundos que estuvo abierto. */
   readonly cerrar = output<number>();
 
   protected readonly textos = TEXTOS;
   protected readonly titulo = `${TEXTOS.tituloJourney} · ${CLIENTE.nombre}`;
+  /** Título centrado bajo el encabezado «Salir · Acompañamiento al retirar · …», encima de los pasos. */
+  protected readonly intro = TEXTOS.introJourney;
   protected readonly st = this.store.st;
   protected readonly ro = computed(() => soloLectura(this.st()));
+  /** La grabación de esta conversación («Grabar sesión») */
+  protected readonly claveSesion = this.store.claveSesion;
   private readonly etapa = computed(() => this.st().etapa);
   protected readonly parteActual = computed(() => PARTES[this.etapa() - 1]);
   protected readonly estadoConv = computed(() => ESTADO_CONV[this.st().estado]);
@@ -80,7 +90,7 @@ export class Journey {
   protected readonly montoTxt = computed(() => pesos(this.st().monto));
   protected readonly contratoTxt = computed(() => {
     const c = ctSel(this.st());
-    return c.nom + ' · ' + c.num;
+    return etiquetaContrato(c);
   });
 
   protected readonly cierreAviso = computed(() => {
@@ -101,6 +111,20 @@ export class Journey {
   private readonly abiertoDesde = Date.now();
 
   constructor() {
+    // Al llegar a las fichas por contrato se simula con Skandia cada contrato que cubre lo que necesita (en paralelo).
+    // Con la conversación cerrada (solo lectura) no se pide.
+    effect(() => {
+      const st = this.st();
+      if (!st.cerrado && st.etapa >= 2 && etapa1Completa(st)) untracked(() => this.simulador.pedir(st));
+    });
+    // «Salir» desde una etapa (p. ej. tras finalizar fuera de alcance): cierra el journey como «Salir» del encabezado
+    let salirAtendido = this.ui.salir();
+    afterRenderEffect(() => {
+      const pedido = this.ui.salir();
+      if (pedido === salirAtendido) return;
+      salirAtendido = pedido;
+      this.cerrarJourney();
+    });
     this.uiPagina.set('jw-abierto', true);
     const body = this.doc.body;
     body.style.overflow = 'hidden';

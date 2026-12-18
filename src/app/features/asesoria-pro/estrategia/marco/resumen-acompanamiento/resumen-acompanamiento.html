@@ -1,0 +1,61 @@
+@if (estado()) {
+  <div class="ra-velo" (click)="clicVelo($event)">
+    <div class="ra" role="dialog" aria-modal="true" aria-labelledby="ra-tit" aria-describedby="ra-sub">
+      <button type="button" class="ra-x" aria-label="Cerrar" (click)="cerrar.emit()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+      <header class="ra-cab">
+        <span class="ra-lab">Planeación Pro</span>
+        <h2 id="ra-tit">Resumen del acompañamiento</h2>
+        <p id="ra-sub">{{ subtitulo() }}</p>
+      </header>
+
+      <ol class="ra-pasos">
+        @for (p of pasos(); track p.id) {
+          <li class="ra-paso">
+            <span class="ra-n" aria-hidden="true">{{ p.n }}</span>
+            <div class="ra-cuerpo">
+              <h3>{{ p.titulo }}</h3>
+              @if (p.filas.length) {
+                <dl>
+                  @for (d of p.filas; track d.etiqueta) {
+                    <div><dt>{{ d.etiqueta }}</dt><dd>{{ d.valor }}</dd></div>
+                  }
+                </dl>
+              } @else if (!p.portafolios && !p.lista?.length) {
+                <p class="ra-vacio">Se revisó en la conversación.</p>
+              }
+              @if (p.portafolios) {
+                <table class="ra-port">
+                  <caption>Portafolios de la nueva estrategia</caption>
+                  <thead><tr><th scope="col">Portafolio</th><th scope="col">Participación</th></tr></thead>
+                  <tbody>
+                    @for (q of p.portafolios; track q.nombre) {
+                      <tr>
+                        <th scope="row">{{ q.nombre }}</th>
+                        <td><span class="ra-barra" aria-hidden="true"><i [style.width.%]="q.pct"></i></span><b>{{ q.pct }} %</b></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+              @if (p.lista?.length) {
+                <div class="ra-lista">
+                  <span>Próximos pasos</span>
+                  <ul>
+                    @for (x of p.lista; track x) { <li>{{ x }}</li> }
+                  </ul>
+                </div>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+
+      <div class="ra-pie">
+        <button type="button" class="ra-sec" (click)="verConversacion.emit()">Ver la conversación completa</button>
+        <button type="button" class="ra-ok" (click)="cerrar.emit()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}

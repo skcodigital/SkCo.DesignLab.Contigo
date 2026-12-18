@@ -1,0 +1,61 @@
+@let m = mov();
+<div #velo class="md-velo" (click)="clicVelo($event)">
+  <div #caja class="md" role="dialog" aria-modal="true" aria-labelledby="md-tit" (keydown)="atraparFoco($event)">
+    <span class="md-tag">{{ m.tipo }}</span>
+    <button type="button" class="md-x" aria-label="Cerrar detalle del movimiento" title="Cerrar" (click)="cerrar.emit()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+    </button>
+
+    <div class="md-cab">
+      <span class="md-ico" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></svg>
+      </span>
+      <h2 class="md-tit" id="md-tit">Detalle del movimiento</h2>
+    </div>
+
+    <dl class="md-datos">
+      <div>
+        <dt>Contrato</dt>
+        <dd>{{ contrato() }}</dd>
+      </div>
+      <div>
+        <dt>Fecha efectiva</dt>
+        <dd>{{ m.fecha }}</dd>
+      </div>
+      <div>
+        <dt>Valor transacción</dt>
+        <dd>{{ pesos(m.bruto) }}</dd>
+      </div>
+    </dl>
+
+    <section class="md-unid" aria-labelledby="md-unid-tit">
+      <h3 class="md-unid-tit" id="md-unid-tit">Detalle de unidades:</h3>
+      <div class="md-scroll" tabindex="0" aria-labelledby="md-unid-tit">
+        <table class="md-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Portafolio</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Unidades</th>
+              <th scope="col">Valor unidad</th>
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of m.unidades ?? []; track $index) {
+              <tr>
+                <td>{{ u.portafolio }}</td>
+                <td>{{ u.tipo }}</td>
+                <td>{{ unidadesMov(u.unidades) }}</td>
+                <td>{{ pesosDec(u.valorUnidad) }}</td>
+                <td>{{ pesosDec(u.total) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <button type="button" class="md-regresar" (click)="cerrar.emit()">Regresar</button>
+  </div>
+</div>

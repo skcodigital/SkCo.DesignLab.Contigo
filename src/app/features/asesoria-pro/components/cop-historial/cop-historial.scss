@@ -1,19 +1,44 @@
 :host{display:block}
 .jy-t{font-size:15px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .jy-d{font-size:13px;color:var(--sk-color-text-2)}
-.cop-hist{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--sk-color-border-3);border-radius:8px}
-.cop-hist>div{display:flex;flex-direction:column;gap:2px}
+.cop-hist{display:flex;flex-direction:column;border:1px solid var(--sk-color-border-3);border-radius:8px;transition:border-color .2s}
+.cop-hist-abrir{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:14px;border:0;border-radius:8px;background:none;color:inherit;font-family:var(--sk-font-body);text-align:left;cursor:pointer}
+.cop-hist-abrir>div{display:flex;flex-direction:column;gap:2px}
+.cop-hist-pie{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0 14px;padding:10px 0 12px;border-top:1px solid var(--sk-color-border-3);font-size:13px;line-height:20px}
+.cop-hist-reu{display:inline-flex;align-items:center;gap:6px}
+.cop-hist-cal{margin-left:auto;padding:0;border:0;background:none;color:var(--sk-color-primary);font-family:var(--sk-font-heading);font-size:14px;line-height:22px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cop-hist-abrir:focus-visible,.cop-hist-cal:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
 .cop-estado{font-size:12px;font-weight:600;color:#009a2f;background:var(--sk-color-primary-soft);border-radius:9999px;padding:3px 10px}
 .cop-hist-lista{display:flex;flex-direction:column;gap:10px}
-button.cop-hist{width:100%;font-family:var(--sk-font-body);text-align:left;cursor:pointer;transition:border-color .2s}
-button.cop-hist:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+// Móvil: la reunión arriba y «Calificar experiencia» a la izquierda debajo, con área táctil más alta
+@media (max-width:600px){.cop-hist-pie{flex-direction:column;align-items:flex-start;gap:4px}.cop-hist-cal{margin-left:0;padding:8px 0}}
 
 // Estilo espacial de Planeación Pro
 :host-context(.panel-cop) .cop-hist{background:var(--sk-color-graphite);border-color:var(--sk-color-text-4);color:#ffffff}
 :host-context(.panel-cop) .cop-hist .jy-d{color:var(--sk-color-border-4)}
 :host-context(.panel-cop) .cop-estado{background:rgba(0,199,61,.14);color:var(--sk-color-lime)}
-:host-context(.panel-cop) button.cop-hist:hover{border-color:rgba(0,199,61,.55)}
+:host-context(.panel-cop) .cop-hist:has(.cop-hist-abrir:hover){border-color:rgba(0,199,61,.55)}
+:host-context(.panel-cop) .cop-hist-pie{border-color:var(--sk-color-text-4);color:var(--sk-color-border-4)}
+:host-context(.panel-cop) .cop-hist-reu b{color:#ffffff;font-weight:600}
+:host-context(.panel-cop) .cop-hist-cal{color:var(--sk-color-lime)}
 :host-context(.panel-cop) .cop-hist .jy-t{font-size:15px;font-weight:600}
 :host-context(.panel-cop) .cop-estado--abierto{background:transparent;border:1px solid rgba(0,199,61,.45);color:var(--sk-color-lime)}
 :host-context(.panel-cop) .cop-estado--seguimiento{background:rgba(232,155,0,.1);color:var(--sk-color-warning)}
 :host-context(.panel-cop) .cop-estado--completado{background:rgba(0,199,61,.14);color:var(--sk-color-lime)}
+
+// Resumen del cierre registrado (journey de estrategia): lo que se eligió, desplegable
+.cop-hist-res{margin:0 14px;padding:10px 0 12px;border-top:1px solid var(--sk-color-border-3);font-size:13px;line-height:20px}
+.cop-hist-res summary{display:inline-flex;align-items:center;gap:4px;list-style:none;font-weight:600;color:var(--sk-color-primary);cursor:pointer}
+.cop-hist-res summary::-webkit-details-marker{display:none}
+.cop-hist-res summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.cop-hist-res[open] summary svg{transform:rotate(180deg)}
+.cop-hist-res summary:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+.cop-hist-res dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 16px;margin:10px 0 0}
+.cop-hist-res dl>div{display:contents}
+.cop-hist-res dt{color:var(--sk-color-text-2)}
+.cop-hist-res dd{margin:0;color:var(--sk-color-text-1,inherit)}
+@media (max-width:600px){.cop-hist-res dl{grid-template-columns:1fr;gap:2px}.cop-hist-res dd{margin-bottom:6px}}
+:host-context(.panel-cop) .cop-hist-res{border-color:var(--sk-color-text-4)}
+:host-context(.panel-cop) .cop-hist-res summary{color:var(--sk-color-lime)}
+:host-context(.panel-cop) .cop-hist-res dt{color:var(--sk-color-border-4)}
+:host-context(.panel-cop) .cop-hist-res dd{color:#ffffff}

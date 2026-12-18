@@ -368,3 +368,184 @@
     background: var(--sk-color-text-5);
   }
 }
+
+// ---- Chip del tipo de búsqueda («Cliente:» / «Caso:») ----
+.s-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  // Mismo verde del ícono de Cliente del desplegable; texto oscuro
+  border: 1px solid #16d727;
+  border-radius: 9999px;
+  background: #ecfdf3;
+  font-family: var(--sk-font-body);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+// × dentro de la chip: círculo gris
+.s-chip-x {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sk-color-border);
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.s-chip-x:hover {
+  background: var(--sk-color-placeholder);
+  color: var(--sk-color-surface);
+}
+.s-chip-x:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 1px;
+}
+// «Caso:» con los colores del ícono de Caso
+.s-chip--caso {
+  border-color: var(--sk-color-warning-strong);
+  background: var(--sk-color-warning-light);
+}
+// Los tipos ahora se eligen: botones con el mismo aspecto de antes
+button.sd-tipo {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.sd-tipo:focus-visible {
+  outline: 2px solid var(--sk-color-primary);
+  outline-offset: -2px;
+}
+
+// ---- Predictivo: conteo, filtros, avatar, tags y «Ver todos» ----
+.sd-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.sd-conteo {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--sk-color-text-2);
+}
+.sd-filtros {
+  display: inline-flex;
+  gap: 6px;
+}
+.sd-filtros button {
+  padding: 4px 12px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.sd-filtros button[aria-pressed='true'] {
+  border-color: var(--sk-color-text);
+  background: var(--sk-color-text);
+  color: var(--sk-color-surface);
+}
+.sd-filtros button:focus-visible,
+.sd-todos:focus-visible {
+  outline: 2px solid var(--sk-color-primary);
+  outline-offset: 2px;
+}
+.sd-tags {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sd-tag {
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--sk-color-surface-2);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--sk-color-text-2);
+  white-space: nowrap;
+}
+.sd-tag--equipo {
+  border: 1px solid var(--sk-color-primary);
+  background: transparent;
+  font-weight: 600;
+  color: var(--sk-color-primary-dark);
+}
+.sd-todos {
+  align-self: center;
+  margin: 8px auto 2px;
+  display: block;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  // En el celular los tags bajan bajo el nombre
+  .sd-res {
+    flex-wrap: wrap;
+  }
+  .sd-tags {
+    order: 3;
+    flex-basis: 100%;
+    padding-left: 42px;
+    flex-wrap: wrap;
+  }
+}
+:host-context(.modo-mision) {
+  .s-chip {
+    background: #ecfdf3;
+    color: var(--sk-color-text);
+  }
+  .s-chip--caso {
+    background: var(--sk-color-warning-light);
+  }
+  .sd-conteo {
+    color: var(--sk-color-border-4);
+  }
+  .sd-filtros button {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--sk-color-surface);
+  }
+  .sd-filtros button[aria-pressed='true'] {
+    background: var(--sk-color-primary);
+    border-color: var(--sk-color-primary);
+    color: #1b1b1b;
+  }
+  .sd-tag {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--sk-color-border-4);
+  }
+  .sd-tag--equipo {
+    background: transparent;
+    color: var(--sk-color-primary);
+  }
+  .sd-todos {
+    color: var(--sk-color-primary);
+  }
+}

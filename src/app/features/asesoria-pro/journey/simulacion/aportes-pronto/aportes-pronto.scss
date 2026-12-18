@@ -1,0 +1,11 @@
+// Aviso «Aportes que cumplen pronto» (tono de advertencia, como los avisos del journey)
+$v: ':host-context(#jm-velo)';
+
+:host{display:block}
+:host(.vacia){display:none}
+.jw-pronto{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #f1d9ae;border-radius:8px;background:#fffaf1;font-size:12px;line-height:18px;color:var(--sk-color-text)}
+.jw-pronto-t{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:700}
+.jw-pronto-t svg{flex:none;color:var(--sk-color-warning)}
+.jw-pronto ul{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:4px}
+#{$v} .jw-pronto{background:var(--warn);border-color:var(--warnb);color:var(--tx2)}
+#{$v} .jw-pronto-t{color:var(--tx)}

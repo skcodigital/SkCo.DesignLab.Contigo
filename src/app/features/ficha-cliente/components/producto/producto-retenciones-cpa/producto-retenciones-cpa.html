@@ -1,0 +1,32 @@
+@let r = retenciones();
+<div class="rc-caja">
+  <h3>Retenciones causadas</h3>
+  <div class="rc-scroll" tabindex="0" role="region" aria-label="Retenciones causadas">
+    <table class="rc-tabla">
+      <thead>
+        <tr>
+          <th scope="col"><span>% de retención</span></th>
+          <th scope="col"><span>Rendimientos</span></th>
+          <th scope="col"><span>Valor</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of r.filas; track f.tarifa) {
+          <tr>
+            <th scope="row"><span>{{ f.tarifa }}</span></th>
+            <td><span>{{ f.rendimientos }}</span></td>
+            <td><span>{{ f.valor }}</span></td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row"><span>Total</span></th>
+          <td><span>{{ r.totalRendimientos }}</span></td>
+          <td><span>{{ r.totalValor }}</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="rc-nota">*NCRGO = No Constitutivo de Renta ni Ganancia Ocasional.</p>
+</div>

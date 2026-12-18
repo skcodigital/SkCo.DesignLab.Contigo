@@ -1,5 +1,5 @@
 import { RECIENTES } from '../data/busqueda';
-import { coincide, normalizar, resaltar } from './busqueda';
+import { coincide, iniciales, normalizar, relevancia, resaltar } from './busqueda';
 
 describe('busqueda', () => {
   const oscar = RECIENTES[0];
@@ -28,5 +28,18 @@ describe('busqueda', () => {
 
   it('sin coincidencia en el título no resalta', () => {
     expect(resaltar('Empresa ABC S.A.', '9004')).toEqual({ antes: 'Empresa ABC S.A.', marca: '', despues: '' });
+  });
+});
+
+describe('busqueda predictiva', () => {
+  it('arma las iniciales del avatar', () => {
+    expect(iniciales('Andrés Felipe Rojas Mejía')).toBe('AF');
+  });
+
+  it('ordena primero lo que empieza por la consulta', () => {
+    const [oscar] = RECIENTES;
+    expect(relevancia(oscar, 'osc')).toBe(0);
+    expect(relevancia(oscar, 'camilo')).toBe(1);
+    expect(relevancia(oscar, 'amil')).toBe(2);
   });
 });

@@ -1,0 +1,77 @@
+// Gráfica comparativa de desempeño: mismos estilos que la gráfica histórica de Alternativas, con leyenda que muestra u
+// oculta cada portafolio y rejilla tenue
+:host{display:block;min-width:0;margin-bottom:16px}
+p{margin:0}
+.gd-t{font-size:12px;font-weight:600;line-height:16px;color:var(--muted-foreground)}
+.gd-ley{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0;padding:0;list-style:none}
+.gd-ley button{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--border);border-radius:9999px;background:none;font:inherit;font-size:12px;line-height:16px;color:var(--foreground);cursor:pointer;transition:opacity .15s,border-color .15s}
+.gd-ley button:hover{border-color:var(--muted-foreground)}
+.gd-ley button.off{opacity:.45}
+.gd-ley button.off i{background:transparent !important;box-shadow:inset 0 0 0 1.5px var(--muted-foreground)}
+.gd-ley button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.gd-ley i{width:10px;height:10px;border-radius:9999px}
+.gd-area{position:relative;width:100%;margin-top:8px}
+.gd-svg{display:block;overflow:visible;touch-action:pan-y}
+.gd-eje{fill:var(--muted-foreground);font-size:11px}
+.gd-rej{stroke:var(--border);stroke-opacity:.5}
+.gd-linea{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gd-cero{stroke:var(--muted-foreground);stroke-dasharray:3 3}
+.gd-cursor{stroke:var(--muted-foreground);stroke-dasharray:3 3}
+.gd-tip{position:absolute;z-index:2;width:max-content;min-width:192px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:#383838;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);font-size:12px;line-height:16px;pointer-events:none}
+.gd-tip-f{font-weight:600;color:var(--foreground)}
+.gd-tip-v{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
+.gd-tip-v span{display:flex;align-items:center;gap:6px;color:var(--muted-foreground)}
+.gd-tip-v i{width:8px;height:8px;border-radius:9999px}
+.gd-tip-v b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.gd-nota{margin-top:8px;font-size:11px;line-height:1.5;color:var(--muted-foreground)}
+@media (prefers-reduced-motion:reduce){.gd-ley button{transition:none}}
+.gd-linea.gd-dest{stroke-width:3.5}
+.gd-linea.gd-punt{stroke-width:2.5;stroke-dasharray:6 4}
+.gd-ley i.gd-punt{background:transparent;border:2px dashed}
+// Marcas de aportes y retiros (MarcaMovimiento del Monitor): área de toque invisible, anillo de foco con el teclado
+.gd-toque{fill:transparent;stroke-width:2;cursor:pointer;outline:none}
+.gd-toque:focus-visible{stroke:var(--ring)}
+// Ícono redondo del tipo de movimiento (IconoMovimiento): 16 px, borde y flecha del color del tipo
+.gd-mov{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid;border-radius:9999px;background:var(--background)}
+.gd-mov svg{width:62%;height:62%}
+// «Marcar en la gráfica»: los interruptores van como la leyenda
+.gd-marcar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;font-size:12px;line-height:16px}
+.gd-marcar>span{color:var(--muted-foreground)}
+.gd-marcar button{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 4px;border:1px solid var(--border);border-radius:9999px;background:none;font:inherit;color:var(--foreground);cursor:pointer;transition:opacity .15s,border-color .15s}
+.gd-marcar button:hover{border-color:var(--muted-foreground)}
+.gd-marcar button.off{opacity:.45}
+.gd-marcar button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+// Filas de movimientos en el tooltip
+.gd-tip-m{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--muted-foreground)}
+.gd-tip-m span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-tip-m b{margin-left:auto;padding-left:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--foreground)}
+// La burbuja del detalle (BurbujaMovimiento): 300 px, sin flecha, encima o debajo de la marca
+.gd-bur{position:absolute;z-index:30;box-sizing:border-box;max-height:320px;overflow-y:auto;padding:12px;border:1px solid var(--border);border-radius:20px;background:var(--popover);box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);font-size:12px;line-height:16px;outline:none;animation:gd-entra .15s ease}
+@keyframes gd-entra{from{opacity:0;transform:scale(.95)}}
+.gd-bur-cab{display:flex;align-items:flex-start;gap:8px}
+.gd-bur-t{display:flex;flex:1;min-width:0;align-items:center;gap:6px;font-weight:600;color:var(--foreground)}
+.gd-bur-x{display:inline-flex;margin:-4px -4px 0 0;padding:4px;border:0;border-radius:9999px;background:none;color:var(--muted-foreground);cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1),color .15s cubic-bezier(.4,0,.2,1)}
+.gd-bur-x:hover{background:var(--accent);color:var(--foreground)}
+.gd-bur-x:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.gd-bur-x svg{width:14px;height:14px}
+.gd-bur-cuerpo{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.gd-bur-cuerpo>p+p{margin-top:-8px}
+.gd-mut{color:var(--muted-foreground)}
+.gd-mut b{font-weight:600;color:var(--foreground)}
+.gd-num{font-variant-numeric:tabular-nums}
+.gd-mt1{margin-top:4px}
+.gd-mt2{margin-top:8px}
+.gd-bur-caja{padding:10px;border:1px solid var(--border);border-radius:16px}
+.gd-bur-k{margin-bottom:4px;font-weight:500;color:var(--foreground)}
+.gd-mut b.gd-bur-monto{font-family:var(--sk-font-heading);font-size:16px;line-height:24px;font-variant-numeric:tabular-nums}
+.gd-partes{margin:0;padding:0;list-style:none}
+.gd-partes li{padding:4px 0}
+.gd-partes li+li{border-top:1px solid rgba(255,255,255,.06)}
+.gd-parte{display:flex;align-items:baseline;gap:8px}
+.gd-parte span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-foreground)}
+.gd-parte b{flex-shrink:0;font-weight:600;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.gd-pct{display:flex;align-items:center;gap:8px;margin-top:4px}
+.gd-pista{flex:1;height:4px;overflow:hidden;border-radius:9999px;background:var(--muted)}
+.gd-pista span{display:block;height:100%;border-radius:9999px;background:rgba(0,199,61,.7)}
+.gd-pct>span:last-child{flex-shrink:0;width:48px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+@media (prefers-reduced-motion:reduce){.gd-marcar button,.gd-bur-x{transition:none}.gd-bur{animation:none}}

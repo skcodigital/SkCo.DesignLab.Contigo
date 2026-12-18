@@ -1,0 +1,90 @@
+// Componente de documentos de Portal Contigo, versión light (Figma 35230:48916): tarjeta blanca de 60px, radio 16,
+// sombra SK2, título Montserrat Bold 14/22 #404040, fecha Open Sans 12/20 #666 y acciones a la derecha.
+@use '../../styles/tema';
+
+:host{display:block}
+// En el journey (modo dark): la misma tarjeta con las superficies y tintas del tema
+.rpo-card{display:flex;align-items:center;gap:8px;height:60px;padding:12px;border:1px solid var(--bd,rgba(255,255,255,.12));border-radius:16px;background:var(--sf2,rgba(255,255,255,.04));box-shadow:0 0 6px rgba(0,0,0,.25)}
+.rpo-card-tx{display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0}
+.rpo-card-tx b{overflow:hidden;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:14px;font-weight:700;line-height:22px;color:var(--tx,#fff);white-space:nowrap;text-overflow:ellipsis}
+.rpo-card-tx small{overflow:hidden;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:12px;line-height:20px;color:var(--tx2,#bdbdbd);white-space:nowrap;text-overflow:ellipsis}
+.rpo-card-acc{display:flex;flex:none;align-items:center}
+.rpo-card-acc button{display:grid;place-items:center;padding:0;border:0;border-radius:50px;background:none;cursor:pointer}
+.rpo-card-acc button:focus-visible{outline:2px solid var(--sk-color-info,#0a6ed1);outline-offset:2px}
+.rpo-card-acc img{display:block}
+.rpo-descargar{width:30px;height:30px;min-width:30px;min-height:30px}
+.rpo-descargar:hover{background:rgba(0,199,61,.12)!important}
+.rpo-canal{width:32px;height:32px}
+.rpo-canal img{filter:brightness(1.35)}
+.rpo-canal:hover img{filter:brightness(1.8)}
+.rpo-card-acc button:hover{background:rgba(255,255,255,.06)}
+
+// ---- El reporte (carta vertical) ----
+.rpo-doc{@include tema.variables;width:216mm;background:#fff;font-family:var(--sk-font-body,'Open Sans',sans-serif);font-size:11px;line-height:16px;color:#404040;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rpo-doc *{box-sizing:border-box}
+.rpo-portada{display:flex;flex-direction:column;height:279mm;background:#f3f5f5;break-after:page;page-break-after:always}
+.rpo-portada-banda{position:relative;flex:none;height:88mm;padding:20mm 14mm 0;background:var(--sk-color-primary,#00c73d);border-bottom:3mm solid #99e600}
+.rpo-portada-marca{display:flex;align-items:center;justify-content:center;width:56mm;height:56mm;background:#fff}
+.rpo-portada-logo{width:44mm;height:auto}
+.rpo-portada-tx{padding:20mm 18mm}
+.rpo-portada h1{margin:0 0 4mm;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:34px;line-height:40px;font-weight:700;color:#222}
+.rpo-portada-per{margin:0;font-size:15px;line-height:22px;color:#666}
+.rpo-portada-corte{margin:1mm 0 0;font-size:12px;color:#666}
+.rpo-portada-para{margin:14mm 0 0;font-size:13px;color:#404040}
+.rpo-portada-por{display:flex;flex-direction:column;margin:8mm 0 0;font-size:11px;color:#666}
+.rpo-portada-por b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:15px;line-height:22px;color:#222;text-transform:uppercase}
+
+.rpo-paginas{width:100%;border-collapse:collapse}
+.rpo-intro{padding:2mm 0 1mm}
+.rpo-intro h1{margin:0 0 1mm;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:24px;line-height:30px;font-weight:700;color:#222}
+.rpo-intro p{margin:0;font-size:11px;line-height:17px;color:#666}
+.rpo-intro b{color:#404040}
+.rpo-paginas>thead>tr>td,.rpo-paginas>tfoot>tr>td{padding:0 16mm}
+.rpo-paginas>tbody>tr>td{padding:2mm 16mm 4mm;vertical-align:top}
+.rpo-cab{display:flex;align-items:center;gap:4mm;padding:8mm 0 4mm;border-top:2mm solid var(--sk-color-primary,#00c73d);margin:0 -16mm;padding-left:16mm;padding-right:16mm}
+.rpo-cab img{width:16mm;height:auto}
+.rpo-cab b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:12px;color:#666}
+.rpo-cab span{margin-left:auto;font-size:10px;color:#666}
+.rpo-pie{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;margin-top:3mm;padding:3mm 0 6mm;border-top:1px solid #e6e6e6;font-size:8.5px;line-height:12px;color:#666}
+.rpo-pie p{margin:0;max-width:150mm}
+.rpo-pie b{flex:none;color:var(--sk-color-primary,#00c73d)}
+
+.rpo-doc h2{display:flex;align-items:center;gap:3mm;margin:6mm 0 3mm;font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:17px;line-height:24px;font-weight:700;color:#222;break-after:avoid}
+.rpo-doc h2::before{content:'';width:1.6mm;height:6mm;background:#99e600}
+.rpo-doc h3{margin:4mm 0 1mm;font-size:12px;font-weight:700;color:#222}
+.rpo-bloque{break-inside:auto}
+.rpo-nota{margin:2mm 0;font-size:10px;line-height:15px;color:#666}
+.rpo-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.rpo-kpis div{display:flex;flex-direction:column;gap:1mm;padding:4mm;background:#f3f5f5}
+.rpo-kpis span{font-size:10px;color:#666}
+.rpo-kpis b{font-family:var(--sk-font-heading,'Montserrat',sans-serif);font-size:16px;line-height:22px;color:#222}
+.rpo-kpis small{font-size:9.5px;color:#666}
+.rpo-destacados{margin:0;padding:0 0 0 4mm;font-size:11px;line-height:17px}
+.rpo-destacados li::marker{color:var(--sk-color-primary,#00c73d)}
+.rpo-familias{margin:0 0 2mm;font-weight:700;color:#222}
+.rpo-barra{display:flex;gap:2px;height:6mm;margin-bottom:3mm}
+.rpo-barra i{min-width:2px}
+.rpo-tabla{width:100%;border-collapse:collapse;font-size:10px;line-height:14px}
+.rpo-tabla th,.rpo-tabla td{padding:1.6mm 2mm;border-bottom:1px solid #e6e6e6;text-align:left;font-weight:400}
+.rpo-tabla thead th{background:#f3f5f5;font-size:9px;font-weight:600;color:#666}
+.rpo-tabla tr{break-inside:avoid}
+.rpo-tabla tfoot th,.rpo-tabla tfoot td{border-top:1.5px solid #222;border-bottom:0;font-weight:700}
+.rpo-num td,.rpo-num thead th:not(:first-child){text-align:right;white-space:nowrap}
+.rpo-clases th{display:flex;align-items:center;gap:2mm}
+.rpo-clases th i{flex:none;width:3mm;height:3mm}
+.rpo-clases td{text-align:right;white-space:nowrap}
+.rpo-der{text-align:right!important;white-space:nowrap}
+.rpo-mut{color:#666}
+.rpo-neg{color:#e03430!important}
+.rpo-pos{color:#00a032}
+.rpo-graf{display:block;width:100%;height:auto;margin-top:2mm;overflow:visible}
+.rpo-graf path{fill:none;stroke-width:1.6}
+.rpo-graf .rpo-graf-punt{stroke-dasharray:5 4}
+.rpo-graf-eje{stroke:#e6e6e6;stroke-width:1}
+.rpo-graf-100{stroke:#999;stroke-dasharray:3 3}
+.rpo-graf text{font-size:10px;fill:#666}
+.rpo-graf-fechas{display:flex;justify-content:space-between;margin:1mm 0 0 36px;font-size:9.5px;color:#666}
+.rpo-ley{display:flex;flex-wrap:wrap;gap:2mm 5mm;margin:2mm 0 0;font-size:10px}
+.rpo-ley span{display:inline-flex;align-items:center;gap:1.5mm}
+.rpo-ley i{width:4mm;height:1.2mm;border-radius:1mm}
+.rpo-ley .rpo-ley-punt{background:repeating-linear-gradient(90deg,#b3a7d6 0 1.5mm,transparent 1.5mm 2.5mm)!important}

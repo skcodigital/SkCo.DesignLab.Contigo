@@ -29,3 +29,25 @@ export function resaltar(texto: string, consulta: string): TrozosResaltado {
   if (i < 0) return { antes: texto, marca: '', despues: '' };
   return { antes: texto.slice(0, i), marca: texto.slice(i, i + q.length), despues: texto.slice(i + q.length) };
 }
+
+/** «Andrés Felipe Rojas» → «AF» (iniciales del avatar). */
+export function iniciales(nombre: string): string {
+  return nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join('');
+}
+
+/**
+ * Relevancia para el predictivo: primero los que empiezan por la consulta, luego los que tienen una palabra
+ * que empieza por ella, luego el resto (coincidencias dentro de una palabra o en ID, celular, correo…).
+ */
+export function relevancia(r: ResultadoBusqueda, consulta: string): number {
+  const q = normalizar(consulta);
+  const t = normalizar(r.titulo);
+  if (t.startsWith(q)) return 0;
+  if (t.split(/\s+/).some((p) => p.startsWith(q))) return 1;
+  return 2;
+}

@@ -1,0 +1,91 @@
+<!-- Sin título ni ayuda, como las fichas de contrato del retiro -->
+<div class="pc-fichas">
+  @if (consultandoContratos()) {
+    <nc-es-cargando [texto]="textos.consultandoContratos" />
+  } @else if (errorContratos(); as error) {
+    <nc-es-aviso [titulo]="textos.errorContratos" [texto]="error" />
+  } @else if (!filas().length) {
+    <nc-es-sin-dato [texto]="textoSinFilas()" />
+  } @else {
+    <!-- Fichas homologadas con el retiro: se elige un solo contrato -->
+    <nc-es-fichas-contrato
+      [filas]="filas()"
+      [elegido]="marcados()[0] ?? null"
+      [soloLectura]="soloLectura()"
+      (elegir)="cambiarContratos([$event])"
+    />
+    @if (pedirMarca()) {
+      <p class="pc-marca">{{ textos.marcaUno }}</p>
+    }
+    <nc-es-fuente [texto]="textos.fuenteContratos" [fecha]="hasta()" [prefijo]="textos.prefijoFuente" />
+  }
+</div>
+
+@if (consultandoPerfil()) {
+  <nc-es-cargando [texto]="consultandoRecomendaciones" />
+} @else {
+  <nc-es-ultima-recomendacion [perfil]="perfil()" />
+}
+
+<!-- «Objetivo del cliente» según ESTADO_OBJETIVO_CLIENTE (constants/textos.ts); 'oculto': no aparece.
+     'activo': nombre propio, plazo y monto. Por ahora queda solo en esta conversación (se guarda con ella).
+     DESARROLLO: más adelante se integra con los objetivos del Portal Clientes — leer los registrados del cliente
+     (registrados) y guardar el que se cree aquí. -->
+@switch (estadoObjetivo()) {
+  @case ('activo') {
+    <nc-es-seccion [titulo]="textos.objetivoTitulo" [ayuda]="textos.objetivoAyuda">
+      <nc-es-objetivo-revision
+        [registrados]="registrados"
+        [objetivo]="valor().objetivo ?? null"
+        [saldo]="saldo()"
+        [hoy]="hoy"
+        [soloLectura]="soloLectura()"
+        (cambiar)="cambiarObjetivo($event)"
+      />
+    </nc-es-seccion>
+  }
+  @case ('muy-pronto') {
+    <!-- 17-dic-2026, «Muy pronto»: solo el aviso, sin la ayuda ni el formulario; no lee el objetivo guardado y no cambia
+         en solo lectura -->
+    <nc-es-seccion [titulo]="textos.objetivoTitulo">
+      <p class="pc-pronto"><svg ncIcono="radar"></svg>{{ textos.objetivoMuyPronto }}</p>
+    </nc-es-seccion>
+  }
+}
+
+<!-- «Confirmar con el cliente» se omite por ahora -->
+@if (mostrarConfirmar) {
+  <nc-es-seccion [titulo]="textos.confirmarTitulo" [ayuda]="textos.confirmarAyuda">
+    <ul class="pc-confirmar">
+      @for (c of confirmaciones; track c.id) {
+        @let hecho = confirmados().has(c.id);
+        <li>
+          <button
+            type="button"
+            class="pc-conf"
+            [disabled]="soloLectura()"
+            [attr.aria-pressed]="hecho"
+            (click)="alternar(c.id)"
+          >
+            @if (hecho) {
+              <svg class="pc-caja pc-caja--hecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" /><path d="m9 11 3 3L22 4" /></svg>
+            } @else {
+              <svg class="pc-caja" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg>
+            }
+            {{ c.label }}
+          </button>
+        </li>
+      }
+    </ul>
+    <label class="pc-nota">
+      {{ textos.notaCliente }}
+      <textarea
+        rows="2"
+        [value]="valor().notaCliente ?? ''"
+        [disabled]="soloLectura()"
+        [attr.maxlength]="maxNota"
+        (input)="escribirNota($event)"
+      ></textarea>
+    </label>
+  </nc-es-seccion>
+}

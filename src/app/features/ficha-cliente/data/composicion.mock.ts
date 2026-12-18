@@ -21,6 +21,8 @@ export const PORTAFOLIOS: Readonly<Record<TipoProducto, readonly Fondo[]>> = {
   fic: [
     { nombre: 'FIC Skandia Efectivo', color: 'var(--sk-charts-c01)', unidades: 633.3326, valorUnidad: 13287.4512, saldo: 8415300, rendimientos: 612480, ea: 9.12, disponible: true },
   ],
+  // CPA: sin «Composición y saldos» (FIC Inmobiliario Cerrado)
+  cpa: [],
 };
 
 /** Standing allocation del Multifund. */

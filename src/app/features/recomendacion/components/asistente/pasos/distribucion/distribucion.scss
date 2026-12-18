@@ -1,0 +1,77 @@
+// Paso 5: `d-flex flex-column gap-4` con los avisos, el alcance (`sk-chip`), las tablas y el resumen.
+@use '../../estilos/produccion' as prod;
+@use '../../estilos/avisos';
+@use '../../estilos/tarjetas';
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// `p.title-h5.bold`
+.titulo {
+  @include prod.titulo-h5;
+  font-weight: 700;
+
+  &--mb1 {
+    margin-bottom: 0.25rem;
+  }
+
+  &--mb2 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// `p.text-body-3.text-grey-sk`
+.ayuda {
+  @include prod.texto-cuerpo-3;
+  color: var(--sk-color-placeholder);
+
+  &--mb2 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+// `d-flex flex-wrap gap-2`
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// `.sk-chip.is-disabled` del SCSS del paso
+.sk-chip.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  input {
+    cursor: not-allowed;
+  }
+}
+
+// `d-flex justify-content-between align-items-center`
+.suma {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sk-font-body);
+
+  &--ok {
+    color: var(--sk-color-primary);
+  }
+
+  &--error {
+    color: var(--rp-rojo);
+  }
+}
+
+// `span.text-body-2`
+.suma__texto {
+  @include prod.texto-cuerpo-2;
+}
+
+// `mt-2`
+.con-margen {
+  margin-top: 0.5rem;
+}

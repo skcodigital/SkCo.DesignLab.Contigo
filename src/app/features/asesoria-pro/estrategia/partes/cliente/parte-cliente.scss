@@ -1,0 +1,20 @@
+// Parte «Cliente» (ParteCliente del laboratorio de Lovable): secciones apiladas a 16px, sobre el tema oscuro del journey
+:host{display:flex;flex-direction:column;gap:16px;font-family:var(--sk-font-body)}
+
+.pc-marca{margin:8px 0 0;font-size:12px;line-height:16px;color:var(--warning)}
+
+// «Objetivo del cliente» en «Muy pronto»: el aviso punteado de «Otras misiones» (.cop-pronto de cop-otras) en su variante
+// oscura de Planeación Pro (:host-context(.panel-cop)), porque Situación va sobre el tema oscuro del journey
+.pc-pronto{display:flex;align-items:center;gap:12px;margin:0;padding:20px;border:1px dashed var(--sk-color-text-4);border-radius:12px;background:transparent;font-size:14px;color:var(--sk-color-border-4)}
+.pc-pronto svg{flex:none;color:var(--sk-color-mission-text-2)}
+
+.pc-confirmar{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;padding:0;list-style:none}
+.pc-conf{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-family:inherit;font-size:14px;line-height:20px;color:var(--foreground);cursor:pointer}
+.pc-conf:disabled{opacity:.6;cursor:default}
+.pc-conf:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:2px}
+.pc-caja{flex:none;width:16px;height:16px;color:var(--muted-foreground)}
+.pc-caja--hecha{color:var(--primary)}
+
+.pc-nota{display:block;margin-top:12px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.pc-nota textarea{display:block;width:100%;margin-top:4px;padding:8px 12px;border:1px solid var(--border);border-radius:16px;background:var(--background,#2b2b2b);font-family:inherit;font-size:14px;line-height:20px;color:var(--foreground);color-scheme:dark;resize:vertical}
+.pc-nota textarea:focus-visible{outline:2px solid var(--ring,#00c73d);outline-offset:0}

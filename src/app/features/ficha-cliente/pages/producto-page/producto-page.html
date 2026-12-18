@@ -1,7 +1,7 @@
 @let producto = ficha.producto();
 <section class="v-producto" [attr.aria-label]="etiqueta()" [attr.data-producto]="producto.tipo">
-  <nc-producto-movil [producto]="producto" />
-  <nc-producto-tarjetas [producto]="producto" />
+  <nc-producto-movil [producto]="producto" [guia]="guia()" (irAPipeline)="pipeline.abrir(producto.tipo)" />
+  <nc-producto-tarjetas [producto]="producto" [guia]="guia()" (irAPipeline)="pipeline.abrir(producto.tipo)" />
   <nc-producto-tabs
     [pestanas]="ficha.pestanasProducto()"
     [activa]="ficha.pestanaProducto()"
@@ -13,7 +13,7 @@
 
   @switch (ficha.panelProducto()) {
     @case ('composicion') {
-      <div class="pf-panel" data-pf-panel="composicion">
+      <div #panel class="pf-panel" data-pf-panel="composicion">
         <div class="pf-caja">
           <nc-producto-composicion
             [vista]="store.vista()"
@@ -28,12 +28,53 @@
       </div>
     }
     @case ('movimientos') {
-      <div class="pf-panel" data-pf-panel="movimientos">
-        <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" /></div>
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <div class="pf-caja"><nc-producto-movimientos [movimientos]="movimientos" [guia]="guia()" /></div>
+      </div>
+    }
+    @case ('movimientos-mf') {
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <div class="pf-caja pf-caja--gris"><nc-producto-movimientos-mf [movimientos]="movimientosMf" [contrato]="producto.contrato" /></div>
+      </div>
+    }
+    @case ('inmuebles') {
+      <div #panel class="pf-panel" data-pf-panel="inmuebles">
+        <nc-producto-inmuebles [inmuebles]="inmuebles" />
+      </div>
+    }
+    @case ('ingresos') {
+      <div #panel class="pf-panel" data-pf-panel="ingresos">
+        <nc-producto-ingresos [ingresos]="ingresos" />
+      </div>
+    }
+    @case ('detalles-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="detalles">
+        <nc-producto-detalles-cpa [detalles]="detallesCpa" />
+      </div>
+    }
+    @case ('detalles-mf') {
+      <div #panel class="pf-panel" data-pf-panel="detalles">
+        <nc-producto-detalles-mf [detalles]="detallesMf" [reporte]="reporteFv" />
+      </div>
+    }
+    @case ('cuentas-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="cuentas">
+        <nc-producto-cuentas-cpa [cuentas]="cuentasCpa" />
+      </div>
+    }
+    @case ('retenciones-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="retenciones">
+        <nc-producto-retenciones-cpa [retenciones]="retencionesCpa" />
+      </div>
+    }
+    @case ('movimientos-cpa') {
+      <div #panel class="pf-panel" data-pf-panel="movimientos">
+        <!-- Sin .pf-caja: el componente trae su propio recuadro gris y la paginación va fuera de él (Figma «FIC CPA») -->
+        <nc-producto-movimientos-cpa [movimientos]="movimientosCpa" />
       </div>
     }
     @default {
-      <div class="pf-panel" data-pf-panel="otros">
+      <div #panel class="pf-panel" data-pf-panel="otros">
         <div class="pf-caja pf-vacio"><p>Contenido de esta sección en construcción.</p></div>
       </div>
     }

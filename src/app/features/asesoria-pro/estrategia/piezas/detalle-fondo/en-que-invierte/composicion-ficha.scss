@@ -1,0 +1,21 @@
+:host{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+// Las tarjetas de una fila tienen el mismo alto (la sección llena su celda)
+nc-es-seccion{display:grid}
+.cf-perfil{padding:4px 12px;border-radius:9999px;background:var(--accent);font-size:12px;font-weight:600;line-height:16px;color:var(--resalte);cursor:help}
+.cf-plegable{margin-top:12px}
+.cf-plegable button{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;font:inherit;font-size:12px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer}
+.cf-plegable button:hover{color:var(--foreground)}
+.cf-plegable svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.cf-plegable svg.abierto{transform:rotate(180deg)}
+.cf-lista{margin-top:8px}
+.cf-indice-tx{margin:0;font-size:12px;line-height:1.625;color:var(--muted-foreground)}
+.cf-indice{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 24px;margin:0;padding:0;list-style:none;font-size:12px;line-height:16px}
+.cf-indice li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid color-mix(in oklab,var(--border) 60%,transparent)}
+.cf-indice-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted-foreground)}
+.cf-pct{font-weight:500;font-variant-numeric:tabular-nums;color:var(--foreground)}
+.cf-pct.neg{color:var(--destructive)}
+@media (min-width:640px){.cf-indice{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){
+  :host{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ancha{grid-column:span 2}
+}

@@ -1,0 +1,82 @@
+// Clasificación resultante (`info-banner mb-3`), análisis integral (`question-card mb-3` con campos
+// `sk-form-control`) y la tabla de requisitos (`widthColumns: ['12%', '26%', '44%', '18%']`).
+@use '../../estilos/produccion' as prod;
+@use '../../estilos/avisos';
+@use '../../estilos/tabla';
+
+// `p.title-h5.bold.mb-2`
+.titulo {
+  @include prod.titulo-h5;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+// `mb-3`
+.con-margen {
+  margin-bottom: 1rem;
+}
+
+// `.question-card`
+.analisis {
+  border: 1.5px solid var(--rp-borde);
+  border-radius: 16px;
+  padding: 16px;
+  background-color: var(--sk-color-surface);
+}
+
+// `p.title-h6.bold.mb-2`
+.analisis__titulo {
+  @include prod.titulo-h6;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+// `mb-2 sk-form-control`
+.analisis__campo {
+  margin-bottom: 0.5rem;
+}
+
+.etiqueta-sk {
+  @include prod.etiqueta-sk;
+}
+
+.lista-sk {
+  @include prod.lista;
+  @include prod.campo-sk;
+}
+
+// `form-text text-grey-sk`
+.nota {
+  @include prod.texto-ayuda;
+  color: var(--sk-color-placeholder);
+}
+
+// `ul.info-banner__text.mb-2.ps-3`
+.alertas {
+  margin-bottom: 0.5rem;
+}
+
+// `.form-label` y `.form-control` de Bootstrap (fuera de `sk-form-control`)
+.etiqueta {
+  @include prod.etiqueta;
+}
+
+.campo {
+  @include prod.campo;
+}
+
+.c-accion {
+  width: 12%;
+}
+
+.c-producto {
+  width: 26%;
+}
+
+.c-requisito {
+  width: 44%;
+}
+
+.c-cumplido {
+  width: 18%;
+}

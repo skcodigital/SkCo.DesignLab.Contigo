@@ -25,7 +25,7 @@ describe('FichaStore', () => {
 
   it('las pestañas sin contenido muestran el panel vacío', () => {
     const s = new FichaStore();
-    s.abrirPestana('documentos');
+    s.abrirPestana('casos');
     expect(s.panel()).toBe('otros');
   });
 

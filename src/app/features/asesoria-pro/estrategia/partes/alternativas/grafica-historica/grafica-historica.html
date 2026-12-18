@@ -1,0 +1,123 @@
+<div class="gh-cab">
+  <p class="gh-t">{{ titulo }}</p>
+  <div class="gh-vistas" role="radiogroup" [attr.aria-label]="ariaVista">
+    @for (v of vistas; track v.id) {
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="vista() === v.id"
+        [class.on]="vista() === v.id"
+        (click)="elegirVista(v.id)"
+      >
+        {{ v.etiqueta }}
+      </button>
+    }
+  </div>
+</div>
+@if (consultando()) {
+  <nc-es-cargando [texto]="consultandoTexto" />
+} @else if (aviso(); as a) {
+  @if (a.titulo; as t) {
+    <nc-es-aviso class="gh-aviso" [titulo]="t" [texto]="a.texto" />
+  } @else {
+    <p class="gh-vacio">{{ a.texto }}</p>
+  }
+} @else {
+  <ul class="gh-ley" [attr.aria-label]="ariaLineas">
+    @for (l of lineas(); track l.id) {
+      <li>
+        <svg width="18" height="6" aria-hidden="true">
+          <line
+            x1="0"
+            y1="3"
+            x2="18"
+            y2="3"
+            stroke-width="2"
+            [style.stroke]="l.color"
+            [attr.stroke-dasharray]="trazoLeyenda(l) ?? null"
+          />
+        </svg>
+        {{ l.nombre }}
+      </li>
+    }
+  </ul>
+  @if (mostrados().length < 2) {
+    <p class="gh-vacio">{{ sinMovil }}</p>
+  } @else {
+    <div class="gh-area" [style.height.px]="alto">
+      @if (g(); as g) {
+        <svg
+          class="gh-svg"
+          [attr.width]="g.x1 + 8"
+          [attr.height]="alto"
+          role="img"
+          [attr.aria-label]="titulo"
+          (pointermove)="mover($event)"
+          (pointerdown)="mover($event)"
+          (pointerleave)="salir()"
+        >
+          @for (m of g.marcasY; track m.valor) {
+            <text class="gh-eje" [attr.x]="g.x0 - 8" [attr.y]="m.y" dy="0.355em" text-anchor="end">
+              {{ etiquetaY(m.valor) }}
+            </text>
+          }
+          @for (m of g.marcasX; track m.i) {
+            <text
+              class="gh-eje"
+              [attr.x]="m.x"
+              [attr.y]="g.y1 + 8"
+              dy="0.71em"
+              text-anchor="middle"
+            >
+              {{ etiquetaX(m.i) }}
+            </text>
+          }
+          @if (vista() === 'movil' && g.yCero !== null) {
+            <line
+              class="gh-cero"
+              [attr.x1]="g.x0"
+              [attr.x2]="g.x1"
+              [attr.y1]="g.yCero"
+              [attr.y2]="g.yCero"
+            />
+          }
+          @if (activo(); as a) {
+            <line
+              class="gh-cursor"
+              [attr.x1]="a.x"
+              [attr.x2]="a.x"
+              [attr.y1]="g.y0"
+              [attr.y2]="g.y1"
+            />
+          }
+          @for (l of lineas(); track l.id) {
+            <path
+              class="gh-linea"
+              [attr.d]="g.rutas[l.id]"
+              [style.stroke]="l.color"
+              [attr.stroke-dasharray]="trazoLinea(l) ?? null"
+            />
+          }
+        </svg>
+      }
+      @if (posTip(); as pos) {
+        @if (filaActiva(); as f) {
+          <div #tip class="gh-tip" [style.left.px]="pos.izq" [style.top.px]="pos.arriba">
+            <p class="gh-tip-f">{{ fmtFecha(f.fecha) }}</p>
+            @if (vista() === 'movil') {
+              <p class="gh-tip-m">{{ tooltipMovil }}</p>
+            }
+            @for (v of f.valores; track v.id) {
+              <p class="gh-tip-v">
+                <span><i [style.background]="v.color"></i>{{ v.nombre }}</span>
+                <b>{{ v.texto }}</b>
+              </p>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+  <p class="gh-nota">{{ nota() }}</p>
+}
+<nc-es-fuente [texto]="fuente" [fecha]="h().hasta" [prefijo]="prefijoFuente" />

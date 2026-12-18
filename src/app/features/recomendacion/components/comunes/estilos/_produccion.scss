@@ -1,0 +1,181 @@
+// Equivalencias de las clases globales que usa el historial de la Recomendación profesional de producción: las de
+// su `styles.scss` (copiadas con sus valores) y las de Bootstrap 5.3 que pone el portal (ver docs/MONITOR.md).
+// Uso: `@use '<ruta>/comunes/estilos/produccion' as prod;` y `@include prod.titulo-h4;`.
+
+// ── Colores ──
+$verde: var(--sk-color-primary); // #00c73d
+$gris: var(--sk-color-text); // #404040
+$gris-oscuro: var(--sk-color-text-2); // #666666 (text-dark-grey-sk)
+$sombra-caja: 0px 0px 6px 0px #3d4b5c26; // recommendation-item, distribution-box
+
+// ── Cuerpo del portal (`body` de Bootstrap con la fuente del portal) ──
+@mixin cuerpo {
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: $gris;
+}
+
+// Controles de formulario: el `reboot` de Bootstrap hace que hereden la fuente.
+@mixin hereda-fuente {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+// ── Tipografía del styles.scss de producción ──
+@mixin texto-cuerpo-2 {
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  vertical-align: middle;
+}
+
+@mixin texto-cuerpo-3 {
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+@mixin titulo-h3 {
+  font-family: var(--sk-font-heading);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+@mixin titulo-h4 {
+  font-family: var(--sk-font-heading);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+@mixin titulo-h5 {
+  font-family: var(--sk-font-heading);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  vertical-align: middle;
+}
+
+@mixin titulo-h6 {
+  font-family: var(--sk-font-heading);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+// ── Botones del styles.scss de producción ──
+@mixin boton-base {
+  @include hereda-fuente;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 4px 8px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+// `sk-btn-primary-filled`
+@mixin boton-relleno {
+  @include boton-base;
+  background-color: $verde;
+  border: 2px solid $verde;
+  color: #ffffff;
+
+  &:hover {
+    background-color: var(--sk-color-primary-strong); // #03a835
+  }
+
+  &:active {
+    background-color: #009a2f;
+  }
+
+  &:disabled,
+  &:disabled:hover,
+  &:disabled:active {
+    background-color: #e9e9e9;
+    border-color: #e9e9e9;
+    color: $gris-oscuro;
+    cursor: default;
+  }
+}
+
+// `sk-btn-primary-outlined`
+@mixin boton-contorno {
+  @include boton-base;
+  border: 2px solid $verde;
+  background-color: transparent;
+  color: $verde;
+
+  &:hover {
+    background-color: #caf9cb;
+  }
+
+  &:active {
+    background-color: #5fed73;
+    border-color: #03a835;
+  }
+
+  &:disabled,
+  &:disabled:hover,
+  &:disabled:active {
+    color: $gris-oscuro;
+    background-color: transparent;
+    border-color: $gris-oscuro;
+    cursor: default;
+  }
+}
+
+// `sk-btn-primary-link`
+@mixin boton-enlace {
+  @include boton-base;
+  background-color: transparent;
+  border: 2px solid transparent;
+  color: $verde;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: var(--sk-color-brand-light); // #f6fcf2
+  }
+
+  &:active {
+    background-color: #caf9cb;
+  }
+
+  &:focus-visible {
+    background-color: transparent;
+    border-color: $verde;
+  }
+}
+
+// «Nueva recomendación» (`sk-btn-primary-filled new-recommendation-btn`): en móvil va antes que lo demás.
+@mixin boton-nueva {
+  @include boton-relleno;
+  min-width: 380px;
+
+  @media screen and (max-width: 559px) {
+    order: -1;
+  }
+}
+
+// `.icon-btn` del historial: botón de ícono verde (gris claro deshabilitado)
+@mixin boton-icono {
+  background: none;
+  border: none;
+  color: $verde;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  cursor: pointer;
+
+  &:disabled {
+    color: #c3c2b7;
+    cursor: not-allowed;
+  }
+}

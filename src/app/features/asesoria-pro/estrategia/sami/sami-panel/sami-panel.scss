@@ -1,0 +1,66 @@
+// SamiChatPanel del laboratorio de Lovable (tema oscuro): las variables de color vienen del :host de `nc-estrategia`
+:host{display:block;height:100%}
+.smp{position:relative;z-index:10;display:flex;flex-direction:column;height:100%;background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+
+// Cabecera: SAMI, el journey y el cliente
+.smp-cab{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.smp-fila{display:flex;align-items:center;gap:8px}
+.smp-avatar{width:36px;height:36px;flex-shrink:0;object-fit:contain}
+.smp-titulos{min-width:0;flex:1}
+.smp-titulos p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.smp-titulo{font-size:14px;font-weight:700;color:var(--resalte)}
+.smp-journey{font-size:11px;color:var(--muted-foreground)}
+.smp-recoger{display:flex;flex-shrink:0;align-items:center;gap:4px;padding:4px 8px 4px 6px;border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);border-radius:9999px;background:color-mix(in srgb,var(--card) 80%,transparent);font:inherit;font-size:11px;font-weight:500;line-height:16px;color:var(--muted-foreground);cursor:pointer;transition:color .15s,border-color .15s}
+.smp-recoger svg{width:14px;height:14px;transition:transform .15s}
+.smp-recoger:hover{border-color:color-mix(in srgb,var(--primary) 50%,transparent);color:var(--resalte)}
+.smp-recoger:hover svg{transform:translateX(-2px)}
+.smp-recoger:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.smp-cliente{display:flex;min-width:0;align-items:baseline;gap:6px;margin:0;padding:4px 8px;border-radius:calc(var(--radius) - 2px);background:var(--brand-soft);font-size:11px;line-height:16px}
+.smp-nombre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--foreground)}
+.smp-doc{flex-shrink:0;color:var(--muted-foreground)}
+
+// El hilo
+.smp-lista{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 12px;scrollbar-width:thin;scrollbar-color:var(--barra) transparent}
+.smp-lista::-webkit-scrollbar{width:10px}
+.smp-lista::-webkit-scrollbar-thumb{background:var(--barra);border:2px solid transparent;border-radius:6px;background-clip:padding-box}
+.smp-lista::-webkit-scrollbar-thumb:hover{background:var(--primary);background-clip:padding-box}
+.smp-m{display:flex;justify-content:flex-start}
+.smp-m--asesor{justify-content:flex-end}
+.smp-b{font-size:12.5px;line-height:1.375;color:var(--foreground)}
+.smp-b--asesor{max-width:80%;padding:6px 10px;border-radius:calc(var(--radius) + 4px);border-top-right-radius:calc(var(--radius) - 4px);background:var(--muted);white-space:pre-wrap}
+.smp-b--sami{max-width:94%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--primary) 15%,transparent);border-radius:calc(var(--radius) + 4px);border-top-left-radius:calc(var(--radius) - 4px);background:var(--card);box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1)}
+.smp-texto{margin:0}
+.smp-items{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:2px;color:color-mix(in srgb,var(--foreground) 90%,transparent)}
+.smp-items li::marker{color:var(--primary);font-weight:600}
+
+// Etiqueta de la naturaleza (SamiKindTag)
+.smp-tag{display:inline-flex;align-items:center;padding:0 6px;border:1px solid;border-radius:9999px;font-size:8.5px;line-height:14px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.smp-tag--dato{background:color-mix(in srgb,var(--info) 10%,transparent);color:var(--info);border-color:color-mix(in srgb,var(--info) 20%,transparent)}
+.smp-tag--interp{background:color-mix(in srgb,var(--warning) 10%,transparent);color:var(--warning);border-color:color-mix(in srgb,var(--warning) 20%,transparent)}
+
+// SAMI escribiendo
+.smp-escribe{display:flex;align-items:center;gap:4px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--primary) 15%,transparent);border-radius:calc(var(--radius) + 4px);border-top-left-radius:calc(var(--radius) - 4px);background:var(--card);box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1)}
+.smp-escribe span{width:6px;height:6px;border-radius:9999px;background:color-mix(in srgb,var(--primary) 60%,transparent);animation:spSalta 1s infinite}
+.smp-escribe span:nth-child(2){animation-delay:150ms}
+.smp-escribe span:nth-child(3){animation-delay:300ms}
+@keyframes spSalta{0%,100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}}
+@media (prefers-reduced-motion:reduce){.smp-escribe span{animation:none}}
+
+// Respuestas rápidas y campo
+.smp-pie{flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:8px 12px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.smp-rapidas{position:relative;margin:0 -12px}
+.smp-rapidas-fila{display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.smp-rapidas-fila::-webkit-scrollbar{display:none}
+.smp-rapidas-fade{position:absolute;top:0;bottom:0;right:0;width:24px;pointer-events:none;background:linear-gradient(to left,color-mix(in srgb,var(--card) 90%,transparent),transparent)}
+.smp-chip{flex-shrink:0;white-space:nowrap;padding:4px 10px;border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);border-radius:9999px;background:color-mix(in srgb,var(--primary) 5%,transparent);font:inherit;font-size:11px;line-height:16px;color:var(--primary);cursor:pointer;transition:background-color .15s}
+.smp-chip:hover{background:color-mix(in srgb,var(--primary) 15%,transparent)}
+.smp-chip:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.smp-campo{display:flex;align-items:flex-end;gap:8px}
+.smp-input{display:flex;width:100%;min-height:36px;max-height:112px;padding:8px 12px;border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);background:var(--card);box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);font:inherit;font-size:13px;color:var(--foreground);resize:none}
+.smp-input::placeholder{color:var(--muted-foreground)}
+.smp-input:focus-visible{outline:none;box-shadow:0 0 0 1px var(--ring)}
+.smp-enviar{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;padding:0;border:0;border-radius:9999px;background:var(--primary);color:var(--primary-foreground);cursor:pointer;transition:background-color .15s}
+.smp-enviar svg{width:16px;height:16px;flex-shrink:0;pointer-events:none}
+.smp-enviar:hover{background:color-mix(in srgb,var(--primary) 85%,transparent)}
+.smp-enviar:disabled{background:var(--boton-deshabilitado);color:var(--muted-foreground);cursor:not-allowed;pointer-events:none}
+.smp-enviar:focus-visible{outline:2px solid var(--ring);outline-offset:2px}

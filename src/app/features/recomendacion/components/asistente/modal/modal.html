@@ -1,0 +1,16 @@
+<dialog
+  #dialogo
+  class="ventana"
+  tabindex="-1"
+  autofocus
+  [attr.aria-label]="etiqueta() || null"
+  (cancel)="alCancelar($event)"
+  (mousedown)="alPresionar($event)"
+  (mouseup)="alSoltar($event)"
+>
+  <div class="dialogo" [class]="'tamano-' + tamano()">
+    <div class="contenido">
+      <ng-content />
+    </div>
+  </div>
+</dialog>

@@ -6,26 +6,6 @@
   gap: 18px;
 }
 
-.ds-perso {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 80px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 50px;
-  background: transparent;
-  font-family: var(--sk-font-heading);
-  font-size: 14px;
-  line-height: 22px;
-  font-weight: 700;
-  color: var(--sk-color-primary);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--sk-color-brand-light);
-  }
-}
 
 .ds-banner {
   display: flex;
@@ -137,7 +117,4 @@
 }
 
 @media (hover: none) {
-  .ds-perso:hover {
-    background: transparent;
-  }
 }

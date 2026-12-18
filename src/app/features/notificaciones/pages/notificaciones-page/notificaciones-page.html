@@ -1,0 +1,50 @@
+<section class="ntp" aria-labelledby="ntp-t">
+  <nav class="ntp-migas" aria-label="Ruta">
+    <a [routerLink]="rutaInicio">{{ textos.pagina.inicio }}</a>
+    <span aria-hidden="true">›</span>
+    <span class="ntp-migas-actual" aria-current="page">{{ textos.pagina.titulo }}</span>
+  </nav>
+
+  <div class="ntp-cab">
+    <h1 id="ntp-t">{{ textos.pagina.titulo }}</h1>
+    <p>{{ textos.pagina.descripcion }}</p>
+  </div>
+
+  <div class="ntp-caja">
+    <div class="ntp-sec">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z" /></svg>
+        {{ textos.pagina.seccion }}
+      </h2>
+      @if (store.sinLeer().length) {
+        <button type="button" class="ntp-marcar" (click)="store.marcarTodas()">{{ textos.panel.marcarTodas }}</button>
+      }
+    </div>
+
+    <div class="ntp-barra">
+      <label class="ntp-select">
+        <span class="sr-only">Filtrar notificaciones</span>
+        <select [value]="filtro()" (change)="alFiltrar($event)">
+          @for (f of filtros; track f[0]) {
+            <option [value]="f[0]">{{ f[1] }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="ntp-orden" [attr.aria-label]="'Ordenar: ' + (orden() === 'recientes' ? textos.pagina.recientes : textos.pagina.antiguas)" [title]="orden() === 'recientes' ? textos.pagina.recientes : textos.pagina.antiguas" (click)="alternarOrden()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4" /></svg>
+      </button>
+      <label class="ntp-buscar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        <input type="search" [placeholder]="textos.pagina.buscar" [attr.aria-label]="textos.pagina.buscar" (input)="alBuscar($event)" />
+      </label>
+    </div>
+
+    @if (visibles().length) {
+      <nc-notif-lista [notificaciones]="visibles()" />
+    } @else if (sinResultados()) {
+      <nc-notif-vacio [texto]="textos.pagina.sinResultados" />
+    } @else {
+      <nc-notif-vacio />
+    }
+  </div>
+</section>

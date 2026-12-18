@@ -13,3 +13,6 @@
 .owner-side { display: none !important; }
 .owner-chart-grid { grid-template-columns: minmax(0, 1fr) !important; }
 .table--sp tbody td { text-align: center; }
+
+/* Piloto: nota debajo de la tabla de asesores */
+.card-foot--tabla { margin-top: 12px; }

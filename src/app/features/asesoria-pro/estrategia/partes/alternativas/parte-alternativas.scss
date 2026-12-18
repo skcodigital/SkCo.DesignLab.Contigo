@@ -1,0 +1,136 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.pa-ctx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-foreground);
+}
+.pa-ctx b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.pa-obj {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pa-obj svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pa-caminos {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .pa-caminos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pa-camino {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.pa-camino:not(.on):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+}
+.pa-camino.on {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.pa-camino:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.pa-ico {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--resalte);
+}
+.pa-ico svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pa-camino-t {
+  font-family: var(--sk-font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--foreground);
+}
+.pa-camino-tx {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+}
+.pa-camino-b {
+  margin-top: 4px;
+  padding: 6px 20px;
+  border: 1px solid var(--primary);
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--primary);
+}
+.pa-camino.on .pa-camino-b {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+// Sin título de sección: la pregunta del paso es el único encabezado
+.pa-camino-sec{display:flex;flex-direction:column;gap:12px}
+
+// Caminos minimalistas: un selector segmentado y, debajo, la descripción del elegido
+.pa-camino-sec{gap:8px}
+.pa-caminos{display:inline-flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;padding:4px;border:1px solid var(--border);border-radius:9999px;grid-template-columns:none}
+.pa-camino{flex-direction:row;align-items:center;gap:8px;padding:8px 16px;border:0;border-radius:9999px;text-align:left}
+.pa-camino.on{background:var(--primary);color:var(--primary-foreground)}
+.pa-camino.on .pa-camino-t{color:var(--primary-foreground)}
+.pa-camino.on .pa-ico{background:transparent;color:var(--primary-foreground)}
+.pa-camino:not(.on):hover:not(:disabled){background:color-mix(in srgb,var(--foreground) 6%,transparent)}
+.pa-ico{flex:none;width:20px;height:20px;background:transparent}
+.pa-ico svg{width:18px;height:18px}
+.pa-camino-t{font-family:inherit;font-size:14px;font-weight:600;line-height:20px}
+.pa-camino-tx{margin:0;max-width:80ch;font-size:13px;line-height:18px;color:var(--muted-foreground)}

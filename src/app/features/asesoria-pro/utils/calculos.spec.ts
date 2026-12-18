@@ -1,4 +1,4 @@
-import { contratoPorId, TOPE_CREDITO } from '../data/contratos.mock';
+import { contratoPorId, CREDITO_MIN, TOPE_CREDITO } from '../data/contratos.mock';
 import { nuevaConversacion } from '../data/conversaciones.mock';
 import { EstadoConversacion } from '../interfaces/conversacion';
 import {
@@ -84,11 +84,12 @@ describe('calculos', () => {
   it('ordena las fichas: primero las que cubren, con el menor descuento', () => {
     const orden = ordenFichas(st({ monto: 150000000 }));
     expect(orden.filter((f) => f.k.cubre).map((f) => f.c.id)).toEqual(['ahorro', 'pension']);
-    expect(orden[2].c.id).toBe('finca');
+    // Las que no alcanzan van después, de mayor a menor disponible
+    expect(orden.slice(2).map((f) => f.c.id)).toEqual(['cuarto', 'finca']);
     expect(ctId(st({ monto: 150000000 }))).toBe('ahorro');
   });
 
-  it('crédito puente: tope preaprobado, 12 meses por defecto y respaldo del 130 %', () => {
+  it('Crédito Impulso: tope preaprobado, 12 meses por defecto y respaldo del 130 %', () => {
     const c = cred(st({ monto: 200000000 }));
     expect(c.M).toBe(TOPE_CREDITO);
     expect(c.tope).toBe(true);
@@ -121,5 +122,31 @@ describe('calculos', () => {
     const conAbono = creditoPanel({ ...s, abono: true, fAbono: iso(masDias(30)), vAbono: 5000000 });
     expect(conAbono.total).toBeLessThan(sinAbono.total);
     expect(conAbono.bajo).toBeGreaterThan(0);
+  });
+
+  it('Crédito Impulso: nunca desembolsa menos del mínimo de $10.000.000', () => {
+    // Caja Crédito Impulso: necesita $5 M → crédito de $10 M
+    expect(cred(st({ monto: 5000000 })).M).toBe(CREDITO_MIN);
+    expect(cred(st({ monto: 50000000 })).M).toBe(50000000);
+    // Retiro + Crédito Impulso: a «Proyecto finca» le faltan ≈ $3,3 M tras el retiro total → crédito de $10 M
+    // y el retiro se ajusta a $10 M para que entre los dos sumen exactamente los $20 M que necesita
+    const cb = combo(st({ monto: 20000000 }), contratoPorId('finca'));
+    expect(cb).not.toBeNull();
+    expect(cb!.falta).toBeLessThan(CREDITO_MIN);
+    expect(cb!.M).toBe(CREDITO_MIN);
+    expect(cb!.minimo).toBe(true);
+    expect(cb!.kt.R).toBe(20000000 - CREDITO_MIN);
+    expect(cb!.recibe).toBe(20000000);
+    // Si lo que falta ya supera el mínimo, retiro total + crédito por lo que falta (sin ajuste)
+    const grande = combo(st({ monto: 40000000 }), contratoPorId('finca'));
+    expect(grande!.minimo).toBe(false);
+    expect(grande!.M).toBe(grande!.falta);
+    // El asesor sube el crédito: el retiro baja en la misma medida y la suma sigue siendo el monto
+    const subido = combo(st({ monto: 20000000, creditoCombo: 15000000 }), contratoPorId('finca'));
+    expect(subido!.M).toBe(15000000);
+    expect(subido!.kt.R).toBe(5000000);
+    expect(subido!.recibe).toBe(20000000);
+    // Nunca por debajo del mínimo aunque se pida menos
+    expect(combo(st({ monto: 20000000, creditoCombo: 2000000 }), contratoPorId('finca'))!.M).toBe(CREDITO_MIN);
   });
 });

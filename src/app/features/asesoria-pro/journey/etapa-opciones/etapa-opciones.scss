@@ -3,15 +3,69 @@
 $v: ':host-context(#jm-velo)';
 
 .jw-ops3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
-.jw-pref{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
-.jw-links3{display:flex;flex-wrap:wrap;gap:18px}
+.jw-op-tit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:-8px}
+// El h3 trae margin-top:-8px para pegarse al antetítulo; en esta fila lo lleva el contenedor y los tags quedan centrados con el texto
+.jw-op-tit .jw-h{margin:0}
+.jw-op-tags{display:inline-flex;flex-wrap:wrap;gap:6px}
 @media (max-width:1180px) and (min-width:901px){.jw-ops3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.jw-ops3{grid-template-columns:1fr}}
 
-#{$v} .jw-info{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(0,153,222,.3);border-radius:10px;background:rgba(0,153,222,.1);font-size:14px;font-weight:600;color:var(--sk-color-line)}
-#{$v} .jw-info svg{flex:none;margin-top:3px;color:var(--sk-color-info)}
+// Alerta informativa en oscuro: mismo fondo que las fichas (blanco muy suave), borde azul y texto claro
+#{$v} .jw-info{display:flex;gap:8px;align-items:flex-start;padding:10px 14px;border:1px solid rgba(0,153,222,.45);border-radius:8px;background:var(--sk-color-info-light);font-size:14px;line-height:20px;font-weight:400;color:var(--sk-color-text);margin:0 0 12px;background:var(--sf2);border-color:color-mix(in srgb,var(--sk-color-info) 60%,var(--sk-color-graphite-2));color:var(--sk-color-mission-text)}
+#{$v} .jw-info svg{flex:none;margin-top:3px;color:#4fc3ff}
+#{$v} .jw-info b{color:#fff}
 #{$v} .jw-ops3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:1180px){#{$v} .jw-ops3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){#{$v} .jw-ops3{grid-template-columns:minmax(0,1fr)}}
 
 @include controles.solo-lectura;
+
+// ===== Carrusel de cajas (desde 4), igual al de las fichas de Situación =====
+.jw-ops3.jw-ops3--car,#{$v} .jw-ops3.jw-ops3--car{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px;margin:-2px;scrollbar-width:none}
+.jw-ops3--car::-webkit-scrollbar{display:none}
+// flex-grow 1: si caben todas (3 o menos en escritorio) se reparten el ancho completo; si no, desbordan y se desliza
+.jw-ops3--car ::ng-deep .jw-o3{flex:1 0 calc((100% - 3 * 12px) / 3.2);min-width:240px;scroll-snap-align:start}
+@media (max-width:1180px) and (min-width:901px){.jw-ops3--car ::ng-deep .jw-o3{flex-basis:calc((100% - 2 * 12px) / 2.2)}}
+@media (max-width:900px){.jw-ops3--car ::ng-deep .jw-o3{flex-basis:calc((100% - 12px) / 1.15)}}
+.jw-car-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.jw-car-pos{margin-right:4px;font-size:12px;line-height:16px;color:var(--sk-color-text-2)}
+.jw-car-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--sk-color-primary);border-radius:50%;background:transparent;color:var(--sk-color-primary-dark);cursor:pointer;transition:background-color .15s}
+.jw-car-btn svg{width:18px;height:18px}
+.jw-car-btn .jw-car-izq{transform:rotate(180deg)}
+.jw-car-btn:hover:not(:disabled){background:var(--sk-color-brand-light)}
+.jw-car-btn:disabled{border-color:var(--sk-color-border-2);color:var(--sk-color-placeholder);cursor:default}
+.jw-car-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+#{$v} .jw-car-pos{color:var(--tx2)}
+#{$v} .jw-car-btn{border-color:var(--lk);color:var(--lk)}
+#{$v} .jw-car-btn:hover:not(:disabled){background:var(--sel)}
+#{$v} .jw-car-btn:disabled{border-color:var(--bd2);color:var(--sk-color-mission-text-3);opacity:.5}
+@media (prefers-reduced-motion:reduce){.jw-car-btn{transition:none}}
+
+// Pregunta de renta exenta fuera de las cajas: bloque propio sobre las opciones
+.jw-rx-caja{margin:0 0 12px;padding:10px 14px;border:1px solid var(--sk-color-border-2);border-radius:8px;background:var(--sk-color-surface-2)}
+#{$v} .jw-rx-caja{background:var(--sf2);border-color:var(--bd)}
+// Eligió una opción con retiro y falta responder: borde verde en el mismo bloque (antes era un segundo recuadro)
+#{$v} .jw-rx-caja--falta{border-color:var(--lk);box-shadow:0 0 0 1px var(--lk) inset}
+// Advertencia de renta exenta: al final, debajo de las cajas
+.jw-adv-pie{margin-top:12px}
+
+// Pregunta de renta exenta pedida desde «Ajustar»: borde y fondo ámbar, mensaje dentro y un pulso breve
+.jw-rx-caja--pide{border-color:var(--sk-color-warning) !important;box-shadow:0 0 0 1px var(--sk-color-warning) inset;animation:jwRxPulso .9s ease-out 2}
+@keyframes jwRxPulso{0%{box-shadow:0 0 0 1px var(--sk-color-warning) inset,0 0 0 0 rgba(240,181,74,.55)}100%{box-shadow:0 0 0 1px var(--sk-color-warning) inset,0 0 0 10px rgba(240,181,74,0)}}
+.jw-rx-pide{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14px;line-height:20px;font-weight:600;color:color-mix(in srgb,var(--sk-color-warning),black 45%)}
+.jw-rx-pide svg{flex:none;width:16px;height:16px}
+#{$v} .jw-rx-caja--pide{background:rgba(240,181,74,.08)}
+#{$v} .jw-rx-pide{color:var(--sk-color-warning)}
+@media (prefers-reduced-motion:reduce){.jw-rx-caja--pide{animation:none}}
+
+// ===== Espaciado entre secciones (revisión 2026-11-24) =====
+.jw-op-tit{margin-top:-20px}
+@media (max-width:900px){.jw-op-tit{margin-top:-16px}}
+.jw-op-cuerpo{display:flex;flex-direction:column;gap:20px}
+.jw-op-cuerpo > .jw-info,#{$v} .jw-op-cuerpo > .jw-info{margin:0}
+.jw-op-cuerpo > .jw-rx-caja{margin:0}
+.jw-op-cuerpo > .jw-adv-pie{margin:0}
+// Flechas del carrusel pegadas a las cajas que controlan
+.jw-op-cuerpo > .jw-car-nav{margin:0 0 -12px}
+// Si además se pidió desde «Ajustar», manda el ámbar
+#{$v} .jw-rx-caja--falta.jw-rx-caja--pide{border-color:var(--sk-color-warning);box-shadow:0 0 0 1px var(--sk-color-warning) inset}

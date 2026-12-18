@@ -1,0 +1,4 @@
+@use 'punto';
+
+// Ocupa el ancho del punto aunque no lo haya (sin perfil), para que los nombres queden alineados
+:host{position:relative;display:inline-flex;align-items:center;flex:none;width:8px;height:8px;margin-right:6px;vertical-align:middle}

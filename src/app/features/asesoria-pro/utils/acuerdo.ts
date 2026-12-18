@@ -1,8 +1,12 @@
-import { DEC_NOM, PROXIMOS_PASOS, TEXTOS } from '../constants/textos';
+import { AGENDA_NOM, DEC_NOM, PROXIMOS_PASOS, TEXTOS } from '../constants/textos';
 import { Cajas, Credito } from '../interfaces/calculo';
 import { Decision, EstadoConversacion } from '../interfaces/conversacion';
-import { elegibles } from './calculos';
-import { deIso, fLarga, pesos } from './formato';
+import { RegistroCifras } from '../interfaces/simulacion';
+import { nombreContrato } from '../data/contratos.mock';
+import { agendada, cuandoAgenda } from './agenda';
+import { cajas, elegibles } from './calculos';
+import { fLarga, pesos } from './formato';
+import { registroCifras } from './simulacion';
 
 type St = EstadoConversacion;
 
@@ -11,9 +15,20 @@ export const esRetiro = (d: Decision | null): boolean => d === 'retiro' || d ===
 /** Lo que sale del contrato con la decisión (null si no se sabe). */
 export function saleDe(d: Decision, v: Cajas): number | null {
   if (d === 'retiro') return v.k.D;
-  if (d === 'total' || d === 'combo') return v.kt.D;
+  if (d === 'combo') return (v.cb?.kt ?? v.kt).D;
+  if (d === 'total') return v.kt.D;
   if (d === 'credito' || d === 'noretira') return 0;
   return null;
+}
+
+/**
+ * Cifras del retiro decidido para el registro del cierre (null si la decisión no es un retiro). Solo el retiro por lo
+ * que necesita puede traer las de la simulación de Skandia; el total y la combinación quedan estimados.
+ */
+export function cifrasDecision(st: St): RegistroCifras | null {
+  if (!esRetiro(st.dec)) return null;
+  const v = cajas(st);
+  return registroCifras(st.dec === 'retiro' ? v.k : st.dec === 'combo' ? (v.cb?.kt ?? v.kt) : v.kt);
 }
 
 /** Decisiones que se ofrecen en Acuerdo, en el orden del prototipo. */
@@ -30,9 +45,9 @@ export function detalleDecision(d: Decision, st: St, v: Cajas, cr: Credito): str
   const c = v.c;
   switch (d) {
     case 'retiro':
-      return 'Recibe ' + pesos(v.k.R) + ' de ' + c.nom;
+      return 'Recibe ' + pesos(v.k.R) + ' de ' + nombreContrato(c);
     case 'total':
-      return 'Recibe ' + pesos(v.kt.R) + ' de ' + c.nom;
+      return 'Recibe ' + pesos(v.kt.R) + ' de ' + nombreContrato(c);
     case 'combo':
       return v.cb ? 'Recibe ' + pesos(v.cb.recibe) : '';
     case 'credito':
@@ -70,8 +85,7 @@ export function validarCierre(st: St): { error: string } | { ok: string } {
   const accion = ret ? (st.tram === 'especificado' ? TEXTOS.accionEspecificado : TEXTOS.accionPortal) : esCr ? TEXTOS.accionCredito : '';
   const pasos: string[] = [];
   if (st.np.resumen) pasos.push(PROXIMOS_PASOS.resumen);
-  if (st.np.seguimiento) pasos.push(PROXIMOS_PASOS.seguimiento);
   const pend = [accion, ...pasos].filter(Boolean);
-  const seg = st.np.seguimiento && st.fseg ? fLarga(deIso(st.fseg)) : '';
-  return { ok: TEXTOS.cierreRegistrado(DEC_NOM[dec]) + (pend.length ? TEXTOS.cierrePendientes(pend.join(' · '), seg) : '') };
+  const agenda = agendada(st.agenda) ? ' ' + TEXTOS.llamadaAgendada(AGENDA_NOM[st.agenda.via], cuandoAgenda(st.agenda)) : '';
+  return { ok: TEXTOS.cierreRegistrado(DEC_NOM[dec]) + (pend.length ? TEXTOS.cierrePendientes(pend.join(' · ')) : '') + agenda };
 }

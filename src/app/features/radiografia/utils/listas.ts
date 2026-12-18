@@ -1,5 +1,5 @@
 // Arma lo que muestra el panel lateral "de la cifra al listado" según la lista, la vista y la empresa.
-import { LISTAS_CON_PAC, LISTAS_CON_PAC_FP, LISTAS_SIN_PAC } from '@features/radiografia/data/listas.mock';
+import { LISTAS_CON_PAC, LISTAS_CON_PAC_FP, LISTAS_SIN_PAC, LISTAS_SIN_PAC_FP } from '@features/radiografia/data/listas.mock';
 import { FiltroLista, FilaLista, ItemResumenLista, VistaLista } from '@features/radiografia/interfaces/lista';
 import { ClaveLista, PlanEmpresa, Vista } from '@features/radiografia/interfaces/radiografia';
 
@@ -11,11 +11,13 @@ const CANDADO_DIRECTOR =
 const minusculaInicial = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
 export function armarLista(clave: ClaveLista, vista: Vista, plan: PlanEmpresa): VistaLista | null {
-  return plan === 'sin' ? armarSinPac(clave) : armarConPac(clave, vista);
+  // El asesor (otro FP) ve solo sus clientes, con o sin plan corporativo
+  if (plan === 'sin') return vista === 'fp' ? armarConPac(clave, vista, LISTAS_SIN_PAC_FP) : armarSinPac(clave);
+  return armarConPac(clave, vista);
 }
 
-function armarConPac(clave: ClaveLista, vista: Vista): VistaLista | null {
-  const def = (vista === 'fp' ? LISTAS_CON_PAC_FP : LISTAS_CON_PAC)[clave];
+function armarConPac(clave: ClaveLista, vista: Vista, fuenteFp = LISTAS_CON_PAC_FP): VistaLista | null {
+  const def = (vista === 'fp' ? fuenteFp : LISTAS_CON_PAC)[clave];
   if (!def) return null;
   const esDueno = vista === 'dueno' || vista === 'fp';
   const esFp = vista === 'fp';
@@ -75,7 +77,7 @@ function armarConPac(clave: ClaveLista, vista: Vista): VistaLista | null {
   };
 }
 
-/** Sin PAC solo entra el director: detalle de su agencia, sin filtro por dueño. */
+/** Sin PAC, vista director: detalle de su agencia, sin filtro por dueño. */
 function armarSinPac(clave: ClaveLista): VistaLista | null {
   const def = LISTAS_SIN_PAC[clave];
   if (!def) return null;

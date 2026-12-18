@@ -1,0 +1,60 @@
+<div class="pm" (focusout)="salirFoco($event)">
+  <button
+    #boton
+    type="button"
+    class="ds-perso"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="abierto()"
+    aria-controls="pm-lista"
+    (click)="alternar()"
+    (keydown)="teclaBoton($event)"
+  >
+    <img src="assets/dash/edit.svg" width="16" height="16" alt="" />Personalizar<img
+      class="pm-chev"
+      src="assets/dash/chev-down-verde.svg"
+      width="16"
+      height="16"
+      alt=""
+    />
+  </button>
+  @if (abierto()) {
+    <ul
+      #lista
+      id="pm-lista"
+      class="pm-lista"
+      role="menu"
+      tabindex="-1"
+      aria-label="Personalizar"
+      [attr.aria-activedescendant]="'pm-op-' + activa()"
+      (keydown)="teclaLista($event)"
+    >
+      @for (o of opciones; track o.id) {
+        <li
+          [id]="'pm-op-' + $index"
+          role="menuitem"
+          [class.activa]="$index === activa()"
+          [attr.aria-describedby]="'pm-ayuda-' + $index"
+          (mouseenter)="activa.set($index)"
+          (click)="elegir(o.id)"
+        >
+          {{ o.texto }}
+          @if (o.nuevo) {
+            <span class="pm-nuevo">Nuevo</span>
+          }
+          <span class="pm-ayuda" role="tooltip" [id]="'pm-ayuda-' + $index">{{ o.ayuda }}</span>
+        </li>
+      }
+    </ul>
+  }
+  @if (modulos.novedadLogros() && !abierto()) {
+    <!-- Novedad (mismo globo de la ficha): señala «Personalizar»; se apaga al usarlo o con la X -->
+    <div class="pm-globo" role="status">
+      <button type="button" class="pm-globo-ir" (click)="irALogros()">
+        <svg class="pm-globo-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg>Ahora en Contigo: <b>Logros</b>
+      </button>
+      <button type="button" class="pm-globo-x" aria-label="Cerrar aviso" (click)="modulos.cerrarNovedadLogros()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+  }
+</div>

@@ -14,7 +14,7 @@ import {
 } from '@features/radiografia/data/clientes.mock';
 import { RadiografiaStore } from '@features/radiografia/state/radiografia.store';
 
-/** Pestaña "Tus clientes" · asesor (otro FP): solo sus 2 clientes en la empresa. */
+/** Pestaña "Tus clientes" · asesor (otro FP): su único cliente en la empresa (ejemplo de los textos en singular). */
 @Component({
   selector: 'nc-rx-clientes-fp',
   imports: [ParesClientes, ProductosCliente, DonaSegmentos, BarrasEdad, Icono],

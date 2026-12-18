@@ -10,11 +10,20 @@
         [attr.aria-label]="etiqueta($index)"
         [attr.aria-hidden]="$index === indice() ? null : 'true'"
       >
-        <p class="lg-mini-eb">{{ n.eyebrow }}</p>
+        @if (n.eyebrow) {
+          <p class="lg-mini-eb">{{ n.eyebrow }}</p>
+        }
         <p class="lg-mini-t">{{ n.titulo.antes }}<span>{{ n.titulo.resaltado }}</span>{{ n.titulo.despues }}</p>
+        @if (n.nota) {
+          <p class="lg-mini-nota" role="note">
+            <span>{{ n.nota }}</span>
+          </p>
+        }
       </div>
     }
   </div>
+  <!-- Puntos del carrusel: solo con más de una novedad -->
+  @if (novedades.length > 1) {
   <div class="lg-mini-puntos">
     @for (n of novedades; track $index) {
       <button
@@ -25,4 +34,5 @@
       ></button>
     }
   </div>
+  }
 </div>

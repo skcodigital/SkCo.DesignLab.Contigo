@@ -1,0 +1,334 @@
+// Vinculaciones Digitales (menú Afiliaciones): cabecera y filtros como Simuladores (Figma «Portal Contigo»);
+// tarjetas como «¿Qué plan se adapta a ti?» de skandia.co.
+// Tokens --sk-* cuando coinciden.
+:host {
+  display: block;
+  color: var(--sk-color-text);
+}
+
+.vin {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 36px 0 48px;
+}
+
+// Miga de pan: Inicio / Afiliaciones / Vinculaciones Digitales (como en Consolidación de deuda)
+.vin-migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -16px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-text-2);
+}
+.vin-migas a {
+  color: var(--sk-color-text);
+  text-decoration: none;
+}
+.vin-migas a:hover {
+  text-decoration: underline;
+}
+.vin-migas-actual {
+  font-weight: 700;
+  color: var(--sk-color-primary);
+}
+
+// Título con flecha atrás + descripción
+.vin-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vin-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vin-tit h1 {
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.vin-atras {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--sk-color-primary);
+  cursor: pointer;
+}
+.vin-desc {
+  margin: 0;
+  padding-bottom: 16px;
+  font-family: var(--sk-font-body);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--sk-color-text);
+}
+
+// Chips de filtro: elegido verde brand con texto blanco en negrita; los demás verde muy claro
+.vin-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.vin-chip {
+  padding: 8px;
+  border: 0;
+  border-radius: 32px;
+  background: #f6fcf2;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--sk-color-text);
+  cursor: pointer;
+}
+.vin-chip:hover {
+  background: var(--sk-color-primary-soft);
+}
+.vin-chip[aria-pressed='true'] {
+  background: var(--sk-color-primary);
+  font-weight: 700;
+  color: #fff;
+}
+
+// Tarjetas como «¿Qué plan se adapta a ti?» de skandia.co: foto vertical a todo el alto, arco verde de marca
+// y el texto en blanco sobre un velo oscuro. Cuatro por fila si caben; si no, dos; en móvil, una.
+// Regla: cuando las tarjetas arman más de una fila, se acortan para no alargar el scroll
+// (4 por fila: 560 px; 2 por fila: 460 px; 1 por fila: 360 px y sin altos mínimos del texto).
+.vin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vin {
+  container: vin / inline-size;
+}
+.vin-grid > li {
+  display: flex;
+}
+.vin-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 360px;
+  border-radius: 16px;
+  background: #1f1f1f;
+  box-shadow: 0 0 6px 0 rgba(61, 75, 92, 0.15);
+  text-align: center;
+  transition: box-shadow 0.15s;
+}
+.vin-card:hover {
+  box-shadow: 0 0 12px 0 rgba(0, 200, 60, 0.35);
+}
+.vin-foto {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease-out;
+}
+.vin-card:hover .vin-foto {
+  transform: scale(1.04);
+}
+// Arco grueso de marca: un anillo que se sale de la tarjeta, así solo se ve un trozo. Cada producto lo
+// lleva en un sitio distinto (esquinas de arriba o un costado), lejos de la cara de la foto.
+.vin-arco {
+  position: absolute;
+  z-index: -2;
+  width: 240px;
+  aspect-ratio: 1;
+  border: 16px solid var(--sk-color-primary);
+  border-radius: 50%;
+}
+.vin-arco--arriba-izq {
+  top: -120px;
+  left: -120px;
+}
+.vin-arco--arriba-der {
+  top: -120px;
+  right: -120px;
+}
+.vin-arco--izq {
+  top: 40px;
+  left: -205px;
+  width: 280px;
+}
+.vin-arco--der {
+  top: 40px;
+  right: -150px;
+  width: 280px;
+}
+// Velo: la foto se lee arriba y el texto queda sobre oscuro abajo
+.vin-velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 32%, rgba(17, 17, 17, 0.8) 56%, rgba(17, 17, 17, 0.94) 100%);
+}
+.vin-cuerpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px 24px;
+}
+// Línea de producto como tag del DS (anatomía de sk-tag: radio 4px, 12px, peso 600; relleno de éxito),
+// arriba a la izquierda sobre la foto
+.vin-linea {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--sk-color-primary-soft);
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--sk-color-primary-dark);
+  text-align: left;
+}
+.vin-card-t {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--sk-font-heading);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  color: #fff;
+}
+.vin-card-d {
+  margin: 0 0 8px;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+// Acciones a todo el ancho, una debajo de otra; la secundaria con borde blanco sobre el velo
+.vin-acciones {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.vin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border: 2px solid var(--sk-color-primary);
+  border-radius: 32px;
+  background: var(--sk-color-primary);
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.vin-btn:hover {
+  border-color: var(--sk-color-primary-hover);
+  background: var(--sk-color-primary-hover);
+}
+.vin-btn.sec {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+.vin-btn.sec:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.vin-btn:focus-visible,
+.vin-chip:focus-visible,
+.vin-atras:focus-visible,
+.vin-migas a:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+// Alto de la tarjeta según cuántas caben por fila (va después de las reglas base para ganarles)
+@container vin (min-width: 520px) {
+  .vin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vin-card {
+    min-height: 460px;
+  }
+  // Varias tarjetas por fila: altos mínimos para que títulos y botones queden alineados entre ellas
+  .vin-card-t {
+    min-height: 52px; // dos líneas: los títulos de una línea quedan a la misma altura
+  }
+  .vin-card-d {
+    min-height: 66px; // tres líneas, para que los botones queden alineados entre tarjetas
+  }
+  .vin-acciones {
+    min-height: 108px; // cabe una acción o dos; con una, el botón queda abajo
+  }
+}
+@container vin (min-width: 980px) {
+  .vin-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vin-card {
+    min-height: 560px;
+  }
+}
+@media (max-width: 600px) {
+  .vin {
+    gap: 24px;
+    padding-top: 20px;
+  }
+  .vin-tit h1 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .vin-filtros {
+    gap: 8px;
+  }
+  .vin-grid {
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vin-card,
+  .vin-foto,
+  .vin-btn {
+    transition: none;
+  }
+  .vin-card:hover .vin-foto {
+    transform: none;
+  }
+}

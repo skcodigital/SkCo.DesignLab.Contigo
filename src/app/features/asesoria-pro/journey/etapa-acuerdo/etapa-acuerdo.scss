@@ -2,7 +2,24 @@
 @use '../styles/etapa';
 $v: ':host-context(#jm-velo)';
 
-.jw-dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+// Como las cajas del paso Decisión: una fila que ocupa todo el ancho si caben; si no, carrusel con flechas
+.jw-dec,#{$v} .jw-dec{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px;margin:-2px;scrollbar-width:none}
+.jw-dec::-webkit-scrollbar{display:none}
+.jw-dec>.jw-op{flex:1 0 160px;scroll-snap-align:start}
+@media (max-width:900px){.jw-dec>.jw-op{flex:0 0 calc((100% - 12px) / 1.15)}}
+.jw-car-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 -4px}
+.jw-car-pos{margin-right:4px;font-size:12px;line-height:16px;color:var(--sk-color-text-2)}
+.jw-car-btn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--sk-color-primary);border-radius:50%;background:transparent;color:var(--sk-color-primary-dark);cursor:pointer;transition:background-color .15s}
+.jw-car-btn svg{width:18px;height:18px}
+.jw-car-btn .jw-car-izq{transform:rotate(180deg)}
+.jw-car-btn:hover:not(:disabled){background:var(--sk-color-brand-light)}
+.jw-car-btn:disabled{border-color:var(--sk-color-border-2);color:var(--sk-color-placeholder);cursor:default}
+.jw-car-btn:focus-visible{outline:2px solid var(--sk-color-info);outline-offset:2px}
+#{$v} .jw-car-pos{color:var(--tx2)}
+#{$v} .jw-car-btn{border-color:var(--lk);color:var(--lk)}
+#{$v} .jw-car-btn:hover:not(:disabled){background:var(--sel)}
+#{$v} .jw-car-btn:disabled{border-color:var(--bd2);color:var(--sk-color-mission-text-3);opacity:.5}
+@media (prefers-reduced-motion:reduce){.jw-car-btn{transition:none}}
 .jw-dec .jw-op{position:relative;min-height:76px}
 .jw-dec .jw-op:disabled{opacity:.45;cursor:not-allowed}
 .jw-dec .jw-tg{align-self:flex-start;margin-bottom:4px}
@@ -10,13 +27,37 @@ $v: ':host-context(#jm-velo)';
 .jw-pie5{flex-wrap:wrap;gap:10px}
 .jw-pie5 .jw-btn--sec{gap:8px}
 #{$v} .jw-btn.jw-cerrado,#{$v} .jw-btn.jw-cerrado:disabled{background:rgba(0,199,61,.12);border-color:var(--sk-color-primary);color:var(--sk-color-lime);cursor:default}
-#{$v} .jw-dec .jw-op span{color:var(--sk-color-mission-text-2)}
-#{$v} .jw-a5-msg.ok{background:rgba(0,199,61,.12);color:var(--sk-color-line)}
+#{$v} .jw-dec .jw-op span{color:var(--sk-color-mission-text-3)}
+#{$v} .jw-a5-msg.ok{background:rgba(0,199,61,.12);color:var(--sk-color-mission-text)}
 #{$v} .jw-dec .jw-op b{color:#fff}
-@media (max-width:900px){.jw-pie5 .jw-btn{flex:1 1 100%;justify-content:center}}
-#{$v} .jw-destacada{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:12px;background:var(--sel)}
-#{$v} .jw-destacada b{font-family:var(--sk-font-heading);font-size:26px;font-weight:700;line-height:32px;color:var(--vd)}
+// Móvil: botones apilados a todo el ancho con su alto completo (antes «flex:1 1 100%» en columna los aplastaba)
+@media (max-width:900px){.jw-pie5 .jw-btn{flex:0 0 auto;width:100%;height:auto;min-height:44px;justify-content:center}}
+// Monto destacado sin fondo: alineado con el título, como la caja del monto en Entender
+#{$v} .jw-destacada{display:flex;flex-direction:column;gap:2px;padding:0;border-radius:0;background:transparent}
+#{$v} .jw-destacada b{font-family:var(--sk-font-heading);font-size:26px;font-weight:700;line-height:32px;color:var(--sk-color-primary)}
 #{$v} .jw-destacada span{font-size:14px;color:var(--tx2)}
-#{$v} .jw-a5-msg.ok{background:var(--sel);color:var(--sk-color-line)}
+#{$v} .jw-a5-msg.ok{background:var(--sel);color:var(--sk-color-mission-text)}
 
 @include controles.solo-lectura;
+
+// Pie: Atrás a la izquierda, acciones del cierre a la derecha
+.jw-pie5-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+@media (max-width:900px){.jw-pie5{flex-direction:column-reverse;align-items:stretch}.jw-pie5-acc{flex-direction:column}}
+
+// Dos tarjetas bajo las opciones: «Sigue invertido…» y «Rendimientos estimados en 12 meses»
+.jw-dest-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.jw-dest-cards{grid-template-columns:1fr}}
+.jw-dest-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--sk-color-border-2);border-radius:12px;background:#fff}
+.jw-dest-card-t{font-size:14px;line-height:20px;color:var(--sk-color-text-2)}
+.jw-dest-card b{font-family:var(--sk-font-heading);font-size:24px;line-height:32px;font-weight:700;color:var(--sk-color-primary-dark)}
+.jw-dest-nota{font-size:12px;line-height:16px;color:var(--sk-color-text-3)}
+#{$v} .jw-dest-card{background:var(--sf2);border-color:var(--bd)}
+#{$v} .jw-dest-card-t{color:var(--tx2)}
+#{$v} .jw-dest-card b{color:var(--sk-color-primary)}
+#{$v} .jw-dest-nota{color:var(--tx3)}
+
+// ===== Espaciado entre secciones (revisión 2026-11-24) =====
+.jw-a5{gap:20px}
+
+// Tarjetas de saldo y rendimientos con el mismo aire que las demás
+.jw-dest-card{padding:16px 18px;gap:6px}

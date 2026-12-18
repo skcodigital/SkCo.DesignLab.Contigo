@@ -1,0 +1,974 @@
+@use 'panel-filtros';
+
+// «Mis clientes» · tabla. Diseño «Mis clientes en Contigo» adaptado a los tokens del portal.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Señales de la cartera: ícono y color de la librería por tipo (fondo claro + borde «stroke»)
+.mc-t-warning {
+  --tono-bg: var(--sk-color-warning-light);
+  --tono-borde: var(--sk-color-warning-stroke);
+}
+.mc-t-brand {
+  --tono-bg: var(--sk-color-complementary-light);
+  --tono-borde: var(--sk-color-complementary);
+}
+.mc-t-info {
+  --tono-bg: var(--sk-color-info-light);
+  --tono-borde: var(--sk-color-info-stroke);
+}
+.mc-t-violeta {
+  --tono-bg: var(--sk-color-standby-light);
+  --tono-borde: var(--sk-color-placeholder);
+}
+.mc-t-teal {
+  --tono-bg: var(--sk-color-success-light);
+  --tono-borde: var(--sk-color-success-stroke);
+}
+
+.mc-ops-t {
+  margin: 0 0 12px;
+  font: 700 16px/24px var(--sk-font-heading);
+  color: var(--sk-color-text);
+}
+.mc-ops-fila {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.mc-op {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: 0 0 2px rgba(68, 68, 68, 0.15);
+  font-family: var(--sk-font-body);
+  color: var(--sk-color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  &:hover {
+    box-shadow: 0 0 6px rgba(68, 68, 68, 0.25);
+  }
+  &.urgente {
+    border-color: var(--sk-color-warning-stroke);
+    background: var(--sk-color-warning-light);
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--sk-color-primary);
+  }
+}
+.mc-op-cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.mc-op-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--tono-borde);
+  border-radius: 50%;
+  background: var(--tono-bg);
+  color: var(--sk-color-text);
+}
+.mc-op.urgente .mc-op-ico {
+  background: var(--sk-color-surface);
+}
+.mc-op-tipo {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-text-2);
+}
+.mc-op-urg {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid var(--sk-color-warning-stroke);
+  border-radius: 32px;
+  background: var(--sk-color-surface);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.mc-op-check {
+  flex: none;
+  fill: var(--sk-color-primary);
+}
+.mc-op-senal {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sk-color-text);
+  strong {
+    font-family: var(--sk-font-heading);
+    font-size: 16px;
+    font-weight: 700;
+  }
+}
+.mc-op-nota {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sk-color-text-2);
+}
+.mc-op-acc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  font: 700 14px/22px var(--sk-font-heading);
+  color: var(--sk-color-primary-dark);
+  svg {
+    fill: var(--sk-color-primary);
+  }
+}
+.mc-senal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 32px;
+  background: var(--sk-color-brand-light);
+  font: 700 12px/20px var(--sk-font-body);
+  color: var(--sk-color-text);
+  cursor: pointer;
+  svg {
+    color: var(--sk-color-primary);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 1100px) {
+  // Una sola fila que se desliza; la siguiente tarjeta se asoma
+  .mc-ops-fila {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 4px 8px;
+    margin: -4px -4px 0;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  .mc-op {
+    flex: 0 0 220px;
+    scroll-snap-align: start;
+  }
+}
+
+
+// Cartera
+.mc-cartera {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-card);
+}
+.mc-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mc-buscar {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  color: var(--sk-color-primary);
+  &:focus-within {
+    border-color: var(--sk-color-primary);
+    outline: 2px solid rgba(0, 199, 61, 0.25);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--sk-color-text);
+    &::placeholder {
+      color: var(--sk-color-placeholder);
+    }
+  }
+}
+.mc-segs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mc-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--sk-color-brand-light);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  color: var(--sk-color-text);
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-soft);
+  }
+  &[aria-pressed='true'] {
+    background: var(--sk-color-primary);
+    font-weight: 700;
+    color: #fff;
+  }
+}
+.mc-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-color-primary);
+  border-radius: 9999px;
+  background: var(--sk-color-surface);
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sk-color-primary-dark);
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-tint);
+  }
+}
+
+.mc-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.mc-resumen {
+  font-size: 14px;
+  color: var(--sk-color-text-2);
+}
+.mc-sel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 9999px;
+  background: var(--sk-color-primary-soft);
+  strong {
+    font-size: 14px;
+    color: var(--sk-color-ink);
+  }
+  button {
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--sk-color-primary);
+    border-radius: 9999px;
+    background: var(--sk-color-surface);
+    font-family: var(--sk-font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sk-color-primary-dark);
+    cursor: pointer;
+  }
+  .mc-sel-pri {
+    background: var(--sk-color-primary);
+    color: #fff;
+  }
+  .mc-sel-x {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-color-text-2);
+  }
+}
+
+// Tabla
+.mc-tabla-caja {
+  overflow-x: auto;
+  border: 1px solid var(--sk-color-border-3);
+  border-radius: 12px;
+}
+.mc-tabla {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+  font-size: 14px;
+  th {
+    padding: 12px 10px;
+    vertical-align: bottom;
+    background: var(--sk-color-surface-2);
+    font-weight: 700;
+    text-align: left;
+    color: var(--sk-color-ink);
+  }
+  td {
+    padding: 10px;
+    border-top: 1px solid var(--sk-color-border-3);
+    vertical-align: middle;
+  }
+  tbody tr:hover,
+  tbody tr.on {
+    background: var(--sk-color-primary-tint);
+  }
+  .num {
+    text-align: right;
+  }
+  .cen {
+    text-align: center;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--sk-color-primary-strong);
+    cursor: pointer;
+  }
+}
+.mc-tabla .mc-col-sel {
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding-left: 11px;
+  padding-right: 11px;
+}
+// Encabezados en una sola línea (la tabla se desplaza de lado)
+.mc-tabla thead th {
+  white-space: nowrap;
+}
+// Al desplazar la tabla de lado, solo el nombre del cliente queda fijo
+.mc-tabla .mc-fijo {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--sk-color-surface);
+  box-shadow: 6px 0 8px -6px rgba(61, 75, 92, 0.2);
+}
+.mc-tabla thead .mc-fijo {
+  background: var(--sk-color-surface-2);
+}
+.mc-tabla tbody tr:hover > .mc-fijo,
+.mc-tabla tbody tr.on > .mc-fijo {
+  background: var(--sk-color-primary-tint);
+}
+// Separación sutil entre bloques de columnas
+.mc-tabla .mc-ini {
+  border-left: 1px solid var(--sk-color-border-3);
+}
+.mc-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--sk-color-text-2);
+}
+// Perfil de riesgo con los íconos del Figma Portal Clientes 2.0: escudo, balanza y cohete
+.mc-riesgo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  svg {
+    flex: none;
+  }
+  &[data-r='Conservador'] svg {
+    fill: var(--sk-color-primary); // Icon/Ligth/Active
+  }
+  &[data-r='Moderado'] svg {
+    fill: var(--sk-color-info); // Icon/Dark/Link
+  }
+  &[data-r='Agresivo'] svg {
+    fill: var(--sk-charts-c04); // Gráficas 4
+  }
+}
+.mc-sn {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sk-color-standby-light);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-color-standby-dark);
+  &.si {
+    border-color: var(--sk-color-success-stroke);
+    background: var(--sk-color-success-light);
+    color: var(--sk-color-text);
+  }
+  &.alerta {
+    border-color: var(--sk-color-warning-stroke);
+    background: var(--sk-color-warning-light);
+    color: var(--sk-color-text);
+  }
+}
+// Portafolios de los contratos MFund
+.mc-ports {
+  display: inline-flex;
+  gap: 6px;
+}
+.mc-port {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 6px;
+  background: var(--sk-color-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sk-color-text);
+  &[data-p='Strategist'] {
+    border-color: var(--sk-color-info-stroke);
+    background: var(--sk-color-info-light);
+  }
+  &[data-p='Especial'] {
+    border-color: var(--sk-color-complementary);
+    background: var(--sk-color-complementary-light);
+  }
+}
+.mc-nada {
+  color: var(--sk-color-text-3);
+}
+.mc-cli {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+// Mismo ícono de cliente que el buscador del header
+.mc-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ecfdf3;
+  color: #16d727;
+}
+.mc-cli-t {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+// Nombre: lleva a la ficha del cliente
+.mc-nombre {
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--sk-color-ink);
+  text-decoration: none;
+  &:hover {
+    color: var(--sk-color-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  &:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--sk-color-text-2);
+  }
+}
+// Cédula, celular y correo: se copian al pulsarlos (subrayados, sin ícono)
+.mc-cc,
+.mc-copia {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 12px;
+  color: var(--sk-color-text-2);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: copy;
+  &:hover {
+    color: var(--sk-color-primary-dark);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 1px;
+  }
+}
+// Número de productos: abre la modal con el detalle de los contratos
+.mc-prod {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  &:hover {
+    background: var(--sk-color-primary-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+.mc-seg {
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  // Tags con la librería «Componentes 2.0»: fondo light + borde stroke + texto gris Skandia (contraste AA)
+  &[data-seg='Elite'] {
+    background: var(--sk-color-text); // Bg/Grey dark
+    color: var(--sk-color-surface);
+  }
+  &[data-seg='Privilegio'] {
+    border-color: var(--sk-color-info-stroke);
+    background: var(--sk-color-info-light);
+    color: var(--sk-color-text);
+  }
+  &[data-seg='Wealth'] {
+    border-color: var(--sk-color-complementary);
+    background: var(--sk-color-complementary-light);
+    color: var(--sk-color-text);
+  }
+  &[data-seg='Finanzas Personales'] {
+    border-color: var(--sk-color-success-stroke);
+    background: var(--sk-color-success-light);
+    color: var(--sk-color-text);
+  }
+}
+.mc-cumple {
+  display: block;
+  width: fit-content;
+  margin: 4px auto 0;
+  padding: 2px 8px;
+  border: 1px solid var(--sk-color-warning-stroke);
+  border-radius: 9999px;
+  background: var(--sk-color-warning-light);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sk-color-text);
+}
+.mc-saldo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--sk-color-ink);
+}
+.mc-vacio {
+  margin: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--sk-color-surface-2);
+  text-align: center;
+}
+
+.mc-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--sk-color-text-2);
+}
+.mc-pag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  span {
+    padding: 0 8px;
+  }
+  .on {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--sk-color-primary);
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+.mc-op:focus-visible,
+.mc-chip:focus-visible,
+.mc-btn:focus-visible,
+.mc-sel button:focus-visible,
+.mc-tabla input:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .mc-op {
+    flex-basis: 72%;
+  }
+  // Sin caja en móvil: la lista usa todo el ancho
+  .mc-cartera {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .mc-buscar {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-op {
+    transition: none;
+  }
+}
+
+// Celular y correo con el tamaño de texto de la tabla
+.mc-copia {
+  font-size: 14px;
+  color: var(--sk-color-text);
+}
+
+// Botón «Columnas» y su panel
+.mc-col-ancla {
+  position: relative;
+}
+.mc-btn-n {
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--sk-color-primary-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+// Grupo reforma
+.mc-reforma {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sk-color-standby-light);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sk-color-standby-dark);
+  &.trans {
+    border-color: var(--sk-color-info-stroke);
+    background: var(--sk-color-info-light);
+    color: var(--sk-color-text);
+  }
+}
+
+// Ícono de ayuda en el título de una columna (p. ej. TIR consolidada Mfund)
+.mc-ayuda {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sk-color-info); // Icon/Dark/Link #0099DE
+  vertical-align: -4px;
+  cursor: help;
+}
+.mc-ayuda:hover {
+  color: var(--sk-color-info);
+}
+.mc-ayuda:focus-visible {
+  outline: 2px solid var(--sk-color-info);
+  outline-offset: 1px;
+}
+.mc-tir {
+  font-weight: 600;
+}
+.mc-tir.neg {
+  color: color-mix(in srgb, var(--sk-color-danger), black 22%); // contraste AA; el signo − también lo dice
+}
+
+// Estilo de tabla del Figma «Detalle de comisiones» (Portal Contigo, nodo 35987:7275):
+// encabezados en pastilla gris, texto 12 px, filas con línea inferior y selección verde claro.
+.mc-tabla-caja {
+  border: 0;
+  border-radius: 0;
+}
+.mc-tabla {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sk-color-text);
+  th {
+    padding: 8px;
+    vertical-align: middle;
+    background: var(--sk-color-surface);
+    text-align: center;
+  }
+  td {
+    padding: 8px;
+    border-top: 0;
+    border-bottom: 1px solid var(--sk-color-border-3);
+    text-align: center;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover,
+  tbody tr.on {
+    background: #f3fce3; // verde complementario l05 del Figma
+  }
+  .num,
+  .cen {
+    text-align: center;
+  }
+}
+.mc-th {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--sk-color-surface-3);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--sk-color-text);
+}
+.mc-tabla .mc-fijo {
+  text-align: left;
+  .mc-th {
+    justify-content: flex-start;
+  }
+}
+.mc-tabla thead .mc-fijo {
+  background: var(--sk-color-surface);
+}
+.mc-tabla tbody tr:hover > .mc-fijo,
+.mc-tabla tbody tr.on > .mc-fijo {
+  background: #f3fce3;
+}
+.mc-tabla .mc-ini {
+  border-left: 0;
+}
+.mc-tabla .mc-ayuda {
+  vertical-align: middle;
+}
+.mc-copia,
+.mc-prod {
+  font-size: 12px;
+}
+.mc-copia {
+  align-self: center;
+}
+// Paginación del Figma (nodo 35987:7703): centrada, chevrons de 32 px (anterior gris, siguiente verde),
+// números Montserrat Medium 14/22 al 80 %, separación 24 px; la página actual en verde de marca.
+.mc-pie {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.mc-pag {
+  grid-column: 2;
+  gap: 16px;
+  span {
+    padding: 0;
+  }
+}
+.mc-pag-nums {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  opacity: 0.8;
+  font-family: var(--sk-font-heading);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--sk-color-text-5); // Primary/Grey/L01 #444
+  .on {
+    display: inline;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    font-weight: 500;
+    color: var(--sk-color-primary); // Primary/Green/00
+  }
+}
+.mc-pag-ch {
+  flex: none;
+  fill: var(--sk-color-placeholder); // #a5a5a5: primera página, no hay anterior
+  &.sig {
+    fill: var(--sk-color-primary);
+  }
+}
+@media (max-width: 600px) {
+  .mc-pie {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .mc-pag {
+    grid-column: 1;
+  }
+}
+
+// «Limpiar filtros» junto al resumen
+.mc-limpiar {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--sk-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sk-color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+// «Más filtros» con la altura de los chips de segmento
+.mc-filtros .mv-filtrar {
+  height: 40px;
+}
+// Scroll horizontal de la tabla (Figma 36385:71336): riel Gris11 y pulgar verde de 10 px, redondeados
+.mc-tabla-caja {
+  padding-bottom: 8px;
+  // Firefox no tiene ::-webkit-scrollbar; en Chrome scrollbar-color anularía las esquinas redondas
+  @supports (-moz-appearance: none) {
+    scrollbar-color: var(--sk-color-primary) var(--sk-color-grey-11);
+  }
+  &::-webkit-scrollbar {
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    border-radius: 20px;
+    background: var(--sk-color-grey-11);
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: var(--sk-color-primary);
+  }
+}
+
+// Número de productos: link visible en verde Skandia, 16 px, negrilla y subrayado
+.mc-tabla .mc-prod {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sk-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+// Móvil: la tabla se cambia por tarjetas (Figma Portal Clientes 2.0, 55029:25947)
+.mc-cards {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sk-color-surface);
+  box-shadow: 0 0 2px rgba(68, 68, 68, 0.15);
+  font-family: var(--sk-font-body);
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    box-shadow: 0 0 4px rgba(68, 68, 68, 0.3);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sk-color-info);
+    outline-offset: 2px;
+  }
+}
+.mc-card-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sk-color-text);
+}
+.mc-card-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: 32px;
+  background: var(--sk-color-brand-light); // Backgorund/Special #F6FCF2
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--sk-color-text);
+  white-space: nowrap;
+}
+.mc-card-ch {
+  flex: none;
+  fill: var(--sk-color-primary);
+}
+@media (max-width: 600px) {
+  .mc-tabla-caja {
+    display: none;
+  }
+  .mc-cards {
+    display: flex;
+  }
+}
