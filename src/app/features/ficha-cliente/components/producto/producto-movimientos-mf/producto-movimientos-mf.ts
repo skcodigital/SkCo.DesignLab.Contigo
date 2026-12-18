@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { AvisoStore } from '@core/state/aviso.store';
+import { MovimientoDetalleModal } from '@features/ficha-cliente/components/producto/movimiento-detalle-modal/movimiento-detalle-modal';
 import {
   COLUMNAS_MOV_MF,
   columnasVisibles,
@@ -33,6 +34,7 @@ import {
   PERIODOS_MOV_MF,
   PeriodoMf,
   textoCopiar,
+  tieneDetalleMov,
   tipoVisible,
   TIPOS_MOV_MF,
 } from '@features/ficha-cliente/utils/movimientos-mf';
@@ -48,6 +50,7 @@ type Tamano = 'todos' | '10' | '20' | '50';
   selector: 'nc-producto-movimientos-mf',
   templateUrl: './producto-movimientos-mf.html',
   styleUrl: './producto-movimientos-mf.scss',
+  imports: [MovimientoDetalleModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cerrarFiltros()' },
 })
@@ -64,6 +67,9 @@ export class ProductoMovimientosMf {
   protected readonly opcionesAporte = OPCIONES_APORTE;
   protected readonly opcionesRetiro = OPCIONES_RETIRO;
   protected readonly tipoVisible = tipoVisible;
+  protected readonly tieneDetalle = tieneDetalleMov;
+  /** Movimiento abierto en «Detalle del movimiento» (hoy, la sustitución de fondo). */
+  protected readonly detalle = signal<MovimientoMf | null>(null);
 
   protected readonly filtros = signal<FiltrosMovMf>(filtrosIniciales());
   protected readonly orden = signal<OrdenMovMf>({ col: null, dir: 1 });
@@ -126,6 +132,10 @@ export class ProductoMovimientosMf {
       this.doc.body.style.overflow = '';
       this.movida?.remove();
     });
+  }
+
+  protected verDetalle(m: MovimientoMf): void {
+    if (tieneDetalleMov(m)) this.detalle.set(m);
   }
 
   protected elegirTipo(k: FiltroTipoMf): void {

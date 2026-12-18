@@ -103,7 +103,7 @@
         @for (m of filas(); track $index) {
           <tr>
             <td class="mv-det">
-              <button type="button" class="mv-ojo" [attr.aria-label]="'Ver detalle: ' + tipoVisible(m.tipo) + ' del ' + m.fecha">
+              <button type="button" class="mv-ojo" [attr.aria-haspopup]="tieneDetalle(m) ? 'dialog' : null" (click)="verDetalle(m)" [attr.aria-label]="'Ver detalle: ' + tipoVisible(m.tipo) + ' del ' + m.fecha">
                 <img src="assets/mov/eye.svg" width="65" height="28" alt="" />
               </button>
             </td>
@@ -238,4 +238,8 @@
       </div>
     </aside>
   </div>
+}
+
+@if (detalle(); as d) {
+  <nc-movimiento-detalle-modal [mov]="d" [contrato]="contrato()" (cerrar)="detalle.set(null)" />
 }

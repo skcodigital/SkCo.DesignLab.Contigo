@@ -10,6 +10,17 @@ export type DestinatarioMf = 'titular' | 'tercero';
 export type MetodoMf = 'cheque' | 'girado' | 'ach';
 export type BancoMf = 'bogota' | 'bancolombia' | 'bbva';
 
+/** Una línea del «Detalle de unidades» de una sustitución de fondo: lo que se vende de un portafolio y se compra en otro. */
+export interface UnidadMovMf {
+  readonly portafolio: string;
+  readonly tipo: 'Compra' | 'Venta';
+  /** Negativas en la venta. */
+  readonly unidades: number;
+  readonly valorUnidad: number;
+  /** unidades × valor de unidad; negativo en la venta. */
+  readonly total: number;
+}
+
 /** Fila de la tabla. Los campos opcionales dependen del tipo (aporte, retiro o transferencia). */
 export interface MovimientoMf {
   readonly tipo: string;
@@ -31,6 +42,8 @@ export interface MovimientoMf {
   readonly dest?: DestinatarioMf;
   readonly metodo?: MetodoMf;
   readonly banco?: BancoMf | '';
+  /** Sustitución de fondo: portafolios que vende y compra. */
+  readonly unidades?: readonly UnidadMovMf[];
 }
 
 export interface ColumnaMovMf {
@@ -132,6 +145,14 @@ const CUENTA: Readonly<Record<BancoMf, string>> = {
 };
 
 export const pesos = (n: number): string => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CO');
+/** Pesos con dos decimales, como el detalle de unidades de Contigo: $11.938,28 / -$8.500.000,00. */
+export const pesosDec = (n: number): string =>
+  (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Unidades con dos decimales: 712,00 / -537,25. */
+export const unidadesMov = (n: number): string =>
+  n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Movimientos que abren «Detalle del movimiento». */
+export const tieneDetalleMov = (m: MovimientoMf): boolean => !!m.unidades?.length;
 const sino = (v: boolean | undefined): string => (v ? 'Sí' : 'No');
 /** Aporte programado y aporte único se muestran igual: «Aporte». */
 export const tipoVisible = (s: string): string => (/^Aporte /.test(s) ? 'Aporte' : s);

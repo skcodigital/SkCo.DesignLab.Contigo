@@ -1,4 +1,4 @@
-import { BancoMf, DestinatarioMf, fechaMov, HOY_MOV_MF, MetodoMf, MovimientoMf } from '../utils/movimientos-mf';
+import { BancoMf, UnidadMovMf, DestinatarioMf, fechaMov, HOY_MOV_MF, MetodoMf, MovimientoMf } from '../utils/movimientos-mf';
 
 /**
  * Movimientos de ejemplo del contrato Multifund (56, los mismos del prototipo «Nuevo Contigo»): datos ficticios.
@@ -46,6 +46,15 @@ function generar(): readonly MovimientoMf[] {
     ['titular', 'ach', 'bbva'],
     ['tercero', 'girado', 'bancolombia'],
   ];
+  // Sustitución de fondo: vende un portafolio y compra otro por el mismo valor (datos ficticios).
+  const unidad = (portafolio: string, tipo: 'Compra' | 'Venta', valor: number, valorUnidad: number): UnidadMovMf => {
+    const total = tipo === 'Venta' ? -valor : valor;
+    return { portafolio, tipo, unidades: total / valorUnidad, valorUnidad, total };
+  };
+  const SUSTITUCION = (valor: number): readonly UnidadMovMf[] => [
+    unidad('FPV Especial Activos Alternativos', 'Compra', valor, 11938.28),
+    unidad('FPV Especial Inmobiliario Global', 'Venta', valor, 15821.45),
+  ];
   let ia = 0;
   let ir = 0;
   let it = 0;
@@ -75,6 +84,7 @@ function generar(): readonly MovimientoMf[] {
       const [dest, metodo, banco] = RET[ir++ % RET.length];
       return { tipo, fecha, bruto, neto, dest, metodo, banco };
     }
+    if (tipo === 'Sustitución fondo') return { tipo, fecha, bruto, neto, unidades: SUSTITUCION(bruto) };
     return { tipo, fecha, bruto, neto };
   });
 }
