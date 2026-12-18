@@ -144,6 +144,28 @@ export interface DetallesCpa {
   readonly terceros: readonly PersonaContrato[];
 }
 
+/** Campo de la pestaña Detalles de Multifund: sin valor muestra «No disponible» con el ícono de información. */
+export interface CampoDetalleMf {
+  readonly etiqueta: string;
+  readonly valor: string | null;
+}
+
+/** Beneficiario de la póliza de seguro de vida asociada al programa (solo Skandia Capital + Seguros). */
+export interface BeneficiarioPoliza {
+  readonly nombre: string;
+  readonly parentesco: string;
+  /** Porcentaje del beneficio, ya formateado (p. ej. «33%»). */
+  readonly porcentaje: string;
+}
+
+/** Pestaña Detalles de Multifund (como en Contigo): datos del contrato, coberturas del seguro y beneficiarios de la póliza de vida. */
+export interface DetallesMf {
+  readonly contrato: readonly CampoDetalleMf[];
+  readonly coberturas: readonly CampoDetalleMf[];
+  /** Beneficiarios de la póliza de vida: solo los trae Skandia Capital + Seguros. */
+  readonly beneficiarios?: readonly BeneficiarioPoliza[];
+}
+
 /** Cuenta bancaria registrada en el contrato (pestaña Cuentas del CPA). */
 export interface CuentaRegistrada {
   readonly banco: string;

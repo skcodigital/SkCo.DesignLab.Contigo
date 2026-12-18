@@ -1,0 +1,46 @@
+@let d = detalles();
+<ng-template #campos let-lista>
+  <dl class="dm-campos">
+    @for (c of lista; track c.etiqueta) {
+      <div class="dm-campo">
+        <dt>{{ c.etiqueta }}</dt>
+        <dd>
+          @if (c.valor === null) {
+            <svg class="dm-info" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6" /><path d="M12 17h.01" /></svg>
+            No disponible
+          } @else {
+            {{ c.valor }}
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</ng-template>
+
+<section class="dm-caja" aria-labelledby="dm-contrato">
+  <h3 id="dm-contrato">Más detalles del contrato</h3>
+  <ng-container [ngTemplateOutlet]="campos" [ngTemplateOutletContext]="{ $implicit: d.contrato }" />
+
+  <h3 id="dm-coberturas">Coberturas del seguro</h3>
+  <ng-container [ngTemplateOutlet]="campos" [ngTemplateOutletContext]="{ $implicit: d.coberturas }" />
+
+  @if (d.beneficiarios?.length) {
+    <h3 id="dm-beneficiarios">Beneficiarios de la Póliza de Seguro de Vida Individual asociado al Programa</h3>
+    <dl class="dm-campos" aria-labelledby="dm-beneficiarios">
+      @for (b of d.beneficiarios; track b.nombre; let i = $index) {
+        <div class="dm-campo dm-campo--ancho">
+          <dt>Beneficiario {{ i + 1 }}</dt>
+          <dd>{{ b.nombre }}</dd>
+        </div>
+        <div class="dm-campo">
+          <dt>Porcentaje de beneficio</dt>
+          <dd>{{ b.porcentaje }}</dd>
+        </div>
+        <div class="dm-campo">
+          <dt>Parentesco</dt>
+          <dd>{{ b.parentesco }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</section>

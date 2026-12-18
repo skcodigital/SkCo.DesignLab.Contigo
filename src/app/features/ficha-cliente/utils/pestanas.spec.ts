@@ -49,4 +49,10 @@ describe('secciones del producto', () => {
     expect(panelDeProducto('movimientos', 'mf')).toBe('otros');
     expect(panelDeProducto('retenciones', 'fic')).toBe('otros');
   });
+
+  it('Detalles tiene panel propio en Multifund y en el CPA', () => {
+    expect(panelDeProducto('detalles', 'mf')).toBe('detalles-mf');
+    expect(panelDeProducto('detalles', 'cpa')).toBe('detalles-cpa');
+    expect(panelDeProducto('detalles', 'fic')).toBe('otros');
+  });
 });

@@ -30,6 +30,7 @@ export function panelDeProducto(id: PestanaProductoId, tipo: TipoProducto): Pane
   if (id === 'inmuebles') return 'inmuebles';
   if (id === 'ingresos') return 'ingresos';
   if (id === 'detalles' && tipo === 'cpa') return 'detalles-cpa';
+  if (id === 'detalles' && tipo === 'mf') return 'detalles-mf';
   if (id === 'cuentas' && tipo === 'cpa') return 'cuentas-cpa';
   if (id === 'retenciones' && tipo === 'cpa') return 'retenciones-cpa';
   if (id !== 'movimientos') return 'otros';

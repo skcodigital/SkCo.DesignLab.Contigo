@@ -47,6 +47,11 @@
         <nc-producto-detalles-cpa [detalles]="detallesCpa" />
       </div>
     }
+    @case ('detalles-mf') {
+      <div #panel class="pf-panel" data-pf-panel="detalles">
+        <nc-producto-detalles-mf [detalles]="detallesMf" />
+      </div>
+    }
     @case ('cuentas-cpa') {
       <div #panel class="pf-panel" data-pf-panel="cuentas">
         <nc-producto-cuentas-cpa [cuentas]="cuentasCpa" />

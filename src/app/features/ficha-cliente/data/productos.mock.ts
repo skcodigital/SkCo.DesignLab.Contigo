@@ -1,4 +1,4 @@
-import { CategoriaProductos, CuentaRegistrada, RetencionesCpa, DetalleProducto, DetallesCpa, IngresoCpa, Inmueble, Movimiento, MovimientoCpa, TipoProducto } from '../interfaces/productos';
+import { CategoriaProductos, CuentaRegistrada, RetencionesCpa, DetalleProducto, DetallesCpa, DetallesMf, IngresoCpa, Inmueble, Movimiento, MovimientoCpa, TipoProducto } from '../interfaces/productos';
 
 export const CATEGORIAS_PRODUCTOS: readonly CategoriaProductos[] = [
   {
@@ -170,6 +170,33 @@ export const DETALLES_CPA: DetallesCpa = {
   ],
   ordenantes: [{ nombre: 'Carlos Eduardo Hernández López', identificacion: 'CC. 1111111', validoDesde: '5/May/2020' }],
   terceros: [{ nombre: 'Carlos Eduardo Hernández López', identificacion: 'CC. 1111111', validoDesde: '5/Jun/2020' }],
+};
+
+/**
+ * Pestaña Detalles de Multifund «Skandia Capital + Seguros», como en Contigo. Datos ficticios, en pares por fila
+ * (dos columnas); la suma asegurada coincide con la de Seguros en el resumen de saldos.
+ */
+export const DETALLES_MF: DetallesMf = {
+  contrato: [
+    { etiqueta: 'Mezcla Invest-ed', valor: '-' },
+    { etiqueta: 'Ingreso Invest-ed', valor: '09/03/2020' },
+    { etiqueta: 'Asesor', valor: 'Juan Alberto Rodríguez González' },
+    { etiqueta: 'Total rendimientos retirados', valor: '$1.250.430' },
+    { etiqueta: 'Programa', valor: 'Skandia Capital + Seguro' },
+    { etiqueta: 'Total capital retirado', valor: '$3.800.000' },
+    { etiqueta: 'Fecha de afiliación', valor: '26/02/2020' },
+    { etiqueta: 'Primas brutas', valor: '$18.540.300' },
+  ],
+  coberturas: [
+    { etiqueta: 'Suma asegurada por fallecimiento', valor: '$199.054.656' },
+    { etiqueta: 'Suma asegurada por incapacidad total y permanente (ITP)', valor: null },
+  ],
+  // Beneficiarios de la póliza de vida (nombres ficticios); los porcentajes suman 100%
+  beneficiarios: [
+    { nombre: 'Valentina Ríos Mejía', parentesco: 'Cónyuge', porcentaje: '50%' },
+    { nombre: 'Santiago Hernández Ríos', parentesco: 'Hijo', porcentaje: '25%' },
+    { nombre: 'Marta Lucía Ramírez Gómez', parentesco: 'Madre', porcentaje: '25%' },
+  ],
 };
 
 /** Cuentas registradas del CPA (la Bancolombia 8901 es el destino de las rentas). Datos ficticios. */
